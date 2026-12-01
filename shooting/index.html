@@ -197,7 +197,6 @@ async function loadM4AssetPack(){
  try{
   const response=await fetch('assets/m4/M4.glb.gz',{cache:'force-cache'});
   if(!response.ok)throw new Error('M4 asset HTTP '+response.status);
-  if(typeof DecompressionStream==='undefined')throw new Error('GZIP decompression is unavailable');
   const compressed=await response.arrayBuffer();
   const magic=new Uint8Array(compressed,0,2);
   let glb=compressed;
