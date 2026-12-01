@@ -187,7 +187,7 @@ function createM4ViewModel(){
  const muzzleCenter=muzzleBounds.getCenter(new THREE.Vector3());
  const muzzleLocal=root.worldToLocal(new THREE.Vector3(muzzleCenter.x,muzzleCenter.y,muzzleBounds.min.z-.018));
  weaponModel=root;root.userData.magGroup=null;
- attachMuzzle(root,muzzleLocal,true);
+ attachMuzzle(root,muzzleLocal);
  viewArms.visible=false;applyBuild();
  playM4Animation('Draw',m4Actions.Draw?m4Actions.Draw.getClip().duration/1.1:8);
  return root;
@@ -199,8 +199,13 @@ async function loadM4AssetPack(){
   if(!response.ok)throw new Error('M4 asset HTTP '+response.status);
   if(typeof DecompressionStream==='undefined')throw new Error('GZIP decompression is unavailable');
   const compressed=await response.arrayBuffer();
-  const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
-  const glb=await new Response(stream).arrayBuffer();
+  const magic=new Uint8Array(compressed,0,2);
+  let glb=compressed;
+  if(magic[0]===0x1f&&magic[1]===0x8b){
+   if(typeof DecompressionStream==='undefined')throw new Error('GZIP decompression is unavailable');
+   const stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'));
+   glb=await new Response(stream).arrayBuffer();
+  }
   const loader=new GLTFLoader();
   loader.parse(glb,'',gltf=>{
    m4AssetScene=gltf.scene;m4AssetAnimations=gltf.animations||[];
