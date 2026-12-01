@@ -54,6 +54,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
 
 const $=id=>document.getElementById(id);
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -143,6 +144,82 @@ const sleeveR=mesh(new THREE.CapsuleGeometry(.09,.34,5,9),sleeveMat,viewArms,[.2
 mesh(new THREE.SphereGeometry(.092,10,9),gloveMat,viewArms,[-.105,-.16,-.48],undefined,false);
 mesh(new THREE.SphereGeometry(.095,10,9),gloveMat,viewArms,[.15,-.23,-.28],undefined,false);
 for(let i=0;i<3;i++){mesh(new THREE.BoxGeometry(.035,.025,.09),gloveMat,viewArms,[-.12+i*.035,-.205,-.52],undefined,false);}
+
+// Optional M4 asset pack: when its FBX and textures are present, use the
+// supplied first-person model. The procedural weapon remains as a safe fallback.
+let m4AssetTemplate=null;
+let m4AssetHasHands=false;
+const m4AssetTextures={};
+function loadM4AssetPack(){
+ const base='assets/m4/';
+ const tl=new THREE.TextureLoader();
+ const loadTex=(name,color=true)=>new Promise(resolve=>{
+  tl.load(base+'textures/'+name,t=>{if(color)t.colorSpace=THREE.SRGBColorSpace;resolve(t);},undefined,()=>resolve(null));
+ });
+ Promise.all([
+  loadTex('M4_D.png'),loadTex('M4_N.png',false),
+  loadTex('Hand_D.jpg'),loadTex('Hand_N.png',false),
+  loadTex('Glove_D.png'),loadTex('Glove_N.png',false),
+  loadTex('Bullet5.56x45mm_D.png')
+ ]).then(async ([m4d,m4n,handd,handn,gloved,gloven,bullet])=>{
+  Object.assign(m4AssetTextures,{m4d,m4n,handd,handn,gloved,gloven,bullet});
+  const loader=new FBXLoader();
+  loader.load(base+'source/M4.fbx',fbx=>{
+   fbx.traverse(o=>{
+    if(!o.isMesh)return;
+    const n=(o.name+' '+(o.parent?.name||'')).toLowerCase();
+    const mats=(Array.isArray(o.material)?o.material:[o.material]).filter(Boolean);
+    const isGlove=/glove|gauntlet/.test(n);
+    const isHand=/hand|finger|thumb/.test(n);
+    const isBullet=/bullet|round|cartridge/.test(n);
+    const map=isGlove?gloved:isHand?handd:isBullet?bullet:m4d;
+    const normal=isGlove?gloven:isHand?handn:m4n;
+    o.material=mats.map(old=>{
+     const mat=old.clone();
+     if(map)mat.map=map;
+     if(normal)mat.normalMap=normal;
+     mat.metalness=isHand||isGlove?.0:.72;
+     mat.roughness=isHand||isGlove?.82:.42;
+     mat.needsUpdate=true;
+     return mat;
+    });
+    o.castShadow=true;o.receiveShadow=true;
+    if(isHand||isGlove)m4AssetHasHands=true;
+    if(/mag|magazine/.test(n)&&!fbx.userData.magGroup)fbx.userData.magGroup=o;
+   });
+   const bounds=new THREE.Box3().setFromObject(fbx);
+   const size=bounds.getSize(new THREE.Vector3());
+   const center=bounds.getCenter(new THREE.Vector3());
+   const axes=[{v:size.x,a:'x'},{v:size.y,a:'y'},{v:size.z,a:'z'}].sort((a,b)=>b.v-a.v);
+   if(axes[0].a==='x')fbx.rotation.y=Math.PI/2;
+   else if(axes[0].a==='y')fbx.rotation.x=-Math.PI/2;
+   fbx.updateMatrixWorld(true);
+   const rotatedBounds=new THREE.Box3().setFromObject(fbx);
+   const rotatedSize=rotatedBounds.getSize(new THREE.Vector3());
+   const rotatedCenter=rotatedBounds.getCenter(new THREE.Vector3());
+   const length=Math.max(rotatedSize.z,rotatedSize.x,rotatedSize.y);
+   const scale=1.55/Math.max(.001,length);
+   fbx.scale.setScalar(scale);
+   fbx.position.set(-rotatedCenter.x*scale,-rotatedCenter.y*scale,-rotatedCenter.z*scale);
+   fbx.userData.assetMagGroup=fbx.userData.magGroup||null;
+   m4AssetTemplate=fbx;
+   if(currentWeapon===0){
+    const old=weaponModel;
+    const replacement=m4AssetTemplate.clone(true);
+    weaponRoot.remove(old);weaponModel=replacement;weaponRoot.add(weaponModel);
+    if(m4AssetHasHands)viewArms.visible=false;
+    const bb=new THREE.Box3().setFromObject(weaponModel);
+    const muzzleZ=bb.min.z-.035;
+    muzzleFlash.position.set(0,0,muzzleZ);
+    muzzleLight.position.set(0,0,muzzleZ+.04);
+    weaponModel.userData.magGroup=weaponModel.userData.assetMagGroup;
+    applyBuild();
+   }
+   console.info('M4 FBX asset pack loaded');
+  },undefined,err=>console.warn('M4 FBX not found; using built-in weapon model.',err));
+ }).catch(err=>console.warn('M4 textures unavailable; using built-in materials.',err));
+}
+loadM4AssetPack();
 
 // Human enemy rigs with independent limb pivots, helmet, plate carrier and weapon.
 const enemyMats={cloth:new THREE.MeshStandardMaterial({color:0x35413b,roughness:.96,map:texPaint}),armor:new THREE.MeshStandardMaterial({color:0x242b2c,metalness:.25,roughness:.78}),skin:new THREE.MeshStandardMaterial({color:0x8b7660,roughness:.9}),helmet:new THREE.MeshStandardMaterial({color:0x333c37,metalness:.24,roughness:.52}),visor:new THREE.MeshStandardMaterial({color:0x192529,metalness:.3,roughness:.2}),boot:new THREE.MeshStandardMaterial({color:0x171d1d,roughness:.98}),enemyMark:new THREE.MeshBasicMaterial({color:0xd94d3d})};
@@ -269,7 +346,7 @@ function updateMode(dt){
 // Audio is generated locally with Web Audio// Audio is generated locally with Web Audio: no recorded/licensed sound files.
 let audioCtx=null,master=null;function audioInit(){if(audioCtx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=new AC();master=audioCtx.createGain();master.gain.value=.65;master.connect(audioCtx.destination);}function noise(duration=.13,volume=.16,filter=1300){if(!audioCtx)return;const n=Math.floor(audioCtx.sampleRate*duration),buf=audioCtx.createBuffer(1,n,audioCtx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const src=audioCtx.createBufferSource();src.buffer=buf;const f=audioCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=filter;const g=audioCtx.createGain();g.gain.setValueAtTime(volume,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);src.connect(f).connect(g).connect(master);src.start();src.stop(audioCtx.currentTime+duration);}function tone(freq,dur=.08,type='triangle',vol=.05,end=freq*.45){if(!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(20,end),audioCtx.currentTime+dur);g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g).connect(master);o.start();o.stop(audioCtx.currentTime+dur);}function sound(type){switch(type){case'gun':noise(.16,weaponBuild.muzzle==='suppressor'?.14:.26,2100);tone(weaponBuild.muzzle==='suppressor'?70:94,.12,'sawtooth',weaponBuild.muzzle==='suppressor'?.075:.12,36);break;case'reload':tone(520,.045,'square',.035,400);setTimeout(()=>noise(.08,.08,2500),240);setTimeout(()=>tone(290,.06,'triangle',.04,200),570);break;case'hit':tone(980,.055,'square',.07,720);break;case'head':tone(1380,.08,'square',.11,820);break;case'kill':tone(670,.09,'triangle',.06,990);break;case'hurt':noise(.18,.23,520);tone(82,.17,'sawtooth',.09,42);break;case'empty':noise(.045,.22,3600);tone(285,.065,'square',.16,220);setTimeout(()=>tone(185,.09,'square',.13,125),85);setTimeout(()=>noise(.055,.09,2900),175);break;case'step':noise(.055,.045,380);break;case'jump':noise(.07,.035,900);tone(115,.09,'triangle',.045,75);break;case'grenade':noise(.11,.16,2100);tone(180,.12,'square',.07,95);break;case'explosion':noise(.65,.86,560);tone(46,.62,'sawtooth',.32,18);break;case'uav':tone(490,.12,'sine',.09,750);setTimeout(()=>tone(750,.15,'sine',.08,550),130);break;}}
 
-function setWeapon(idx){currentWeapon=idx;weapon=weapons[idx];weaponModel.removeFromParent();weaponModel=createGun(idx);weaponRoot.add(weaponModel);attachMuzzle(weaponModel);applyBuild();weaponRoot.position.set(.34,-.3,-.55);weapon.mag=weapon.mag??weapon.capacity;updateAmmo();}
+function setWeapon(idx){currentWeapon=idx;weapon=weapons[idx];weaponModel.removeFromParent();if(idx===0&&m4AssetTemplate){weaponModel=m4AssetTemplate.clone(true);weaponRoot.add(weaponModel);if(m4AssetHasHands)viewArms.visible=false;const bb=new THREE.Box3().setFromObject(weaponModel);const mz=bb.min.z-.035;muzzleFlash.position.set(0,0,mz);muzzleLight.position.set(0,0,mz+.04);weaponModel.userData.magGroup=weaponModel.userData.assetMagGroup;}else{weaponModel=createGun(idx);weaponRoot.add(weaponModel);attachMuzzle(weaponModel);viewArms.visible=true;}applyBuild();weaponRoot.position.set(.34,-.3,-.55);weapon.mag=weapon.mag??weapon.capacity;updateAmmo();}
 function updateAmmo(){$('ammo').innerHTML=`${weapon.mag}<span> / ${weapon.reserve}</span>`;$('weaponName').textContent=weapon.name;$('weaponSub').textContent=weapon.sub;}
 function toast(txt){$('toast').textContent=txt;$('toast').style.opacity='1';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.opacity='0',850);}
 function addFeed(text){const f=document.createElement('div');f.className='feed';f.innerHTML=`<strong>YOU</strong>　${text}`;$('killfeed').prepend(f);while($('killfeed').children.length>4)$('killfeed').lastChild.remove();setTimeout(()=>f.remove(),4500);}
