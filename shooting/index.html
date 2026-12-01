@@ -118,6 +118,8 @@
    <div class="character-intro"><small>OPERATOR CUSTOMIZATION</small><h2>キャラクター変更</h2><p>装備スタイルと頭部装備を選択できます。</p></div>
    <div class="armory-section-head"><b>装備スタイル</b><span>UNIFORM SET</span></div>
    <div id="armoryStyleGrid" class="armory-style-grid"></div>
+   <div class="armory-section-head"><b>肌の色</b><span>SKIN TONE</span></div>
+   <div id="armorySkinGrid" class="armory-skin-grid"></div>
    <div class="armory-section-head gear-head"><b>頭部装備</b><span>HEADGEAR</span></div>
    <div class="armory-gear-options">
     <button data-operator-gear="helmet" class="armory-gear active"><span class="gear-symbol">▰</span><b>コンバットヘルメット</b><small>防護バイザー付き</small></button>
@@ -645,6 +647,9 @@ function applyCharacterBuild(){
  document.querySelectorAll('[data-operator-gear]').forEach(b=>b.classList.toggle('active',b.dataset.operatorGear===characterBuild.gear));
 }
 function renderOperatorOptions(){
+ const skinTones=[{id:'light',name:'明るめ',color:0xf0c7a2},{id:'medium',name:'標準',color:0xc99570},{id:'tan',name:'小麦色',color:0xa96f4e},{id:'brown',name:'褐色',color:0x805039},{id:'deep',name:'濃い褐色',color:0x503326}];
+ $('armorySkinGrid').innerHTML=skinTones.map(t=>'<button class="skin-tone '+((characterBuild.skin||'medium')===t.id?'active':'')+'" data-operator-skin="'+t.id+'"><i style="--skin:#'+t.color.toString(16).padStart(6,'0')+'"></i><span>'+t.name+'</span></button>').join('');
+ $('armorySkinGrid').querySelectorAll('[data-operator-skin]').forEach(b=>b.addEventListener('click',()=>{characterBuild.skin=b.dataset.operatorSkin;applyCharacterBuild();saveConfig(true);}));
  $('armoryStyleGrid').innerHTML=operatorStyles.map(s=>'<button class="armory-style-card '+(characterBuild.style===s.id?'active':'')+'" data-operator-style="'+s.id+'"><span class="style-swatch" style="--swatch-a:#'+s.cloth.toString(16).padStart(6,'0')+';--swatch-b:#'+s.vest.toString(16).padStart(6,'0')+'"></span><span><strong>'+s.name+'</strong><small>'+s.sub+'</small></span></button>').join('');
  $('armoryStyleGrid').querySelectorAll('[data-operator-style]').forEach(b=>b.addEventListener('click',()=>{characterBuild.style=b.dataset.operatorStyle;applyCharacterBuild();saveConfig(true);}));
  $('armoryCharacterPanel').querySelectorAll('[data-operator-gear]').forEach(b=>b.addEventListener('click',()=>{characterBuild.gear=b.dataset.operatorGear;applyCharacterBuild();saveConfig(true);}));
