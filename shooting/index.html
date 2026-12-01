@@ -137,6 +137,7 @@ function playerBlockedAt(x,z){
 // First-person weapon: use ONLY the supplied animated M4 GLB. No procedural gun or fake arms.
 const weaponRoot=new THREE.Group();camera.add(weaponRoot);scene.add(camera);
 let currentWeapon=0,weaponModel=new THREE.Group(),muzzleFlash,muzzleLight;
+const gunMaterials={receiver:new THREE.MeshPhysicalMaterial({color:0x252c2f,metalness:.88,roughness:.28,map:texMetal,clearcoat:.42,clearcoatRoughness:.26}),poly:new THREE.MeshStandardMaterial({color:0x303938,roughness:.82,map:texRubber}),rail:new THREE.MeshStandardMaterial({color:0x111719,metalness:.9,roughness:.24}),mark:new THREE.MeshStandardMaterial({color:0xb4bbad,metalness:.7,roughness:.32}),optic:new THREE.MeshPhysicalMaterial({color:0x152c2c,metalness:.32,roughness:.07,transparent:true,opacity:.72,clearcoat:1,clearcoatRoughness:.08})};
 weaponRoot.add(weaponModel);weaponRoot.position.set(.34,-.3,-.55);
 function attachMuzzle(model,localPosition=null,reverseDirection=false){
  muzzleFlash=new THREE.Group();
