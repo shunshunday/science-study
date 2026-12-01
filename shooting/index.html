@@ -66,7 +66,7 @@
 .armory-weapon-card{display:grid;grid-template-columns:68px minmax(0,1fr) auto;align-items:center;gap:8px;min-width:0;padding:7px;border:1px solid #ffffff1c;background:linear-gradient(110deg,#ffffff09,#ffffff03);color:#e8eee9;text-align:left;cursor:pointer;transition:.14s}.armory-weapon-card:hover{border-color:#d5ff4280;background:#d5ff420a}.armory-weapon-card.equipped{border-color:#d5ff4270;background:#d5ff420c}.armory-weapon-card.selected{border-color:var(--acid);box-shadow:inset 0 0 0 1px #d5ff4240;background:#d5ff4213}
 .armory-weapon-card .armory-thumb{height:34px;background:linear-gradient(180deg,#273438,#141d20);display:flex;align-items:center;justify-content:center;overflow:hidden}.armory-weapon-card .weapon-art{width:100%;height:100%}.armory-weapon-card .armory-weapon-name{min-width:0}.armory-weapon-card strong{display:block;font-size:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.4px}.armory-weapon-card small{display:block;margin-top:3px;font-size:7px;color:#91a09a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.armory-weapon-card .armory-check{font-size:9px;color:var(--acid);white-space:nowrap}
 .character-intro{padding:18px 4px 16px;border-bottom:1px solid #ffffff18}.character-intro small{font-size:9px;letter-spacing:3px;color:var(--acid)}.character-intro h2{font-size:25px;letter-spacing:2px;margin:7px 0 4px}.character-intro p{font-size:11px;color:#9aa8a2;margin:0}
-.armory-style-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px 0}
+.armory-skin-grid{display:flex;gap:9px;flex-wrap:wrap;margin:10px 0 18px}.skin-tone{display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid #465357;background:#182226;color:#d8e0dc;border-radius:7px;cursor:pointer;font:inherit;font-size:12px}.skin-tone.active{border-color:#c0a66c;background:#29332e}.skin-tone i{display:block;width:23px;height:23px;border-radius:50%;background:var(--skin);border:1px solid #ffffff40}\n.armory-style-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:12px 0}
 .armory-style-card{display:flex;align-items:center;gap:11px;text-align:left;padding:12px;border:1px solid #ffffff20;background:#ffffff07;color:#eaf0eb;cursor:pointer}.armory-style-card.active{border-color:var(--acid);background:#d5ff4211;box-shadow:inset 0 -2px 0 var(--acid)}.style-swatch{width:39px;height:39px;flex:0 0 39px;border:1px solid #ffffff45;background:linear-gradient(135deg,var(--swatch-a) 0 48%,var(--swatch-b) 49% 100%);position:relative}.style-swatch:after{content:"";position:absolute;inset:7px;border:1px solid #ffffff45}.armory-style-card strong{display:block;font-size:11px}.armory-style-card small{display:block;margin-top:4px;font-size:8px;color:#97a59f}
 .gear-head{margin-top:7px;border-top:1px solid #ffffff18}.armory-gear-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.armory-gear{display:grid;grid-template-columns:31px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;padding:12px;border:1px solid #ffffff22;background:#ffffff07;color:#e8eee9;cursor:pointer}.armory-gear.active{border-color:var(--acid);background:#d5ff4210}.gear-symbol{grid-row:1/3;font-size:24px;color:var(--acid);text-align:center}.armory-gear b{font-size:10px}.armory-gear small{font-size:8px;color:#9aa8a2;margin-top:3px}.character-note{font-size:10px;color:#8f9d98;margin-top:17px}
 .armory-footer{flex:0 0 auto;padding-top:10px;border-top:1px solid #ffffff18;margin-top:9px}.armory-utility{display:flex;gap:6px;margin-bottom:8px}.armory-utility button{border:1px solid #ffffff20;background:#ffffff06;color:#9eaaa5;padding:5px 10px;font:inherit;font-size:9px;cursor:pointer}.armory-utility button:hover{border-color:var(--acid);color:var(--acid)}.armory-deploy{padding:12px 16px;font-size:14px;letter-spacing:3px}.armory-controls-note{font-size:8px;letter-spacing:.7px;color:#7f8e88;margin-top:7px;text-align:center}.armory-build-tag{position:absolute;z-index:2;left:25px;top:64px;font-size:8px;letter-spacing:3px;color:#84938e;pointer-events:none}
@@ -123,7 +123,7 @@
     <button data-operator-gear="helmet" class="armory-gear active"><span class="gear-symbol">▰</span><b>コンバットヘルメット</b><small>防護バイザー付き</small></button>
     <button data-operator-gear="light" class="armory-gear"><span class="gear-symbol">◒</span><b>軽装ヘッドギア</b><small>ゴーグル・ヘッドセット</small></button>
    </div>
-   <div class="character-note">変更内容は保存され、次回起動時にも反映されます。</div>
+   <div class="character-note">軽装スタイル・肌の色は保存され、次回起動時にも反映されます。</div>
   </section>
   <footer class="armory-footer">
    <div class="armory-utility">
@@ -503,7 +503,7 @@ const defaultBindings={forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',jump:
 const bindingLabels={forward:'前進',back:'後退',left:'左移動',right:'右移動',jump:'ジャンプ',aim:'エイム（狙う）',sprint:'ダッシュ',crouch:'しゃがみ / スライド',reload:'リロード',grenade:'フラグ投擲',weapon1:'メイン武器',weapon2:'武器スロット2',weapon3:'武器スロット3',interact:'インタラクト'};
 let bindings={...defaultBindings},captureAction=null;
 let settings={sensitivity:1,fov:80,volume:.65,quality:'high'};
-let weaponBuild={optic:'holo',muzzle:'comp',grip:'vertical'};let characterBuild={style:'woodland',gear:'helmet'};
+let weaponBuild={optic:'holo',muzzle:'comp',grip:'vertical'};let characterBuild={style:'woodland',gear:'light',skin:'medium'};
 const modeDefs={
  tdm:{name:'チームデスマッチ',en:'TEAM DEATHMATCH',desc:'敵部隊より先に30ポイントを獲得。敵オペレーターを撃破してスコアを伸ばせ。',goal:30},
  dom:{name:'ドミネーション',en:'DOMINATION',desc:'中央拠点を確保し、保持している間ポイントを獲得。目標150ポイント。',goal:150},
@@ -516,7 +516,7 @@ let modeState={teamScore:0,enemyScore:0,damagePool:0,capture:0,planted:false,bom
 const domPoint={x:0,z:0},bombSite={x:-22,z:10},hardpoints=[{x:-22,z:-5},{x:0,z:0},{x:22,z:8},{x:0,z:32}];
 function down(action){return !!keys[bindings[action]];}
 function keyLabel(code){return String(code||'—').replace('Key','').replace('Digit','').replace('Arrow','').replace('ShiftLeft','左Shift').replace('ShiftRight','右Shift');}
-function loadConfig(){try{const d=JSON.parse(localStorage.getItem('ironVeilConfig')||'{}');if(d.settings)settings={...settings,...d.settings};if(d.bindings)bindings={...bindings,...d.bindings};if(d.weaponBuild)weaponBuild={...weaponBuild,...d.weaponBuild};if(d.characterBuild&&['woodland','desert','arctic','blackout','urban'].includes(d.characterBuild.style))characterBuild={...characterBuild,...d.characterBuild};if(d.gameMode&&modeDefs[d.gameMode])gameMode=d.gameMode;if(Array.isArray(d.loadout)){const v=[...new Set(d.loadout.map(Number).filter(id=>Number.isInteger(id)&&id>=0&&id<10))].slice(0,3);if(v.length)loadout=v;}if(!['helmet','light'].includes(characterBuild.gear))characterBuild.gear='helmet';}catch(e){console.warn('設定の読み込みに失敗しました',e);}}
+function loadConfig(){try{const d=JSON.parse(localStorage.getItem('ironVeilConfig')||'{}');if(d.settings)settings={...settings,...d.settings};if(d.bindings)bindings={...bindings,...d.bindings};if(d.weaponBuild)weaponBuild={...weaponBuild,...d.weaponBuild};if(d.characterBuild&&['woodland','desert','arctic','blackout','urban'].includes(d.characterBuild.style))characterBuild={...characterBuild,...d.characterBuild};if(!['light','medium','tan','brown','deep'].includes(characterBuild.skin))characterBuild.skin='medium';if(d.gameMode&&modeDefs[d.gameMode])gameMode=d.gameMode;if(Array.isArray(d.loadout)){const v=[...new Set(d.loadout.map(Number).filter(id=>Number.isInteger(id)&&id>=0&&id<10))].slice(0,3);if(v.length)loadout=v;}if(!['helmet','light'].includes(characterBuild.gear))characterBuild.gear='helmet';}catch(e){console.warn('設定の読み込みに失敗しました',e);}}
 function saveConfig(silent=false){try{localStorage.setItem('ironVeilConfig',JSON.stringify({settings,bindings,weaponBuild,characterBuild,gameMode,loadout}));if(!silent)toast('設定を保存しました');}catch(e){toast('このブラウザでは設定を保存できません');}}
 function applySettings(){camera.fov=settings.fov;camera.updateProjectionMatrix();if(master)master.gain.setTargetAtTime(settings.volume,audioCtx.currentTime,.08);const scale={low:.9,medium:1.2,high:1.55,ultra:1.8}[settings.quality]||1.55;renderer.setPixelRatio(Math.min(devicePixelRatio,scale));renderer.shadowMap.enabled=settings.quality!=='low';renderer.setSize(innerWidth,innerHeight);if(composer)composer.setSize(innerWidth,innerHeight);}
 function applyBuild(){if(weaponModel?.userData?.muzzleAddon){weaponModel.remove(weaponModel.userData.muzzleAddon);weaponModel.userData.muzzleAddon.geometry.dispose();weaponModel.userData.muzzleAddon.material.dispose();weaponModel.userData.muzzleAddon=null;}if(weaponModel&&!weaponModel.userData.isM4&&weaponBuild.muzzle==='suppressor'){const sup=mesh(new THREE.CylinderGeometry(.07,.07,.34,16),gunMaterials.receiver,weaponModel,[0,0,-1.42],[Math.PI/2,0,0],false);weaponModel.userData.muzzleAddon=sup;}if(weaponModel?.userData?.gripAddon){weaponModel.remove(weaponModel.userData.gripAddon);weaponModel.userData.gripAddon.geometry.dispose();weaponModel.userData.gripAddon.material.dispose();weaponModel.userData.gripAddon=null;}if(weaponModel&&!weaponModel.userData.isM4&&weaponBuild.grip!=='none'){const grip=mesh(new THREE.BoxGeometry(.1,.23,.13),gunMaterials.poly,weaponModel,[0,-.18,-.55],[.18,0,0],false);weaponModel.userData.gripAddon=grip;}weaponBuild.recoil=weaponBuild.grip==='vertical'?.78:weaponBuild.grip==='tactical'?.9:1;weaponBuild.spread=weaponBuild.grip==='vertical'?.88:weaponBuild.grip==='tactical'?.95:1;weaponBuild.zoom=weaponBuild.optic==='micro'?1:weaponBuild.optic==='hybrid'?1.12:1.06;weaponBuild.flash=weaponBuild.muzzle==='suppressor'?.62:1;}
@@ -587,93 +587,60 @@ function createOperatorModel(){
  const mats={
   cloth:new THREE.MeshStandardMaterial({color:0x56634e,roughness:.95,map:texPaint}),
   vest:new THREE.MeshStandardMaterial({color:0x303a31,roughness:.86,map:texRubber}),
-  helmet:new THREE.MeshStandardMaterial({color:0x414c38,metalness:.12,roughness:.58,map:texPaint}),
-  plate:new THREE.MeshStandardMaterial({color:0x202824,metalness:.16,roughness:.64}),
-  accent:new THREE.MeshStandardMaterial({color:0xb7b18b,metalness:.34,roughness:.52}),
-  skin:new THREE.MeshStandardMaterial({color:0x8e7968,roughness:.92}),
-  visor:new THREE.MeshPhysicalMaterial({color:0x101c20,metalness:.55,roughness:.13,clearcoat:1,clearcoatRoughness:.08}),
-  glove:new THREE.MeshStandardMaterial({color:0x171f1e,roughness:.92,map:texRubber}),
-  boot:new THREE.MeshStandardMaterial({color:0x171c1b,roughness:.98,map:texRubber}),
-  metal:new THREE.MeshStandardMaterial({color:0x7c8983,metalness:.83,roughness:.3})
+  helmet:new THREE.MeshStandardMaterial({color:0x414c38,roughness:.68,map:texPaint}),
+  plate:new THREE.MeshStandardMaterial({color:0x202824,roughness:.72}),
+  accent:new THREE.MeshStandardMaterial({color:0xb7b18b,roughness:.65}),
+  skin:new THREE.MeshStandardMaterial({color:0xc99570,roughness:.92}),
+  visor:new THREE.MeshPhysicalMaterial({color:0x182126,metalness:.22,roughness:.28}),
+  glove:new THREE.MeshStandardMaterial({color:0x303832,roughness:.94}),
+  boot:new THREE.MeshStandardMaterial({color:0x252b28,roughness:.98}),
+  metal:new THREE.MeshStandardMaterial({color:0x7c8983,metalness:.55,roughness:.42})
  };
  operatorMaterials=mats;
  const part=(geo,mat,parent,pos,rot=[0,0,0],scale=null)=>{const o=mesh(geo,mat,parent,pos,rot,true);if(scale)o.scale.set(...scale);return o;};
  const boxPart=(parent,mat,pos,size,rot=[0,0,0])=>part(new THREE.BoxGeometry(...size),mat,parent,pos,rot);
- // Boots, articulated legs, reinforced knees and thigh pouches.
  const legs=[];
  for(const side of [-1,1]){
-  const leg=new THREE.Group();leg.position.set(side*.19,.98,0);body.add(leg);legs.push(leg);
-  part(new THREE.CapsuleGeometry(.14,.43,7,14),mats.cloth,leg,[0,-.22,0]);
-  part(new THREE.SphereGeometry(.135,14,10),mats.plate,leg,[0,-.46,.08],[0,0,0],[1,.72,.72]);
-  part(new THREE.CapsuleGeometry(.105,.4,7,12),mats.cloth,leg,[0,-.69,.015]);
-  boxPart(leg,mats.plate,[0,-.48,.13],[.22,.22,.1]);
-  boxPart(leg,mats.boot,[0,-.96,.13],[.25,.16,.42]);
-  boxPart(leg,mats.accent,[0,-.84,.22],[.2,.035,.16]);
-  boxPart(leg,mats.vest,[0,-.15,.13],[.25,.07,.08]);
+  const leg=new THREE.Group();leg.position.set(side*.17,.98,0);body.add(leg);legs.push(leg);
+  part(new THREE.CapsuleGeometry(.135,.48,7,14),mats.cloth,leg,[0,-.3,0]);
+  part(new THREE.CapsuleGeometry(.105,.43,7,12),mats.cloth,leg,[0,-.7,.015]);
+  boxPart(leg,mats.boot,[0,-.96,.12],[.23,.14,.34]);
  }
- // Torso shell, plate carrier, shoulder armour and modular pouches.
- part(new THREE.CapsuleGeometry(.32,.65,7,16),mats.cloth,body,[0,1.28,0]);
- boxPart(body,mats.vest,[0,1.25,.13],[.62,.58,.34]);
- boxPart(body,mats.plate,[0,1.36,.315],[.48,.43,.075]);
- boxPart(body,mats.accent,[0,1.6,.245],[.18,.06,.07]);
- boxPart(body,mats.plate,[0,1.02,.27],[.56,.12,.12]);
- boxPart(body,mats.vest,[0,.91,.02],[.54,.14,.36]);
- // Shoulder straps, side radio and chest webbing.
+ // Lightweight field uniform: no plate carrier, bulky pouches or heavy armour.
+ part(new THREE.CapsuleGeometry(.29,.62,7,16),mats.cloth,body,[0,1.28,0]);
+ boxPart(body,mats.cloth,[0,1.02,.015],[.47,.18,.3]);
+ boxPart(body,mats.accent,[0,1.43,.275],[.12,.035,.018]);
  for(const side of [-1,1]){
-  boxPart(body,mats.accent,[side*.205,1.55,.255],[.075,.34,.075],[0,0,side*.15]);
-  boxPart(body,mats.plate,[side*.34,1.48,.015],[.19,.23,.22],[0,0,side*-.12]);
-  boxPart(body,mats.vest,[side*.22,1.18,.32],[.15,.2,.12]);
-  boxPart(body,mats.plate,[side*.22,1.18,.39],[.12,.13,.035]);
-  boxPart(body,mats.accent,[side*.22,1.05,.405],[.09,.018,.02]);
-  boxPart(body,mats.vest,[side*.32,1.18,-.05],[.13,.34,.22]);
+  boxPart(body,mats.cloth,[side*.29,1.48,0],[.16,.24,.17],[0,0,side*-.1]);
+  boxPart(body,mats.cloth,[side*.25,1.2,.015],[.13,.16,.16]);
  }
- for(let i=0;i<3;i++){
-  boxPart(body,mats.plate,[-.17+i*.17,1.39,.36],[.12,.16,.045]);
-  boxPart(body,mats.accent,[-.17+i*.17,1.29,.389],[.075,.018,.012]);
- }
- boxPart(body,mats.vest,[0,1.4,-.26],[.48,.56,.2]);
- boxPart(body,mats.plate,[0,1.6,-.365],[.3,.12,.035]);
- // Neck, head, mask and eye protection.
- part(new THREE.CylinderGeometry(.105,.12,.17,14),mats.skin,body,[0,1.77,0]);
- part(new THREE.SphereGeometry(.205,20,16),mats.skin,body,[0,1.97,.015]);
- boxPart(body,mats.plate,[0,1.84,.15],[.3,.22,.19]);
- boxPart(body,mats.visor,[0,2.015,.183],[.34,.105,.085]);
- boxPart(body,mats.visor,[0,1.91,.23],[.29,.045,.06]);
- const helmet=part(new THREE.SphereGeometry(.25,22,16,0,Math.PI*2,0,Math.PI*.58),mats.helmet,body,[0,2.08,0]);
- boxPart(body,mats.plate,[0,2.075,.21],[.35,.055,.1]);
- boxPart(body,mats.accent,[0,2.28,-.015],[.09,.035,.12]);
+ part(new THREE.CylinderGeometry(.095,.105,.15,14),mats.skin,body,[0,1.72,0]);
+ part(new THREE.SphereGeometry(.205,20,16),mats.skin,body,[0,1.94,.015]);
+ // Lightweight headset.
  for(const side of [-1,1]){
-  part(new THREE.CylinderGeometry(.065,.065,.045,14),mats.plate,body,[side*.22,1.99,0],[0,0,Math.PI/2]);
-  boxPart(body,mats.accent,[side*.24,1.99,.02],[.055,.13,.1]);
+  part(new THREE.CylinderGeometry(.052,.052,.04,14),mats.plate,body,[side*.205,1.95,0],[0,0,Math.PI/2]);
+  part(new THREE.CylinderGeometry(.014,.014,.16,8),mats.metal,body,[side*.22,1.95,.03],[0,0,Math.PI/2]);
  }
- const lightCap=part(new THREE.SphereGeometry(.218,18,12,0,Math.PI*2,0,Math.PI*.56),mats.cloth,body,[0,2.065,0]);lightCap.scale.y=.72;lightCap.visible=false;
+ const helmet=part(new THREE.SphereGeometry(.25,22,16,0,Math.PI*2,0,Math.PI*.58),mats.helmet,body,[0,2.055,0]);
+ boxPart(body,mats.plate,[0,2.05,.2],[.3,.035,.07]);
+ const lightCap=part(new THREE.SphereGeometry(.218,18,12,0,Math.PI*2,0,Math.PI*.56),mats.cloth,body,[0,2.04,0]);lightCap.scale.y=.72;lightCap.visible=false;
  operatorHeadgear={helmet,lightCap};
- // Articulated arms and gloves in a guarded ready pose.
  const arms=[];
  for(const side of [-1,1]){
-  const arm=new THREE.Group();arm.position.set(side*.4,1.48,.02);arm.rotation.x=-.68;arm.rotation.z=side*-.08;body.add(arm);arms.push(arm);
-  part(new THREE.CapsuleGeometry(.115,.36,7,14),mats.cloth,arm,[0,-.22,0]);
-  part(new THREE.SphereGeometry(.115,12,10),mats.plate,arm,[0,-.43,.035]);
-  part(new THREE.CapsuleGeometry(.09,.3,7,12),mats.vest,arm,[0,-.62,.11]);
-  boxPart(arm,mats.accent,[0,-.53,.17],[.14,.055,.06]);
-  part(new THREE.BoxGeometry(.13,.13,.16),mats.glove,arm,[0,-.82,.19]);
-  for(let f=0;f<4;f++)part(new THREE.CapsuleGeometry(.014,.075,3,6),mats.glove,arm,[-.048+f*.032,-.86,.24],[Math.PI/2,0,0]);
+  const arm=new THREE.Group();arm.position.set(side*.34,1.48,.02);arm.rotation.x=-.68;arm.rotation.z=side*-.08;body.add(arm);arms.push(arm);
+  part(new THREE.CapsuleGeometry(.105,.37,7,14),mats.cloth,arm,[0,-.23,0]);
+  part(new THREE.CapsuleGeometry(.085,.3,7,12),mats.cloth,arm,[0,-.59,.09]);
+  part(new THREE.BoxGeometry(.13,.13,.15),mats.glove,arm,[0,-.8,.17]);
  }
- // Radio antenna and utility details.
- boxPart(body,mats.plate,[-.33,1.63,-.2],[.13,.25,.15]);
- part(new THREE.CylinderGeometry(.012,.012,.38,8),mats.metal,body,[-.32,1.96,-.2]);
- boxPart(body,mats.accent,[.31,.98,-.02],[.11,.18,.16]);
- // A compact carbine carried across the chest, using the game's 3D weapon model.
- const held=createGun(0);held.scale.multiplyScalar(.58);held.position.set(.12,1.35,.43);held.rotation.set(.12,Math.PI/2,-.05);body.add(held);
  return {root,body,arms,legs,helmet,lightCap,mats};
 }
 function applyCharacterBuild(){
  if(!operatorPreview||!operatorMaterials)return;
  const s=operatorStyles.find(x=>x.id===characterBuild.style)||operatorStyles[0],m=operatorMaterials;
- m.cloth.color.setHex(s.cloth);m.vest.color.setHex(s.vest);m.helmet.color.setHex(s.helmet);m.plate.color.setHex(s.plate);m.accent.color.setHex(s.accent);
+ m.cloth.color.setHex(s.cloth);m.vest.color.setHex(s.vest);m.helmet.color.setHex(s.helmet);m.plate.color.setHex(s.plate);m.accent.color.setHex(s.accent);const skinTones=[{id:'light',name:'明るめ',color:0xf0c7a2},{id:'medium',name:'標準',color:0xc99570},{id:'tan',name:'小麦色',color:0xa96f4e},{id:'brown',name:'褐色',color:0x805039},{id:'deep',name:'濃い褐色',color:0x503326}];const skin=skinTones.find(x=>x.id===characterBuild.skin)||skinTones[1];m.skin.color.setHex(skin.color);
  operatorHeadgear.helmet.visible=characterBuild.gear==='helmet';operatorHeadgear.lightCap.visible=characterBuild.gear==='light';
  $('operatorStyleLabel').textContent=s.name.toUpperCase()+' / '+s.sub.split(' / ')[1];
- $('armoryStyleGrid').querySelectorAll('[data-operator-style]').forEach(b=>b.classList.toggle('active',b.dataset.operatorStyle===characterBuild.style));
+ $('armorySkinGrid')?.querySelectorAll('[data-operator-skin]').forEach(b=>b.classList.toggle('active',b.dataset.operatorSkin===(characterBuild.skin||'medium')));\n $('armoryStyleGrid').querySelectorAll('[data-operator-style]').forEach(b=>b.classList.toggle('active',b.dataset.operatorStyle===characterBuild.style));
  document.querySelectorAll('[data-operator-gear]').forEach(b=>b.classList.toggle('active',b.dataset.operatorGear===characterBuild.gear));
 }
 function renderOperatorOptions(){
