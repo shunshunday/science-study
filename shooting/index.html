@@ -149,9 +149,9 @@ function createGun(kind){const g=new THREE.Group();const smg=kind===1;const scal
 // compact iron sights: a small front post and a low rear U-notch
  const sightGroup=new THREE.Group();g.add(sightGroup);
  // rear U-shaped sight only, centered exactly on the weapon's centerline
- gunBox(sightGroup,-.037,.205,-.08,.012,.075,.035,gunMaterials.rail);
- gunBox(sightGroup,.007,.205,-.08,.012,.075,.035,gunMaterials.rail);
- gunBox(sightGroup,-.015,.17,-.08,.056,.014,.04,gunMaterials.rail);
+ gunBox(sightGroup,-.0295,.205,-.08,.012,.075,.035,gunMaterials.rail);
+ gunBox(sightGroup,.0145,.205,-.08,.012,.075,.035,gunMaterials.rail);
+ gunBox(sightGroup,-.0075,.17,-.08,.056,.014,.04,gunMaterials.rail);
  g.userData.sightGroup=sightGroup;
  // detachable magazine and magwell
  const magGroup=new THREE.Group();g.add(magGroup);gunBox(magGroup,0,-.22,-.06,.14,.31,.22,gunMaterials.poly,[.13,0,0]);gunBox(magGroup,0,-.38,-.1,.13,.05,.19,gunMaterials.rail,[.13,0,0]);for(let i=0;i<4;i++)gunBox(magGroup,0,-.23-i*.035,-.04,.145,.012,.18,gunMaterials.receiver,[.13,0,0]);g.userData.magGroup=magGroup;
