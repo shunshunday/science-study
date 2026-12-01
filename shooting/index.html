@@ -640,7 +640,8 @@ function applyCharacterBuild(){
  m.cloth.color.setHex(s.cloth);m.vest.color.setHex(s.vest);m.helmet.color.setHex(s.helmet);m.plate.color.setHex(s.plate);m.accent.color.setHex(s.accent);const skinTones=[{id:'light',name:'明るめ',color:0xf0c7a2},{id:'medium',name:'標準',color:0xc99570},{id:'tan',name:'小麦色',color:0xa96f4e},{id:'brown',name:'褐色',color:0x805039},{id:'deep',name:'濃い褐色',color:0x503326}];const skin=skinTones.find(x=>x.id===characterBuild.skin)||skinTones[1];m.skin.color.setHex(skin.color);
  operatorHeadgear.helmet.visible=characterBuild.gear==='helmet';operatorHeadgear.lightCap.visible=characterBuild.gear==='light';
  $('operatorStyleLabel').textContent=s.name.toUpperCase()+' / '+s.sub.split(' / ')[1];
- $('armorySkinGrid')?.querySelectorAll('[data-operator-skin]').forEach(b=>b.classList.toggle('active',b.dataset.operatorSkin===(characterBuild.skin||'medium')));\n $('armoryStyleGrid').querySelectorAll('[data-operator-style]').forEach(b=>b.classList.toggle('active',b.dataset.operatorStyle===characterBuild.style));
+ $('armorySkinGrid')?.querySelectorAll('[data-operator-skin]').forEach(b=>b.classList.toggle('active',b.dataset.operatorSkin===(characterBuild.skin||'medium')));
+ $('armoryStyleGrid').querySelectorAll('[data-operator-style]').forEach(b=>b.classList.toggle('active',b.dataset.operatorStyle===characterBuild.style));
  document.querySelectorAll('[data-operator-gear]').forEach(b=>b.classList.toggle('active',b.dataset.operatorGear===characterBuild.gear));
 }
 function renderOperatorOptions(){
