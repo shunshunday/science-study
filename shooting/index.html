@@ -306,7 +306,7 @@ function renderHub(which){
    '<div class="hub-field"><label>音量 <output id="volOut">'+Math.round(settings.volume*100)+'%</output></label><input id="volRange" type="range" min="0" max="1" step=".01" value="'+settings.volume+'"></div>'+
    '<div class="hub-field"><label>描画品質</label><select id="qualitySelect"><option value="low">低（軽量）</option><option value="medium">中</option><option value="high">高</option><option value="ultra">最高（高負荷）</option></select></div></div><p class="hub-note">高品質設定はGPU負荷が上がります。重い場合は「中」または「低」に変更してください。</p>';
  }else if(which==='controls'){
-  html='<div class="hub-bindings">'+Object.keys(bindingLabels).map(k=>'<div class="hub-binding"><span>'+bindingLabels[k]+'</span><button data-bind="'+k+'">'+keyLabel(bindings[k])+'</button></div>').join('')+'</div><p class="hub-note">ダッシュ：E ／ ジャンプ：Space ／ インタラクト：F ／ 射撃：左クリック ／ エイム：右クリック ／ 武器切替：マウスホイール。Escでポーズ。キー変更はクリック後に割り当てたいキーを押してください。</p>';
+  html='<div class="hub-bindings">'+Object.keys(bindingLabels).map(k=>'<div class="hub-binding"><span>'+bindingLabels[k]+'</span><button data-bind="'+k+'">'+keyLabel(bindings[k])+'</button></div>').join('')+'</div><p class="hub-note">ダッシュ：E ／ ジャンプ：Space ／ インタラクト：F ／ 射撃：左クリック ／ エイム：左Shift（右クリックでも可） ／ 武器切替：マウスホイール。Escでポーズ。キー変更はクリック後に割り当てたいキーを押してください。</p>';
  }else{
   html='<div class="hub-form"><div class="hub-field"><label>プライマリ武器</label><select id="primarySelect"><option value="0">VX-7 RANGER — アサルトライフル</option><option value="1">MPX-9 COMPACT — サブマシンガン</option></select></div>'+
    '<div class="hub-field"><label>光学サイト</label><select id="opticSelect"><option value="holo">ホログラフィック</option><option value="micro">マイクロドット</option><option value="hybrid">ハイブリッド</option></select></div>'+
