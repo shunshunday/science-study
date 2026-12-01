@@ -231,8 +231,8 @@ function playerBlockedAt(x,z){
 
 
 const PICKUP_CONFIG={
- health:{amount:40,respawn:18,radius:1.85,rotationSpeed:1.25,bobHeight:.2,bobSpeed:2.1},
- ammo:{amount:72,botAmount:72,respawn:18,radius:1.9,rotationSpeed:1.05,bobHeight:.18,bobSpeed:1.8}
+ health:{amount:40,respawn:18,radius:1.85,scale:1.12,rotationSpeed:1.25,bobHeight:.2,bobSpeed:2.1,aiSeekBelow:68,emergencyHp:25},
+ ammo:{amount:72,botAmount:72,respawn:18,radius:1.9,scale:1.08,rotationSpeed:1.05,bobHeight:.18,bobSpeed:1.8,aiSeekReserve:28,aiSeekMag:4,aiReserveThreshold:58}
 };
 const PICKUP_SPAWNS=[
  {type:'health',x:0,z:-49},{type:'health',x:-72,z:-25},{type:'health',x:72,z:-25},
@@ -256,7 +256,7 @@ function pickupSpotClear(x,z){
 }
 function createPickup(type,x,z){
  if(!pickupSpotClear(x,z)){console.warn('Pickup spawn skipped inside obstacle',type,x,z);return null;}
- const root=new THREE.Group();root.position.set(x,.82,z);scene.add(root);
+ const root=new THREE.Group();root.position.set(x,.82,z);root.scale.setScalar(PICKUP_CONFIG[type].scale);scene.add(root);
  if(type==='health'){
   mesh(new THREE.BoxGeometry(1.18,.82,.62),pickupMaterials.health,root,[0,0,0],undefined,false);
   mesh(new THREE.BoxGeometry(.26,.65,.07),pickupMaterials.healthLight,root,[0,.02,.35],undefined,false);
@@ -1008,10 +1008,10 @@ function enemyUpdate(e,dt){
  e.think-=dt;e.walk+=dt*(e.state==='engage'?4.5:2.5);
  if(e.think<=0){e.think=rand(.65,1.05);if(visible){e.state=e.hpValue<43?'cover':'engage';if(e.state==='cover'){let best=null,bestDistance=Infinity;for(const cover of coverObjects){const d=cover.center.distanceTo(pos);if(d<13&&d<bestDistance){best=cover;bestDistance=d;}}e.cover=best;}}else{e.state='patrol';e.cover=null;}}
  let pickupTarget=null;
- if(e.hpValue<68)pickupTarget=nearestPickupForBot(e,'health');
- if((e.reserveAmmo<=28||(e.magAmmo<=4&&e.reserveAmmo<=58))&&!(e.hpValue<35))pickupTarget=nearestPickupForBot(e,'ammo')||pickupTarget;
+ if(e.hpValue<PICKUP_CONFIG.health.aiSeekBelow)pickupTarget=nearestPickupForBot(e,'health');
+ if((e.reserveAmmo<=PICKUP_CONFIG.ammo.aiSeekReserve||(e.magAmmo<=PICKUP_CONFIG.ammo.aiSeekMag&&e.reserveAmmo<=PICKUP_CONFIG.ammo.aiReserveThreshold))&&!(e.hpValue<PICKUP_CONFIG.health.emergencyHp))pickupTarget=nearestPickupForBot(e,'ammo')||pickupTarget;
  const pickupDistance=pickupTarget?Math.hypot(pickupTarget.x-pos.x,pickupTarget.z-pos.z):Infinity;
- if(pickupTarget&&pickupDistance<42&&(!visible||targetDistance>20||(e.hpValue<25&&targetDistance>11)))e.state='pickup';
+ if(pickupTarget&&pickupDistance<42&&(!visible||targetDistance>20||(e.hpValue<PICKUP_CONFIG.health.emergencyHp&&targetDistance>11)))e.state='pickup';
  else if(visible&&e.state==='pickup'&&targetDistance<16)e.state=e.hpValue<43?'cover':'engage';
  let move=V();
  if(e.state==='pickup'&&pickupTarget){
