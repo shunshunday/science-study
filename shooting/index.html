@@ -149,6 +149,7 @@ for(let i=0;i<3;i++){mesh(new THREE.BoxGeometry(.035,.025,.09),gloveMat,viewArms
 // supplied first-person model. The procedural weapon remains as a safe fallback.
 let m4AssetTemplate=null;
 let m4AssetHasHands=false;
+function bindM4Magazine(model){let found=null;const target=model.userData.assetMagGroupName; if(target)model.traverse(o=>{if(!found&&o.name===target)found=o;});model.userData.magGroup=found;}
 const m4AssetTextures={};
 function loadM4AssetPack(){
  const base='assets/m4/';
@@ -178,14 +179,14 @@ function loadM4AssetPack(){
      const mat=old.clone();
      if(map)mat.map=map;
      if(normal)mat.normalMap=normal;
-     mat.metalness=isHand||isGlove?.0:.72;
-     mat.roughness=isHand||isGlove?.82:.42;
+     mat.metalness=(isHand||isGlove)?0:.72;
+     mat.roughness=(isHand||isGlove)?.82:.42;
      mat.needsUpdate=true;
      return mat;
     });
     o.castShadow=true;o.receiveShadow=true;
     if(isHand||isGlove)m4AssetHasHands=true;
-    if(/mag|magazine/.test(n)&&!fbx.userData.magGroup)fbx.userData.magGroup=o;
+    if(/mag|magazine/.test(n)&&!fbx.userData.magGroupName)fbx.userData.magGroupName=o.name;
    });
    const bounds=new THREE.Box3().setFromObject(fbx);
    const size=bounds.getSize(new THREE.Vector3());
@@ -201,7 +202,7 @@ function loadM4AssetPack(){
    const scale=1.55/Math.max(.001,length);
    fbx.scale.setScalar(scale);
    fbx.position.set(-rotatedCenter.x*scale,-rotatedCenter.y*scale,-rotatedCenter.z*scale);
-   fbx.userData.assetMagGroup=fbx.userData.magGroup||null;
+   fbx.userData.assetMagGroupName=fbx.userData.magGroupName||null;
    m4AssetTemplate=fbx;
    if(currentWeapon===0){
     const old=weaponModel;
@@ -212,7 +213,7 @@ function loadM4AssetPack(){
     const muzzleZ=bb.min.z-.035;
     muzzleFlash.position.set(0,0,muzzleZ);
     muzzleLight.position.set(0,0,muzzleZ+.04);
-    weaponModel.userData.magGroup=weaponModel.userData.assetMagGroup;
+    bindM4Magazine(weaponModel);
     applyBuild();
    }
    console.info('M4 FBX asset pack loaded');
