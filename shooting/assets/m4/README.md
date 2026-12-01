@@ -3,7 +3,9 @@
 The game looks for the model at either of these paths (raw GLB is tried first):
 
 - `shooting/assets/m4/M4.glb`
-- `shooting/assets/m4/M4.glb.gz`
+- `shooting/assets/m4/M4.glb.gz` (recommended web-optimized package; gzip is decompressed in the browser)
+
+The compact `M4.glb.gz` package is derived from the supplied model. It retains the same 86-node hierarchy, 11 meshes, 1 skinned rig, and all five named clips, with reduced texture/animation data for faster delivery.
 
 The GLB contains the complete first-person M4, both operator arms/hands, glove meshes, and these five animation clips. Keep their names unchanged:
 
