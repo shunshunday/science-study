@@ -619,6 +619,17 @@ function createOperatorModel(){
  }
  part(new THREE.CylinderGeometry(.095,.105,.15,14),mats.skin,body,[0,1.72,0]);
  part(new THREE.SphereGeometry(.205,20,16),mats.skin,body,[0,1.94,.015]);
+ // Visible facial features on the front of the operator's head.
+ const face=new THREE.Group();body.add(face);
+ const eyeMat=new THREE.MeshStandardMaterial({color:0x20201d,roughness:.72});
+ const browMat=new THREE.MeshStandardMaterial({color:0x30251f,roughness:.9});
+ const mouthMat=new THREE.MeshStandardMaterial({color:0x593b32,roughness:.95});
+ for(const side of [-1,1]){
+  part(new THREE.SphereGeometry(.018,12,10),eyeMat,face,[side*.071,1.965,.207],[0,0,0],[1,.72,.48]);
+  boxPart(face,browMat,[side*.071,2.005,.204],[.055,.012,.012],[0,0,side*-.12]);
+ }
+ part(new THREE.SphereGeometry(.025,12,10),mats.skin,face,[0,1.925,.215],[0,0,0],[.72,.9,.7]);
+ boxPart(face,mouthMat,[0,1.875,.207],[.065,.009,.009]);
  // Lightweight headset.
  for(const side of [-1,1]){
   part(new THREE.CylinderGeometry(.052,.052,.04,14),mats.plate,body,[side*.205,1.95,0],[0,0,Math.PI/2]);
