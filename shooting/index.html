@@ -845,8 +845,51 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.033,(now-las
 
 // Input: pointer lock is requested only after the player presses Deploy.
 let deployBusy=false;
-$('deploy').addEventListener('click',()=>{if(deployBusy)return;deployBusy=true;try{if(armoryRenderer)armoryRenderer.setSize(1,1,false);audioInit();if(audioCtx?.state==='suspended')audioCtx.resume();selectedMenuWeapon=currentWeapon;applySettings();applyBuild();resetMatch();if(weapon.id===0&&m4Mixer)playM4Animation('Draw',.92);$('menu').classList.add('hidden');$('game').classList.remove('armory-hidden');$('hud').style.display='block';playing=true;paused=false;renderer.domElement.requestPointerLock?.();toast('MISSION LIVE');}catch(err){deployBusy=false;console.error('出陣処理でエラー:',err);toast('出陣に失敗しました。画質を「低」にして再試行してください');}});
-$('resume').addEventListener('click',()=>{paused=false;$('pause').classList.add('hidden');renderer.domElement.requestPointerLock?.();});$('endMission').addEventListener('click',()=>{if(!gameOver)finishGame(false);$('pause').classList.add('hidden');});$('again').addEventListener('click',()=>{resetMatch();$('results').classList.add('hidden');$('hud').style.display='block';playing=true;renderer.domElement.requestPointerLock?.();});$('backMenu').addEventListener('click',()=>{deployBusy=false;if(armoryRenderer)armoryRenderer.setSize(innerWidth,innerHeight,false);$('results').classList.add('hidden');$('hud').style.display='none';$('menu').classList.remove('hidden');$('game').classList.add('armory-hidden');});
+$('deploy').addEventListener('click',async()=>{
+ if(deployBusy)return;
+ deployBusy=true;
+ const deployButton=$('deploy');
+ deployButton.disabled=true;
+ deployButton.textContent='準備中...';
+ try{
+  // Let the browser paint the loading state before preparing the match.
+  $('menu').classList.add('hidden');
+  $('game').classList.remove('armory-hidden');
+  $('hud').style.display='none';
+  if(armoryRenderer)armoryRenderer.setSize(1,1,false);
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  // Start at low rendering cost to avoid a GPU stall on the first gameplay frame.
+  settings.quality='low';
+  renderer.shadowMap.enabled=false;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,.65));
+  renderer.setSize(innerWidth,innerHeight);
+  audioInit();
+  if(audioCtx?.state==='suspended')audioCtx.resume();
+  selectedMenuWeapon=currentWeapon;
+  applySettings();
+  renderer.shadowMap.enabled=false;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,.65));
+  applyBuild();
+  resetMatch();
+  if(weapon.id===0&&m4Mixer)playM4Animation('Draw',.92);
+  $('hud').style.display='block';
+  playing=true;
+  paused=false;
+  renderer.domElement.requestPointerLock?.();
+  toast('MISSION LIVE');
+ }catch(err){
+  deployBusy=false;
+  deployButton.disabled=false;
+  deployButton.textContent='この装備で出陣';
+  $('menu').classList.remove('hidden');
+  $('game').classList.add('armory-hidden');
+  $('hud').style.display='none';
+  if(armoryRenderer)armoryRenderer.setSize(innerWidth,innerHeight,false);
+  console.error('出陣処理でエラー:',err);
+  toast('出陣に失敗しました。もう一度お試しください');
+ }
+});
+$('resume').addEventListener('click',()=>{paused=false;$('pause').classList.add('hidden');renderer.domElement.requestPointerLock?.();});$('endMission').addEventListener('click',()=>{if(!gameOver)finishGame(false);$('pause').classList.add('hidden');});$('again').addEventListener('click',()=>{resetMatch();$('results').classList.add('hidden');$('hud').style.display='block';playing=true;renderer.domElement.requestPointerLock?.();});$('backMenu').addEventListener('click',()=>{deployBusy=false;$('deploy').disabled=false;$('deploy').textContent='この装備で出陣';if(armoryRenderer)armoryRenderer.setSize(innerWidth,innerHeight,false);$('results').classList.add('hidden');$('hud').style.display='none';$('menu').classList.remove('hidden');$('game').classList.add('armory-hidden');});
 // Weapon selection is handled by the armory loadout controls.
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;if(!locked&&playing&&!gameOver){paused=true;$('pause').classList.remove('hidden');}if(locked){paused=false;$('pause').classList.add('hidden');}});
 document.addEventListener('mousemove',e=>{if(!locked||!playing)return;const s=(aiming?.00135:.0021)*settings.sensitivity;player.yaw-=e.movementX*s;player.pitch=clamp(player.pitch-e.movementY*s,-1.35,1.35);});
