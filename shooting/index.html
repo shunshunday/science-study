@@ -290,6 +290,13 @@ const sleeveR=mesh(new THREE.CapsuleGeometry(.09,.34,5,9),sleeveMat,viewArms,[.2
 mesh(new THREE.SphereGeometry(.092,10,9),gloveMat,viewArms,[-.105,-.16,-.48],undefined,false);
 mesh(new THREE.SphereGeometry(.095,10,9),gloveMat,viewArms,[.15,-.23,-.28],undefined,false);
 for(let i=0;i<3;i++){mesh(new THREE.BoxGeometry(.035,.025,.09),gloveMat,viewArms,[-.12+i*.035,-.205,-.52],undefined,false);}
+// Reload support hand (separate rig so reload animation never references an undefined object).
+const reloadHand=new THREE.Group();
+viewArms.add(reloadHand);
+mesh(new THREE.SphereGeometry(.085,10,9),gloveMat,reloadHand,[0,0,0],undefined,false);
+for(let i=0;i<4;i++)mesh(new THREE.CapsuleGeometry(.018,.095,3,6),gloveMat,reloadHand,[-.052+i*.035,-.005,-.09],[.35,0,0],false);
+mesh(new THREE.CapsuleGeometry(.02,.075,3,6),gloveMat,reloadHand,[.09,-.015,-.035],[0,0,-.8],false);
+reloadHand.visible=false;
 
 // M4 first-person model and animation pack.
 // Attribution: "M4 - FPS Weapon Animations Pack (v.1)" by BarcodeGames,
