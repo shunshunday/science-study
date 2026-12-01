@@ -230,6 +230,10 @@ function playerBlockedAt(x,z){
 }
 
 
+const BOT_COMBAT_CONFIG={
+ enemy:{spotRange:72,losRefresh:.12,thinkMin:.28,thinkMax:.48,fireMin:.36,fireMax:.58,hitChance:.82,damageMin:12,damageMax:17,moveSpeed:3.45,strafeSpeed:1.75},
+ ally:{spotRange:62,losRefresh:.16,thinkMin:.38,thinkMax:.62,fireMin:.48,fireMax:.72,hitChance:.64,damageMin:9,damageMax:13,moveSpeed:3.05,strafeSpeed:1.5},
+};
 const PICKUP_CONFIG={
  health:{amount:40,respawn:18,radius:1.85,scale:1.12,rotationSpeed:1.25,bobHeight:.2,bobSpeed:2.1,aiSeekBelow:68,emergencyHp:25},
  ammo:{amount:72,botAmount:72,respawn:18,radius:1.9,scale:1.08,rotationSpeed:1.05,bobHeight:.18,bobSpeed:1.8,aiSeekReserve:28,aiSeekMag:4,aiReserveThreshold:58}
@@ -985,7 +989,7 @@ function enemyUpdate(e,dt){
  const pos=e.root.position,eye=pos.clone().add(V(0,1.55,0));
  e.losTimer-=dt;
  if(e.losTimer<=0){
-  e.losTimer=.24;e.targetBot=null;e.targetPlayer=false;
+  const combat=e.team==='red'?BOT_COMBAT_CONFIG.enemy:BOT_COMBAT_CONFIG.ally;e.losTimer=combat.losRefresh;e.targetBot=null;e.targetPlayer=false;
   const candidates=[];
   if(gameMode==='tdm'){
    for(const other of enemies){if(other!==e&&other.alive&&other.team!==e.team)candidates.push({bot:other,player:false,pos:other.root.position,d:pos.distanceTo(other.root.position)});}
@@ -993,7 +997,7 @@ function enemyUpdate(e,dt){
   }else if(player.hp>0)candidates.push({bot:null,player:true,pos:player.pos,d:pos.distanceTo(player.pos)});
   candidates.sort((a,b)=>a.d-b.d);
   for(const candidate of candidates){
-   if(candidate.d>48)break;
+   if(candidate.d>combat.spotRange)break;
    const chest=candidate.pos.clone().add(V(0,candidate.player?-.25:1.15,0));
    if(!rayOccluded(eye,chest)){
     e.targetBot=candidate.bot;e.targetPlayer=candidate.player;e.canSeePlayer=true;break;
@@ -1006,7 +1010,7 @@ function enemyUpdate(e,dt){
  const targetDistance=targetPos?toTarget.length():Infinity;
  const visible=!!targetPos&&targetDistance<48&&e.canSeePlayer;
  e.think-=dt;e.walk+=dt*(e.state==='engage'?4.5:2.5);
- if(e.think<=0){e.think=rand(.65,1.05);if(visible){e.state=e.hpValue<43?'cover':'engage';if(e.state==='cover'){let best=null,bestDistance=Infinity;for(const cover of coverObjects){const d=cover.center.distanceTo(pos);if(d<13&&d<bestDistance){best=cover;bestDistance=d;}}e.cover=best;}}else{e.state='patrol';e.cover=null;}}
+ if(e.think<=0){e.think=rand(combat.thinkMin,combat.thinkMax);if(visible){e.state=e.hpValue<43?'cover':'engage';if(e.state==='cover'){let best=null,bestDistance=Infinity;for(const cover of coverObjects){const d=cover.center.distanceTo(pos);if(d<13&&d<bestDistance){best=cover;bestDistance=d;}}e.cover=best;}}else{e.state='patrol';e.cover=null;}}
  let pickupTarget=null;
  if(e.hpValue<PICKUP_CONFIG.health.aiSeekBelow)pickupTarget=nearestPickupForBot(e,'health');
  if((e.reserveAmmo<=PICKUP_CONFIG.ammo.aiSeekReserve||(e.magAmmo<=PICKUP_CONFIG.ammo.aiSeekMag&&e.reserveAmmo<=PICKUP_CONFIG.ammo.aiReserveThreshold))&&!(e.hpValue<PICKUP_CONFIG.health.emergencyHp))pickupTarget=nearestPickupForBot(e,'ammo')||pickupTarget;
@@ -1022,9 +1026,9 @@ function enemyUpdate(e,dt){
   if(d.length()<2)e.target.set(rand(-40,40),0,rand(-48,48));else move.copy(d.normalize()).multiplyScalar(1.65);
  }else if(e.state==='engage'){
   const dir=toTarget.clone().normalize();
-  if(targetDistance>14)move.copy(dir).multiplyScalar(2.6);
+  if(targetDistance>14)move.copy(dir).multiplyScalar(combat.moveSpeed);
   else if(targetDistance<7)move.copy(dir).multiplyScalar(-1.3);
-  else move.copy(V(-dir.z,0,dir.x).multiplyScalar(Math.sin(elapsed*2.2+e.index)*1.15));
+  else move.copy(V(-dir.z,0,dir.x).multiplyScalar(Math.sin(elapsed*3.1+e.index*1.7)*combat.strafeSpeed));
  }else if(e.state==='cover'&&e.cover){
   const away=V(e.cover.center.x-(targetPos?targetPos.x:pos.x),0,e.cover.center.z-(targetPos?targetPos.z:pos.z));
   if(away.lengthSq()<.01)away.set(pos.x-e.cover.center.x,0,pos.z-e.cover.center.z);
@@ -1044,20 +1048,20 @@ function enemyUpdate(e,dt){
   e.root.rotation.y=Math.atan2(visible?toTarget.x:move.x,visible?toTarget.z:move.z);
  }
  const run=Math.min(1,move.length()/2.8);e.legs[0].rotation.x=Math.sin(e.walk*1.7)*run*.65;e.legs[1].rotation.x=-Math.sin(e.walk*1.7)*run*.65;e.arms[0].rotation.x=-.3+Math.sin(e.walk*1.7)*run*.15;e.arms[1].rotation.x=-.45-Math.sin(e.walk*1.7)*run*.15;e.body.position.y=Math.abs(Math.sin(e.walk*1.7))*run*.035;e.hp.quaternion.copy(camera.quaternion);
- if(visible&&targetDistance<38&&(e.state!=='pickup'||targetDistance<16)){
+ if(visible&&targetDistance<Math.min(66,combat.spotRange)&&(e.state!=='pickup'||targetDistance<16)){
   e.shot-=dt;
   if(e.shot<=0){
-   e.shot=rand(.72,1.18);
+   e.shot=rand(combat.fireMin,combat.fireMax);
    if(e.magAmmo<=0){if(e.reserveAmmo>0){const reloadCount=Math.min(e.magCapacity,e.reserveAmmo);e.magAmmo=reloadCount;e.reserveAmmo-=reloadCount;}else e.shot=.85;}
    if(e.magAmmo>0){
     e.magAmmo--;
-    const chance=clamp((46-targetDistance)/60,.16,.62);
+    const chance=clamp(combat.hitChance-(targetDistance/190),.38,combat.hitChance);
     if(Math.random()<chance){
      const end=targetPos.clone().add(V(rand(-.5,.5),e.targetPlayer?rand(-.45,.35):rand(.65,1.35),rand(-.5,.5)));
      const start=eye.clone().add(V(Math.sin(e.root.rotation.y),.02,Math.cos(e.root.rotation.y)).multiplyScalar(.6));
      spawnTracer(start,end,0xe56f50,.12);
-     if(e.targetPlayer){hitPlayer(rand(5,9));}
-     else if(e.targetBot&&e.targetBot.alive){damageBot(e.targetBot,rand(6,10),e.team);}
+     if(e.targetPlayer){hitPlayer(rand(combat.damageMin,combat.damageMax));}
+     else if(e.targetBot&&e.targetBot.alive){damageBot(e.targetBot,rand(combat.damageMin,combat.damageMax),e.team);}
     }else{
      const end=targetPos.clone().add(V(rand(-.8,.8),rand(-.6,.8),rand(-.8,.8)));
      spawnTracer(eye,end,0xb77966,.1);
@@ -1097,8 +1101,8 @@ function drawTacticalMap(canvas){
   else{ctx.fillStyle='#ffb83f';ctx.fillRect(x-r*.72,y-r*.72,r*1.44,r*1.44);ctx.strokeStyle='#fff0c4';ctx.lineWidth=Math.max(1,size/380);ctx.strokeRect(x-r*.72,y-r*.72,r*1.44,r*1.44);}
  }
  for(const e of enemies){
-  if(!e.alive)continue;const x=sx(e.root.position.x),y=sy(e.root.position.z);
-  ctx.fillStyle=e.team==='blue'?'#48bfff':'#ff6258';ctx.beginPath();ctx.arc(x,y,Math.max(3,size/105),0,Math.PI*2);ctx.fill();
+  if(!e.alive||e.team!=='blue')continue;const x=sx(e.root.position.x),y=sy(e.root.position.z);
+  ctx.fillStyle='#48bfff';ctx.beginPath();ctx.arc(x,y,Math.max(3,size/105),0,Math.PI*2);ctx.fill();
   if(size>400){ctx.strokeStyle='#17201f';ctx.lineWidth=size/300;ctx.stroke();}
  }
  const px=sx(player.pos.x),py=sy(player.pos.z),angle=-player.yaw;
