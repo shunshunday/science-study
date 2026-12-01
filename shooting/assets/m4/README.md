@@ -1,10 +1,19 @@
-# M4 view-model asset
+# M4 first-person model and animation pack
 
-Place the compressed model at this exact path:
+The game looks for the model at either of these paths (raw GLB is tried first):
 
-`shooting/assets/m4/M4.glb.gz`
+- `shooting/assets/m4/M4.glb`
+- `shooting/assets/m4/M4.glb.gz`
 
-The game downloads this file, decompresses the GLB in the browser, and loads the M4 model with its Draw, Fire, Reload, Reload_Empty and Holster animation clips.
+The GLB contains the complete first-person M4, both operator arms/hands, glove meshes, and these five animation clips. Keep their names unchanged:
+
+- `Draw` — equip the rifle when deploying or switching back to it
+- `Fire` — firing/recoil motion
+- `Reload` — reload while the magazine still has rounds
+- `Reload_Empty` — empty-magazine reload
+- `Holster` — stow the rifle before switching away
+
+The game scales the clips to FPS timings while preserving the original keyframe motion. The animation set was inspected in the supplied GLB; the five exact clip names above are present.
 
 ## Asset credit
 
@@ -12,4 +21,4 @@ The game downloads this file, decompresses the GLB in the browser, and loads the
 Source: https://sketchfab.com/3d-models/m4-fps-weapon-animations-pack-v1-662fc74dda2646cfb48fc610705768ef  
 License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
 
-The distributed model was modified for web delivery: textures were resized/re-encoded and animation keyframes were reduced; the five animation clips were retained. The asset is gzip-compressed for transfer.
+The web-optimized model variant may use resized/re-encoded texture images and reduced animation keyframe samples, while keeping the same five named clips and skeletal rig.
