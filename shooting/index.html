@@ -987,9 +987,10 @@ function enemyUpdate(e,dt){
   return;
  }
  const pos=e.root.position,eye=pos.clone().add(V(0,1.55,0));
+ const combat=e.team==='red'?BOT_COMBAT_CONFIG.enemy:BOT_COMBAT_CONFIG.ally;
  e.losTimer-=dt;
  if(e.losTimer<=0){
-  const combat=e.team==='red'?BOT_COMBAT_CONFIG.enemy:BOT_COMBAT_CONFIG.ally;e.losTimer=combat.losRefresh;e.targetBot=null;e.targetPlayer=false;
+  e.losTimer=combat.losRefresh;e.targetBot=null;e.targetPlayer=false;
   const candidates=[];
   if(gameMode==='tdm'){
    for(const other of enemies){if(other!==e&&other.alive&&other.team!==e.team)candidates.push({bot:other,player:false,pos:other.root.position,d:pos.distanceTo(other.root.position)});}
