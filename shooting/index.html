@@ -1026,8 +1026,11 @@ function enemyUpdate(e,dt){
   else if(targetDistance<7)move.copy(dir).multiplyScalar(-1.3);
   else move.copy(V(-dir.z,0,dir.x).multiplyScalar(Math.sin(elapsed*2.2+e.index)*1.15));
  }else if(e.state==='cover'&&e.cover){
-  const goal=e.cover.center.clone().sub(pos);goal.y=0;
-  if(goal.length()>1.6)move.copy(goal.normalize()).multiplyScalar(2.5);else if(!visible)e.state='patrol';
+  const away=V(e.cover.center.x-(targetPos?targetPos.x:pos.x),0,e.cover.center.z-(targetPos?targetPos.z:pos.z));
+  if(away.lengthSq()<.01)away.set(pos.x-e.cover.center.x,0,pos.z-e.cover.center.z);
+  away.normalize();const b=e.cover.box;const edge=Math.abs(away.x)*(b.max.x-b.min.x)*.5+Math.abs(away.z)*(b.max.z-b.min.z)*.5+.9;
+  const goal=V(e.cover.center.x+away.x*edge-pos.x,0,e.cover.center.z+away.z*edge-pos.z);
+  if(goal.length()>1.2)move.copy(goal.normalize()).multiplyScalar(2.35);else if(!visible){e.state='patrol';e.cover=null;}
  }else if(e.state==='cover'&&!e.cover)e.state=visible?'engage':'patrol';
  if(move.lengthSq()>0){
   const direction=move.clone().normalize(),side=V(-direction.z,0,direction.x);
