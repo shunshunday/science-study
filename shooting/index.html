@@ -291,7 +291,7 @@ function canCollectorUsePickup(p,collector){
   if(p.type==='health')return player.hp<player.maxHp-1;
   return weapon.reserve<weapon.capacity*6;
  }
- if(p.type==='health')return collector.hpValue<99;
+ if(p.type==='health')return collector.hpValue<collector.maxHp-1;
  return collector.reserveAmmo<180;
 }
 function collectPickup(p,collector){
@@ -299,7 +299,7 @@ function collectPickup(p,collector){
  const cfg=PICKUP_CONFIG[p.type],isPlayer=collector==='player';
  if(p.type==='health'){
   if(isPlayer){player.hp=Math.min(player.maxHp,player.hp+cfg.amount);player.lastDamage=elapsed;player.healWait=4;updateHUD();}
-  else{collector.hpValue=Math.min(100,collector.hpValue+cfg.amount);collector.bar.scale.x=collector.hpValue/100;collector.bar.position.x=-.29*(1-collector.hpValue/100);}
+  else{collector.hpValue=Math.min(collector.maxHp,collector.hpValue+cfg.amount);collector.bar.scale.x=collector.hpValue/collector.maxHp;collector.bar.position.x=-.29*(1-collector.hpValue/collector.maxHp);}
   sound('pickupHealth');
   if(isPlayer){toast('回復アイテム +' + cfg.amount + ' HP');addFeed('HEALTH PACK ACQUIRED');$('pickupFlash').style.background='radial-gradient(ellipse at center,transparent 20%,rgba(35,255,126,.45) 100%)';$('pickupFlash').style.opacity='.75';clearTimeout(collectPickup.flashTimer);collectPickup.flashTimer=setTimeout(()=>$('pickupFlash').style.opacity='0',220); }
   else spawnParticles(collector.root.position.clone().add(V(0,1,0)),0x46f58d,7,2.2);
@@ -615,7 +615,7 @@ for(const side of [-1,1]){
 
 const hp=new THREE.Group();const barBg=mesh(new THREE.PlaneGeometry(.62,.065),new THREE.MeshBasicMaterial({color:0x171d1d,transparent:true,opacity:.85}),hp,[0,2.32,0]);const bar=mesh(new THREE.PlaneGeometry(.58,.035),new THREE.MeshBasicMaterial({color:0xd4ff45}),hp,[0,2.32,.006]);root.add(hp);
 const teamMarker=mesh(new THREE.RingGeometry(.42,.56,24),new THREE.MeshBasicMaterial({color:teamColor,transparent:true,opacity:.82,side:THREE.DoubleSide,depthWrite:false}),root,[0,.035,0],[-Math.PI/2,0,0],false);
-const e={root,body,head,arms,legs,rifle,muzzleFlash,teamBadge,teamArmband,hp,bar,team,teamMarker,hpValue:100,alive:true,dying:false,deathAt:0,respawn:0,index,state:'patrol',target:V(rand(-20,20),0,rand(-35,-8)),think:rand(1,3),shot:rand(.4,1.5),walk:rand(0,6),health:100,cover:null,losTimer:0,canSeePlayer:false,targetBot:null,targetPlayer:false,magAmmo:30,magCapacity:30,reserveAmmo:120};enemies.push(e);enemyMeshes.push(root);return e;}
+const e={root,body,head,arms,legs,rifle,muzzleFlash,teamBadge,teamArmband,hp,bar,team,teamMarker,maxHp:100,hpValue:100,lastDamage:0,alive:true,dying:false,deathAt:0,respawn:0,index,state:'patrol',target:V(rand(-20,20),0,rand(-35,-8)),think:rand(1,3),shot:rand(.4,1.5),walk:rand(0,6),health:100,cover:null,losTimer:0,canSeePlayer:false,targetBot:null,targetPlayer:false,magAmmo:30,magCapacity:30,reserveAmmo:120};enemies.push(e);enemyMeshes.push(root);return e;}
 const RED_SPAWNS=[[-36,-56],[-22,-58],[-8,-59],[8,-59],[22,-58],[36,-56]];
 const BLUE_SPAWNS=[[-36,55],[-20,58],[20,58],[36,55],[-8,50]];
 const EXTRA_RED_SPAWNS=[...RED_SPAWNS,[-72,-32],[72,-32],[-72,18],[72,18],[-48,-43]];
@@ -924,11 +924,11 @@ function spawnParticles(point,color=0xffbd61,count=8,power=5){for(let i=0;i<coun
 function spawnDecal(point,normal){const m=mesh(new THREE.CircleGeometry(.065,10),new THREE.MeshBasicMaterial({color:0x1d2221,transparent:true,opacity:.6,depthWrite:false}),scene,point.toArray(),undefined,false);m.position.addScaledVector(normal,.008);m.quaternion.setFromUnitVectors(V(0,0,1),normal);decals.push({obj:m,life:25});if(decals.length>55){scene.remove(decals.shift().obj);}}
 function ejectCasing(){const eject=weaponModel?.userData?.ejectPoint||V(.16,.08,-.05);const p=weaponModel.localToWorld(eject.clone());const c=mesh(new THREE.CylinderGeometry(.025,.025,.075,8),new THREE.MeshStandardMaterial({color:0xc39a4d,metalness:.88,roughness:.24}),scene,p.toArray(),[Math.PI/2,0,0],false);casings.push({obj:c,vel:V(rand(2,4),rand(2.5,4),rand(-1,1)),rot:V(rand(4,9),rand(3,8),rand(4,8)),life:3});}
 function throwGrenade(){if(!playing||!locked||performance.now()<(throwGrenade.readyAt||0))return;throwGrenade.readyAt=performance.now()+5200;const dir=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);const obj=mesh(new THREE.SphereGeometry(.13,12,10),new THREE.MeshStandardMaterial({color:0x36433a,metalness:.55,roughness:.48}),scene,camera.position.clone().addScaledVector(dir,.55).toArray(),undefined,true);obj.castShadow=true;grenades.push({obj,vel:dir.multiplyScalar(12).add(V(0,4.6,0)),fuse:2.15,life:3});sound('grenade');toast('フラグ投擲');}
-function spawnExplosion(pos){spawnParticles(pos,0xff9a3c,64,15);spawnParticles(pos,0xffdf9b,24,8);const light=new THREE.PointLight(0xff8b3b,24,18,2);light.position.copy(pos);scene.add(light);setTimeout(()=>{scene.remove(light);light.dispose?.();},220);const ring=mesh(new THREE.TorusGeometry(.9,.11,8,48),new THREE.MeshBasicMaterial({color:0xffb25f,transparent:true,opacity:.9}),scene,[pos.x,.18,pos.z],[Math.PI/2,0,0],false);explosionRings.push({obj:ring,life:.55,max:.55});for(const e of enemies){if(!e.alive||(gameMode==='tdm'&&e.team==='blue'))continue;const d=e.root.position.distanceTo(pos);if(d<9&&!rayOccluded(pos,e.root.position.clone().add(V(0,1,0)))){e.hpValue-=Math.round(145*(1-d/9));e.bar.scale.x=Math.max(.001,e.hpValue/100);if(e.hpValue<=0)killEnemy(e,false);}}const pd=player.pos.distanceTo(pos);if(pd<6)hitPlayer(Math.round(28*(1-pd/6)));sound('explosion');}
+function spawnExplosion(pos){spawnParticles(pos,0xff9a3c,64,15);spawnParticles(pos,0xffdf9b,24,8);const light=new THREE.PointLight(0xff8b3b,24,18,2);light.position.copy(pos);scene.add(light);setTimeout(()=>{scene.remove(light);light.dispose?.();},220);const ring=mesh(new THREE.TorusGeometry(.9,.11,8,48),new THREE.MeshBasicMaterial({color:0xffb25f,transparent:true,opacity:.9}),scene,[pos.x,.18,pos.z],[Math.PI/2,0,0],false);explosionRings.push({obj:ring,life:.55,max:.55});for(const e of enemies){if(!e.alive||(gameMode==='tdm'&&e.team==='blue'))continue;const d=e.root.position.distanceTo(pos);if(d<9&&!rayOccluded(pos,e.root.position.clone().add(V(0,1,0)))){e.hpValue=Math.max(0,e.hpValue-Math.round(145*(1-d/9)));e.lastDamage=elapsed;e.bar.scale.x=Math.max(.001,e.hpValue/e.maxHp);e.bar.position.x=-.29*(1-e.hpValue/e.maxHp);if(e.hpValue<=0)killEnemy(e,false);}}const pd=player.pos.distanceTo(pos);if(pd<6)hitPlayer(Math.round(28*(1-pd/6)));sound('explosion');}
 function updateGrenades(dt){for(let i=grenades.length-1;i>=0;i--){const g=grenades[i];g.fuse-=dt;g.life-=dt;g.vel.y-=9.8*dt;g.obj.position.addScaledVector(g.vel,dt);const wall=colliders.find(b=>b.containsPoint(g.obj.position));if(wall){g.vel.x*=-.36;g.vel.z*=-.36;g.vel.y=Math.abs(g.vel.y)*.42;}if(g.obj.position.y<.14){g.obj.position.y=.14;g.vel.y=Math.abs(g.vel.y)*.43;g.vel.x*=.78;g.vel.z*=.78;}g.obj.rotation.x+=dt*8;g.obj.rotation.z+=dt*5;if(g.fuse<=0){const p=g.obj.position.clone();scene.remove(g.obj);g.obj.geometry.dispose();g.obj.material.dispose();grenades.splice(i,1);spawnExplosion(p);}}for(let i=explosionRings.length-1;i>=0;i--){const r=explosionRings[i];r.life-=dt;const p=1-r.life/r.max;r.obj.scale.setScalar(1+p*5);r.obj.material.opacity=Math.max(0,r.life/r.max);if(r.life<=0){scene.remove(r.obj);r.obj.geometry.dispose();r.obj.material.dispose();explosionRings.splice(i,1);}}}
 function fire(){if(!playing||reloading)return;if(weapon.mag<=0){sound('empty');reload();return;}weapon.mag=Math.max(0,weapon.mag-1);shots++;updateAmmo();fireClock=1/weapon.rate;if(weapon.id===0&&m4Mixer){const clip=m4Actions.Fire?.getClip();playM4Animation('Fire',1/weapon.rate);}recoil=Math.min(recoil+(aiming?.017:.027)*(weaponBuild.recoil||1),.12);cameraRecoil=Math.min(cameraRecoil+(aiming?.022:.04)*(weaponBuild.recoil||1),.14);weaponRoot.rotation.x-=.045;weaponRoot.position.z+=.055;weaponRoot.rotation.z+=rand(-.008,.008);muzzleFlash.visible=true;muzzleLight.intensity=19*(weaponBuild.flash||1);setTimeout(()=>{muzzleFlash.visible=false;muzzleLight.intensity=0;},47);sound('gun');ejectCasing();
 const spread=weapon.spread*(weaponBuild.spread||1)*(aiming?.28:1)*(player.crouch?.7:1)*(down('sprint')?1.8:1);const origin=camera.position.clone();const dir=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);dir.x+=rand(-spread,spread);dir.y+=rand(-spread,spread);dir.z+=rand(-spread,spread);dir.normalize();const ray=new THREE.Raycaster(origin,dir,0,weapon.range);let target=null,point=origin.clone().addScaledVector(dir,weapon.range);const wallHit=ray.intersectObjects(staticObjects,true)[0];const ints=ray.intersectObjects(enemyMeshes.filter(e=>e.visible),true);if(ints.length&&(!wallHit||ints[0].distance<wallHit.distance)){for(const h of ints){if(wallHit&&h.distance>wallHit.distance)break;let o=h.object;let e=null;while(o&&o.parent){e=enemies.find(x=>x.root===o||x.body===o);if(e)break;o=o.parent;}if(!e){let par=h.object;while(par&&!par.userData.enemyRoot)par=par.parent;e=par?.userData.enemyRoot;}if(!e)e=enemies.find(x=>h.object===x.head||h.object.parent===x.body);if(e&&e.alive&&(gameMode!=='tdm'||e.team==='red')){target={enemy:e,hit:h};point=h.point;break;}}}
-if(target){const e=target.enemy;hits++;const isHead=target.hit.object===e.head||target.hit.object.parent===e.head;const dmg=isHead?weapon.head:weapon.damage;e.hpValue-=dmg;e.bar.scale.x=Math.max(.001,e.hpValue/100);e.bar.position.x=-.29*(1-e.hpValue/100);e.hp.quaternion.copy(camera.quaternion);showHit(isHead);sound(isHead?'head':'hit');spawnParticles(point,isHead?0xeaff78:0xffc36b,isHead?13:8,isHead?7:4);if(e.hpValue<=0)killEnemy(e,isHead);}
+if(target){const e=target.enemy;hits++;const isHead=target.hit.object===e.head||target.hit.object.parent===e.head;const dmg=isHead?weapon.head:weapon.damage;e.hpValue=Math.max(0,e.hpValue-dmg);e.lastDamage=elapsed;e.bar.scale.x=Math.max(.001,e.hpValue/e.maxHp);e.bar.position.x=-.29*(1-e.hpValue/e.maxHp);e.hp.quaternion.copy(camera.quaternion);showHit(isHead);sound(isHead?'head':'hit');spawnParticles(point,isHead?0xeaff78:0xffc36b,isHead?13:8,isHead?7:4);if(e.hpValue<=0)killEnemy(e,isHead);}
 else{const hit=wallHit;if(hit){point=hit.point;spawnParticles(point,0xffad5d,6,2.5);spawnDecal(point,hit.face?hit.face.normal.clone().transformDirection(hit.object.matrixWorld):V(0,1,0));}}
 const muzzle=new THREE.Vector3();weaponRoot.updateWorldMatrix(true,false);muzzleFlash.getWorldPosition(muzzle);muzzle.addScaledVector(dir,.12);const visualEnd=point.distanceTo(muzzle)<.45?muzzle.clone().addScaledVector(dir,1.8):point;spawnTracer(muzzle,visualEnd,0xffb13b,.34);updateAmmo();if(weapon.mag===0&&weapon.reserve>0){toast('弾切れ — 自動リロード');reload();}}
 function killEnemy(e,head){e.alive=false;e.dying=true;e.deathAt=elapsed;e.root.visible=true;e.hp.visible=false;e.root.position.y=.02;e.respawn=elapsed+rand(5.5,7.5);kills++;if(gameMode==='tdm')modeState.teamScore++;if(head)headshots++;streak++;score+=head?150:100;sound('kill');addFeed(head?'HEADSHOT CONFIRMED':'HOSTILE ELIMINATED');$('hitText').textContent=head?'+150　HEADSHOT':'+100　ELIMINATION';$('hitText').style.opacity='1';setTimeout(()=>$('hitText').style.opacity='0',500);if(streak>=3&&uavTimer<=elapsed){uavTimer=elapsed+13;$('uav').style.opacity='1';$('uav').style.animation='none';sound('uav');toast('UAV DEPLOYED');}if(gameMode==='snd'&&enemies.filter(x=>x.alive).length===0)finishGame(true);else if(gameMode==='ffa'&&kills>=20)finishGame(true);else if(gameMode==='tdm'&&modeState.teamScore>=30)finishGame(true);updateHUD();}
@@ -958,7 +958,7 @@ function resetMatch(){
  enemies.forEach((e,i)=>{
   e.team=gameMode==='tdm'?(i<RED_SPAWNS.length?'red':'blue'):'red';
   e.teamMarker.material.color.set(e.team==='blue'?0x28c8ff:0xff574d);e.teamBadge.material.color.set(e.team==='blue'?0x28c8ff:0xff574d);e.teamArmband.material.color.set(e.team==='blue'?0x28c8ff:0xff574d);
-  e.hpValue=100;e.alive=true;e.dying=false;e.root.visible=true;e.hp.visible=true;e.body.rotation.set(0,0,0);e.body.position.set(0,0,0);
+  e.hpValue=e.maxHp;e.lastDamage=elapsed;e.alive=true;e.dying=false;e.root.visible=true;e.hp.visible=true;e.body.rotation.set(0,0,0);e.body.position.set(0,0,0);
   const sp=botSpawnPosition(e);e.root.position.set(sp[0],0,sp[1]);e.respawn=gameMode==='snd'?999999:0;e.state='patrol';e.cover=null;e.targetBot=null;e.targetPlayer=false;e.losTimer=0;e.canSeePlayer=false;e.magAmmo=e.magCapacity;e.reserveAmmo=120;e.shot=rand(.4,1.2);e.bar.scale.x=1;e.bar.position.x=0;
  });
  resetPickups();$('tacticalMapPanel').classList.add('hidden');
@@ -982,7 +982,7 @@ function botBlockedAt(x,z,r=.42){
 }
 function damageBot(target,dmg,attackerTeam){
  if(!target||!target.alive)return;
- target.hpValue=Math.max(0,target.hpValue-dmg);target.bar.scale.x=Math.max(.001,target.hpValue/100);target.bar.position.x=-.29*(1-target.hpValue/100);target.hp.quaternion.copy(camera.quaternion);
+ target.hpValue=Math.max(0,target.hpValue-dmg);target.lastDamage=elapsed;target.bar.scale.x=Math.max(.001,target.hpValue/target.maxHp);target.bar.position.x=-.29*(1-target.hpValue/target.maxHp);target.hp.quaternion.copy(camera.quaternion);
  spawnParticles(target.root.position.clone().add(V(0,1.1,0)),0xffc36b,4,2.2);
  if(target.hpValue>0)return;
  target.alive=false;target.dying=true;target.deathAt=elapsed;target.respawn=elapsed+rand(5.5,7.5);target.hp.visible=false;target.root.position.y=.02;
@@ -997,11 +997,12 @@ function enemyUpdate(e,dt){
  if(!e.alive){
   if(e.dying){const fall=clamp((elapsed-e.deathAt)/.72,0,1);e.body.rotation.x=lerp(0,1.32,fall);e.root.position.y=lerp(.02,-.16,fall);if(fall>=1){e.root.visible=false;e.dying=false;}}
   if(gameMode!=='snd'&&elapsed>=e.respawn){
-   e.alive=true;e.dying=false;e.hpValue=100;e.root.visible=true;e.hp.visible=true;e.body.rotation.set(0,0,0);e.body.position.set(0,0,0);
+   e.alive=true;e.dying=false;e.hpValue=e.maxHp;e.lastDamage=elapsed;e.root.visible=true;e.hp.visible=true;e.body.rotation.set(0,0,0);e.body.position.set(0,0,0);
    const sp=botSpawnPosition(e);e.root.position.set(sp[0],0,sp[1]);e.bar.scale.x=1;e.bar.position.x=0;e.state='patrol';e.shot=rand(.3,1.1);e.magAmmo=e.magCapacity;e.reserveAmmo=120;e.targetBot=null;e.targetPlayer=false;
   }
   return;
  }
+ if(e.hpValue<e.maxHp&&elapsed-e.lastDamage>4){e.hpValue=Math.min(e.maxHp,e.hpValue+8*dt);e.bar.scale.x=e.hpValue/e.maxHp;e.bar.position.x=-.29*(1-e.hpValue/e.maxHp);}
  const pos=e.root.position,eye=pos.clone().add(V(0,1.55,0));
  const combat=e.team==='red'?BOT_COMBAT_CONFIG.enemy:BOT_COMBAT_CONFIG.ally;
  e.losTimer-=dt;
