@@ -516,8 +516,8 @@ let modeState={teamScore:0,enemyScore:0,damagePool:0,capture:0,planted:false,bom
 const domPoint={x:0,z:0},bombSite={x:-22,z:10},hardpoints=[{x:-22,z:-5},{x:0,z:0},{x:22,z:8},{x:0,z:32}];
 function down(action){return !!keys[bindings[action]];}
 function keyLabel(code){return String(code||'—').replace('Key','').replace('Digit','').replace('Arrow','').replace('ShiftLeft','左Shift').replace('ShiftRight','右Shift');}
-function loadConfig(){try{const d=JSON.parse(localStorage.getItem('ironVeilConfig')||'{}');if(d.settings)settings={...settings,...d.settings};if(d.bindings)bindings={...bindings,...d.bindings};if(d.weaponBuild)weaponBuild={...weaponBuild,...d.weaponBuild};if(d.gameMode&&modeDefs[d.gameMode])gameMode=d.gameMode;if(Array.isArray(d.loadout)){const v=[...new Set(d.loadout.map(Number).filter(id=>Number.isInteger(id)&&id>=0&&id<10))].slice(0,3);if(v.length)loadout=v;}}catch(e){console.warn('設定の読み込みに失敗しました',e);}}
-function saveConfig(silent=false){try{localStorage.setItem('ironVeilConfig',JSON.stringify({settings,bindings,weaponBuild,gameMode,loadout}));if(!silent)toast('設定を保存しました');}catch(e){toast('このブラウザでは設定を保存できません');}}
+function loadConfig(){try{const d=JSON.parse(localStorage.getItem('ironVeilConfig')||'{}');if(d.settings)settings={...settings,...d.settings};if(d.bindings)bindings={...bindings,...d.bindings};if(d.weaponBuild)weaponBuild={...weaponBuild,...d.weaponBuild};if(d.characterBuild&&['woodland','desert','arctic','blackout','urban'].includes(d.characterBuild.style))characterBuild={...characterBuild,...d.characterBuild};if(d.gameMode&&modeDefs[d.gameMode])gameMode=d.gameMode;if(Array.isArray(d.loadout)){const v=[...new Set(d.loadout.map(Number).filter(id=>Number.isInteger(id)&&id>=0&&id<10))].slice(0,3);if(v.length)loadout=v;}if(!['helmet','light'].includes(characterBuild.gear))characterBuild.gear='helmet';}catch(e){console.warn('設定の読み込みに失敗しました',e);}}
+function saveConfig(silent=false){try{localStorage.setItem('ironVeilConfig',JSON.stringify({settings,bindings,weaponBuild,characterBuild,gameMode,loadout}));if(!silent)toast('設定を保存しました');}catch(e){toast('このブラウザでは設定を保存できません');}}
 function applySettings(){camera.fov=settings.fov;camera.updateProjectionMatrix();if(master)master.gain.setTargetAtTime(settings.volume,audioCtx.currentTime,.08);const scale={low:.9,medium:1.2,high:1.55,ultra:1.8}[settings.quality]||1.55;renderer.setPixelRatio(Math.min(devicePixelRatio,scale));renderer.shadowMap.enabled=settings.quality!=='low';renderer.setSize(innerWidth,innerHeight);if(composer)composer.setSize(innerWidth,innerHeight);}
 function applyBuild(){if(weaponModel?.userData?.muzzleAddon){weaponModel.remove(weaponModel.userData.muzzleAddon);weaponModel.userData.muzzleAddon.geometry.dispose();weaponModel.userData.muzzleAddon.material.dispose();weaponModel.userData.muzzleAddon=null;}if(weaponModel&&!weaponModel.userData.isM4&&weaponBuild.muzzle==='suppressor'){const sup=mesh(new THREE.CylinderGeometry(.07,.07,.34,16),gunMaterials.receiver,weaponModel,[0,0,-1.42],[Math.PI/2,0,0],false);weaponModel.userData.muzzleAddon=sup;}if(weaponModel?.userData?.gripAddon){weaponModel.remove(weaponModel.userData.gripAddon);weaponModel.userData.gripAddon.geometry.dispose();weaponModel.userData.gripAddon.material.dispose();weaponModel.userData.gripAddon=null;}if(weaponModel&&!weaponModel.userData.isM4&&weaponBuild.grip!=='none'){const grip=mesh(new THREE.BoxGeometry(.1,.23,.13),gunMaterials.poly,weaponModel,[0,-.18,-.55],[.18,0,0],false);weaponModel.userData.gripAddon=grip;}weaponBuild.recoil=weaponBuild.grip==='vertical'?.78:weaponBuild.grip==='tactical'?.9:1;weaponBuild.spread=weaponBuild.grip==='vertical'?.88:weaponBuild.grip==='tactical'?.95:1;weaponBuild.zoom=weaponBuild.optic==='micro'?1:weaponBuild.optic==='hybrid'?1.12:1.06;weaponBuild.flash=weaponBuild.muzzle==='suppressor'?.62:1;}
 function showHub(which){renderHub(which||'mode');$('hubPanel').classList.remove('hidden');}
@@ -571,7 +571,195 @@ function weaponPreview(w){const variants={rifle:'M18 37 L44 37 L51 30 L119 30 L1
 function renderLoadoutMarkup(){return '<div class="loadout-editor"><div class="loadout-top"><b>TACTICAL ARMORY</b><strong>'+loadout.length+' / 3 丁</strong></div><div class="loadout-slots">'+[0,1,2].map(s=>{const w=weapons[loadout[s]];return '<div class="loadout-slot"><span>SLOT 0'+(s+1)+'</span><b>'+(w?w.name:'未選択')+'</b></div>';}).join('')+'</div><div class="weapon-catalog">'+weapons.map(w=>{const slot=loadout.indexOf(w.id);return '<button class="weapon-card '+(slot>=0?'selected':'')+'" data-pick="'+w.id+'"><div class="weapon-card-art">'+weaponPreview(w)+'</div><h3>'+w.name+'</h3><p>'+w.sub+'</p><small>'+(slot>=0?'装備中 0'+(slot+1):w.type)+'　/　'+w.mag+'発</small></button>';}).join('')+'</div><p class="hub-note">装備中の武器を押すと解除。最大3丁まで。数字キー1・2・3またはホイールで切り替え。</p></div>';}
 function bindLoadoutUI(el){el.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{const id=Number(b.dataset.pick),at=loadout.indexOf(id);if(at>=0){if(loadout.length===1){toast('最低1丁は必要です');return;}loadout.splice(at,1);currentWeapon=Math.min(currentWeapon,loadout.length-1);}else if(loadout.length<3)loadout.push(id);else{toast('所持できる武器は3丁まで');return;}weapon=weapons[loadout[currentWeapon]];saveConfig(true);renderMainLoadout();const hub=$('hubContent');if(hub&&$('hubTitle').textContent==='ロードアウト'){hub.innerHTML=renderLoadoutMarkup();bindLoadoutUI(hub);}updateAmmo();}));}
 function renderMainLoadout(){const el=$('weaponSelect');if(el){el.innerHTML=renderLoadoutMarkup();bindLoadoutUI(el);}}
-loadConfig();weapon=weapons[loadout[0]];applyBuild();renderMainLoadout();
+
+let selectedArmoryWeapon=0,armoryTab='weapons';
+let armoryRenderer=null,operatorScene=null,weaponScene=null,operatorCamera=null,weaponCamera=null;
+let operatorPreview=null,weaponPreviewRoot=null,weaponPreviewModel=null,operatorMaterials=null,operatorHeadgear=null;
+const operatorStyles=[
+ {id:'woodland',name:'ウッドランド',sub:'森林迷彩 / STANDARD ISSUE',cloth:0x56634e,vest:0x303a31,helmet:0x414c38,plate:0x202824,accent:0xb7b18b},
+ {id:'desert',name:'デザート',sub:'砂漠装備 / DESERT PATROL',cloth:0x9a8968,vest:0x625946,helmet:0x9b8b6c,plate:0x4a4437,accent:0xd2bd8a},
+ {id:'arctic',name:'アークティック',sub:'寒冷地装備 / ARCTIC UNIT',cloth:0xaab6b8,vest:0x58666b,helmet:0xc1ccca,plate:0x3d4b50,accent:0x83abb7},
+ {id:'blackout',name:'ブラックアウト',sub:'黒装備 / NIGHT OPERATIONS',cloth:0x30383b,vest:0x1c2529,helmet:0x242e32,plate:0x11191d,accent:0x8f9d98},
+ {id:'urban',name:'アーバン',sub:'都市迷彩 / URBAN RESPONSE',cloth:0x697274,vest:0x41494b,helmet:0x7a8584,plate:0x2b3437,accent:0xb0b9b1}
+];
+function createOperatorModel(){
+ const root=new THREE.Group(),body=new THREE.Group();root.add(body);
+ const mats={
+  cloth:new THREE.MeshStandardMaterial({color:0x56634e,roughness:.95,map:texPaint}),
+  vest:new THREE.MeshStandardMaterial({color:0x303a31,roughness:.86,map:texRubber}),
+  helmet:new THREE.MeshStandardMaterial({color:0x414c38,metalness:.12,roughness:.58,map:texPaint}),
+  plate:new THREE.MeshStandardMaterial({color:0x202824,metalness:.16,roughness:.64}),
+  accent:new THREE.MeshStandardMaterial({color:0xb7b18b,metalness:.34,roughness:.52}),
+  skin:new THREE.MeshStandardMaterial({color:0x8e7968,roughness:.92}),
+  visor:new THREE.MeshPhysicalMaterial({color:0x101c20,metalness:.55,roughness:.13,clearcoat:1,clearcoatRoughness:.08}),
+  glove:new THREE.MeshStandardMaterial({color:0x171f1e,roughness:.92,map:texRubber}),
+  boot:new THREE.MeshStandardMaterial({color:0x171c1b,roughness:.98,map:texRubber}),
+  metal:new THREE.MeshStandardMaterial({color:0x7c8983,metalness:.83,roughness:.3})
+ };
+ operatorMaterials=mats;
+ const part=(geo,mat,parent,pos,rot=[0,0,0],scale=null)=>{const o=mesh(geo,mat,parent,pos,rot,true);if(scale)o.scale.set(...scale);return o;};
+ const boxPart=(parent,mat,pos,size,rot=[0,0,0])=>part(new THREE.BoxGeometry(...size),mat,parent,pos,rot);
+ // Boots, articulated legs, reinforced knees and thigh pouches.
+ const legs=[];
+ for(const side of [-1,1]){
+  const leg=new THREE.Group();leg.position.set(side*.19,.98,0);body.add(leg);legs.push(leg);
+  part(new THREE.CapsuleGeometry(.14,.43,7,14),mats.cloth,leg,[0,-.22,0]);
+  part(new THREE.SphereGeometry(.135,14,10),mats.plate,leg,[0,-.46,.08],[0,0,0],[1,.72,.72]);
+  part(new THREE.CapsuleGeometry(.105,.4,7,12),mats.cloth,leg,[0,-.69,.015]);
+  boxPart(leg,mats.plate,[0,-.48,.13],[.22,.22,.1]);
+  boxPart(leg,mats.boot,[0,-.96,.13],[.25,.16,.42]);
+  boxPart(leg,mats.accent,[0,-.84,.22],[.2,.035,.16]);
+  boxPart(leg,mats.vest,[0,-.15,.13],[.25,.07,.08]);
+ }
+ // Torso shell, plate carrier, shoulder armour and modular pouches.
+ part(new THREE.CapsuleGeometry(.32,.65,7,16),mats.cloth,body,[0,1.28,0]);
+ boxPart(body,mats.vest,[0,1.25,.13],[.62,.58,.34]);
+ boxPart(body,mats.plate,[0,1.36,.315],[.48,.43,.075]);
+ boxPart(body,mats.accent,[0,1.6,.245],[.18,.06,.07]);
+ boxPart(body,mats.plate,[0,1.02,.27],[.56,.12,.12]);
+ boxPart(body,mats.vest,[0,.91,.02],[.54,.14,.36]);
+ // Shoulder straps, side radio and chest webbing.
+ for(const side of [-1,1]){
+  boxPart(body,mats.accent,[side*.205,1.55,.255],[.075,.34,.075],[0,0,side*.15]);
+  boxPart(body,mats.plate,[side*.34,1.48,.015],[.19,.23,.22],[0,0,side*-.12]);
+  boxPart(body,mats.vest,[side*.22,1.18,.32],[.15,.2,.12]);
+  boxPart(body,mats.plate,[side*.22,1.18,.39],[.12,.13,.035]);
+  boxPart(body,mats.accent,[side*.22,1.05,.405],[.09,.018,.02]);
+  boxPart(body,mats.vest,[side*.32,1.18,-.05],[.13,.34,.22]);
+ }
+ for(let i=0;i<3;i++){
+  boxPart(body,mats.plate,[-.17+i*.17,1.39,.36],[.12,.16,.045]);
+  boxPart(body,mats.accent,[-.17+i*.17,1.29,.389],[.075,.018,.012]);
+ }
+ boxPart(body,mats.vest,[0,1.4,-.26],[.48,.56,.2]);
+ boxPart(body,mats.plate,[0,1.6,-.365],[.3,.12,.035]);
+ // Neck, head, mask and eye protection.
+ part(new THREE.CylinderGeometry(.105,.12,.17,14),mats.skin,body,[0,1.77,0]);
+ part(new THREE.SphereGeometry(.205,20,16),mats.skin,body,[0,1.97,.015]);
+ boxPart(body,mats.plate,[0,1.84,.15],[.3,.22,.19]);
+ boxPart(body,mats.visor,[0,2.015,.183],[.34,.105,.085]);
+ boxPart(body,mats.visor,[0,1.91,.23],[.29,.045,.06]);
+ const helmet=part(new THREE.SphereGeometry(.25,22,16,0,Math.PI*2,0,Math.PI*.58),mats.helmet,body,[0,2.08,0]);
+ boxPart(body,mats.plate,[0,2.075,.21],[.35,.055,.1]);
+ boxPart(body,mats.accent,[0,2.28,-.015],[.09,.035,.12]);
+ for(const side of [-1,1]){
+  part(new THREE.CylinderGeometry(.065,.065,.045,14),mats.plate,body,[side*.22,1.99,0],[0,0,Math.PI/2]);
+  boxPart(body,mats.accent,[side*.24,1.99,.02],[.055,.13,.1]);
+ }
+ const lightCap=part(new THREE.SphereGeometry(.218,18,12,0,Math.PI*2,0,Math.PI*.56),mats.cloth,body,[0,2.065,0]);lightCap.scale.y=.72;lightCap.visible=false;
+ operatorHeadgear={helmet,lightCap};
+ // Articulated arms and gloves in a guarded ready pose.
+ const arms=[];
+ for(const side of [-1,1]){
+  const arm=new THREE.Group();arm.position.set(side*.4,1.48,.02);arm.rotation.x=-.68;arm.rotation.z=side*-.08;body.add(arm);arms.push(arm);
+  part(new THREE.CapsuleGeometry(.115,.36,7,14),mats.cloth,arm,[0,-.22,0]);
+  part(new THREE.SphereGeometry(.115,12,10),mats.plate,arm,[0,-.43,.035]);
+  part(new THREE.CapsuleGeometry(.09,.3,7,12),mats.vest,arm,[0,-.62,.11]);
+  boxPart(arm,mats.accent,[0,-.53,.17],[.14,.055,.06]);
+  part(new THREE.BoxGeometry(.13,.13,.16),mats.glove,arm,[0,-.82,.19]);
+  for(let f=0;f<4;f++)part(new THREE.CapsuleGeometry(.014,.075,3,6),mats.glove,arm,[-.048+f*.032,-.86,.24],[Math.PI/2,0,0]);
+ }
+ // Radio antenna and utility details.
+ boxPart(body,mats.plate,[-.33,1.63,-.2],[.13,.25,.15]);
+ part(new THREE.CylinderGeometry(.012,.012,.38,8),mats.metal,body,[-.32,1.96,-.2]);
+ boxPart(body,mats.accent,[.31,.98,-.02],[.11,.18,.16]);
+ // A compact carbine carried across the chest, using the game's 3D weapon model.
+ const held=createGun(0);held.scale.multiplyScalar(.58);held.position.set(.12,1.35,.43);held.rotation.set(.12,Math.PI/2,-.05);body.add(held);
+ return {root,body,arms,legs,helmet,lightCap,mats};
+}
+function applyCharacterBuild(){
+ if(!operatorPreview||!operatorMaterials)return;
+ const s=operatorStyles.find(x=>x.id===characterBuild.style)||operatorStyles[0],m=operatorMaterials;
+ m.cloth.color.setHex(s.cloth);m.vest.color.setHex(s.vest);m.helmet.color.setHex(s.helmet);m.plate.color.setHex(s.plate);m.accent.color.setHex(s.accent);
+ operatorHeadgear.helmet.visible=characterBuild.gear==='helmet';operatorHeadgear.lightCap.visible=characterBuild.gear==='light';
+ $('operatorStyleLabel').textContent=s.name.toUpperCase()+' / '+s.sub.split(' / ')[1];
+ $('armoryStyleGrid').querySelectorAll('[data-operator-style]').forEach(b=>b.classList.toggle('active',b.dataset.operatorStyle===characterBuild.style));
+ document.querySelectorAll('[data-operator-gear]').forEach(b=>b.classList.toggle('active',b.dataset.operatorGear===characterBuild.gear));
+}
+function renderOperatorOptions(){
+ $('armoryStyleGrid').innerHTML=operatorStyles.map(s=>'<button class="armory-style-card '+(characterBuild.style===s.id?'active':'')+'" data-operator-style="'+s.id+'"><span class="style-swatch" style="--swatch-a:#'+s.cloth.toString(16).padStart(6,'0')+';--swatch-b:#'+s.vest.toString(16).padStart(6,'0')+'"></span><span><strong>'+s.name+'</strong><small>'+s.sub+'</small></span></button>').join('');
+ $('armoryStyleGrid').querySelectorAll('[data-operator-style]').forEach(b=>b.addEventListener('click',()=>{characterBuild.style=b.dataset.operatorStyle;applyCharacterBuild();saveConfig(true);}));
+ $('armoryCharacterPanel').querySelectorAll('[data-operator-gear]').forEach(b=>b.addEventListener('click',()=>{characterBuild.gear=b.dataset.operatorGear;applyCharacterBuild();saveConfig(true);}));
+ applyCharacterBuild();
+}
+function createArmory3D(){
+ armoryRenderer=new THREE.WebGLRenderer({canvas:$('armoryPreviewCanvas'),alpha:true,antialias:true,powerPreference:'low-power'});
+ armoryRenderer.setPixelRatio(Math.min(devicePixelRatio,1.25));armoryRenderer.setSize(innerWidth,innerHeight,false);armoryRenderer.outputColorSpace=THREE.SRGBColorSpace;armoryRenderer.toneMapping=THREE.ACESFilmicToneMapping;armoryRenderer.toneMappingExposure=1.18;armoryRenderer.autoClear=false;
+ operatorScene=new THREE.Scene();operatorScene.add(new THREE.HemisphereLight(0xd9e7e8,0x1c2424,2.0));
+ const key=new THREE.DirectionalLight(0xffe4c5,3.4);key.position.set(-3,7,5);operatorScene.add(key);const rim=new THREE.DirectionalLight(0x83aeb3,2.4);rim.position.set(4,3,-4);operatorScene.add(rim);
+ mesh(new THREE.CylinderGeometry(1.18,1.3,.16,64),new THREE.MeshStandardMaterial({color:0x263438,metalness:.72,roughness:.3}),operatorScene,[0,-.11,0]);
+ mesh(new THREE.TorusGeometry(1.08,.018,10,80),new THREE.MeshStandardMaterial({color:0xd5ff42,emissive:0x6b8421,emissiveIntensity:1.1,metalness:.55,roughness:.3}),operatorScene,[0,-.018,0],[Math.PI/2,0,0]);
+ mesh(new THREE.TorusGeometry(1.4,.012,8,80),new THREE.MeshBasicMaterial({color:0x648589,transparent:true,opacity:.45}),operatorScene,[0,1.15,-.42]);
+ operatorPreview=createOperatorModel();operatorPreview.root.position.set(0,0,0);operatorScene.add(operatorPreview.root);
+ operatorCamera=new THREE.PerspectiveCamera(31,1,.1,30);operatorCamera.position.set(3.5,2.25,6.3);operatorCamera.lookAt(0,1.05,0);
+ weaponScene=new THREE.Scene();weaponScene.add(new THREE.HemisphereLight(0xe6eff0,0x263035,2.0));
+ const wKey=new THREE.DirectionalLight(0xffedcf,3.8);wKey.position.set(-2,4,4);weaponScene.add(wKey);const wRim=new THREE.DirectionalLight(0x9cbdc4,2.3);wRim.position.set(3,2,-3);weaponScene.add(wRim);
+ mesh(new THREE.CylinderGeometry(.82,.92,.075,64),new THREE.MeshStandardMaterial({color:0x29373a,metalness:.75,roughness:.28}),weaponScene,[0,-.18,0]);
+ mesh(new THREE.TorusGeometry(.78,.018,8,72),new THREE.MeshStandardMaterial({color:0xd5ff42,emissive:0x596d20,emissiveIntensity:.8}),weaponScene,[0,-.13,0],[Math.PI/2,0,0]);
+ weaponPreviewRoot=new THREE.Group();weaponScene.add(weaponPreviewRoot);
+ weaponCamera=new THREE.PerspectiveCamera(35,1,.1,30);weaponCamera.position.set(0,1.05,3.8);weaponCamera.lookAt(0,.02,0);
+ refreshArmoryWeapon3D();applyCharacterBuild();
+ $('game').classList.add('armory-hidden');
+}
+function refreshArmoryWeapon3D(){
+ if(!weaponPreviewRoot)return;
+ if(weaponPreviewModel){weaponPreviewRoot.remove(weaponPreviewModel);weaponPreviewModel.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
+ weaponPreviewModel=createGun(weapons[selectedArmoryWeapon].id);weaponPreviewModel.scale.multiplyScalar(1.22);weaponPreviewModel.rotation.set(-.055,Math.PI/2,0);weaponPreviewModel.position.set(0,.02,0);weaponPreviewRoot.add(weaponPreviewModel);
+}
+function renderArmorySlots(){
+ $('armorySlots').innerHTML=[0,1,2].map(slot=>{const w=weapons[loadout[slot]];return '<button class="armory-slot '+(slot===currentWeapon?'active':'')+'" data-armory-slot="'+slot+'"><small>WEAPON SLOT 0'+(slot+1)+'</small><strong>'+(w?w.name:'未装備')+'</strong><em>'+(w?'●':'＋')+'</em></button>';}).join('');
+ $('armorySlots').querySelectorAll('[data-armory-slot]').forEach(b=>b.addEventListener('click',()=>selectArmorySlot(Number(b.dataset.armorySlot))));
+}
+function renderArmoryCatalog(){
+ $('armoryWeaponCatalog').innerHTML=weapons.map(w=>{const equipped=loadout.indexOf(w.id),active=w.id===selectedArmoryWeapon;return '<button class="armory-weapon-card '+(equipped>=0?'equipped ':'')+(active?'selected':'')+'" data-armory-weapon="'+w.id+'"><span class="armory-thumb">'+weaponPreview(w)+'</span><span class="armory-weapon-name"><strong>'+w.name+'</strong><small>'+w.type+'　/　'+w.mag+'発</small></span><span class="armory-check">'+(equipped>=0?'装備中':'選択')+'</span></button>';}).join('');
+ $('armoryWeaponCatalog').querySelectorAll('[data-armory-weapon]').forEach(b=>b.addEventListener('click',()=>selectArmoryWeapon(Number(b.dataset.armoryWeapon))));
+}
+function updateWeaponStage(){
+ const w=weapons[selectedArmoryWeapon];$('weaponStageName').textContent=w.name;$('weaponStageType').textContent=w.type.toUpperCase()+'　/　'+w.sub;
+ const slot=loadout.indexOf(w.id);$('weaponStageBadge').textContent=slot>=0?'SLOT 0'+(slot+1)+' / EQUIPPED':'PREVIEW / NOT EQUIPPED';
+ $('weaponDamageBar').style.width=Math.min(100,w.damage)+'%';$('weaponControlBar').style.width=w.control+'%';$('weaponRateBar').style.width=Math.min(100,w.rate/16*100)+'%';
+}
+function renderArmoryUI(){
+ renderArmorySlots();renderArmoryCatalog();renderOperatorOptions();updateWeaponStage();
+ document.querySelectorAll('[data-armory-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.armoryTab===armoryTab);});
+ $('armoryWeaponPanel').classList.toggle('hidden',armoryTab!=='weapons');$('armoryCharacterPanel').classList.toggle('hidden',armoryTab!=='character');
+}
+function selectArmoryWeapon(id){
+ let slot=loadout.indexOf(id);
+ if(slot>=0)currentWeapon=slot;
+ else if(loadout.length<3){loadout.push(id);currentWeapon=loadout.length-1;}
+ else{loadout[currentWeapon]=id;}
+ selectedArmoryWeapon=id;weapon=weapons[id];setWeapon(currentWeapon);saveConfig(true);renderArmoryUI();refreshArmoryWeapon3D();
+}
+function selectArmorySlot(slot){
+ if(slot<0||slot>=loadout.length)return;currentWeapon=slot;selectedArmoryWeapon=loadout[slot];weapon=weapons[selectedArmoryWeapon];setWeapon(currentWeapon);renderArmoryUI();refreshArmoryWeapon3D();
+}
+function setArmoryTab(tab){
+ armoryTab=tab;renderArmoryUI();
+}
+function updateArmoryMotion(t){
+ if(operatorPreview){operatorPreview.root.rotation.y=Math.sin(t*.35)*.09;operatorPreview.body.position.y=Math.sin(t*1.1)*.012;operatorPreview.arms[0].rotation.z=-.08+Math.sin(t*.55)*.018;operatorPreview.arms[1].rotation.z=.08+Math.sin(t*.55)*.018;}
+ if(weaponPreviewModel){weaponPreviewModel.rotation.y=Math.PI/2+Math.sin(t*.48)*.12;weaponPreviewModel.rotation.x=-.055+Math.sin(t*.62)*.018;}
+}
+function renderArmoryPreviews(){
+ if(!armoryRenderer||$('menu').classList.contains('hidden'))return;
+ const canvasRect=$('armoryPreviewCanvas').getBoundingClientRect();armoryRenderer.setScissorTest(true);
+ const draw=(element,scene,camera,bg)=>{
+  if(!element||element.classList.contains('hidden'))return;const r=element.getBoundingClientRect();if(r.width<8||r.height<8)return;
+  const x=Math.round(r.left-canvasRect.left),y=Math.round(canvasRect.height-(r.bottom-canvasRect.top)),w=Math.round(r.width),h=Math.round(r.height);
+  armoryRenderer.setViewport(x,y,w,h);armoryRenderer.setScissor(x,y,w,h);armoryRenderer.setClearColor(bg,1);armoryRenderer.clear(true,true,true);
+  camera.aspect=r.width/r.height;camera.updateProjectionMatrix();armoryRenderer.render(scene,camera);
+ };
+ draw($('operatorViewport'),operatorScene,operatorCamera,0x172225);
+ if(armoryTab==='weapons')draw($('weaponStage'),weaponScene,weaponCamera,0x182327);
+ armoryRenderer.setScissorTest(false);
+}
+function initArmoryUI(){
+ document.querySelectorAll('[data-armory-tab]').forEach(b=>b.addEventListener('click',()=>setArmoryTab(b.dataset.armoryTab)));
+ renderArmoryUI();
+}
+
+loadConfig();weapon=weapons[loadout[0]];selectedArmoryWeapon=weapon.id;applyBuild();createArmory3D();initArmoryUI();
 
 
 const objectiveAnchors=[domPoint,...hardpoints],objectiveMarkers=[];
