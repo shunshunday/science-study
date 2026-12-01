@@ -169,6 +169,9 @@ function attachMuzzle(model,localPosition=null,reverseDirection=false){
  muzzleLight.position.copy(muzzleFlash.position);
  muzzleLight.position.z+=reverseDirection?-.04:.04;
 }
+// The default weapon is created before the loadout menu is opened.
+// Attach its muzzle immediately so fire() can always emit flash, casing and tracer.
+attachMuzzle(weaponModel);
 // First-person operator sleeves and gloves, rigged to the weapon for sprint/reload motion.
 const viewArms=new THREE.Group();weaponRoot.add(viewArms);
 const sleeveMat=new THREE.MeshStandardMaterial({color:0x343f39,roughness:.95,map:texPaint});
