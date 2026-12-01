@@ -80,6 +80,7 @@
 
 #scopeOverlay{position:fixed;inset:0;z-index:99999;pointer-events:none;display:none;overflow:hidden}
 #scopeOverlay.active{display:block}
+#scopeOverlay.active~#crosshair{display:none!important}
 #scopeOverlay:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at center,transparent 0 31vmin,rgba(0,0,0,.18) 31.3vmin,rgba(0,0,0,.9) 32vmin)}
 #scopeLens{position:absolute;width:88vmin;height:88vmin;max-width:94vw;max-height:94vw;left:50%;top:50%;transform:translate(-50%,-50%);border:2px solid rgba(190,218,220,.72);border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.8),0 0 24px 5px rgba(0,0,0,.55),inset 0 0 18px rgba(160,210,220,.12);background:radial-gradient(circle,rgba(170,210,220,.035),rgba(80,120,130,.08) 75%,rgba(10,20,24,.16))}
 #scopeLens:before,#scopeLens:after{content:"";position:absolute;background:rgba(220,238,230,.82);box-shadow:0 0 3px rgba(0,0,0,.9)}
@@ -969,7 +970,7 @@ function switchWeapon(idx){
  }
  setWeapon(idx);toast(weapon.name);sound('reload');
 }
-function finishGame(won=false){if(gameOver)return;modeState.won=won;gameOver=true;playing=false;mouseDown=false;document.exitPointerLock?.();$('results').querySelector('h2').textContent=won?'勝利':'敗北';$('results').querySelector('p').textContent=won?'作戦目標を達成しました。戦闘データを記録しました。':'作戦失敗。戦闘データを記録しました。';$('rKills').textContent=kills;$('rHeads').textContent=headshots;$('rAcc').textContent=shots?`${Math.round(hits/shots*100)}%`:'0%';$('results').classList.remove('hidden');$('hud').style.display='none';}
+function finishGame(won=false){if(gameOver)return;modeState.won=won;gameOver=true;playing=false;mouseDown=false;aiming=false;$('scopeOverlay').classList.remove('active');camera.fov=settings.fov;camera.updateProjectionMatrix();document.exitPointerLock?.();$('results').querySelector('h2').textContent=won?'勝利':'敗北';$('results').querySelector('p').textContent=won?'作戦目標を達成しました。戦闘データを記録しました。':'作戦失敗。戦闘データを記録しました。';$('rKills').textContent=kills;$('rHeads').textContent=headshots;$('rAcc').textContent=shots?`${Math.round(hits/shots*100)}%`:'0%';$('results').classList.remove('hidden');$('hud').style.display='none';}
 
 function resetMatch(){
  for(const g of grenades){scene.remove(g.obj);g.obj.geometry.dispose();g.obj.material.dispose();}grenades.length=0;
@@ -1244,7 +1245,7 @@ $('deploy').addEventListener('click',async()=>{
   const panel=document.createElement('pre');panel.style.cssText='position:fixed;z-index:99999;left:50%;top:12px;transform:translateX(-50%);width:min(92vw,760px);max-height:42vh;overflow:auto;padding:14px 18px;background:rgba(40,8,8,.97);border:1px solid #ff6658;border-radius:8px;color:#fff;font:13px/1.5 system-ui;white-space:pre-wrap;overflow-wrap:anywhere';panel.textContent='出陣処理エラー：'+(err&&err.message?err.message:String(err))+'\n\n'+(err&&err.stack?err.stack:'');document.body.appendChild(panel);
  }
 });
-$('resume').addEventListener('click',()=>{paused=false;$('pause').classList.add('hidden');renderer.domElement.requestPointerLock?.();});$('endMission').addEventListener('click',()=>{if(!gameOver)finishGame(false);$('pause').classList.add('hidden');});$('again').addEventListener('click',()=>{resetMatch();$('results').classList.add('hidden');$('hud').style.display='block';playing=true;renderer.domElement.requestPointerLock?.();});$('backMenu').addEventListener('click',()=>{deployBusy=false;$('deploy').disabled=false;$('deploy').textContent='この装備で出陣';if(armoryRenderer)armoryRenderer.setSize(innerWidth,innerHeight,false);$('results').classList.add('hidden');$('hud').style.display='none';$('menu').classList.remove('hidden');$('game').classList.add('armory-hidden');});
+$('resume').addEventListener('click',()=>{paused=false;$('pause').classList.add('hidden');renderer.domElement.requestPointerLock?.();});$('endMission').addEventListener('click',()=>{if(!gameOver)finishGame(false);$('pause').classList.add('hidden');});$('again').addEventListener('click',()=>{resetMatch();$('results').classList.add('hidden');$('hud').style.display='block';playing=true;renderer.domElement.requestPointerLock?.();});$('backMenu').addEventListener('click',()=>{deployBusy=false;$('deploy').disabled=false;$('deploy').textContent='この装備で出陣';if(armoryRenderer)armoryRenderer.setSize(innerWidth,innerHeight,false);$('results').classList.add('hidden');$('hud').style.display='none';aiming=false;mouseDown=false;$('scopeOverlay').classList.remove('active');camera.fov=settings.fov;camera.updateProjectionMatrix();$('menu').classList.remove('hidden');$('game').classList.add('armory-hidden');});
 // Weapon selection is handled by the armory loadout controls.
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;if(!locked&&playing&&!gameOver){paused=true;$('pause').classList.remove('hidden');}if(locked){paused=false;$('pause').classList.add('hidden');}});
 document.addEventListener('mousemove',e=>{if(!locked||!playing||!$('tacticalMapPanel').classList.contains('hidden'))return;const s=(aiming?.00135:.0021)*settings.sensitivity;player.yaw-=e.movementX*s;player.pitch=clamp(player.pitch-e.movementY*s,-1.35,1.35);});
