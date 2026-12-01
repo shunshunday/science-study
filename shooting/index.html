@@ -231,8 +231,8 @@ function playerBlockedAt(x,z){
 
 
 const BOT_COMBAT_CONFIG={
- enemy:{spotRange:72,losRefresh:.12,thinkMin:.28,thinkMax:.48,fireMin:.36,fireMax:.58,hitChance:.82,damageMin:12,damageMax:17,moveSpeed:3.45,strafeSpeed:1.75},
- ally:{spotRange:62,losRefresh:.16,thinkMin:.38,thinkMax:.62,fireMin:.48,fireMax:.72,hitChance:.64,damageMin:9,damageMax:13,moveSpeed:3.05,strafeSpeed:1.5},
+ enemy:{spotRange:88,losRefresh:.08,thinkMin:.22,thinkMax:.36,fireMin:.24,fireMax:.38,hitChance:.94,damageMin:17,damageMax:23,moveSpeed:3.9,strafeSpeed:2.05},
+ ally:{spotRange:76,losRefresh:.11,thinkMin:.28,thinkMax:.44,fireMin:.34,fireMax:.5,hitChance:.82,damageMin:12,damageMax:17,moveSpeed:3.5,strafeSpeed:1.8},
 };
 const PICKUP_CONFIG={
  health:{amount:40,respawn:18,radius:1.85,scale:1.12,rotationSpeed:1.25,bobHeight:.2,bobSpeed:2.1,aiSeekBelow:68,emergencyHp:25},
@@ -535,6 +535,22 @@ for(let i=0;i<5;i++)gearBox(rifle,gunMaterials.rail,[0,.025,.19+i*.065],[.19,.02
 gearBox(rifle,gunMaterials.poly,[0,-.19,.42],[.13,.07,.17],[.2,0,0]);
 gearBox(rifle,gunMaterials.poly,[0,-.02,.04],[.17,.14,.3]);
 for(const side of [-1,1]){gearBox(rifle,gunMaterials.rail,[side*.095,.015,.4],[.025,.11,.4]);}
+// Distinct starting weapons: red team AK-pattern rifle, blue team compact SMG.
+rifle.scale.set(team==='red'?1.1:.88,1,team==='red'?1.12:.86);
+if(team==='red'){
+ gearBox(rifle,gunMaterials.poly,[0,-.27,.34],[.16,.28,.18],[-.22,0,0]);
+ gearBox(rifle,gunMaterials.rail,[0,.02,.99],[.09,.09,.32]);
+ cylinder(rifle,0,0,1.13,.047,.047,.28,gunMaterials.rail,14,[Math.PI/2,0,0]);
+}else{
+ gearBox(rifle,gunMaterials.poly,[0,-.23,.37],[.15,.23,.14],[.04,0,0]);
+ gearBox(rifle,gunMaterials.optic,[0,.27,.36],[.11,.10,.16]);
+ cylinder(rifle,0,0,.96,.067,.067,.36,gunMaterials.poly,16,[Math.PI/2,0,0]);
+}
+rifle.position.set(0,1.18,.4);rifle.rotation.x=-.035;
+const muzzleFlash=mesh(new THREE.SphereGeometry(.085,8,8),new THREE.MeshBasicMaterial({color:0xffd16a,toneMapped:false}),rifle,[0,0,1.08],undefined,false);muzzleFlash.visible=false;
+const teamColor=team==='blue'?0x28c8ff:0xff574d;
+const teamBadge=mesh(new THREE.OctahedronGeometry(.14,0),new THREE.MeshBasicMaterial({color:teamColor,toneMapped:false}),root,[0,2.68,0],undefined,false);
+const teamArmband=mesh(new THREE.BoxGeometry(.12,.12,.19),new THREE.MeshBasicMaterial({color:teamColor,metalness:.1,roughness:.4}),body,[.44,1.48,.13]);
 const shoulder=mesh(new THREE.BoxGeometry(.7,.12,.4),enemyMats.armor,body,[0,1.47,-.03]);
 // Front/back plate carrier: shaped plates, MOLLE webbing, pouches and side cummerbund.
 ellipsoid(body,enemyMats.plate,[0,1.28,.205],[.285,.31,.105],20);
@@ -598,8 +614,8 @@ for(const side of [-1,1]){
 }
 
 const hp=new THREE.Group();const barBg=mesh(new THREE.PlaneGeometry(.62,.065),new THREE.MeshBasicMaterial({color:0x171d1d,transparent:true,opacity:.85}),hp,[0,2.32,0]);const bar=mesh(new THREE.PlaneGeometry(.58,.035),new THREE.MeshBasicMaterial({color:0xd4ff45}),hp,[0,2.32,.006]);root.add(hp);
-const teamMarker=mesh(new THREE.RingGeometry(.42,.56,24),new THREE.MeshBasicMaterial({color:team==='blue'?0x48bfff:0xff6258,transparent:true,opacity:.82,side:THREE.DoubleSide,depthWrite:false}),root,[0,.035,0],[-Math.PI/2,0,0],false);
-const e={root,body,head,arms,legs,rifle,hp,bar,team,teamMarker,hpValue:100,alive:true,dying:false,deathAt:0,respawn:0,index,state:'patrol',target:V(rand(-20,20),0,rand(-35,-8)),think:rand(1,3),shot:rand(.4,1.5),walk:rand(0,6),health:100,cover:null,losTimer:0,canSeePlayer:false,targetBot:null,targetPlayer:false,magAmmo:30,magCapacity:30,reserveAmmo:120};enemies.push(e);enemyMeshes.push(root);return e;}
+const teamMarker=mesh(new THREE.RingGeometry(.42,.56,24),new THREE.MeshBasicMaterial({color:teamColor,transparent:true,opacity:.82,side:THREE.DoubleSide,depthWrite:false}),root,[0,.035,0],[-Math.PI/2,0,0],false);
+const e={root,body,head,arms,legs,rifle,muzzleFlash,teamBadge,teamArmband,hp,bar,team,teamMarker,hpValue:100,alive:true,dying:false,deathAt:0,respawn:0,index,state:'patrol',target:V(rand(-20,20),0,rand(-35,-8)),think:rand(1,3),shot:rand(.4,1.5),walk:rand(0,6),health:100,cover:null,losTimer:0,canSeePlayer:false,targetBot:null,targetPlayer:false,magAmmo:30,magCapacity:30,reserveAmmo:120};enemies.push(e);enemyMeshes.push(root);return e;}
 const RED_SPAWNS=[[-36,-56],[-22,-58],[-8,-59],[8,-59],[22,-58],[36,-56]];
 const BLUE_SPAWNS=[[-36,55],[-20,58],[20,58],[36,55],[-8,50]];
 const EXTRA_RED_SPAWNS=[...RED_SPAWNS,[-72,-32],[72,-32],[-72,18],[72,18],[-48,-43]];
@@ -941,7 +957,7 @@ function resetMatch(){
  weapons.forEach(w=>{w.mag=w.capacity;w.reserve=w.capacity*6;});
  enemies.forEach((e,i)=>{
   e.team=gameMode==='tdm'?(i<RED_SPAWNS.length?'red':'blue'):'red';
-  e.teamMarker.material.color.set(e.team==='blue'?0x48bfff:0xff6258);
+  e.teamMarker.material.color.set(e.team==='blue'?0x28c8ff:0xff574d);e.teamBadge.material.color.set(e.team==='blue'?0x28c8ff:0xff574d);e.teamArmband.material.color.set(e.team==='blue'?0x28c8ff:0xff574d);
   e.hpValue=100;e.alive=true;e.dying=false;e.root.visible=true;e.hp.visible=true;e.body.rotation.set(0,0,0);e.body.position.set(0,0,0);
   const sp=botSpawnPosition(e);e.root.position.set(sp[0],0,sp[1]);e.respawn=gameMode==='snd'?999999:0;e.state='patrol';e.cover=null;e.targetBot=null;e.targetPlayer=false;e.losTimer=0;e.canSeePlayer=false;e.magAmmo=e.magCapacity;e.reserveAmmo=120;e.shot=rand(.4,1.2);e.bar.scale.x=1;e.bar.position.x=0;
  });
@@ -1009,7 +1025,7 @@ function enemyUpdate(e,dt){
  const targetPos=e.targetPlayer?player.pos:(e.targetBot&&e.targetBot.alive?e.targetBot.root.position:null);
  const toTarget=targetPos?targetPos.clone().sub(pos):V();toTarget.y=0;
  const targetDistance=targetPos?toTarget.length():Infinity;
- const visible=!!targetPos&&targetDistance<48&&e.canSeePlayer;
+ const visible=!!targetPos&&targetDistance<combat.spotRange&&e.canSeePlayer;
  e.think-=dt;e.walk+=dt*(e.state==='engage'?4.5:2.5);
  if(e.think<=0){e.think=rand(combat.thinkMin,combat.thinkMax);if(visible){e.state=e.hpValue<43?'cover':'engage';if(e.state==='cover'){let best=null,bestDistance=Infinity;for(const cover of coverObjects){const d=cover.center.distanceTo(pos);if(d<13&&d<bestDistance){best=cover;bestDistance=d;}}e.cover=best;}}else{e.state='patrol';e.cover=null;}}
  let pickupTarget=null;
@@ -1048,7 +1064,19 @@ function enemyUpdate(e,dt){
   }
   e.root.rotation.y=Math.atan2(visible?toTarget.x:move.x,visible?toTarget.z:move.z);
  }
- const run=Math.min(1,move.length()/2.8);e.legs[0].rotation.x=Math.sin(e.walk*1.7)*run*.65;e.legs[1].rotation.x=-Math.sin(e.walk*1.7)*run*.65;e.arms[0].rotation.x=-.3+Math.sin(e.walk*1.7)*run*.15;e.arms[1].rotation.x=-.45-Math.sin(e.walk*1.7)*run*.15;e.body.position.y=Math.abs(Math.sin(e.walk*1.7))*run*.035;e.hp.quaternion.copy(camera.quaternion);
+ const run=Math.min(1,move.length()/3.2),stride=e.walk*2.25;
+ e.legs[0].rotation.x=Math.sin(stride)*run*.78;e.legs[1].rotation.x=-Math.sin(stride)*run*.78;
+ e.legs[0].rotation.z=Math.sin(stride)*run*.035;e.legs[1].rotation.z=-Math.sin(stride)*run*.035;
+ e.aimBlend=lerp(e.aimBlend||0,visible?1:.72,Math.min(1,dt*5));
+ e.arms[0].rotation.x=-.72-.38*e.aimBlend+Math.sin(stride)*run*.055;e.arms[1].rotation.x=-.72-.38*e.aimBlend-Math.sin(stride)*run*.055;
+ e.arms[0].rotation.z=.48;e.arms[1].rotation.z=-.48;
+ e.body.position.y=(e.state==='cover'&&visible?-.12:0)+Math.abs(Math.sin(stride))*run*.045;
+ e.body.rotation.z=clamp(-move.x*.025,-.09,.09);e.body.rotation.x=visible?-.035:clamp(-move.z*.012,-.05,.05);
+ e.head.rotation.y=visible?clamp(Math.atan2(toTarget.x,toTarget.z)-e.root.rotation.y,-.28,.28):Math.sin(elapsed*.7+e.index)*.035;
+ e.weaponKick=lerp(e.weaponKick||0,0,Math.min(1,dt*13));e.rifle.position.z=.4-e.weaponKick;
+ if(e.muzzleFlashTime>0)e.muzzleFlashTime-=dt;e.muzzleFlash.visible=e.muzzleFlashTime>0;
+ e.teamBadge.rotation.y+=dt*1.7;e.teamBadge.position.y=2.68+Math.sin(elapsed*3+e.index)*.045;
+ e.hp.quaternion.copy(camera.quaternion);
  if(visible&&targetDistance<Math.min(66,combat.spotRange)&&(e.state!=='pickup'||targetDistance<16)){
   e.shot-=dt;
   if(e.shot<=0){
@@ -1056,11 +1084,12 @@ function enemyUpdate(e,dt){
    if(e.magAmmo<=0){if(e.reserveAmmo>0){const reloadCount=Math.min(e.magCapacity,e.reserveAmmo);e.magAmmo=reloadCount;e.reserveAmmo-=reloadCount;}else e.shot=.85;}
    if(e.magAmmo>0){
     e.magAmmo--;
-    const chance=clamp(combat.hitChance-(targetDistance/190),.38,combat.hitChance);
+    const chance=clamp(combat.hitChance-(targetDistance/260),.58,combat.hitChance);
     if(Math.random()<chance){
      const end=targetPos.clone().add(V(rand(-.5,.5),e.targetPlayer?rand(-.45,.35):rand(.65,1.35),rand(-.5,.5)));
-     const start=eye.clone().add(V(Math.sin(e.root.rotation.y),.02,Math.cos(e.root.rotation.y)).multiplyScalar(.6));
-     spawnTracer(start,end,0xe56f50,.12);
+     const start=e.rifle.localToWorld(V(0,0,1.08));
+     e.muzzleFlashTime=.075;e.weaponKick=.12;
+     spawnTracer(start,end,e.team==='red'?0xff684e:0x63d8ff,.16);
      if(e.targetPlayer){hitPlayer(rand(combat.damageMin,combat.damageMax));}
      else if(e.targetBot&&e.targetBot.alive){damageBot(e.targetBot,rand(combat.damageMin,combat.damageMax),e.team);}
     }else{
