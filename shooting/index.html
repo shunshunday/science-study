@@ -215,11 +215,16 @@ async function loadM4AssetPack(){
    }
    const loader=new GLTFLoader();
    await new Promise((resolve,reject)=>loader.parse(glb,'',gltf=>{
-    m4AssetScene=gltf.scene;m4AssetAnimations=gltf.animations||[];
-    if(!['Fire','Reload_Empty','Reload','Holster','Draw'].every(n=>m4AssetAnimations.some(c=>c.name===n)))
-      throw new Error('GLB must contain Fire, Reload_Empty, Reload, Holster and Draw clips');
-    if(weaponModel)weaponModel.removeFromParent();clearM4Animation();createM4ViewModel();
-    weaponRoot.position.set(.34,-.3,-.55);
+    const loadedScene=gltf.scene,loadedClips=gltf.animations||[];
+    const requiredClips=['Fire','Reload_Empty','Reload','Holster','Draw'];
+    const missingClips=requiredClips.filter(n=>!loadedClips.some(c=>c.name===n));
+    if(missingClips.length){reject(new Error('GLB is missing animation clips: '+missingClips.join(', ')));return;}
+    m4AssetScene=loadedScene;m4AssetAnimations=loadedClips;
+    if(currentWeapon===0){
+     if(weaponModel)weaponModel.removeFromParent();
+     clearM4Animation();createM4ViewModel();
+     weaponRoot.position.set(.34,-.3,-.55);
+    }
     console.info('Animated M4 GLB loaded:',path,m4AssetAnimations.map(c=>c.name));resolve();
    },reject));
    return;
@@ -463,7 +468,7 @@ function setWeapon(idx){
  currentWeapon=idx;weapon=weapons[idx];
  if(weaponModel)weaponModel.removeFromParent();
  clearM4Animation();m4Ready=false;
- if(m4AssetScene)weaponModel=createM4ViewModel();
+ if(idx===0&&m4AssetScene)weaponModel=createM4ViewModel();
  else{weaponModel=new THREE.Group();weaponRoot.add(weaponModel);attachMuzzle(weaponModel);}
  weaponRoot.position.set(.34,-.3,-.55);weapon.mag=weapon.mag??weapon.capacity;updateAmmo();
 }
