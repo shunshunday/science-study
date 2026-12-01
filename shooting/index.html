@@ -77,13 +77,10 @@
 @media(max-width:800px){.armory-overlay{padding:7px;overflow:auto}.armory-layout{height:auto;min-height:calc(100vh - 14px);grid-template-columns:1fr;gap:8px}.operator-column{height:36vh;min-height:220px}.operator-viewport{min-height:0}.operator-foot{height:25px;flex-basis:25px}.armory-console{min-height:58vh;padding:11px}.weapon-stage{height:190px}.armory-weapon-catalog{grid-template-columns:repeat(2,minmax(0,1fr));max-height:205px}.armory-build-tag{top:12px;left:13px}.operator-bottomline{bottom:16px;left:16px}.operator-topline{top:12px;left:14px}}
 @media(max-width:480px){.armory-header h1{font-size:22px}.armory-ready{font-size:8px}.armory-style-grid{gap:6px}.armory-style-card{padding:8px;gap:7px}.style-swatch{width:30px;height:30px;flex-basis:30px}.armory-gear{padding:9px 7px;grid-template-columns:24px 1fr}.armory-weapon-card{grid-template-columns:45px minmax(0,1fr) auto;padding:5px}.armory-weapon-card strong{font-size:8px}}
 
-#fpsCounter{position:fixed;left:12px;top:12px;z-index:100000;padding:5px 9px;background:rgba(4,12,14,.72);border:1px solid rgba(120,255,190,.35);color:#a8ffc9;font:700 12px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.6px;pointer-events:none;text-shadow:0 1px 3px #000}
-#fpsCounter.hidden{display:none!important}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 </head>
 <body>
-<div id="fpsCounter">FPS -- <span style="opacity:.65">· F3: 表示切替</span></div>
 <div id="game"></div><div id="vignette"></div><div id="damage"></div>
 <div id="loading">装備室を準備中 <span>///</span></div>
 <div id="menu" class="overlay armory-overlay">
@@ -629,7 +626,7 @@ for(let i=0;i<BLUE_SPAWNS.length;i++)createEnemy(BLUE_SPAWNS[i][0],BLUE_SPAWNS[i
 function botSpawnPosition(e){if(gameMode==='tdm')return e.team==='red'?RED_SPAWNS[e.index]:BLUE_SPAWNS[e.index-RED_SPAWNS.length];return EXTRA_RED_SPAWNS[e.index]||RED_SPAWNS[e.index%RED_SPAWNS.length];}
 
 const player={pos:V(0,1.72,46),vel:V(),yaw:0,pitch:0,hp:100,maxHp:100,grounded:true,air:0,jumpQueued:false,crouch:false,slide:0,slideDir:V(),lastDamage:0,healWait:0};camera.position.copy(player.pos);const keys={};
-document.addEventListener('keydown',ev=>{if(ev.code==='F3'){ev.preventDefault();$('fpsCounter')?.classList.toggle('hidden');}});let locked=false,playing=false,paused=false,gameOver=false,mouseDown=false,aiming=false,reloading=false,reloadTime=0,fireClock=0,recoil=0,cameraRecoil=0,bob=0,elapsed=0,lastFrame=performance.now(),selectedMenuWeapon=0,stepClock=0;
+let locked=false,playing=false,paused=false,gameOver=false,mouseDown=false,aiming=false,reloading=false,reloadTime=0,fireClock=0,recoil=0,cameraRecoil=0,bob=0,elapsed=0,lastFrame=performance.now(),selectedMenuWeapon=0,stepClock=0;
 
 const defaultBindings={forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',jump:'Space',aim:'ShiftLeft',sprint:'KeyE',crouch:'KeyC',reload:'KeyR',grenade:'KeyG',weapon1:'Digit1',weapon2:'Digit2',weapon3:'Digit3',interact:'KeyF'};
 const bindingLabels={forward:'前進',back:'後退',left:'左移動',right:'右移動',jump:'ジャンプ',aim:'エイム（狙う）',sprint:'ダッシュ',crouch:'しゃがみ / スライド',reload:'リロード',grenade:'フラグ投擲',weapon1:'メイン武器',weapon2:'武器スロット2',weapon3:'武器スロット3',interact:'インタラクト'};
@@ -1155,12 +1152,8 @@ function update(dt){if(m4Mixer&&!paused)m4Mixer.update(dt);if(!playing){const t=
 if(player.hp<100&&elapsed-player.lastDamage>4&&elapsed-player.healWait>0){player.hp=Math.min(100,player.hp+dt*8);updateHUD();}
 if(uavTimer<=elapsed&&$('uav').style.opacity==='1')$('uav').style.opacity='0';for(let i=tracers.length-1;i>=0;i--){const t=tracers[i];t.life-=dt;const p=clamp(1-t.life/t.max,0,1),tail=clamp(p-.12,0,1);const headPos=t.start.clone().lerp(t.end,p),tailPos=t.start.clone().lerp(t.end,tail);t.obj.geometry.setFromPoints([tailPos,headPos]);t.obj.material.opacity=clamp(t.life/t.max,0,1);t.bullet.position.copy(headPos);if(t.life<=0){scene.remove(t.obj,t.bullet);t.obj.geometry.dispose();t.obj.material.dispose();t.bullet.geometry.dispose();t.bullet.material.dispose();tracers.splice(i,1);}}for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.life-=dt;p.vel.y-=p.gravity*dt;p.obj.position.addScaledVector(p.vel,dt);p.obj.material.opacity=clamp(p.life/p.max,0,1);if(p.life<=0){scene.remove(p.obj);particles.splice(i,1);}}for(let i=casings.length-1;i>=0;i--){const c=casings[i];c.life-=dt;c.vel.y-=9*dt;c.obj.position.addScaledVector(c.vel,dt);c.obj.rotation.x+=c.rot.x*dt;c.obj.rotation.y+=c.rot.y*dt;if(c.obj.position.y<.08){c.obj.position.y=.08;c.vel.y=Math.abs(c.vel.y)*.28;c.vel.x*=.55;c.vel.z*=.55;}if(c.life<=0){scene.remove(c.obj);casings.splice(i,1);}}for(const d of decals){d.life-=dt;if(d.life<=0){scene.remove(d.obj);}}if(decals.length)for(let i=decals.length-1;i>=0;i--)if(decals[i].life<=0)decals.splice(i,1);minimapDraw();}
 let frameFatalError=null;
-let fpsFrames=0,fpsWindowStart=0;
 function frame(now){
  requestAnimationFrame(frame);
- fpsFrames++;
- if(!fpsWindowStart)fpsWindowStart=now;
- if(now-fpsWindowStart>=500){const fps=Math.round(fpsFrames*1000/(now-fpsWindowStart));const el=$('fpsCounter');if(el)el.firstChild.textContent='FPS '+fps+' ';fpsFrames=0;fpsWindowStart=now;}
  // A 30 FPS cap keeps CPU/GPU load predictable on integrated graphics.
  if(now-lastFrame<32)return;
  const dt=Math.min(.05,(now-lastFrame)/1000);
