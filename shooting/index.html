@@ -855,7 +855,7 @@ const objectiveAnchors=[domPoint,...hardpoints],objectiveMarkers=[];
 function buildObjectiveMarkers(){objectiveAnchors.forEach((p,i)=>{const g=new THREE.Group();g.position.set(p.x,.04,p.z);scene.add(g);const ring=mesh(new THREE.TorusGeometry(i===0?4.7:4.1,.12,8,64),new THREE.MeshStandardMaterial({color:0xd5ff42,emissive:0x536b14,emissiveIntensity:1.2,metalness:.6,roughness:.28}),g,[0,0,0],[Math.PI/2,0,0],false);mesh(new THREE.CylinderGeometry(3.8,3.8,.045,48),new THREE.MeshBasicMaterial({color:0xd5ff42,transparent:true,opacity:.08,depthWrite:false}),g,[0,.01,0],undefined,false);mesh(new THREE.CylinderGeometry(.045,.045,3.8,8),new THREE.MeshBasicMaterial({color:0xd5ff42,transparent:true,opacity:.42}),g,[0,1.9,0],undefined,false);g.visible=false;objectiveMarkers.push({g,ring});});}
 buildObjectiveMarkers();
 const bombMarker=new THREE.Group();bombMarker.position.set(bombSite.x,.06,bombSite.z);scene.add(bombMarker);mesh(new THREE.TorusGeometry(2.6,.13,8,48),new THREE.MeshStandardMaterial({color:0xffb34d,emissive:0x85420e,emissiveIntensity:1.5}),bombMarker,[0,0,0],[Math.PI/2,0,0],false);mesh(new THREE.CylinderGeometry(.06,.06,3.2,8),new THREE.MeshBasicMaterial({color:0xffb34d,transparent:true,opacity:.55}),bombMarker,[0,1.6,0],undefined,false);bombMarker.visible=false;
-function modeHudText(){if(gameMode==='tdm')return 'ALPHA '+modeState.teamScore+' / 30　—　BRAVO '+modeState.enemyScore+'　残り '+Math.ceil(modeState.roundTime)+'秒';if(gameMode==='ffa')return '個人戦　/　先取 20 キル　残り '+Math.ceil(modeState.roundTime)+'秒';if(gameMode==='dom')return '拠点維持 '+Math.floor(modeState.capture)+'%　/　ALPHA '+Math.floor(modeState.teamScore)+' — BRAVO '+Math.floor(modeState.enemyScore);if(gameMode==='hp')return '目標 '+(modeState.hardpoint+1)+'　/　ALPHA '+Math.floor(modeState.teamScore)+' — BRAVO '+Math.floor(modeState.enemyScore);return modeState.planted?'爆弾設置済み　/　起爆まで '+Math.ceil(modeState.bombTimer)+'秒':'爆弾設置地点へ向かえ　/　1ライフ';}
+function modeHudText(){if(gameMode==='tdm')return '6v6　ALPHA '+modeState.teamScore+' / 30　—　BRAVO '+modeState.enemyScore+'　残り '+Math.ceil(modeState.roundTime)+'秒';if(gameMode==='ffa')return '個人戦　/　先取 20 キル　残り '+Math.ceil(modeState.roundTime)+'秒';if(gameMode==='dom')return '拠点維持 '+Math.floor(modeState.capture)+'%　/　ALPHA '+Math.floor(modeState.teamScore)+' — BRAVO '+Math.floor(modeState.enemyScore);if(gameMode==='hp')return '目標 '+(modeState.hardpoint+1)+'　/　ALPHA '+Math.floor(modeState.teamScore)+' — BRAVO '+Math.floor(modeState.enemyScore);return modeState.planted?'爆弾設置済み　/　起爆まで '+Math.ceil(modeState.bombTimer)+'秒':'爆弾設置地点へ向かえ　/　1ライフ';}
 function objectiveInteraction(){if(gameMode!=='snd'||modeState.planted)return;const d=Math.hypot(player.pos.x-bombSite.x,player.pos.z-bombSite.z);if(d<4.8){modeState.planted=true;modeState.bombTimer=25;toast('爆弾を設置した。エリアを防衛せよ');sound('uav');$('interact').style.display='none';}}
 function updateMode(dt){
  const alive=enemies.filter(e=>e.alive).length;
@@ -1006,7 +1006,7 @@ function enemyUpdate(e,dt){
  const targetDistance=targetPos?toTarget.length():Infinity;
  const visible=!!targetPos&&targetDistance<48&&e.canSeePlayer;
  e.think-=dt;e.walk+=dt*(e.state==='engage'?4.5:2.5);
- if(e.think<=0){e.think=rand(.65,1.05);if(visible)e.state=e.hpValue<43?'cover':'engage';else e.state='patrol';}
+ if(e.think<=0){e.think=rand(.65,1.05);if(visible){e.state=e.hpValue<43?'cover':'engage';if(e.state==='cover'){let best=null,bestDistance=Infinity;for(const cover of coverObjects){const d=cover.center.distanceTo(pos);if(d<13&&d<bestDistance){best=cover;bestDistance=d;}}e.cover=best;}}else{e.state='patrol';e.cover=null;}}
  let pickupTarget=null;
  if(e.hpValue<68)pickupTarget=nearestPickupForBot(e,'health');
  if((e.reserveAmmo<=28||(e.magAmmo<=4&&e.reserveAmmo<=58))&&!(e.hpValue<35))pickupTarget=nearestPickupForBot(e,'ammo')||pickupTarget;
@@ -1098,7 +1098,7 @@ function drawTacticalMap(canvas){
   ctx.fillStyle=e.team==='blue'?'#48bfff':'#ff6258';ctx.beginPath();ctx.arc(x,y,Math.max(3,size/105),0,Math.PI*2);ctx.fill();
   if(size>400){ctx.strokeStyle='#17201f';ctx.lineWidth=size/300;ctx.stroke();}
  }
- const px=sx(player.pos.x),py=sy(player.pos.z),angle=Math.atan2(-Math.cos(player.yaw),-Math.sin(player.yaw));
+ const px=sx(player.pos.x),py=sy(player.pos.z),angle=-player.yaw;
  ctx.save();ctx.translate(px,py);ctx.rotate(angle);ctx.fillStyle='#f5ff9b';ctx.strokeStyle='#15201a';ctx.lineWidth=Math.max(1,size/300);
  ctx.beginPath();ctx.moveTo(0,-Math.max(8,size/25));ctx.lineTo(Math.max(5,size/48),Math.max(5,size/52));ctx.lineTo(-Math.max(5,size/48),Math.max(5,size/52));ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
  ctx.strokeStyle='rgba(225,239,227,.8)';ctx.lineWidth=Math.max(1,size/300);ctx.strokeRect(1,1,size-2,size-2);
