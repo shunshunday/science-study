@@ -241,7 +241,7 @@ function createGun(kind){const g=new THREE.Group();const smg=kind===1||kind===4,
 // handguard with segmented heat vents
  if(!pistol){gunBox(g,0,.005,-.53,.2,.19,kind===5?.5:kind===9?.52:.42,gunMaterials.poly);for(let i=0;i<7;i++){const z=-.38-i*.047;gunBox(g,.105,.015,z,.02,.08,.018,gunMaterials.rail);gunBox(g,-.105,.015,z,.02,.08,.018,gunMaterials.rail);}gunBox(g,0,.11,-.52,.23,.045,.46,gunMaterials.rail);}
 // barrel, gas block and multi-port muzzle device
- cylinder(g,0,0,-(.7+barrelLength/2),.045,.045,barrelLength,gunMaterials.rail,16,[Math.PI/2,0,0]);cylinder(g,0,0,-(.7+barrelLength),pistol?.055:.077,pistol?.05:.058,.15,gunMaterials.receiver,16,[Math.PI/2,0,0]);for(let i=0;i<3;i++)gunBox(g,0,.035,-(.7+barrelLength)+i*.055,.13,.016,.018,gunMaterials.rail);
+ cylinder(g,0,0,-(.7+barrelLength/2),.045,.045,barrelLength,gunMaterials.rail,16,[Math.PI/2,0,0]);cylinder(g,0,0,-(.7+barrelLength),pistol?.055:.077,pistol?.05:.058,.15,gunMaterials.receiver,16,[Math.PI/2,0,0]);if(pistol)cylinder(g,0,0,-(.7+barrelLength+.076),.052,.052,.012,gunMaterials.rail,20,[Math.PI/2,0,0]);for(let i=0;i<3;i++)gunBox(g,0,.035,-(.7+barrelLength)+i*.055,.13,.016,.018,gunMaterials.rail);
 // compact iron sights: a small front post and a low rear U-notch
  const sightGroup=new THREE.Group();g.add(sightGroup);
  // rear U-shaped sight only, centered exactly on the weapon's centerline
