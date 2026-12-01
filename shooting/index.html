@@ -55,8 +55,8 @@
 .armory-tab{flex:1;border:1px solid #ffffff26;background:#ffffff06;color:#aebbb6;padding:11px 12px;text-align:left;font:inherit;font-size:12px;letter-spacing:1px;cursor:pointer;transition:.15s}.armory-tab span{font-size:9px;color:#71817b;margin-right:8px}.armory-tab.active{border-color:#d5ff42aa;background:#d5ff4215;color:#eff7e8;box-shadow:inset 0 -2px 0 var(--acid)}.armory-tab.active span{color:var(--acid)}
 .armory-panel{display:flex;flex:1;min-height:0;flex-direction:column;overflow:hidden}.armory-panel.hidden{display:none!important}
 #armoryCharacterPanel{overflow-y:auto;overflow-x:hidden;padding-right:8px;scrollbar-width:thin;scrollbar-color:#71807855 transparent}#armoryCharacterPanel::-webkit-scrollbar{width:6px}#armoryCharacterPanel::-webkit-scrollbar-thumb{background:#71807866;border-radius:8px}
-.weapon-stage{height:clamp(190px,24vh,255px);flex:0 0 auto;position:relative;overflow:hidden;border:1px solid #dce8dd23;background:radial-gradient(ellipse at 50% 52%,#39474a18 0%,#17222632 49%,#0c141850 100%);box-shadow:inset 0 0 55px #0007}
-.weapon-stage:before{content:"";position:absolute;left:8%;right:8%;bottom:26px;height:1px;background:linear-gradient(90deg,transparent,#d5ff4260,transparent);z-index:1}
+.weapon-stage{height:clamp(190px,24vh,255px);flex:0 0 auto;position:relative;overflow:hidden;border:1px solid #dce8dd23;background:transparent;box-shadow:none}
+
 .weapon-stage-top{position:absolute;z-index:2;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;font-size:8px;letter-spacing:3px;color:#9baaa4;pointer-events:none}.weapon-stage-top span:last-child{color:var(--acid)}
 .weapon-stage-caption{position:absolute;z-index:2;left:15px;bottom:46px;display:flex;flex-direction:column;gap:3px;pointer-events:none;text-shadow:0 2px 8px #000}.weapon-stage-caption strong{font-size:18px;letter-spacing:2px;color:#f1f5f1}.weapon-stage-caption span{font-size:8px;letter-spacing:2px;color:#9eaaa6}
 .weapon-stage-stats{position:absolute;z-index:2;right:14px;bottom:15px;width:min(190px,36%);display:flex;flex-direction:column;gap:5px;pointer-events:none}.weapon-stage-stats>span{display:flex;align-items:center;justify-content:space-between;gap:9px}.weapon-stage-stats small{font-size:7px;letter-spacing:1px;color:#a0aeaa}.weapon-stage-stats i{width:75px;max-width:55%;height:3px;background:#ffffff24}.weapon-stage-stats b{height:100%;display:block;background:var(--acid);width:50%}
@@ -679,17 +679,15 @@ function createArmory3D(){
  operatorCamera=new THREE.PerspectiveCamera(31,1,.1,30);operatorCamera.position.set(3.5,2.25,6.3);operatorCamera.lookAt(0,1.05,0);
  weaponScene=new THREE.Scene();weaponScene.add(new THREE.HemisphereLight(0xe6eff0,0x263035,2.0));
  const wKey=new THREE.DirectionalLight(0xffedcf,3.8);wKey.position.set(-2,4,4);weaponScene.add(wKey);const wRim=new THREE.DirectionalLight(0x9cbdc4,2.3);wRim.position.set(3,2,-3);weaponScene.add(wRim);
- mesh(new THREE.CylinderGeometry(.82,.92,.075,64),new THREE.MeshStandardMaterial({color:0x29373a,metalness:.75,roughness:.28}),weaponScene,[0,-.18,0]);
- mesh(new THREE.TorusGeometry(.78,.018,8,72),new THREE.MeshStandardMaterial({color:0xd5ff42,emissive:0x596d20,emissiveIntensity:.8}),weaponScene,[0,-.13,0],[Math.PI/2,0,0]);
  weaponPreviewRoot=new THREE.Group();weaponScene.add(weaponPreviewRoot);
- weaponCamera=new THREE.PerspectiveCamera(35,1,.1,30);weaponCamera.position.set(0,.9,2.2);weaponCamera.lookAt(0,.02,0);
+ weaponCamera=new THREE.PerspectiveCamera(35,1,.1,30);weaponCamera.position.set(0,.62,1.9);weaponCamera.lookAt(0,.02,0);
  refreshArmoryWeapon3D();applyCharacterBuild();
  $('game').classList.add('armory-hidden');
 }
 function refreshArmoryWeapon3D(){
  if(!weaponPreviewRoot)return;
  if(weaponPreviewModel){weaponPreviewRoot.remove(weaponPreviewModel);weaponPreviewModel.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
- weaponPreviewModel=createGun(weapons[selectedArmoryWeapon].id);weaponPreviewModel.scale.multiplyScalar(1.55);weaponPreviewModel.rotation.set(-.055,Math.PI/2,0);weaponPreviewModel.position.set(0,.02,0);weaponPreviewRoot.add(weaponPreviewModel);
+ weaponPreviewModel=createGun(weapons[selectedArmoryWeapon].id);weaponPreviewModel.scale.multiplyScalar(2.05);weaponPreviewModel.rotation.set(-.055,Math.PI/2,0);weaponPreviewModel.position.set(0,.02,0);weaponPreviewRoot.add(weaponPreviewModel);
 }
 function renderArmorySlots(){
  $('armorySlots').innerHTML=[0,1,2].map(slot=>{const w=weapons[loadout[slot]];return '<button class="armory-slot '+(slot===currentWeapon?'active':'')+'" data-armory-slot="'+slot+'"><small>WEAPON SLOT 0'+(slot+1)+'</small><strong>'+(w?w.name:'未装備')+'</strong><em>'+(w?'●':'＋')+'</em></button>';}).join('');
