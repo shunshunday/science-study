@@ -139,13 +139,13 @@ const weaponRoot=new THREE.Group();camera.add(weaponRoot);scene.add(camera);
 const gunParts=[];let currentWeapon=0;
 const gunMaterials={receiver:new THREE.MeshPhysicalMaterial({color:0x252c2f,metalness:.88,roughness:.28,map:texMetal,clearcoat:.42,clearcoatRoughness:.26}),poly:new THREE.MeshStandardMaterial({color:0x303938,roughness:.82,map:texRubber}),rail:new THREE.MeshStandardMaterial({color:0x111719,metalness:.9,roughness:.24}),mark:new THREE.MeshStandardMaterial({color:0xb4bbad,metalness:.7,roughness:.32}),optic:new THREE.MeshPhysicalMaterial({color:0x152c2c,metalness:.32,roughness:.07,transparent:true,opacity:.72,clearcoat:1,clearcoatRoughness:.08})};
 function gunBox(parent,x,y,z,w,h,d,material,rot=[0,0,0]){const m=mesh(new THREE.BoxGeometry(w,h,d),material,parent,[x,y,z],rot,false);gunParts.push(m);return m;}
-function createGun(kind){const g=new THREE.Group();const smg=kind===1||kind===4,pistol=kind===8,shotgun=kind===7,lmg=kind===5,sniper=kind===9,dmr=kind===6,ak=kind===2;const scale=pistol?.78:smg?.84:lmg?1.08:sniper?1.06:1;g.scale.setScalar(scale);
+function createGun(kind){const g=new THREE.Group();const smg=kind===1||kind===4,pistol=kind===8,shotgun=kind===7,lmg=kind===5,sniper=kind===9,dmr=kind===6,ak=kind===2;const scale=pistol?.78:smg?.84:lmg?1.08:sniper?1.06:1,barrelLength=pistol?.28:shotgun?.42:smg?.42:lmg?.62:sniper?.78:dmr?.68:.52;g.scale.setScalar(scale);
 // receiver, upper rail and ejection port
  gunBox(g,0,0,0,.22,.25,.72,gunMaterials.receiver);gunBox(g,0,.13,-.02,.19,.045,.68,gunMaterials.rail);gunBox(g,.112,.015,-.04,.018,.11,.2,gunMaterials.mark);gunBox(g,-.115,-.02,-.04,.018,.1,.18,gunMaterials.poly);
 // handguard with segmented heat vents
- gunBox(g,0,.005,-.53,.2,.19,.42,gunMaterials.poly);for(let i=0;i<7;i++){const z=-.38-i*.047;gunBox(g,.105,.015,z,.02,.08,.018,gunMaterials.rail);gunBox(g,-.105,.015,z,.02,.08,.018,gunMaterials.rail);}gunBox(g,0,.11,-.52,.23,.045,.46,gunMaterials.rail);
+ if(!pistol){gunBox(g,0,.005,-.53,.2,.19,kind===5?.5:kind===9?.52:.42,gunMaterials.poly);for(let i=0;i<7;i++){const z=-.38-i*.047;gunBox(g,.105,.015,z,.02,.08,.018,gunMaterials.rail);gunBox(g,-.105,.015,z,.02,.08,.018,gunMaterials.rail);}gunBox(g,0,.11,-.52,.23,.045,.46,gunMaterials.rail);}
 // barrel, gas block and multi-port muzzle device
- cylinder(g,0,0,-.94,.045,.045,.48,gunMaterials.rail,16,[Math.PI/2,0,0]);cylinder(g,0,0,-1.19,.077,.058,.15,gunMaterials.receiver,16,[Math.PI/2,0,0]);for(let i=0;i<3;i++)gunBox(g,0,.035,-1.18+i*.055,.13,.016,.018,gunMaterials.rail);
+ cylinder(g,0,0,-(.7+barrelLength/2),.045,.045,barrelLength,gunMaterials.rail,16,[Math.PI/2,0,0]);cylinder(g,0,0,-(.7+barrelLength),pistol?.055:.077,pistol?.05:.058,.15,gunMaterials.receiver,16,[Math.PI/2,0,0]);for(let i=0;i<3;i++)gunBox(g,0,.035,-(.7+barrelLength)+i*.055,.13,.016,.018,gunMaterials.rail);
 // compact iron sights: a small front post and a low rear U-notch
  const sightGroup=new THREE.Group();g.add(sightGroup);
  // rear U-shaped sight only, centered exactly on the weapon's centerline
@@ -154,9 +154,9 @@ function createGun(kind){const g=new THREE.Group();const smg=kind===1||kind===4,
  gunBox(sightGroup,-.0075,.17,-.08,.056,.014,.04,gunMaterials.rail);
  g.userData.sightGroup=sightGroup;
  // detachable magazine and magwell
- const magGroup=new THREE.Group();g.add(magGroup);gunBox(magGroup,0,-.22,-.06,.14,.31,.22,gunMaterials.poly,[.13,0,0]);gunBox(magGroup,0,-.38,-.1,.13,.05,.19,gunMaterials.rail,[.13,0,0]);for(let i=0;i<4;i++)gunBox(magGroup,0,-.23-i*.035,-.04,.145,.012,.18,gunMaterials.receiver,[.13,0,0]);g.userData.magGroup=magGroup;
+ const magGroup=new THREE.Group();g.add(magGroup);if(kind===5){cylinder(magGroup,0,-.22,-.06,.15,.15,.24,gunMaterials.poly,20,[Math.PI/2,0,0]);gunBox(magGroup,0,-.34,-.06,.26,.045,.22,gunMaterials.rail);}else if(kind===7){cylinder(magGroup,0,-.15,-.36,.052,.052,.58,gunMaterials.receiver,14,[Math.PI/2,0,0]);}else if(pistol){gunBox(magGroup,0,-.22,-.06,.12,.25,.16,gunMaterials.poly,[.05,0,0]);gunBox(magGroup,0,-.36,-.1,.12,.035,.15,gunMaterials.rail);}else{gunBox(magGroup,0,-.22,-.06,.14,.31,.22,gunMaterials.poly,[ak?.28:.13,0,0]);gunBox(magGroup,0,-.38,-.1,.13,.05,.19,gunMaterials.rail,[.13,0,0]);for(let i=0;i<5;i++)gunBox(magGroup,0,-.23-i*.035,-.04,.145,.012,.18,gunMaterials.receiver,[.13,0,0]);}g.userData.magGroup=magGroup;
  // pistol grip, trigger guard, stock / brace
- gunBox(g,0,-.22,.23,.13,.3,.17,gunMaterials.poly,[.32,0,0]);gunBox(g,0,-.1,.16,.12,.025,.2,gunMaterials.rail);gunBox(g,0,-.05,.46,.18,.19,.36,gunMaterials.poly);gunBox(g,0,-.055,.66,.21,.23,.09,gunMaterials.rail);gunBox(g,0,.08,.35,.06,.055,.24,gunMaterials.rail);
+ gunBox(g,0,-.22,.23,.13,.3,.17,gunMaterials.poly,[.32,0,0]);gunBox(g,0,-.1,.16,.12,.025,.2,gunMaterials.rail);if(!pistol){gunBox(g,0,-.05,.46,.18,.19,kind===9?.48:kind===5?.4:.36,gunMaterials.poly);gunBox(g,0,-.055,kind===9?.76:.66,.21,.23,.09,gunMaterials.rail);}gunBox(g,0,.08,.35,.06,.055,.24,gunMaterials.rail);
  // screws / engraved serial-like marks
  for(let z of [-.3,-.48,.1])for(let side of [-1,1])cylinder(g,side*.116,.05,z,.012,.012,.009,gunMaterials.mark,8,[0,0,Math.PI/2]);
  if(ak){gunBox(g,0,.15,-.42,.16,.06,.34,gunMaterials.poly,[.05,0,0]);gunBox(g,0,.16,.06,.12,.055,.22,gunMaterials.mark);}
@@ -166,7 +166,7 @@ function createGun(kind){const g=new THREE.Group();const smg=kind===1||kind===4,
   if(pistol){gunBox(g,0,.13,-.1,.12,.045,.18,gunMaterials.rail);gunBox(g,0,.17,-.1,.07,.035,.11,gunMaterials.mark);}
   for(let i=0;i<4;i++)gunBox(g,0,.145,-.34-i*.075,.14,.012,.012,gunMaterials.mark);
   const spare=g.userData.magGroup?.clone(true);if(spare){g.add(spare);spare.visible=false;g.userData.reloadMagGroup=spare;}
-  g.userData.muzzlePosition=V(0,0,-(kind===9?1.72:kind===8?1.16:1.48));g.position.set(0,0,0);return g;}
+  g.userData.muzzlePosition=V(0,0,-(.7+barrelLength+.2));g.position.set(0,0,0);return g;}
 let weaponModel=createGun(0);weaponRoot.add(weaponModel);weaponRoot.position.set(.34,-.3,-.55);
 let muzzleFlash,muzzleLight;
 function attachMuzzle(model,localPosition=null,reverseDirection=false){
