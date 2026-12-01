@@ -267,7 +267,7 @@ async function loadM4AssetPack(){
    const loader=new GLTFLoader();
    await new Promise((resolve,reject)=>loader.parse(glb,'',gltf=>{
     m4AssetScene=gltf.scene;m4AssetAnimations=gltf.animations||[];
-    if(currentWeapon===0){
+    if(weapon?.id===0){
      weaponModel.removeFromParent();clearM4Animation();createM4ViewModel();
      weaponRoot.position.set(.34,-.3,-.55);
     }
