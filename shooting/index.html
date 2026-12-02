@@ -1612,6 +1612,7 @@ function resetMatch(){
   const sp=botSpawnPosition(e);e.root.position.set(sp[0],stageGroundHeight(sp[0],sp[1]),sp[1]);e.respawn=0;e.state='patrol';e.cover=null;e.targetBot=null;e.targetPlayer=false;e.losTimer=0;e.canSeePlayer=false;e.magAmmo=e.magCapacity;e.reserveAmmo=120;e.shot=rand(.4,1.2);e.bar.scale.x=1;e.bar.position.x=0;
   e.target.set(rand(-22,22),0,e.team===matchConfig.playerTeam?rand(10,24):rand(-24,-10));e.think=0;e.moveVelocity.set(0,0,0);e.lastSeenAt=-99;e.reactionUntil=elapsed+e.reactionDelay;
  });
+ if(gameAvatar){const playerTeamColor=matchConfig.playerTeam==='red'?0xff574d:0x28c8ff;gameAvatar.team=matchConfig.playerTeam;gameAvatar.teamMarker.material.color.setHex(playerTeamColor);gameAvatar.teamBadge.material.color.setHex(playerTeamColor);gameAvatar.teamArmband.material.color.setHex(playerTeamColor);gameAvatar.nameTag?.userData.setLabel(onlineName());}
  matchStats[onlineName()||'YOU']={team:matchConfig.playerTeam,kills:0,deaths:0};resetPickups();$('tacticalMapPanel').classList.add('hidden');
  uavTimer=0;elapsed=0;gameOver=false;reloading=false;$('uav').style.opacity='0';
  weapon=weapons[loadout[currentWeapon]];
