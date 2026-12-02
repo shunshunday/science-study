@@ -340,7 +340,7 @@ const stageMaterials={
  wetRoad:new THREE.MeshStandardMaterial({color:0x252e34,roughness:.96,metalness:0}),
  sand:new THREE.MeshStandardMaterial({color:0xb79a65,roughness:.96}),
  desertMetal:new THREE.MeshPhysicalMaterial({color:0x6b6656,metalness:.78,roughness:.24,clearcoat:.4}),
- wall:new THREE.MeshPhysicalMaterial({color:0x667176,metalness:.34,roughness:.38,clearcoat:.32}),
+ wall:new THREE.MeshStandardMaterial({color:0xffffff,map:texConcrete,metalness:0,roughness:.96}),
  interior:new THREE.MeshStandardMaterial({color:0x777c7b,map:texConcrete,metalness:0,roughness:.96}),
  glass:new THREE.MeshPhysicalMaterial({color:0x5d8994,transparent:true,opacity:.34,metalness:.48,roughness:.1,clearcoat:1,clearcoatRoughness:.04,transmission:.08,depthWrite:false,side:THREE.DoubleSide}),
  labGlass:new THREE.MeshPhysicalMaterial({color:0x67cde3,transparent:true,opacity:.26,metalness:.5,roughness:.07,clearcoat:1,transmission:.12,depthWrite:false,side:THREE.DoubleSide}),
@@ -393,9 +393,9 @@ function addContainerStage(x,z,w=11,color=0x4c655f,rot=0){
  const bodyMat=new THREE.MeshStandardMaterial({color:0xffffff,map:containerTextureFor(color),metalness:.34,roughness:.84});
  addSolidBox(x,1.62,z,w,3.24,3.2,bodyMat,rot,{cover:true});
  for(let side of [-1,1])for(let i=0;i<=Math.floor(w/.7);i++){
-  const px=x-w/2+i*.7;addVisualBox(px,1.62,z+side*1.63,.045,3.05,.045,mat.darkMetal,rot);
+  const p=localStagePoint(x,z,-w/2+i*.7,side*1.63,rot);addVisualBox(p.x,1.62,p.z,.045,3.05,.045,mat.darkMetal,rot);
  }
- for(const side of [-1,1])addVisualBox(x,1.62,z+side*1.65,w-.2,.04,.06,mat.metal,rot);
+ for(const side of [-1,1]){const p=localStagePoint(x,z,0,side*1.65,rot);addVisualBox(p.x,1.62,p.z,w-.2,.04,.06,mat.metal,rot);}
  // End-door locking bars, hinge plates and corner castings are positioned in the container's local frame.
  const end=localStagePoint(x,z,w/2+.045,0,rot);
  addVisualBox(end.x,1.62,end.z,.075,2.82,2.78,mat.darkMetal,rot);
@@ -535,29 +535,32 @@ function addOutpostBunker(cx,cz,rot=0,sector='B'){
  const w=14,d=10.5,h=5.5,front=localStagePoint(cx,cz,0,d/2+.09,rot);
  addSolidBox(cx,h/2,cz,w,h,d,stageMaterials.desertWall,rot,{building:true,cover:true});
  addVisualBox(cx,h+.18,cz,w+1,.34,d+1,stageMaterials.desertMetal,rot);
- addVisualBox(cx,.45,front.z,w*.9,.38,.14,stageMaterials.desertMetal,rot);
+ addVisualBox(front.x,.45,front.z,w*.9,.38,.14,stageMaterials.desertMetal,rot);
  for(const sx of [-1,1]){
-  const p=localStagePoint(cx,cz,sx*4.4,d/2+.11,rot);
+  const p=localStagePoint(cx,cz,sx*4.4,d/2+.11,rot),glass=localStagePoint(cx,cz,sx*4.4,d/2+.16,rot),sill=localStagePoint(cx,cz,sx*4.4,d/2+.23,rot);
   addVisualBox(p.x,3.65,p.z,2.25,1.25,.1,mat.darkMetal,rot);
-  addVisualBox(p.x,3.65,p.z+.02,1.88,.92,.055,mat.glass,rot);
-  addVisualBox(p.x,3.65,p.z+.07,.08,.96,.08,mat.darkMetal,rot);
-  addVisualBox(p.x,2.93,p.z+.16,2.45,.16,.32,stageMaterials.desertMetal,rot);
+  addVisualBox(glass.x,3.65,glass.z,1.88,.92,.055,mat.glass,rot);
+  addVisualBox(glass.x,3.65,glass.z,.08,.96,.08,mat.darkMetal,rot);
+  addVisualBox(sill.x,2.93,sill.z,2.45,.16,.32,stageMaterials.desertMetal,rot);
  }
- const door=localStagePoint(cx,cz,0,d/2+.13,rot);
+ const door=localStagePoint(cx,cz,0,d/2+.13,rot),doorFace=localStagePoint(cx,cz,0,d/2+.2,rot);
  addVisualBox(door.x,2.2,door.z,2.15,4.25,.18,mat.darkMetal,rot);
- addVisualBox(door.x,2.2,door.z+.1,1.78,3.9,.045,stageMaterials.facilityPanel,rot);
- for(let yy=.55;yy<4;yy+=.34)addVisualBox(door.x,yy,door.z+.15,1.72,.045,.045,mat.metal,rot);
- addPaintedSign(front.x,5.02,front.z+.22,7.5,.68,'FOB / SECTOR '+sector,'FORWARD OPERATING BASE','#e7d39c','#3a4034',rot);
+ addVisualBox(doorFace.x,2.2,doorFace.z,1.78,3.9,.045,stageMaterials.facilityPanel,rot);
+ for(let yy=.55;yy<4;yy+=.34){const p=localStagePoint(cx,cz,0,d/2+.25,rot);addVisualBox(p.x,yy,p.z,1.72,.045,.045,mat.metal,rot);}
+ const sign=localStagePoint(cx,cz,0,d/2+.32,rot);
+ addPaintedSign(sign.x,5.02,sign.z,7.5,.68,'FOB / SECTOR '+sector,'FORWARD OPERATING BASE','#e7d39c','#3a4034',rot);
  // External air filters, fuel generator, conduit and a rooftop radio mast.
  for(const sx of [-1,1]){
-  const p=localStagePoint(cx,cz,sx*5.2,-1.8,rot);
+  const p=localStagePoint(cx,cz,sx*5.2,-1.8,rot),filterFront=localStagePoint(cx,cz,sx*5.2,-.92,rot);
   addSolidBox(p.x,1.05,p.z,1.6,2.1,1.65,stageMaterials.facilityPanel,rot,{cover:true});
-  for(let yy=.42;yy<1.9;yy+=.22)addVisualBox(p.x,yy,p.z+.86,1.2,.055,.08,mat.darkMetal,rot);
+  for(let yy=.42;yy<1.9;yy+=.22)addVisualBox(filterFront.x,yy,filterFront.z,1.2,.055,.08,mat.darkMetal,rot);
   const pipe=localStagePoint(cx,cz,sx*6.7,0,rot);addSolidCylinder(pipe.x,3,pipe.z,.075,5.8,mat.darkMetal,8);
  }
- addSolidCylinder(cx-3.8,h+.8,cz-2.1,.08,2.1,mat.metal,8);
- addVisualBox(cx-3.8,h+1.95,cz-2.1,1.6,.07,.07,mat.metal);
- addVisualBox(cx+2.8,h+.55,cz-1.8,3.4,.16,1.5,stageMaterials.neonCyan,rot);
+ const mast=localStagePoint(cx,cz,-3.8,-2.1,rot);
+ addSolidCylinder(mast.x,h+.8,mast.z,.08,2.1,mat.metal,8);
+ addVisualBox(mast.x,h+1.95,mast.z,1.6,.07,.07,mat.metal,rot);
+ const solar=localStagePoint(cx,cz,2.8,-1.8,rot);
+ addVisualBox(solar.x,h+.55,solar.z,3.4,.16,1.5,stageMaterials.neonCyan,rot);
  addSandbag(front.x+Math.sin(rot)*2.2,front.z+Math.cos(rot)*2.2,5,rot);
  addPoint(front.x,4.9,front.z+.8,0xffc77e,5,15);
 }
@@ -737,19 +740,19 @@ function stageFive(){
  addVisualBox(0,8.95,-10,22,.16,1.6,stageMaterials.neonCyan);addVisualBox(0,8.95,10,22,.16,1.6,stageMaterials.neonPink);
  // Wall-mounted equipment bays, observation monitors and access signage make the hall read as a working lab.
  for(const x of [-58,-20,20,58]){
-  addSolidBox(x,3,-63.35,8.6,4.8,.18,stageMaterials.facilityPanel,0,{cover:false});
+  addVisualBox(x,3,-63.35,8.6,4.8,.18,stageMaterials.facilityPanel);
   addVisualBox(x,3.35,-63.22,5.6,2.15,.08,stageMaterials.screen);
   addVisualBox(x,1.35,-63.18,6.6,.22,.1,mat.darkMetal);
   addPaintedSign(x,5.5,-63.18,5.4,.58,'LAB CONTROL','AUTHORIZED RESEARCH','#83eaff','#15232a');
-  addSolidBox(x,3,63.35,8.6,4.8,.18,stageMaterials.facilityPanel,0,{cover:false});
+  addVisualBox(x,3,63.35,8.6,4.8,.18,stageMaterials.facilityPanel);
   addVisualBox(x,3.35,63.22,5.6,2.15,.08,stageMaterials.screen);
   addPaintedSign(x,5.5,63.18,5.4,.58,'RESTRICTED','BIOSECURE ZONE','#ffb45e','#282321',Math.PI);
  }
  for(const z of [-43,-12,20,47]){
-  addSolidBox(-83.35,3,z,.18,4.5,7.6,stageMaterials.facilityPanel,0,{cover:false});
+  addVisualBox(-83.35,3,z,.18,4.5,7.6,stageMaterials.facilityPanel);
   addVisualBox(-83.22,3.25,z, .08,2.1,4.8,stageMaterials.screen,Math.PI/2);
   addPaintedSign(-83.18,5.35,z,4.8,.55,'SECTOR / A','MONITORING BAY','#83eaff','#15232a',Math.PI/2);
-  addSolidBox(83.35,3,z,.18,4.5,7.6,stageMaterials.facilityPanel,0,{cover:false});
+  addVisualBox(83.35,3,z,.18,4.5,7.6,stageMaterials.facilityPanel);
   addVisualBox(83.22,3.25,z,.08,2.1,4.8,stageMaterials.screen,-Math.PI/2);
   addPaintedSign(83.18,5.35,z,4.8,.55,'SECTOR / B','CONTAINMENT BAY','#83eaff','#15232a',-Math.PI/2);
  }
