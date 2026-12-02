@@ -456,22 +456,110 @@ function stageThree(){
  addPoint(0,13,0,0xffe2a1,34,42);
 }
 function stageFour(){
- scene.background.set(0x111a28);scene.fog.color.set(0x172033);scene.fog.density=.006;sun.color.set(0x51618e);sun.intensity=.24;sun.position.set(-20,28,10);fillLight.color.set(0x426d91);fillLight.intensity=.55;
- addFloor(176,132,stageMaterials.wetRoad); // Matte road surface: no floor reflections or glossy clearcoat.
- // Four open, furniture-filled buildings. Each has a 5.4m clear doorway and full-height solid walls.
- addRoomBuilding(-42,-20,28,25,'south',0);addRoomBuilding(42,-20,28,25,'south',1);
- addRoomBuilding(-42,21,28,25,'north',2);addRoomBuilding(42,21,28,25,'north',3);
- // Rooftops turn these into real indoor combat spaces while leaving 7m of interior clearance.
- for(const [x,z] of [[-42,-20],[42,-20],[-42,21],[42,21]])addSolidBox(x,7.48,z,28,.32,25,stageMaterials.ceiling,0,{building:true,cover:false});
- // Neon street furniture and low street barriers, kept clear of door approaches.
- for(const [x,z] of [[-18,-38],[18,-38],[-18,38],[18,38]]){addSolidBox(x,.62,z,2.5,1.24,1.1,stageMaterials.polished,0,{cover:true});addVisualBox(x,1.3,z,2.4,.08,1,stageMaterials.neonCyan);}
- addNeonSign(-8,5,-47,8,'pink');addNeonSign(8,5,-47,8,'cyan');addNeonSign(-8,5,47,8,'cyan');addNeonSign(8,5,47,8,'pink');
- // Extra shopfront glass and reflective street fixtures catch neon and muzzle light.
- for(const x of [-30,30])for(const z of [-48,48]){addSolidBox(x,1.55,z,5.4,3.1,.42,stageMaterials.labGlass,0,{cover:false});addVisualBox(x,3.2,z,5.1,.12,.5,stageMaterials.neonCyan);addPoint(x,2.8,z,0x46dfff,11,22);}
- for(const [x,z] of [[-10,-29],[10,-29],[-10,29],[10,29]]){addSolidBox(x,.58,z,2.8,1.16,1.05,stageMaterials.polished,0,{cover:true});addVisualBox(x,1.2,z,2.7,.08,1,stageMaterials.neonPink);}
- for(const x of [-72,72])for(const z of [-42,-12,18,42]){addVisualBox(x,4,z,.2,8,.2,mat.darkMetal);addVisualBox(x,7,z,2.2,.16,.5,stageMaterials.neonPink);}
- for(let z=-52;z<=52;z+=13){addStrip(0,.035,z,12,.1,0x3fc7ed);addVisualBox(-11,.035,z,.1,.1,3,stageMaterials.neonPink);addVisualBox(11,.035,z,.1,.1,3,stageMaterials.neonCyan);}
- // Emissive neon strips provide the distant glow without adding more real-time point lights.
+ scene.background.set(0x111820);scene.fog.color.set(0x202a32);scene.fog.density=.0038;sun.color.set(0x8c9bad);sun.intensity=.48;sun.position.set(-35,42,18);fillLight.color.set(0x7894a7);fillLight.intensity=.42;
+ // A lived-in downtown district: broad asphalt avenues, concrete sidewalks and dense mixed-use blocks.
+ addFloor(176,132,stageMaterials.wetRoad);
+ const sidewalk=new THREE.MeshStandardMaterial({color:0x555b5b,roughness:.94});
+ const curb=new THREE.MeshStandardMaterial({color:0x85847b,roughness:.9});
+ const brick=new THREE.MeshStandardMaterial({color:0x66534a,roughness:.94});
+ const stucco=new THREE.MeshStandardMaterial({color:0x77736a,roughness:.96});
+ const fadedPaint=new THREE.MeshStandardMaterial({color:0x3d4548,roughness:.9});
+ const warmWindow=new THREE.MeshStandardMaterial({color:0xffc77d,emissive:0x9b5421,emissiveIntensity:.75,roughness:.55});
+ const coolWindow=new THREE.MeshStandardMaterial({color:0x8bb5c3,emissive:0x244b5a,emissiveIntensity:.42,roughness:.5});
+ const lampGlow=new THREE.MeshBasicMaterial({color:0xffd99a,toneMapped:false});
+ // Boulevard and side streets. Road paint is worn and deliberately understated.
+ addVisualBox(0,.012,0,25,.025,132,stageMaterials.asphalt);
+ for(const x of [-14,14]){addVisualBox(x,.09,0,3,.18,132,sidewalk);addVisualBox(x*1.09,.16,0,.32,.32,132,curb);}
+ for(const z of [-34,34]){
+  addVisualBox(0,.025,z,150,.03,13,stageMaterials.asphalt);
+  for(const x of [-72,-60,-48,-36,-24,-12,0,12,24,36,48,60,72])addVisualBox(x,.045,z,4,.025,.22,curb);
+ }
+ // Crosswalks and faded lane markings.
+ for(const z of [-53,53])for(let x=-9;x<=9;x+=3)addVisualBox(x,.055,z,1.35,.025,5,curb);
+ for(let z=-58;z<=58;z+=12)addVisualBox(0,.052,z, .16,.025,4,fadedPaint);
+ for(const x of [-9,9])addVisualBox(x,.052,0,.12,.025,120,fadedPaint);
+ // Two accessible interiors: a corner convenience shop and a run-down apartment lobby.
+ addRoomBuilding(-48,-15,23,21,'south',0);
+ addRoomBuilding(48,15,23,21,'north',1);
+ // Closed apartment, warehouse and shop shells form a dense street wall around the playable avenues.
+ function cityBuilding(x,z,w,d,h,material,frontSign){
+  addSolidBox(x,h/2,z,w,h,d,material,0,{building:true,cover:true});
+  addVisualBox(x,h+.18,z,w+.45,.36,d+.45,stageMaterials.ceiling);
+  const front=z+(d/2+.035);
+  const rows=Math.max(1,Math.floor((h-2.2)/2.35));
+  for(let row=0;row<rows;row++)for(let col=0;col<Math.max(2,Math.floor(w/3.1));col++){
+   const wx=x-w/2+1.65+col*3.1;
+   if(wx>x+w/2-1)continue;
+   const wm=((row+col+Math.round(x))%4===0)?warmWindow:coolWindow;
+   addVisualBox(wx,2.1+row*2.35,front,.0+1.45,1.25,.055,wm);
+   addVisualBox(wx,2.1+row*2.35,front+.04,1.52,.07,.08,mat.darkMetal);
+  }
+  // Fire escapes, rooftop water tanks and air-conditioning units give the skyline a lived-in silhouette.
+  if(h>10){
+   for(const level of [3.2,6.2,9.2])if(level<h-1){
+    addVisualBox(x+w/2+.24,level,z,.42,.12,d*.72,mat.darkMetal);
+    for(const zz of [-d*.34,d*.34])addVisualBox(x+w/2+.24,level+.48,z+zz,.08,.95,.08,mat.darkMetal);
+   }
+   addSolidBox(x-w*.22,h+.9,z-d*.12,2.4,1.8,2.2,stageMaterials.ceiling,0,{cover:true});
+  }else{
+   addVisualBox(x,h+.42,z,2.4,.65,.8,mat.darkMetal);
+  }
+  if(frontSign){
+   addVisualBox(x,3.7,front+.14,Math.min(w-2,8),.72,.16,frontSign==='pink'?stageMaterials.neonPink:stageMaterials.neonCyan);
+   addVisualBox(x,3.05,front+.14,Math.min(w-3,6),.12,.12,mat.darkMetal);
+  }
+ }
+ cityBuilding(-70,-43,22,20,15,brick,'pink');
+ cityBuilding(-70,37,22,20,19,stucco,null);
+ cityBuilding(-70,5,22,20,12,stageMaterials.wall,'cyan');
+ cityBuilding(70,-37,22,20,18,stucco,'cyan');
+ cityBuilding(70,43,22,20,14,brick,null);
+ cityBuilding(70,-5,22,20,22,stageMaterials.wall,'pink');
+ cityBuilding(-43,48,21,18,12,stucco,null);
+ cityBuilding(43,-48,21,18,16,brick,null);
+ // Low storefront awnings, shutters, delivery doors and battered service alleys.
+ for(const x of [-70,-43,43,70])for(const z of [-48,48]){
+  addVisualBox(x,3.25,z,8,.22,2.2,stageMaterials.ceiling);
+  addVisualBox(x,2.1,z+(z>0?1:-1)*9,5.2,2.8,.18,stageMaterials.wall);
+ }
+ // Street lamps: tall poles, curved-looking arms and warm glowing heads; no expensive point-light spam.
+ function streetLamp(x,z,side=1){
+  addSolidCylinder(x,3.25,z,.105,6.5,mat.darkMetal,10);
+  addVisualBox(x+side*.82,6.35,z,.12,.12,1.65,mat.darkMetal,side*.18);
+  addVisualBox(x+side*1.45,6.12,z,.72,.18,.48,lampGlow);
+  addVisualBox(x+side*1.45,6.0,z,.8,.08,.54,mat.darkMetal);
+ }
+ for(const z of [-54,-36,-18,0,18,36,54]){streetLamp(-15.7,z,-1);streetLamp(15.7,z,1);}
+ // Parked, beat-up cars and a delivery van become chest-high street cover.
+ function streetCar(x,z,color,rot=0,van=false){
+  const body=new THREE.MeshStandardMaterial({color,roughness:.78,metalness:.18});
+  addSolidBox(x,.78,z,van?2.55:2.15,1.12,van?5.3:4.25,body,rot,{cover:true});
+  addVisualBox(x,.0+1.38,z,van?2.1:1.72,.62,van?2.1:1.85,coolWindow,rot);
+  for(const side of [-1,1])for(const end of [-1,1])addVisualBox(x+side*(van?1.31:1.12),.48,z+end*(van?1.75:1.42),.22,.68,.72,mat.darkMetal,rot);
+  addVisualBox(x,.38,z+(van?-2.68:-2.12),van?1.7:1.3,.2,.12,lampGlow,rot);
+ }
+ streetCar(-7,-42,0x5b5147,.02);streetCar(7,-5,0x37434a,.02);
+ streetCar(-7,27,0x6b3029,.02,true);streetCar(7,51,0x444b4d,.02);
+ // Alley dumpsters, trash bags, utility cabinets, bollards and scattered crates.
+ for(const [x,z] of [[-57,-2],[-57,24],[57,-24],[57,3]]){
+  addSolidBox(x,.78,z,2.6,1.55,1.45,stageMaterials.ceiling,0,{cover:true});
+  addVisualBox(x,1.58,z,2.72,.12,1.5,mat.darkMetal);
+  for(const dx of [-1.4,1.4])addSolidCylinder(x+dx,.35,z+.9,.22,.7,mat.darkMetal,8);
+ }
+ for(const [x,z] of [[-30,-26],[30,26],[-30,48],[30,-48]]){
+  addSolidBox(x,.65,z,1.1,1.3,.9,stageMaterials.wood,0,{cover:true});
+  addSolidBox(x+1.5,.48,z+.6,.85,.9,.7,stageMaterials.ceiling,0,{cover:true});
+ }
+ // Neon is signage, not the whole environment: liquor-store glow, laundromat sign and scattered window light.
+ addNeonSign(-48,5.4,-25,6,'pink');addNeonSign(48,5.4,25,6,'cyan');
+ addNeonSign(-70,5.2,-54,7,'cyan');addNeonSign(70,5.2,54,7,'pink');
+ // Power lines and utility poles silhouette the blocks above the road.
+ for(const x of [-27,27])for(const z of [-48,-16,16,48]){
+  addSolidCylinder(x,4.3,z,.12,8.6,mat.darkMetal,8);
+  addVisualBox(x,8.3,z,2.2,.12,.12,mat.darkMetal);
+  addVisualBox(x,7.6,z,1.9,.055,.055,mat.darkMetal);
+ }
+ // Keep the boulevard readable and open for both teams while buildings and street clutter provide flanking cover.
 }
 function stageFive(){
  scene.background.set(0x07121e);scene.fog.color.set(0x0a1c2b);scene.fog.density=.0022;sun.color.set(0x8aa9c8);sun.intensity=.1;sun.position.set(0,40,0);fillLight.color.set(0x75d4ec);fillLight.intensity=.28;
