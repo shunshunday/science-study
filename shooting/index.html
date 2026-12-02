@@ -1919,7 +1919,7 @@ function enemyUpdate(e,dt){
  // Raise elbows and tuck the stock into the shoulder while aiming.
  e.arms[0].rotation.x=-.92-.30*e.aimProgress+armSwing*.35+crouch*.12;e.arms[1].rotation.x=-.92-.30*e.aimProgress-armSwing*.35+crouch*.12;
  e.arms[0].rotation.z=lerp(.34,.20,e.aimProgress);e.arms[1].rotation.z=lerp(-.34,-.20,e.aimProgress);
- e.rifle.rotation.x=lerp(.02,-.045,e.aimProgress);e.rifle.position.y=lerp(0,.16,e.aimProgress);
+ e.rifle.rotation.x=lerp(.02,-.045,e.aimProgress);e.rifle.position.y=1.38+lerp(0,.16,e.aimProgress);
  const lean=visible?clamp(-actualMove.dot(toTarget.clone().normalize())*.018,-.035,.035):0;
  e.body.position.y=-crouch*.2+(e.state==='cover'&&visible?-.04:0)+Math.abs(Math.sin(stride))*run*(sprinting?.075:.04);
  e.body.scale.y=1-crouch*.13;
