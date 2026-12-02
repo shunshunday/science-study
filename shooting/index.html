@@ -857,8 +857,8 @@ function buildStage(stageId=1){
 buildStage(1);
 
 const BOT_COMBAT_CONFIG={
- enemy:{spotRange:78,losRefresh:.19,thinkMin:.38,thinkMax:.62,fireMin:.38,fireMax:.56,hitChance:.48,damageMin:16,damageMax:22,moveSpeed:5.5,strafeSpeed:2.75},
- ally:{spotRange:70,losRefresh:.21,thinkMin:.42,thinkMax:.68,fireMin:.44,fireMax:.62,hitChance:.4,damageMin:12,damageMax:16,moveSpeed:5.35,strafeSpeed:2.5},
+ enemy:{spotRange:92,losRefresh:.14,thinkMin:.3,thinkMax:.48,fireMin:.38,fireMax:.56,hitChance:.34,damageMin:13,damageMax:18,moveSpeed:5.5,strafeSpeed:2.75},
+ ally:{spotRange:88,losRefresh:.16,thinkMin:.34,thinkMax:.52,fireMin:.44,fireMax:.62,hitChance:.31,damageMin:11,damageMax:15,moveSpeed:5.35,strafeSpeed:2.5},
 };
 const PICKUP_CONFIG={
  health:{amount:120,respawn:18,radius:1.85,scale:1.12,rotationSpeed:1.25,bobHeight:.2,bobSpeed:2.1,aiSeekBelow:204,emergencyHp:75},
@@ -1189,7 +1189,7 @@ if(team==='red'){
  gearBox(rifle,gunMaterials.optic,[0,.27,.36],[.11,.10,.16]);
  cylinder(rifle,0,0,.96,.067,.067,.36,gunMaterials.poly,16,[Math.PI/2,0,0]);
 }
-rifle.position.set(0,1.18,.4);rifle.rotation.x=-.035;
+rifle.position.set(0,1.38,.43);rifle.rotation.x=-.015;
 const muzzleFlash=mesh(new THREE.SphereGeometry(.085,8,8),new THREE.MeshBasicMaterial({color:0xffd16a,toneMapped:false}),rifle,[0,0,1.08],undefined,false);muzzleFlash.visible=false;
 const teamColor=team==='blue'?0x28c8ff:0xff574d;
 const teamBadge=mesh(new THREE.OctahedronGeometry(.14,0),new THREE.MeshBasicMaterial({color:teamColor,toneMapped:false}),root,[0,2.68,0],undefined,false);
@@ -1260,13 +1260,13 @@ const hp=new THREE.Group();const barBg=mesh(new THREE.PlaneGeometry(.62,.065),ne
 const teamMarker=mesh(new THREE.RingGeometry(.42,.56,24),new THREE.MeshBasicMaterial({color:teamColor,transparent:true,opacity:.82,side:THREE.DoubleSide,depthWrite:false}),root,[0,.035,0],[-Math.PI/2,0,0],false);
 const e={root,body,head,arms,legs,nameTag,rifle,muzzleFlash,teamBadge,teamArmband,hp,bar,team,teamMarker,maxHp:200,hpValue:200,lastDamage:0,alive:true,dying:false,deathAt:0,respawn:0,index,state:'patrol',target:V(rand(-20,20),0,rand(-35,-8)),think:rand(1,3),shot:rand(.4,1.5),walk:rand(0,6),health:200,cover:null,losTimer:0,canSeePlayer:false,targetBot:null,targetPlayer:false,isCPU:true,isRemote:false,disabled:false,networkId:null,botId:'cpu-'+index,teamSlot:index,magAmmo:30,magCapacity:30,reserveAmmo:120,weaponSlot:Math.floor(Math.random()*3),weaponSwitchAt:rand(7,15),
  skill:rand(.34,.62),aggression:rand(.78,1.22),caution:rand(.82,1.2),reactionDelay:rand(.26,.62),speedFactor:rand(.88,1.07),role:['entry','flanker','support','steady'][Math.abs(index)%4],moveVelocity:V(),lastSeenPos:V(x,0,z),lastSeenAt:-99,reactionUntil:0,aimProgress:0,strafeSign:Math.random()<.5?-1:1,strafeUntil:0,burstLeft:Math.floor(rand(6,12)),burstPause:0,reloading:false,reloadTimer:0,flankPos:V(),flankUntil:0,lookOffset:rand(-.16,.16),sprintUntil:0,sprintCooldown:rand(.5,2.2),crouchBlend:0,turnRate:rand(4.2,6.8),idleLookUntil:0};enemies.push(e);enemyMeshes.push(root);return e;}
-const RED_SPAWNS=[[-36,-56],[-22,-58],[-8,-59],[8,-59],[22,-58],[36,-56]];
-const BLUE_SPAWNS=[[-36,55],[-20,58],[20,58],[36,55],[-8,50]];
+const RED_SPAWNS=[[-40,-56],[-24,-56],[-8,-56],[8,-56],[24,-56],[40,-56]];
+const BLUE_SPAWNS=[[-40,56],[-24,56],[-8,56],[8,56],[24,56],[40,56]];
 const EXTRA_RED_SPAWNS=[...RED_SPAWNS,[-72,-32],[72,-32],[-72,18],[72,18],[-48,-43]];
 const spawnPoints=[...RED_SPAWNS,...BLUE_SPAWNS];
 for(let i=0;i<RED_SPAWNS.length;i++)createEnemy(RED_SPAWNS[i][0],RED_SPAWNS[i][1],i,'red');
 for(let i=0;i<BLUE_SPAWNS.length;i++)createEnemy(BLUE_SPAWNS[i][0],BLUE_SPAWNS[i][1],i+RED_SPAWNS.length,'blue');
-function botSpawnPosition(e){let list;if(matchConfig.rule==='ffa')list=RED_SPAWNS;else list=e.team===matchConfig.playerTeam?BLUE_SPAWNS:RED_SPAWNS;const slot=Math.max(0,e.teamSlot??e.index??0),base=list[slot%list.length],ring=Math.floor(slot/list.length);return [clamp(base[0]+((ring%3)-1)*4,-70,70),clamp(base[1]+Math.floor(ring/3)*3,-58,58)];}
+function botSpawnPosition(e){let list;if(matchConfig.rule==='ffa')list=RED_SPAWNS;else list=e.team==='blue'?BLUE_SPAWNS:RED_SPAWNS;let slot=Math.max(0,e.teamSlot??e.index??0);if(matchConfig.rule!=='ffa'&&e.team===matchConfig.playerTeam&&slot>=3)slot++;const base=list[slot%list.length];return [base[0],base[1]];}
 
 const player={pos:V(0,1.72,46),vel:V(),yaw:0,pitch:0,hp:200,maxHp:200,grounded:true,air:0,jumpQueued:false,jumpBuffer:0,coyoteTime:.2,crouch:false,slide:0,slideDir:V(),lastDamage:0,healWait:0};camera.position.copy(player.pos);const keys={};
 let locked=false,playing=false,paused=false,gameOver=false,mouseDown=false,aiming=false,reloading=false,reloadTime=0,fireClock=0,recoil=0,cameraRecoil=0,bob=0,elapsed=0,lastFrame=performance.now(),selectedMenuWeapon=0,stepClock=0;
@@ -1862,7 +1862,7 @@ function enemyUpdate(e,dt){
   }
  }
  const moving=actualMove.lengthSq()>.18;
- const shouldAim=visible&&elapsed>=e.reactionUntil&&targetDistance<54;
+ const shouldAim=visible&&elapsed>=e.reactionUntil&&targetDistance<combat.spotRange*.98;
  const faceMove=moving&&(sprinting||!visible||e.state==='patrol'||e.state==='investigate'||e.state==='pickup'||e.state==='flank');
  const facing=faceMove?actualMove:(visible?toTarget:(moving?actualMove:V()));
  if(facing.lengthSq()>.001){
@@ -1879,9 +1879,9 @@ function enemyUpdate(e,dt){
  e.aimProgress=lerp(e.aimProgress||0,shouldAim?1:(visible?.58:.18),Math.min(1,dt*(shouldAim?2.6:1.7)));
  const armSwing=sprinting?Math.sin(stride)*.16:Math.sin(stride)*run*.045;
  // Raise elbows and tuck the stock into the shoulder while aiming.
- e.arms[0].rotation.x=-.72-.72*e.aimProgress+armSwing+crouch*.12;e.arms[1].rotation.x=-.72-.72*e.aimProgress-armSwing+crouch*.12;
- e.arms[0].rotation.z=lerp(.48,.30,e.aimProgress);e.arms[1].rotation.z=lerp(-.48,-.30,e.aimProgress);
- e.rifle.rotation.x=lerp(0,-.16,e.aimProgress);e.rifle.position.y=lerp(0,.075,e.aimProgress);
+ e.arms[0].rotation.x=-.92-.30*e.aimProgress+armSwing*.35+crouch*.12;e.arms[1].rotation.x=-.92-.30*e.aimProgress-armSwing*.35+crouch*.12;
+ e.arms[0].rotation.z=lerp(.34,.20,e.aimProgress);e.arms[1].rotation.z=lerp(-.34,-.20,e.aimProgress);
+ e.rifle.rotation.x=lerp(.02,-.045,e.aimProgress);e.rifle.position.y=lerp(0,.16,e.aimProgress);
  const lean=visible?clamp(-actualMove.dot(toTarget.clone().normalize())*.018,-.035,.035):0;
  e.body.position.y=-crouch*.2+(e.state==='cover'&&visible?-.04:0)+Math.abs(Math.sin(stride))*run*(sprinting?.075:.04);
  e.body.scale.y=1-crouch*.13;
@@ -1896,7 +1896,7 @@ function enemyUpdate(e,dt){
   e.reloadTimer-=dt;
   if(e.reloadTimer<=0){const reloadCount=Math.min(e.magCapacity,e.reserveAmmo);e.magAmmo=reloadCount;e.reserveAmmo-=reloadCount;e.reloading=false;e.shot=rand(.18,.42);e.burstLeft=Math.floor(rand(2,5));}
  }
- if(visible&&targetDistance<Math.min(60,combat.spotRange)&&(e.state!=='pickup'||targetDistance<16)&&shouldAim&&!e.reloading){
+ if(visible&&targetDistance<combat.spotRange*.98&&(e.state!=='pickup'||targetDistance<16)&&shouldAim&&!e.reloading){
   if(e.magAmmo<=0&&e.reserveAmmo>0){e.reloading=true;e.reloadTimer=rand(1.35,2.05);e.aimProgress*=.55;}
   else{
    e.burstPause=Math.max(0,e.burstPause-dt);e.shot-=dt;
@@ -1910,8 +1910,8 @@ function enemyUpdate(e,dt){
      const targetFactor=targetMotion>7?.76:targetMotion>3.2?.87:.98;
      const aimFactor=.72+e.aimProgress*.28;
      const stressFactor=e.hpValue<84?.82:e.hpValue<144?.91:1;
-     const chance=clamp(combat.hitChance*(.68+e.skill*.58)*rangeFactor*movementFactor*targetFactor*aimFactor*stressFactor,.07,.52);
-     const spread=(.22+(1-e.skill)*.78+targetDistance*.008)*(1-e.aimProgress*.34);
+     const chance=clamp(combat.hitChance*(.62+e.skill*.48)*rangeFactor*movementFactor*targetFactor*aimFactor*stressFactor,.045,.34);
+     const spread=(.34+(1-e.skill)*.92+targetDistance*.012)*(1-e.aimProgress*.22);
      const jitter=()=>((rand(-1,1)+rand(-1,1))*.5*spread);
      const targetVelocity=e.targetPlayer?player.vel:(e.targetBot?.moveVelocity||V());
      const leadTime=clamp(targetDistance/95,.06,.28)*(e.skill>.55?1:.72);
