@@ -1118,14 +1118,17 @@ function enemyUpdate(e,dt){
    for(const other of enemies){if(other!==e&&other.alive&&!other.disabled&&other.team!==e.team)candidates.push({bot:other,player:false,pos:other.root.position,d:pos.distanceTo(other.root.position)});}
    if(e.team!==matchConfig.playerTeam&&player.hp>0)candidates.push({bot:null,player:true,pos:player.pos,d:pos.distanceTo(player.pos)});
   }
-  candidates.sort((a,b)=>a.d-b.d);
+  candidates.sort((a,b)=>{
+   const score=c=>c.d-(c.player?Math.min(5,e.aggression*2):0)-(c.bot&&c.bot.hpValue<c.bot.maxHp*.35?3:0)-((c.player?'player':(c.bot?.botId||null))===oldTarget?4:0);
+   return score(a)-score(b);
+  });
   for(const candidate of candidates){
    if(candidate.d>combat.spotRange)break;
    const chest=candidate.pos.clone().add(V(0,candidate.player?-.25:1.15,0));
    if(!rayOccluded(eye,chest)){
     e.targetBot=candidate.bot;e.targetPlayer=candidate.player;e.canSeePlayer=true;
     const newTarget=candidate.player?'player':(candidate.bot?.botId||null);
-    if(newTarget!==oldTarget)e.reactionUntil=elapsed+e.reactionDelay;
+    if(newTarget!==oldTarget)e.reactionUntil=elapsed+e.reactionDelay+rand(0,.22);
     e.lastSeenPos.copy(candidate.pos);e.lastSeenAt=elapsed;
     break;
    }
@@ -1140,21 +1143,51 @@ function enemyUpdate(e,dt){
  const recentlyHit=elapsed-e.lastDamage<1.65;
  e.think-=dt;e.walk+=dt*(e.state==='engage'||e.state==='flank'?4.1:2.55);
  if(e.think<=0){
-  e.think=rand(combat.thinkMin,combat.thinkMax);
+  e.think=rand(combat.thinkMin,combat.thinkMax)*(e.caution>1.08?1.08:.96);
   if(visible){
-   if(e.hpValue<(recentlyHit?52:37)){e.state='cover';}
-   else if(targetDistance>25&&e.role==='flanker'&&Math.random()<.72){
-    const dir=toTarget.clone().normalize(),side=V(-dir.z,0,dir.x).multiplyScalar(e.strafeSign);
-    e.flankPos.copy(targetPos).addScaledVector(dir,-rand(4,8)).addScaledVector(side,rand(9,14));e.flankUntil=elapsed+rand(2.8,4.8);e.state='flank';
-   }else if(targetDistance>31&&e.role==='support'&&Math.random()<.45){e.state='engage';}
-   else e.state='engage';
-   if(e.state==='cover'){
-    let best=null,bestScore=Infinity;
-    for(const cover of coverObjects){const d=cover.center.distanceTo(pos);if(d>19)continue;const away=V(cover.center.x-targetPos.x,0,cover.center.z-targetPos.z);if(away.lengthSq()<.01)continue;away.normalize();const score=d+Math.max(0,12-away.dot(toTarget))*0.18;if(score<bestScore){best=cover;bestScore=score;}}
-    e.cover=best;
+   // Utility-based tactical choice: personality, health, squad spacing and current pressure all matter.
+   const nearbyAllies=enemies.filter(m=>m!==e&&m.alive&&!m.disabled&&m.team===e.team&&pos.distanceTo(m.root.position)<24);
+   const nearbyFlankers=nearbyAllies.filter(m=>m.state==='flank'&&elapsed<m.flankUntil).length;
+   const alliesEngaging=nearbyAllies.filter(m=>m.state==='engage'||m.state==='flank').length;
+   let bestCover=null,bestCoverScore=Infinity;
+   for(const cover of coverObjects){
+    const d=cover.center.distanceTo(pos);if(d>22)continue;
+    const away=V(cover.center.x-targetPos.x,0,cover.center.z-targetPos.z);
+    if(away.lengthSq()<.01)continue;away.normalize();
+    const score=d+Math.max(0,13-away.dot(toTarget))*0.22+(cover===e.cover?-2:0);
+    if(score<bestCoverScore){bestCover=cover;bestCoverScore=score;}
    }
-  }else if(recentlySeen){e.state='investigate';e.cover=null;}
-  else{
+   const pressure=nearbyAllies.filter(m=>m.canSeePlayer&&m.targetPlayer===e.targetPlayer).length;
+   const lowHealth=1-e.hpValue/e.maxHp;
+   const scores={
+    engage:1.05+e.aggression*.32+Math.min(.35,alliesEngaging*.07)-targetDistance*.003,
+    cover:(recentlyHit?.72:.12)+lowHealth*1.15+e.caution*.18+(targetDistance<17?.2:0)+(bestCover?.25:0),
+    flank:(targetDistance>18&&nearbyFlankers===0?.52:0)+(e.role==='flanker'?.62:0)+e.aggression*.13+(nearbyFlankers>0?-.9:0),
+    support:(e.role==='support'?.72:.08)+(pressure===0&&alliesEngaging>0?.22:0)+(alliesEngaging===0?-.2:0),
+    retreat:(e.hpValue<24?1.1:e.hpValue<38?.62:0)+((recentlyHit&&e.hpValue<58)?.3:0)+e.caution*.05
+   };
+   for(const key of Object.keys(scores))scores[key]+=(Math.random()-.5)*.24;
+   const choice=Object.keys(scores).sort((a,b)=>scores[b]-scores[a])[0];
+   e.previousState=e.state;e.state=choice==='retreat'?'cover':choice;
+   if(e.state==='cover')e.cover=bestCover;
+   else if(e.state==='flank'){
+    const dir=toTarget.clone().normalize(),side=V(-dir.z,0,dir.x).multiplyScalar(e.strafeSign);
+    const flankSide=nearbyFlankers%2===0?1:-1;
+    e.flankPos.copy(targetPos).addScaledVector(dir,-rand(5,10)).addScaledVector(side,rand(10,16)*flankSide);
+    e.flankUntil=elapsed+rand(3.2,5.4);
+   }else if(e.state==='support'){
+    let support=null,supportDist=Infinity;
+    for(const mate of nearbyAllies){const d=pos.distanceTo(mate.root.position);if(d<supportDist&&d>6){support=mate;supportDist=d;}}
+    e.supportTarget=support||null;
+   }else if(e.state==='engage'){e.cover=null;}
+   if(e.state==='cover'&&!e.cover&&e.hpValue<30)e.state='engage';
+  }else if(recentlySeen){
+   e.state='investigate';e.cover=null;
+   if(elapsed-e.lastSeenAt>1.8&&e.role==='flanker'&&Math.random()<.3){
+    const side=V(-(e.lastSeenPos.z-pos.z),0,e.lastSeenPos.x-pos.x).normalize().multiplyScalar(rand(7,12));
+    e.flankPos.copy(e.lastSeenPos).add(side);e.flankUntil=elapsed+rand(2,3.5);e.state='flank';
+   }
+  }else{
    e.cover=null;
    let support=null,supportDist=Infinity;
    if(e.role==='support'||e.role==='steady'){
@@ -1283,7 +1316,10 @@ function enemyUpdate(e,dt){
      const chance=clamp(combat.hitChance*(.68+e.skill*.58)*rangeFactor*movementFactor*targetFactor*aimFactor*stressFactor,.07,.52);
      const spread=(.22+(1-e.skill)*.78+targetDistance*.008)*(1-e.aimProgress*.34);
      const jitter=()=>((rand(-1,1)+rand(-1,1))*.5*spread);
-     const end=targetPos.clone().add(V(jitter(),e.targetPlayer?-.12+rand(-.12,.18):1.05+jitter(),jitter()));
+     const targetVelocity=e.targetPlayer?player.vel:(e.targetBot?.moveVelocity||V());
+     const leadTime=clamp(targetDistance/95,.06,.28)*(e.skill>.55?1:.72);
+     const predicted=targetPos.clone().addScaledVector(targetVelocity,leadTime);
+     const end=predicted.add(V(jitter(),e.targetPlayer?-.12+rand(-.12,.18):1.05+jitter(),jitter()));
      const start=e.rifle.localToWorld(V(0,0,1.08));
      e.muzzleFlashTime=.065;e.weaponKick=.105;
      spawnTracer(start,end,e.team==='red'?0xff684e:0x63d8ff,.14);
