@@ -1611,7 +1611,7 @@ function resetMatch(){
   const color=e.team==='blue'?0x28c8ff:0xff574d;e.teamMarker.material.color.set(color);e.teamBadge.material.color.set(color);e.teamArmband.material.color.set(color);
   e.hpValue=e.maxHp;e.lastDamage=elapsed;e.alive=true;e.dying=false;e.root.visible=true;matchStats[e.botId]={team:e.team,kills:0,deaths:0};e.hp.visible=true;e.body.rotation.set(0,0,0);e.body.position.set(0,0,0);
   const sp=botSpawnPosition(e);e.root.position.set(sp[0],stageGroundHeight(sp[0],sp[1]),sp[1]);e.root.rotation.y=e.team==='red'?0:Math.PI;e.respawn=0;e.state='patrol';e.cover=null;e.targetBot=null;e.targetPlayer=false;e.losTimer=0;e.canSeePlayer=false;e.magAmmo=e.magCapacity;e.reserveAmmo=120;e.shot=rand(.4,1.2);e.bar.scale.x=1;e.bar.position.x=0;
-  e.target.set(rand(-18,18),0,e.team==='red'?rand(12,28):rand(-28,-12));e.think=0;e.openingMoveUntil=5;e.moveVelocity.set(e.target.x-sp[0],0,e.target.z-sp[1]).normalize().multiplyScalar(4.8);e.lastSeenAt=-99;e.reactionUntil=elapsed+e.reactionDelay;
+  e.target.set(rand(-8,8),0,rand(-8,8));e.think=0;e.openingMoveUntil=9;e.moveVelocity.set(e.target.x-sp[0],0,e.target.z-sp[1]).normalize().multiplyScalar(4.8);e.lastSeenAt=-99;e.reactionUntil=elapsed+e.reactionDelay;
  });
  if(gameAvatar){const playerTeamColor=matchConfig.playerTeam==='red'?0xff574d:0x28c8ff;gameAvatar.team=matchConfig.playerTeam;gameAvatar.teamMarker.material.color.setHex(playerTeamColor);gameAvatar.teamBadge.material.color.setHex(playerTeamColor);gameAvatar.teamArmband.material.color.setHex(playerTeamColor);gameAvatar.nameTag?.userData.setLabel(onlineName());}
  matchStats[onlineName()||'YOU']={team:matchConfig.playerTeam,kills:0,deaths:0};resetPickups();$('tacticalMapPanel').classList.add('hidden');
@@ -1651,7 +1651,7 @@ function movePlayer(dt){
  bob+=dt*(moving>1?(sprint?15:10):3);const bobAmt=moving>1?Math.min(.028,moving*.0028):.004,cameraOffset=player.crouch?-.54:0;
  if(gameAvatar){
   gameAvatar.nameTag?.userData.setLabel(onlineName());
-  gameAvatar.root.position.set(player.pos.x,player.pos.y-(player.crouch?.57:1.72),player.pos.z);
+  gameAvatar.root.position.set(player.pos.x,stageGroundHeight(player.pos.x,player.pos.z),player.pos.z);
   gameAvatar.root.rotation.y=player.yaw+Math.PI;
   gameAvatar.root.visible=thirdPersonView;
   const localStrafe=player.vel.x*Math.cos(player.yaw)-player.vel.z*Math.sin(player.yaw);
@@ -1663,6 +1663,12 @@ function movePlayer(dt){
   const playerStride=gameAvatar.walk*(playerSprinting?3.15:2.15);
   const playerCrouchBlend=lerp(gameAvatar.crouchBlend||0,player.crouch?1:0,Math.min(1,dt*7));
   gameAvatar.crouchBlend=playerCrouchBlend;
+  gameAvatar.body.position.y=-playerCrouchBlend*.34+Math.abs(Math.sin(playerStride))*playerRun*(playerSprinting?.075:.04);
+  gameAvatar.body.scale.y=1-playerCrouchBlend*.2;
+  gameAvatar.body.rotation.x=playerCrouchBlend*.10;
+  gameAvatar.head.rotation.x=-playerCrouchBlend*.10;
+  gameAvatar.legs[0].rotation.x=playerStep*playerForwardRun*(playerSprinting?.9:.7)+playerCrouchBlend*.72;
+  gameAvatar.legs[1].rotation.x=-playerStep*playerForwardRun*(playerSprinting?.9:.7)+playerCrouchBlend*.72;
   const playerAimBlend=aiming?1:.58;
   const playerArmSwing=playerSprinting?Math.sin(playerStride)*.16:Math.sin(playerStride)*playerRun*.045;
   const playerStep=Math.sin(playerStride);
@@ -1672,8 +1678,8 @@ function movePlayer(dt){
   gameAvatar.legs[1].rotation.z=-playerSideSign*.10*playerSideRun-playerStep*playerSideRun*.045;
   gameAvatar.legs[0].rotation.y=playerSideSign*playerSideRun*(.16+.09*playerStep);
   gameAvatar.legs[1].rotation.y=-playerSideSign*playerSideRun*(.16-.09*playerStep);
-  gameAvatar.arms[0].rotation.x=-.92-.30*playerAimBlend+playerArmSwing+playerCrouchBlend*.12;
-  gameAvatar.arms[1].rotation.x=-.92-.30*playerAimBlend-playerArmSwing+playerCrouchBlend*.12;
+  gameAvatar.arms[0].rotation.x=-.92-.30*playerAimBlend+playerArmSwing+playerCrouchBlend*.28;
+  gameAvatar.arms[1].rotation.x=-.92-.30*playerAimBlend-playerArmSwing+playerCrouchBlend*.28;
   gameAvatar.arms[0].rotation.z=lerp(.34,.20,playerAimBlend);
   gameAvatar.arms[1].rotation.z=lerp(-.34,-.20,playerAimBlend);
   gameAvatar.body.position.y=-playerCrouchBlend*.2+Math.abs(Math.sin(playerStride))*playerRun*(playerSprinting?.075:.04);
@@ -1731,7 +1737,7 @@ function enemyUpdate(e,dt){
   if(e.dying){const fall=clamp((elapsed-e.deathAt)/.72,0,1);e.body.rotation.x=lerp(0,1.32,fall);e.root.position.y=lerp(.02,-.16,fall);if(fall>=1){e.root.visible=false;e.dying=false;}}
   if(gameMode!=='snd'&&elapsed>=e.respawn){
    e.alive=true;e.dying=false;e.hpValue=e.maxHp;e.lastDamage=elapsed;e.root.visible=true;e.hp.visible=true;e.body.rotation.set(0,0,0);e.body.position.set(0,0,0);
-   const sp=botSpawnPosition(e);e.root.position.set(sp[0],stageGroundHeight(sp[0],sp[1]),sp[1]);e.root.rotation.y=e.team==='red'?0:Math.PI;e.bar.scale.x=1;e.bar.position.x=0;e.state='patrol';e.target.set(rand(-18,18),0,e.team==='red'?rand(12,28):rand(-28,-12));e.think=0;e.openingMoveUntil=elapsed+5;e.losTimer=0;e.moveVelocity.set(e.target.x-sp[0],0,e.target.z-sp[1]).normalize().multiplyScalar(4.8);e.shot=rand(.3,1.1);e.magAmmo=e.magCapacity;e.reserveAmmo=120;e.weaponSlot=Math.floor(Math.random()*3);e.weaponSwitchAt=elapsed+rand(7,15);e.targetBot=null;e.targetPlayer=false;e.canSeePlayer=false;e.lastSeenAt=-99;e.reactionUntil=elapsed;e.aimProgress=0;e.reloading=false;e.reloadTimer=0;e.burstLeft=Math.floor(rand(2,5));e.burstPause=0;e.cover=null;
+   const sp=botSpawnPosition(e);e.root.position.set(sp[0],stageGroundHeight(sp[0],sp[1]),sp[1]);e.root.rotation.y=e.team==='red'?0:Math.PI;e.bar.scale.x=1;e.bar.position.x=0;e.state='patrol';e.target.set(rand(-8,8),0,rand(-8,8));e.think=0;e.openingMoveUntil=elapsed+9;e.losTimer=0;e.moveVelocity.set(e.target.x-sp[0],0,e.target.z-sp[1]).normalize().multiplyScalar(4.8);e.shot=rand(.3,1.1);e.magAmmo=e.magCapacity;e.reserveAmmo=120;e.weaponSlot=Math.floor(Math.random()*3);e.weaponSwitchAt=elapsed+rand(7,15);e.targetBot=null;e.targetPlayer=false;e.canSeePlayer=false;e.lastSeenAt=-99;e.reactionUntil=elapsed;e.aimProgress=0;e.reloading=false;e.reloadTimer=0;e.burstLeft=Math.floor(rand(2,5));e.burstPause=0;e.cover=null;
   }
   return;
  }
@@ -1829,7 +1835,7 @@ function enemyUpdate(e,dt){
     for(const mate of enemies){if(mate===e||!mate.alive||mate.disabled||mate.team!==e.team)continue;if(!mate.canSeePlayer&&elapsed-mate.lastSeenAt>1.5)continue;const d=pos.distanceTo(mate.root.position);if(d<supportDist&&d>7&&d<30){support=mate;supportDist=d;}}
    }
    e.supportTarget=support||null;e.state=support?'support':'patrol';
-   if(e.state==='patrol'&&e.target.distanceTo(pos)<3)e.target.set(rand(-48,48),0,rand(-54,54));
+   if(e.state==='patrol'&&e.target.distanceTo(pos)<3)e.target.set(rand(-22,22),0,rand(-22,22));
   }
  }
  let pickupTarget=null;
@@ -1845,7 +1851,7 @@ function enemyUpdate(e,dt){
   if(toPickup.length()>1.25){toPickup.normalize();const sway=V(-toPickup.z,0,toPickup.x).multiplyScalar(Math.sin(elapsed*1.1+e.index)*.16);move.copy(toPickup.add(sway).normalize()).multiplyScalar(moveSpeed*.82);}
  }else if(e.state==='patrol'){
   const d=e.target.clone().sub(pos);d.y=0;
-  if(d.length()<2)e.target.set(rand(-48,48),0,rand(-54,54));else{navGoal=e.target.clone();move.copy(d.normalize()).multiplyScalar(moveSpeed*.72);}
+  if(d.length()<2)e.target.set(rand(-22,22),0,rand(-22,22));else{navGoal=e.target.clone();move.copy(d.normalize()).multiplyScalar(moveSpeed*.88);}
  }else if(e.state==='investigate'){
   const d=e.lastSeenPos.clone().sub(pos);d.y=0;
   if(d.length()>2.2){navGoal=e.lastSeenPos.clone();move.copy(d.normalize()).multiplyScalar(moveSpeed*.84);}
