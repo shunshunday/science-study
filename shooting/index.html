@@ -457,7 +457,7 @@ function stageThree(){
 }
 function stageFour(){
  scene.background.set(0x111a28);scene.fog.color.set(0x172033);scene.fog.density=.006;sun.color.set(0x51618e);sun.intensity=.24;sun.position.set(-20,28,10);fillLight.color.set(0x426d91);fillLight.intensity=.55;
- addFloor(176,132,stageMaterials.wetRoad);addPlanarReflection(42,122,0x788b9d,.024);
+ addFloor(176,132,stageMaterials.wetRoad); // Use environment-map highlights instead of a live planar reflection for stable FPS.
  // Four open, furniture-filled buildings. Each has a 5.4m clear doorway and full-height solid walls.
  addRoomBuilding(-42,-20,28,25,'south',0);addRoomBuilding(42,-20,28,25,'south',1);
  addRoomBuilding(-42,21,28,25,'north',2);addRoomBuilding(42,21,28,25,'north',3);
@@ -469,9 +469,9 @@ function stageFour(){
  // Extra shopfront glass and reflective street fixtures catch neon and muzzle light.
  for(const x of [-30,30])for(const z of [-48,48]){addSolidBox(x,1.55,z,5.4,3.1,.42,stageMaterials.labGlass,0,{cover:false});addVisualBox(x,3.2,z,5.1,.12,.5,stageMaterials.neonCyan);addPoint(x,2.8,z,0x46dfff,11,22);}
  for(const [x,z] of [[-10,-29],[10,-29],[-10,29],[10,29]]){addSolidBox(x,.58,z,2.8,1.16,1.05,stageMaterials.polished,0,{cover:true});addVisualBox(x,1.2,z,2.7,.08,1,stageMaterials.neonPink);}
- for(const x of [-72,72])for(const z of [-42,-12,18,42]){addVisualBox(x,4,z,.2,8,.2,mat.darkMetal);addVisualBox(x,7,z,2.2,.16,.5,stageMaterials.neonPink);addPoint(x,6.5,z,0xff42bf,12,24);}
+ for(const x of [-72,72])for(const z of [-42,-12,18,42]){addVisualBox(x,4,z,.2,8,.2,mat.darkMetal);addVisualBox(x,7,z,2.2,.16,.5,stageMaterials.neonPink);}
  for(let z=-52;z<=52;z+=13){addStrip(0,.035,z,12,.1,0x3fc7ed);addVisualBox(-11,.035,z,.1,.1,3,stageMaterials.neonPink);addVisualBox(11,.035,z,.1,.1,3,stageMaterials.neonCyan);}
- addPoint(-24,7,0,0xff42bd,24,40);addPoint(24,7,0,0x3adfff,24,40);
+ // Emissive neon strips provide the distant glow without adding more real-time point lights.
 }
 function stageFive(){
  scene.background.set(0x07121e);scene.fog.color.set(0x0a1c2b);scene.fog.density=.0022;sun.color.set(0x8aa9c8);sun.intensity=.1;sun.position.set(0,40,0);fillLight.color.set(0x75d4ec);fillLight.intensity=.28;
@@ -1020,7 +1020,7 @@ for(let i=0;i<RED_SPAWNS.length;i++)createEnemy(RED_SPAWNS[i][0],RED_SPAWNS[i][1
 for(let i=0;i<BLUE_SPAWNS.length;i++)createEnemy(BLUE_SPAWNS[i][0],BLUE_SPAWNS[i][1],i+RED_SPAWNS.length,'blue');
 function botSpawnPosition(e){let list;if(matchConfig.rule==='ffa')list=RED_SPAWNS;else list=e.team===matchConfig.playerTeam?BLUE_SPAWNS:RED_SPAWNS;const slot=Math.max(0,e.teamSlot??e.index??0),base=list[slot%list.length],ring=Math.floor(slot/list.length);return [clamp(base[0]+((ring%3)-1)*4,-70,70),clamp(base[1]+Math.floor(ring/3)*3,-58,58)];}
 
-const player={pos:V(0,1.72,46),vel:V(),yaw:0,pitch:0,hp:100,maxHp:100,grounded:true,air:0,jumpQueued:false,crouch:false,slide:0,slideDir:V(),lastDamage:0,healWait:0};camera.position.copy(player.pos);const keys={};
+const player={pos:V(0,1.72,46),vel:V(),yaw:0,pitch:0,hp:100,maxHp:100,grounded:true,air:0,jumpQueued:false,jumpBuffer:0,coyoteTime:.12,crouch:false,slide:0,slideDir:V(),lastDamage:0,healWait:0};camera.position.copy(player.pos);const keys={};
 let locked=false,playing=false,paused=false,gameOver=false,mouseDown=false,aiming=false,reloading=false,reloadTime=0,fireClock=0,recoil=0,cameraRecoil=0,bob=0,elapsed=0,lastFrame=performance.now(),selectedMenuWeapon=0,stepClock=0;
 
 const defaultBindings={forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',jump:'Space',aim:'ShiftLeft',sprint:'KeyE',crouch:'KeyC',reload:'KeyR',grenade:'KeyG',weapon1:'Digit1',weapon2:'Digit2',weapon3:'Digit3',interact:'KeyF'};
@@ -1040,7 +1040,7 @@ function down(action){return !!keys[bindings[action]];}
 function keyLabel(code){return String(code||'—').replace('Key','').replace('Digit','').replace('Arrow','').replace('ShiftLeft','左Shift').replace('ShiftRight','右Shift');}
 function loadConfig(){try{const d=JSON.parse(localStorage.getItem('ironVeilConfig')||'{}');if(d.settings)settings={...settings,...d.settings};if(d.bindings)bindings={...bindings,...d.bindings};if(d.weaponBuild)weaponBuild={...weaponBuild,...d.weaponBuild};if(d.characterBuild&&['woodland','desert','arctic','blackout','urban'].includes(d.characterBuild.style))characterBuild={...characterBuild,...d.characterBuild};if(!['light','medium','tan','brown','deep'].includes(characterBuild.skin))characterBuild.skin='medium';gameMode='tdm';if(Array.isArray(d.loadout)){const v=[...new Set(d.loadout.map(Number).filter(id=>Number.isInteger(id)&&id>=0&&id<10))].slice(0,3);if(v.length)loadout=v;}if(!['helmet','light'].includes(characterBuild.gear))characterBuild.gear='helmet';}catch(e){console.warn('設定の読み込みに失敗しました',e);}}
 function saveConfig(silent=false){try{localStorage.setItem('ironVeilConfig',JSON.stringify({settings,bindings,weaponBuild,characterBuild,loadout}));if(!silent)toast('設定を保存しました');}catch(e){toast('このブラウザでは設定を保存できません');}}
-function applySettings(){camera.fov=settings.fov;camera.updateProjectionMatrix();if(master&&audioCtx)master.gain.setTargetAtTime(settings.volume,audioCtx.currentTime,.08);const scale={low:.62,medium:.82,high:.94,ultra:1.0}[settings.quality]||.82;renderer.setPixelRatio(Math.min(devicePixelRatio,scale));renderer.shadowMap.enabled=settings.quality!=='low';const shadowSize=settings.quality==='ultra'?2048:settings.quality==='high'?1536:1024;sun.shadow.mapSize.set(shadowSize,shadowSize);renderer.setSize(innerWidth,innerHeight);composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight);bloomPass.strength=settings.quality==='low'?.28:.42;}
+function applySettings(){camera.fov=settings.fov;camera.updateProjectionMatrix();if(master&&audioCtx)master.gain.setTargetAtTime(settings.volume,audioCtx.currentTime,.08);const scale={low:.62,medium:.82,high:.94,ultra:1.0}[settings.quality]||.82;const stageFour=currentStageId===4;renderer.setPixelRatio(Math.min(devicePixelRatio,stageFour?Math.min(scale,.72):scale));renderer.shadowMap.enabled=!stageFour&&settings.quality!=='low';const shadowSize=settings.quality==='ultra'?2048:settings.quality==='high'?1536:1024;sun.shadow.mapSize.set(shadowSize,shadowSize);renderer.setSize(innerWidth,innerHeight);composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight);bloomPass.strength=stageFour?.2:settings.quality==='low'?.28:.42;}
 function applyBuild(){if(weaponModel?.userData?.muzzleAddon){weaponModel.remove(weaponModel.userData.muzzleAddon);weaponModel.userData.muzzleAddon.geometry.dispose();weaponModel.userData.muzzleAddon.material.dispose();weaponModel.userData.muzzleAddon=null;}if(weaponModel&&!weaponModel.userData.isM4&&weaponBuild.muzzle==='suppressor'){const sup=mesh(new THREE.CylinderGeometry(.07,.07,.34,16),gunMaterials.receiver,weaponModel,[0,0,-1.42],[Math.PI/2,0,0],false);weaponModel.userData.muzzleAddon=sup;}if(weaponModel?.userData?.gripAddon){weaponModel.remove(weaponModel.userData.gripAddon);weaponModel.userData.gripAddon.geometry.dispose();weaponModel.userData.gripAddon.material.dispose();weaponModel.userData.gripAddon=null;}if(weaponModel&&!weaponModel.userData.isM4&&weaponBuild.grip!=='none'){const grip=mesh(new THREE.BoxGeometry(.1,.23,.13),gunMaterials.poly,weaponModel,[0,-.18,-.55],[.18,0,0],false);weaponModel.userData.gripAddon=grip;}weaponBuild.recoil=weaponBuild.grip==='vertical'?.78:weaponBuild.grip==='tactical'?.9:1;weaponBuild.spread=weaponBuild.grip==='vertical'?.88:weaponBuild.grip==='tactical'?.95:1;weaponBuild.zoom=weaponBuild.optic==='micro'?1:weaponBuild.optic==='hybrid'?1.12:1.06;weaponBuild.flash=weaponBuild.muzzle==='suppressor'?.62:1;}
 function showHub(which){renderHub(which||'settings');$('hubPanel').classList.remove('hidden');}
 function renderHub(which){
@@ -1345,7 +1345,7 @@ function resetMatch(){
  for(const r of explosionRings){scene.remove(r.obj);r.obj.geometry.dispose();r.obj.material.dispose();}explosionRings.length=0;
  cameraRecoil=0;modeState={teamScore:0,enemyScore:0,damagePool:0,capture:0,planted:false,bombTimer:0,roundTime:180,hardpoint:0,hardpointTimer:45,won:false};
  kills=0;headshots=0;shots=0;hits=0;score=0;streak=0;stepClock=0;
- player.hp=100;player.pos.set(0,1.72+stageGroundHeight(0,57),57);player.vel.set(0,0,0);player.yaw=0;player.pitch=0;player.crouch=false;player.slide=0;player.jumpQueued=false;player.lastDamage=0;player.healWait=0;
+ player.hp=100;player.pos.set(0,1.72+stageGroundHeight(0,57),57);player.vel.set(0,0,0);player.yaw=0;player.pitch=0;player.crouch=false;player.slide=0;player.jumpQueued=false;player.jumpBuffer=0;player.coyoteTime=.12;player.lastDamage=0;player.healWait=0;
  weapons.forEach(w=>{w.mag=w.capacity;w.reserve=w.capacity*6;});
  // Remove stale remote operators before rebuilding this match.
  for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(e.isRemote){scene.remove(e.root);const mi=enemyMeshes.indexOf(e.root);if(mi>=0)enemyMeshes.splice(mi,1);enemies.splice(i,1);}}
@@ -1369,7 +1369,11 @@ function resetMatch(){
 }
 
 function movePlayer(dt){
- if(player.jumpQueued){if(player.grounded&&player.slide<=0){player.air=8.2;player.grounded=false;player.crouch=false;sound('jump');}player.jumpQueued=false;}
+ const floorYNow=stageGroundHeight(player.pos.x,player.pos.z)+(player.crouch?1.15:1.72);
+ if(player.jumpQueued){player.jumpBuffer=.18;player.jumpQueued=false;}
+ if(player.grounded)player.coyoteTime=.14;else player.coyoteTime=Math.max(0,player.coyoteTime-dt);
+ player.jumpBuffer=Math.max(0,player.jumpBuffer-dt);
+ if(player.jumpBuffer>0&&player.coyoteTime>0&&player.slide<=0){player.pos.y=Math.max(player.pos.y,floorYNow);player.air=8.2;player.grounded=false;player.coyoteTime=0;player.jumpBuffer=0;player.crouch=false;sound('jump');}
  const sprint=down('sprint')&&!aiming&&!player.crouch;let speed=player.crouch?2.5:sprint?9.3:5.5;
  if(player.slide>0){player.slide-=dt;speed=13;player.vel.x=player.slideDir.x*speed;player.vel.z=player.slideDir.z*speed;if(player.slide<=0)player.crouch=false;}
  else{
