@@ -919,10 +919,10 @@ function nearestPickupForBot(bot,type){
 function canCollectorUsePickup(p,collector){
  if(collector==='player'){
   if(p.type==='health')return player.hp<player.maxHp-1;
-  return weapon.reserve<weapon.capacity*6;
+  return true;
  }
  if(p.type==='health')return collector.hpValue<collector.maxHp-1;
- return collector.reserveAmmo<180;
+ return true;
 }
 function collectPickup(p,collector){
  if(!p.active||!canCollectorUsePickup(p,collector))return false;
@@ -935,8 +935,8 @@ function collectPickup(p,collector){
   if(isPlayer){toast('HP +' + restoredDisplayHp + ' 回復');addFeed('HEALTH PACK ACQUIRED');$('pickupFlash').style.background='radial-gradient(ellipse at center,transparent 20%,rgba(35,255,126,.45) 100%)';$('pickupFlash').style.opacity='.75';clearTimeout(collectPickup.flashTimer);collectPickup.flashTimer=setTimeout(()=>$('pickupFlash').style.opacity='0',220); }
   else spawnParticles(collector.root.position.clone().add(V(0,1,0)),0x46f58d,7,2.2);
  }else{
-  if(isPlayer){const gain=Math.max(cfg.amount,weapon.capacity*2);weapon.reserve=Math.min(weapon.capacity*6,weapon.reserve+gain);updateAmmo();toast('弾薬 +' + gain);addFeed('AMMO RESUPPLIED');$('pickupFlash').style.background='radial-gradient(ellipse at center,transparent 20%,rgba(255,178,48,.42) 100%)';$('pickupFlash').style.opacity='.72';clearTimeout(collectPickup.flashTimer);collectPickup.flashTimer=setTimeout(()=>$('pickupFlash').style.opacity='0',220);}
-  else{collector.reserveAmmo=Math.min(180,collector.reserveAmmo+cfg.botAmount);spawnParticles(collector.root.position.clone().add(V(0,1,0)),0xffb83f,6,1.8);}
+  if(isPlayer){const gain=Math.max(cfg.amount,weapon.capacity*2);weapon.reserve+=gain;updateAmmo();toast('弾薬 +' + gain);addFeed('AMMO RESUPPLIED');$('pickupFlash').style.background='radial-gradient(ellipse at center,transparent 20%,rgba(255,178,48,.42) 100%)';$('pickupFlash').style.opacity='.72';clearTimeout(collectPickup.flashTimer);collectPickup.flashTimer=setTimeout(()=>$('pickupFlash').style.opacity='0',220);}
+  else{collector.reserveAmmo+=cfg.botAmount;spawnParticles(collector.root.position.clone().add(V(0,1,0)),0xffb83f,6,1.8);}
   sound('pickupAmmo');
  }
  p.active=false;p.root.visible=false;p.respawnAt=elapsed+cfg.respawn;
