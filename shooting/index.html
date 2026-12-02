@@ -124,7 +124,7 @@
 </head>
 <body>
 <div id="game"></div><div id="vignette"></div><div id="damage"></div><div id="scopeOverlay"><div id="scopeLens"><i id="scopeDot"></i></div></div>
-<div id="loading">装備室を準備中 <span>///</span></div>
+
 <div id="menu" class="overlay armory-overlay">
 <canvas id="armoryPreviewCanvas"></canvas>
 <div class="armory-layout">
@@ -1409,7 +1409,7 @@ function createOperatorModel(){
  }
  return {root,body,arms,legs,helmet,lightCap,mats};
 }
-const gameAvatar=createOperatorModel();gameAvatar.root.visible=false;scene.add(gameAvatar.root);gameAvatarMaterials=[];gameAvatar.root.traverse(o=>{if(o.isMesh&&o.material&&o.material.color){o.material=o.material.clone();o.material.userData.baseColor=o.material.color.clone();gameAvatarMaterials.push(o.material);}});gameAvatar.root.position.set(player.pos.x,0,player.pos.z);gameAvatar=Object.assign(gameAvatar,{root:gameAvatar.root});
+gameAvatar=createOperatorModel();gameAvatar.root.visible=false;scene.add(gameAvatar.root);gameAvatarMaterials=[];gameAvatar.root.traverse(o=>{if(o.isMesh&&o.material&&o.material.color){o.material=o.material.clone();o.material.userData.baseColor=o.material.color.clone();gameAvatarMaterials.push(o.material);}});gameAvatar.root.position.set(player.pos.x,0,player.pos.z);gameAvatar=Object.assign(gameAvatar,{root:gameAvatar.root});
 function applyCharacterBuild(){
  if(!operatorPreview||!operatorMaterials)return;
  const s=operatorStyles.find(x=>x.id===characterBuild.style)||operatorStyles[0],m=operatorMaterials;
@@ -2095,6 +2095,6 @@ $('hubSave').addEventListener('click',()=>{applySettings();applyBuild();saveConf
 $('hubReset').addEventListener('click',()=>{settings={sensitivity:1,fov:80,volume:.65,quality:'medium'};bindings={...defaultBindings};weaponBuild={optic:'holo',muzzle:'comp',grip:'vertical'};gameMode='tdm';applyBuild();applySettings();renderHub('settings');saveConfig();});
 $('viewToggle').addEventListener('click',()=>{thirdPersonView=!thirdPersonView;$('viewToggle').textContent=thirdPersonView?'一人称視点':'三人称視点';if(thirdPersonView){weaponRoot.visible=false;viewArms.visible=false;}else{weaponRoot.visible=true;viewArms.visible=true;}});document.addEventListener('keydown',e=>{if(captureAction){if(e.code==='Escape'){captureAction=null;renderHub('controls');return;}bindings[captureAction]=e.code;captureAction=null;saveConfig();renderHub('controls');e.preventDefault();return;}if(e.code==='KeyM'&&playing&&!e.repeat){$('tacticalMapPanel').classList.toggle('hidden');e.preventDefault();return;}keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(!playing||e.repeat)return;if(e.code===bindings.aim)aiming=true;if(e.code===bindings.reload)reload();if(e.code===bindings.weapon1)switchWeapon(0);if(e.code===bindings.weapon2)switchWeapon(1);if(e.code===bindings.weapon3&&loadout.length>2)switchWeapon(2);if(e.code===bindings.interact)objectiveInteraction();if(e.code===bindings.grenade)throwGrenade();if(e.code===bindings.crouch){if(down('sprint')&&Math.hypot(player.vel.x,player.vel.z)>4){player.slide=.7;player.slideDir.set(player.vel.x,0,player.vel.z).normalize();player.crouch=true;}else player.crouch=!player.crouch;}if(e.code===bindings.jump){player.jumpQueued=true;}if(e.code==='Escape'){mouseDown=false;aiming=false;}});document.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code===bindings.aim)aiming=false;if(e.code===bindings.sprint&&player.slide<=0)player.crouch=false;});window.addEventListener('wheel',e=>{if(playing&&locked&&loadout.length>1)switchWeapon((currentWeapon+(e.deltaY>0?1:loadout.length-1))%loadout.length);},{passive:true});window.addEventListener('blur',()=>{mouseDown=false;aiming=false;});
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight);if(armoryRenderer)armoryRenderer.setSize(innerWidth,innerHeight,false);});
-$('loading').style.display='none';applySettings();updateHUD();
+applySettings();updateHUD();
 </script>
 </body></html>
