@@ -274,7 +274,7 @@ function cylinder(parent,x,y,z,r1,r2,h,material,segments=12,rotation=[0,0,0]){re
 const stageMaterials={
  concrete:new THREE.MeshPhysicalMaterial({color:0x656b6c,roughness:.42,metalness:.26,clearcoat:.45,clearcoatRoughness:.28}),
  asphalt:new THREE.MeshPhysicalMaterial({color:0x30393c,roughness:.2,metalness:.24,clearcoat:1,clearcoatRoughness:.09}),
- wetRoad:new THREE.MeshPhysicalMaterial({color:0x252e34,roughness:.12,metalness:.38,clearcoat:1,clearcoatRoughness:.04}),
+ wetRoad:new THREE.MeshStandardMaterial({color:0x252e34,roughness:.96,metalness:0}),
  sand:new THREE.MeshStandardMaterial({color:0xb79a65,roughness:.96}),
  desertMetal:new THREE.MeshPhysicalMaterial({color:0x6b6656,metalness:.78,roughness:.24,clearcoat:.4}),
  wall:new THREE.MeshPhysicalMaterial({color:0x667176,metalness:.34,roughness:.38,clearcoat:.32}),
@@ -457,7 +457,7 @@ function stageThree(){
 }
 function stageFour(){
  scene.background.set(0x111a28);scene.fog.color.set(0x172033);scene.fog.density=.006;sun.color.set(0x51618e);sun.intensity=.24;sun.position.set(-20,28,10);fillLight.color.set(0x426d91);fillLight.intensity=.55;
- addFloor(176,132,stageMaterials.wetRoad); // Use environment-map highlights instead of a live planar reflection for stable FPS.
+ addFloor(176,132,stageMaterials.wetRoad); // Matte road surface: no floor reflections or glossy clearcoat.
  // Four open, furniture-filled buildings. Each has a 5.4m clear doorway and full-height solid walls.
  addRoomBuilding(-42,-20,28,25,'south',0);addRoomBuilding(42,-20,28,25,'south',1);
  addRoomBuilding(-42,21,28,25,'north',2);addRoomBuilding(42,21,28,25,'north',3);
