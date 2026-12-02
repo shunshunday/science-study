@@ -264,25 +264,93 @@ const sun=new THREE.DirectionalLight(0xffe0bc,3.2);sun.position.set(-38,65,24);s
 const fillLight=new THREE.DirectionalLight(0x9db9cb,.55);fillLight.position.set(25,22,-35);scene.add(fillLight);
 
 function noiseTexture(base,detail=70,repeat=4,metal=false){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,256,256);for(let i=0;i<detail*detail/2;i++){const px=Math.random()*256,py=Math.random()*256,r=Math.random()*2.1+0.3,v=Math.random()*44-22;x.fillStyle=`rgba(${v>0?255:0},${v>0?255:0},${v>0?255:0},${Math.abs(v)/170})`;x.beginPath();x.arc(px,py,r,0,Math.PI*2);x.fill();}for(let i=0;i<160;i++){x.strokeStyle=`rgba(0,0,0,${Math.random()*.1})`;x.lineWidth=Math.random()*1.5;x.beginPath();x.moveTo(Math.random()*256,Math.random()*256);x.lineTo(Math.random()*256,Math.random()*256);x.stroke();}if(metal){for(let y=10;y<256;y+=32){x.strokeStyle='rgba(230,240,240,.10)';x.lineWidth=2;x.beginPath();x.moveTo(0,y);x.lineTo(256,y);x.stroke();}}const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(repeat,repeat);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;}
-const texConcrete=noiseTexture('#777a73',140,8),texMetal=noiseTexture('#465158',170,5,true),texDirt=noiseTexture('#625e52',120,10),texRubber=noiseTexture('#1c2224',130,2),texPaint=noiseTexture('#65705f',120,4);
+const texConcrete=noiseTexture('#777a73',180,8),texMetal=noiseTexture('#465158',170,5,true),texDirt=noiseTexture('#625e52',120,10),texRubber=noiseTexture('#1c2224',130,2),texPaint=noiseTexture('#65705f',120,4),texAsphalt=noiseTexture('#343a3c',260,10);
 const mat={ground:new THREE.MeshStandardMaterial({map:texConcrete,roughness:.92}),dirt:new THREE.MeshStandardMaterial({map:texDirt,roughness:1}),metal:new THREE.MeshStandardMaterial({map:texMetal,metalness:.78,roughness:.45}),darkMetal:new THREE.MeshStandardMaterial({color:0x222a2e,metalness:.8,roughness:.34}),paint:new THREE.MeshStandardMaterial({map:texPaint,roughness:.68,metalness:.2}),rubber:new THREE.MeshStandardMaterial({map:texRubber,roughness:.98}),sand:new THREE.MeshStandardMaterial({color:0xaaa083,roughness:1}),yellow:new THREE.MeshStandardMaterial({color:0xc4a33e,roughness:.72}),glass:new THREE.MeshPhysicalMaterial({color:0x25353a,metalness:.32,roughness:.26,clearcoat:.55,clearcoatRoughness:.22}),white:new THREE.MeshStandardMaterial({color:0xcbd0c9,roughness:.76}),red:new THREE.MeshStandardMaterial({color:0x743a32,roughness:.85})};
 const staticObjects=[],colliders=[],coverObjects=[],mapBuildingBoxes=[],pickups=[],enemies=[],enemyMeshes=[],casings=[],tracers=[],particles=[],decals=[],grenades=[],explosionRings=[];
 const mapRoot=new THREE.Group();scene.add(mapRoot);const collisionMeshes=[],movementSolids=[];let currentStageId=1,navBlocked=new Uint8Array(0),navWidth=80,navHeight=66;
 function mesh(geo,material,parent=scene,pos=[0,0,0],rot=[0,0,0],shadow=true){const m=new THREE.Mesh(geo,material);m.position.set(...pos);m.rotation.set(...rot);m.castShadow=shadow;m.receiveShadow=true;parent.add(m);return m;}
 function box(parent,x,y,z,w,h,d,material,collide=false,cover=false,rotation=0){const m=mesh(new THREE.BoxGeometry(w,h,d),material,parent,[x,y,z],[0,rotation,0]);if(parent===mapRoot)staticObjects.push(m);if(collide){m.updateWorldMatrix(true,false);const b=new THREE.Box3().setFromObject(m);colliders.push(b);collisionMeshes.push(m);if(cover)coverObjects.push({box:b,center:V(x,y,z)});}return m;}
 function cylinder(parent,x,y,z,r1,r2,h,material,segments=12,rotation=[0,0,0]){return mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material,parent,[x,y,z],rotation);}
+
+function makeStructureTexture(theme,base){
+ const c=document.createElement('canvas');c.width=512;c.height=512;const g=c.getContext('2d');
+ g.fillStyle=base;g.fillRect(0,0,512,512);
+ for(let i=0;i<1900;i++){const x=Math.random()*512,y=Math.random()*512,r=Math.random()*2.2+.25;g.fillStyle=Math.random()>.5?'rgba(255,255,255,.045)':'rgba(0,0,0,.075)';g.fillRect(x,y,r,Math.max(1,r*2));}
+ if(theme==='training'){
+  for(let x=0;x<=512;x+=128){g.fillStyle='rgba(20,27,29,.24)';g.fillRect(x,0,3,512);g.fillStyle='rgba(230,232,222,.12)';g.fillRect(x+4,0,2,512);}
+  for(let y of [96,320,438]){g.fillStyle='rgba(15,22,24,.22)';g.fillRect(0,y,512,4);g.fillStyle='rgba(245,240,225,.12)';g.fillRect(0,y+4,512,2);}
+  const stain=g.createLinearGradient(0,365,0,512);stain.addColorStop(0,'rgba(35,32,25,0)');stain.addColorStop(1,'rgba(30,29,25,.34)');g.fillStyle=stain;g.fillRect(0,365,512,147);
+  for(let x=28;x<512;x+=128)for(let y of [22,300,466]){g.fillStyle='rgba(15,20,22,.38)';g.beginPath();g.arc(x,y,4,0,Math.PI*2);g.fill();g.fillStyle='rgba(220,222,214,.32)';g.beginPath();g.arc(x-1,y-1,1.5,0,Math.PI*2);g.fill();}
+  g.strokeStyle='rgba(25,28,28,.22)';g.lineWidth=2;g.beginPath();g.moveTo(300,120);g.lineTo(286,155);g.lineTo(300,181);g.lineTo(290,211);g.stroke();
+ }else if(theme==='desert'){
+  const colors=['rgba(42,52,38,.24)','rgba(89,95,61,.28)','rgba(186,162,112,.2)','rgba(35,42,34,.18)'];
+  for(let i=0;i<110;i++){const x=Math.random()*512,y=Math.random()*512,w=rand(18,85),h=rand(10,40);g.fillStyle=colors[i%colors.length];g.beginPath();g.moveTo(x,y);g.lineTo(x+w,y+rand(-8,8));g.lineTo(x+w*.72,y+h);g.lineTo(x-w*.12,y+h*.7);g.closePath();g.fill();}
+  for(let x=0;x<=512;x+=170){g.fillStyle='rgba(22,27,23,.32)';g.fillRect(x,0,3,512);}
+  const dust=g.createLinearGradient(0,350,0,512);dust.addColorStop(0,'rgba(179,150,101,0)');dust.addColorStop(1,'rgba(173,142,93,.5)');g.fillStyle=dust;g.fillRect(0,350,512,162);
+  for(let i=0;i<32;i++){const x=Math.random()*512,y=rand(300,510);g.strokeStyle='rgba(30,32,25,.3)';g.lineWidth=rand(1,3);g.beginPath();g.moveTo(x,y);g.lineTo(x+rand(-12,12),y+rand(4,22));g.stroke();}
+ }else{
+  for(let x=0;x<512;x+=96)for(let y=0;y<512;y+=96){
+   g.fillStyle='rgba(0,0,0,.16)';g.fillRect(x+4,y+4,88,88);
+   g.strokeStyle='rgba(180,210,218,.18)';g.lineWidth=2;g.strokeRect(x+7,y+7,82,82);
+   g.fillStyle='rgba(120,231,247,.12)';g.fillRect(x+12,y+12,4,70);
+   g.fillStyle='rgba(0,0,0,.28)';g.fillRect(x+24,y+16,54,3);
+   for(let k=0;k<4;k++){g.fillStyle='rgba(0,0,0,.24)';g.fillRect(x+26,y+27+k*9,48,3);}
+   g.fillStyle='rgba(70,220,239,.35)';g.fillRect(x+72,y+18,5,5);
+  }
+  g.fillStyle='rgba(0,0,0,.2)';g.fillRect(0,492,512,20);
+ }
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;return t;
+}
+const containerTextureCache=new Map();
+function containerTextureFor(color){
+ const key=Number(color)>>>0;if(containerTextureCache.has(key))return containerTextureCache.get(key);
+ const c=document.createElement('canvas');c.width=512;c.height=256;const g=c.getContext('2d');
+ g.fillStyle='#'+key.toString(16).padStart(6,'0');g.fillRect(0,0,512,256);
+ for(let x=0;x<512;x+=9){g.fillStyle='rgba(0,0,0,.17)';g.fillRect(x,0,3,256);g.fillStyle='rgba(255,255,255,.11)';g.fillRect(x+3,0,2,256);}
+ g.fillStyle='rgba(18,22,23,.42)';g.fillRect(0,8,512,10);g.fillRect(0,238,512,10);
+ g.fillStyle='rgba(220,216,193,.35)';g.fillRect(8,20,496,3);g.fillRect(8,232,496,3);
+ for(let i=0;i<42;i++){const x=Math.random()*512,y=rand(170,246),w=rand(2,13),h=rand(5,36);g.fillStyle='rgba(75,36,22,'+rand(.08,.28)+')';g.fillRect(x,y,w,h);}
+ g.fillStyle='rgba(8,13,15,.66)';g.fillRect(26,28,182,42);g.strokeStyle='rgba(225,230,219,.55)';g.lineWidth=3;g.strokeRect(26,28,182,42);
+ g.fillStyle='#e0e1d8';g.font='bold 23px Arial';g.fillText('PORT FREIGHT',38,57);
+ g.fillStyle='rgba(5,10,12,.72)';g.fillRect(345,28,132,43);g.fillStyle='#f0e7c9';g.font='bold 18px Arial';g.fillText('40 FT / HC',355,56);
+ g.fillStyle='rgba(245,219,120,.84)';g.fillRect(30,194,88,27);g.fillStyle='#252522';g.font='bold 15px Arial';g.fillText('CAUTION',38,213);
+ g.fillStyle='rgba(255,255,255,.42)';g.font='bold 14px monospace';g.fillText('ISO 668  •  28.4 T',236,214);
+ for(const x of [15,497]){g.fillStyle='rgba(12,17,18,.7)';g.fillRect(x-5,0,10,256);}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;containerTextureCache.set(key,t);return t;
+}
+function makeSignTexture(title,subtitle,accent='#d5ff42',bg='#20292d'){
+ const c=document.createElement('canvas');c.width=512;c.height=192;const g=c.getContext('2d');
+ g.fillStyle=bg;g.fillRect(0,0,512,192);g.fillStyle=accent;g.fillRect(0,0,13,192);
+ g.strokeStyle='rgba(230,240,232,.48)';g.lineWidth=3;g.strokeRect(19,14,476,164);
+ g.fillStyle=accent;g.fillRect(32,28,448,5);
+ g.fillStyle='#f0f2e9';g.font='900 42px Arial';g.fillText(String(title).slice(0,22),34,96);
+ g.fillStyle='#b8c4bd';g.font='bold 19px Arial';g.fillText(String(subtitle).slice(0,42),36,139);
+ g.fillStyle=accent;g.fillRect(36,155,160,5);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t;
+}
+function addPaintedSign(x,y,z,w,h,title,subtitle,accent='#d5ff42',bg='#20292d',rot=0){
+ const tex=makeSignTexture(title,subtitle,accent,bg),material=new THREE.MeshStandardMaterial({map:tex,roughness:.88,metalness:.04,side:THREE.DoubleSide});
+ return mesh(new THREE.PlaneGeometry(w,h),material,mapRoot,[x,y,z],[0,rot,0],false);
+}
+function localStagePoint(cx,cz,lx,lz,rot=0){return{x:cx+lx*Math.cos(rot)+lz*Math.sin(rot),z:cz-lx*Math.sin(rot)+lz*Math.cos(rot)};}
+
 const stageMaterials={
- concrete:new THREE.MeshPhysicalMaterial({color:0x656b6c,roughness:.42,metalness:.26,clearcoat:.45,clearcoatRoughness:.28}),
- asphalt:new THREE.MeshPhysicalMaterial({color:0x30393c,roughness:.2,metalness:.24,clearcoat:1,clearcoatRoughness:.09}),
+ concrete:new THREE.MeshStandardMaterial({color:0xffffff,map:texConcrete,roughness:.98,metalness:0}),
+ asphalt:new THREE.MeshStandardMaterial({color:0xffffff,map:texAsphalt,roughness:.98,metalness:0}),
  wetRoad:new THREE.MeshStandardMaterial({color:0x252e34,roughness:.96,metalness:0}),
  sand:new THREE.MeshStandardMaterial({color:0xb79a65,roughness:.96}),
  desertMetal:new THREE.MeshPhysicalMaterial({color:0x6b6656,metalness:.78,roughness:.24,clearcoat:.4}),
  wall:new THREE.MeshPhysicalMaterial({color:0x667176,metalness:.34,roughness:.38,clearcoat:.32}),
- interior:new THREE.MeshPhysicalMaterial({color:0x777c7b,metalness:.16,roughness:.46,clearcoat:.28}),
+ interior:new THREE.MeshStandardMaterial({color:0x777c7b,map:texConcrete,metalness:0,roughness:.96}),
  glass:new THREE.MeshPhysicalMaterial({color:0x5d8994,transparent:true,opacity:.34,metalness:.48,roughness:.1,clearcoat:1,clearcoatRoughness:.04,transmission:.08,depthWrite:false,side:THREE.DoubleSide}),
  labGlass:new THREE.MeshPhysicalMaterial({color:0x67cde3,transparent:true,opacity:.26,metalness:.5,roughness:.07,clearcoat:1,transmission:.12,depthWrite:false,side:THREE.DoubleSide}),
  polished:new THREE.MeshPhysicalMaterial({color:0x9aa8ac,metalness:.48,roughness:.14,clearcoat:1,clearcoatRoughness:.05}),
- ceiling:new THREE.MeshStandardMaterial({color:0x202b32,metalness:.65,roughness:.34}),
+ ceiling:new THREE.MeshStandardMaterial({color:0x202b32,map:makeStructureTexture('facility','#202b32'),metalness:.18,roughness:.86}),
+ trainingWall:new THREE.MeshStandardMaterial({map:makeStructureTexture('training','#858783'),roughness:.96,metalness:0}),
+ desertWall:new THREE.MeshStandardMaterial({map:makeStructureTexture('desert','#938568'),roughness:.98,metalness:0}),
+ facilityPanel:new THREE.MeshStandardMaterial({map:makeStructureTexture('facility','#26343b'),roughness:.88,metalness:.24}),
+ facilityFloor:new THREE.MeshStandardMaterial({color:0x737d80,map:texConcrete,roughness:.98,metalness:0}),
+ facilityDesk:new THREE.MeshStandardMaterial({color:0x4a555a,map:makeStructureTexture('facility','#4a555a'),roughness:.9,metalness:.12}),
  sofa:new THREE.MeshPhysicalMaterial({color:0x40545a,roughness:.62,metalness:.06,clearcoat:.25}),
  wood:new THREE.MeshStandardMaterial({color:0x58483b,roughness:.42,metalness:.08}),
  neonCyan:new THREE.MeshStandardMaterial({color:0x4cecff,emissive:0x19caff,emissiveIntensity:3.2,metalness:.25,roughness:.2}),
@@ -322,12 +390,17 @@ function addSandbag(x,z,w=5,rot=0){
  for(let i=0;i<Math.max(2,Math.floor(w/1.25));i++)addSolidBox(x-w/2+.65+i*1.25,.48,z,.95,.88,.68,mat.sand,rot,{cover:true});
 }
 function addContainerStage(x,z,w=11,color=0x4c655f,rot=0){
- const bodyMat=new THREE.MeshPhysicalMaterial({color,metalness:.86,roughness:.22,clearcoat:.65,clearcoatRoughness:.15,map:texPaint,envMapIntensity:1.3});
+ const bodyMat=new THREE.MeshStandardMaterial({color:0xffffff,map:containerTextureFor(color),metalness:.34,roughness:.84});
  addSolidBox(x,1.62,z,w,3.24,3.2,bodyMat,rot,{cover:true});
  for(let side of [-1,1])for(let i=0;i<=Math.floor(w/.7);i++){
   const px=x-w/2+i*.7;addVisualBox(px,1.62,z+side*1.63,.045,3.05,.045,mat.darkMetal,rot);
  }
  for(const side of [-1,1])addVisualBox(x,1.62,z+side*1.65,w-.2,.04,.06,mat.metal,rot);
+ // End-door locking bars, hinge plates and corner castings are positioned in the container's local frame.
+ const end=localStagePoint(x,z,w/2+.045,0,rot);
+ addVisualBox(end.x,1.62,end.z,.075,2.82,2.78,mat.darkMetal,rot);
+ for(const side of [-1,1]){const p=localStagePoint(x,z,w/2+.09,side*.84,rot);addVisualBox(p.x,1.62,p.z,.11,2.62,.095,mat.metal,rot);for(const yy of [.42,2.78])addVisualBox(p.x,yy,p.z,.2,.12,.18,mat.darkMetal,rot);}
+ const label=localStagePoint(x,z,0,1.69,rot);addPaintedSign(label.x,2.78,label.z,Math.min(4.8,w*.55),.55,'FREIGHT / 04','LOAD SEALED  •  ISO CERTIFIED','#e8e2ca','#263338',rot);
 }
 function addRock(x,z,w=4,h=2.1,d=3,rot=0){
  const rockMat=new THREE.MeshStandardMaterial({color:0x88775d,roughness:.94});
@@ -335,7 +408,7 @@ function addRock(x,z,w=4,h=2.1,d=3,rot=0){
 }
 function addRoomBuilding(cx,cz,w,d,doorSide='south',variant=0){
  const h=7.2,t=.62,y=h/2,gap=5.4,frontZ=cz+(doorSide==='south'?1:-1)*(d/2);
- const floorMat=variant%2?stageMaterials.polished:stageMaterials.interior;
+ const floorMat=stageMaterials.interior;
  addVisualBox(cx,.085,cz,w,.17,d,floorMat);
  // Solid perimeter walls are split around a wide, always-open doorway.
  addSolidBox(cx,y,cz-d/2,w,h,t,stageMaterials.wall,0,{building:true});
@@ -377,14 +450,25 @@ function addRoomBuilding(cx,cz,w,d,doorSide='south',variant=0){
  addPoint(cx+4.8,3.8,cz-4.3,0x6cddff,9,18);
 }
 function addServerRack(x,z,rot=0){
- const rackMat=new THREE.MeshPhysicalMaterial({color:0x26353b,metalness:.9,roughness:.19,clearcoat:1});
- addSolidBox(x,1.5,z,1.25,3,.95,rackMat,rot,{cover:true});
- for(let yy=.42;yy<2.8;yy+=.48){addVisualBox(x,yy,z+.5,.86,.035,.045,stageMaterials.neonCyan,rot);addVisualBox(x-.34,yy,z+.53,.08,.12,.035,stageMaterials.screen,rot);}
+ addSolidBox(x,1.5,z,1.25,3,.95,stageMaterials.facilityPanel,rot,{cover:true});
+ const f=localStagePoint(x,z,0,.505,rot);
+ addVisualBox(f.x,1.52,f.z,1.02,2.72,.065,stageMaterials.ceiling,rot);
+ for(let yy=.48;yy<2.72;yy+=.48){
+  addVisualBox(f.x,yy,f.z+.045,.82,.045,.04,mat.darkMetal,rot);
+  for(let xx of [-.31,-.15,.01,.17,.33]){const p=localStagePoint(x,z,xx,.56,rot);addVisualBox(p.x,yy,p.z,.055,.16,.045,stageMaterials.neonCyan,rot);}
+ }
+ addPaintedSign(f.x,2.68,f.z+.07,.82,.32,'SERVER','NODE / 07','#82eaff','#172328',rot);
+ const disk=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.055,16),mat.darkMetal);disk.rotation.set(Math.PI/2,0,rot);disk.position.set(f.x,.92,f.z+.08);disk.castShadow=false;mapRoot.add(disk);
+ addVisualBox(f.x,.48,f.z+.08,.9,.12,.12,mat.metal,rot);
 }
 function addLabBench(x,z,rot=0){
- addSolidBox(x,.86,z,4.2,.18,1.35,stageMaterials.polished,rot,{cover:true});
- for(const sx of [-1,1])for(const sz of [-1,1])addSolidBox(x+sx*1.72,.4,z+sz*.52,.13,.8,.13,mat.darkMetal,rot,{cover:true});
- addVisualBox(x,1.38,z-.42,1.8,.82,.08,stageMaterials.screen,rot);
+ addSolidBox(x,.86,z,4.2,.18,1.35,stageMaterials.facilityDesk,rot,{cover:true});
+ for(const sx of [-1,1])for(const sz of [-1,1]){const p=localStagePoint(x,z,sx*1.72,sz*.52,rot);addSolidBox(p.x,.4,p.z,.13,.8,.13,mat.darkMetal,rot,{cover:true});}
+ const screen=localStagePoint(x,z,0,-.5,rot);addSolidBox(screen.x,1.55,screen.z,2.1,1.1,.16,stageMaterials.facilityPanel,rot,{cover:true});
+ const glass=localStagePoint(x,z,0,-.405,rot);addVisualBox(glass.x,1.55,glass.z,1.82,.78,.055,stageMaterials.screen,rot);
+ for(const sx of [-1.25,1.25]){const p=localStagePoint(x,z,sx,-.45,rot);addVisualBox(p.x,1.25,p.z,.42,.22,.08,stageMaterials.neonCyan,rot);}
+ for(const sx of [-.95,0,.95]){const p=localStagePoint(x,z,sx,.05,rot);addSolidCylinder(p.x,1.18,p.z,.13,.55,stageMaterials.labGlass,12);}
+ const front=localStagePoint(x,z,0,.72,rot);addVisualBox(front.x,.96,front.z,3.7,.12,.08,mat.metal,rot);
 }
 function addGlassPartition(x,z,length=16,height=4.8,axis='x',doorGap=4.8){
  const t=.28,y=height/2,matGlass=stageMaterials.labGlass;
@@ -415,9 +499,75 @@ function stageGroundHeight(x,z){
  if(z< -12&&z>-24)return clamp((z+24)/12*1.45,0,1.45);
  return 0;
 }
+
+function addTrainingBuilding(cx,cz,w,d,h,label='TRAINING'){
+ const front=cz+d/2+.08;
+ addSolidBox(cx,h/2,cz,w,h,d,stageMaterials.trainingWall,0,{building:true,cover:true});
+ addVisualBox(cx,h+.14,cz,w+.8,.28,d+.8,stageMaterials.wall);
+ addVisualBox(cx,.42,front,w*.9,.42,.14,stageMaterials.desertMetal);
+ // Recessed window bays with frames, glazing and deep sills.
+ for(const sx of [-1,1]){
+  const wx=cx+sx*w*.27;
+  addVisualBox(wx,h*.57,front,2.45,1.75,.1,mat.darkMetal);
+  addVisualBox(wx,h*.57,front+.07,2.12,1.4,.055,mat.glass);
+  addVisualBox(wx,h*.57,front+.11,.09,1.42,.08,mat.darkMetal);
+  addVisualBox(wx,h*.57,front+.11,2.15,.08,.08,mat.darkMetal);
+  addVisualBox(wx,h*.57-1.02,front+.18,2.7,.18,.32,stageMaterials.wall);
+ }
+ // Heavy personnel door and a ribbed rolling service shutter.
+ const doorX=cx-w*.27;
+ addVisualBox(doorX,2.05,front+.08,2.1,4.1,.16,mat.darkMetal);
+ addVisualBox(doorX,2.05,front+.17,1.72,3.68,.035,stageMaterials.facilityPanel);
+ for(let yy=.5;yy<3.8;yy+=.36)addVisualBox(doorX,yy,front+.205,1.66,.035,.04,mat.metal);
+ addVisualBox(doorX+.72,2.05,front+.26,.07,.46,.06,mat.metal);
+ const shutterX=cx+w*.28;
+ addVisualBox(shutterX,2.12,front+.08,3.6,4.25,.16,mat.darkMetal);
+ addVisualBox(shutterX,2.12,front+.17,3.28,3.95,.035,stageMaterials.trainingWall);
+ for(let yy=.35;yy<4;yy+=.32)addVisualBox(shutterX,yy,front+.21,3.2,.055,.04,mat.metal);
+ addPaintedSign(cx,h-.82,front+.2,w*.52,.72,label,'LIVE FIRE / TRAINING FACILITY','#e5d7a2','#293136');
+ // Roof ventilation, exhaust stacks and exterior conduit.
+ for(const sx of [-.28,.22]){const vx=cx+w*sx;addSolidBox(vx,h+.72,cz-d*.12,1.65,1.15,1.45,stageMaterials.facilityPanel,0,{cover:true});for(let k=-2;k<=2;k++)addVisualBox(vx,h+.72+k*.12,cz-d*.12+.77,1.3,.045,.08,mat.darkMetal);}
+ addSolidCylinder(cx+w*.39,h+1.55,cz-.22,.13,1.6,mat.darkMetal,10);
+ for(const sx of [-1,1]){const px=cx+sx*(w/2-.35);addVisualBox(px,h*.46,front+.04,.16,h*.76,.17,mat.darkMetal);for(let yy=1.1;yy<h-1;yy+=1.1)addVisualBox(px+sx*.12,yy,front+.12,.24,.1,.24,mat.metal);}
+ addPoint(cx,5.1,front+.7,0xffd28a,5,14);
+}
+function addOutpostBunker(cx,cz,rot=0,sector='B'){
+ const w=14,d=10.5,h=5.5,front=localStagePoint(cx,cz,0,d/2+.09,rot);
+ addSolidBox(cx,h/2,cz,w,h,d,stageMaterials.desertWall,rot,{building:true,cover:true});
+ addVisualBox(cx,h+.18,cz,w+1,.34,d+1,stageMaterials.desertMetal,rot);
+ addVisualBox(cx,.45,front.z,w*.9,.38,.14,stageMaterials.desertMetal,rot);
+ for(const sx of [-1,1]){
+  const p=localStagePoint(cx,cz,sx*4.4,d/2+.11,rot);
+  addVisualBox(p.x,3.65,p.z,2.25,1.25,.1,mat.darkMetal,rot);
+  addVisualBox(p.x,3.65,p.z+.02,1.88,.92,.055,mat.glass,rot);
+  addVisualBox(p.x,3.65,p.z+.07,.08,.96,.08,mat.darkMetal,rot);
+  addVisualBox(p.x,2.93,p.z+.16,2.45,.16,.32,stageMaterials.desertMetal,rot);
+ }
+ const door=localStagePoint(cx,cz,0,d/2+.13,rot);
+ addVisualBox(door.x,2.2,door.z,2.15,4.25,.18,mat.darkMetal,rot);
+ addVisualBox(door.x,2.2,door.z+.1,1.78,3.9,.045,stageMaterials.facilityPanel,rot);
+ for(let yy=.55;yy<4;yy+=.34)addVisualBox(door.x,yy,door.z+.15,1.72,.045,.045,mat.metal,rot);
+ addPaintedSign(front.x,5.02,front.z+.22,7.5,.68,'FOB / SECTOR '+sector,'FORWARD OPERATING BASE','#e7d39c','#3a4034',rot);
+ // External air filters, fuel generator, conduit and a rooftop radio mast.
+ for(const sx of [-1,1]){
+  const p=localStagePoint(cx,cz,sx*5.2,-1.8,rot);
+  addSolidBox(p.x,1.05,p.z,1.6,2.1,1.65,stageMaterials.facilityPanel,rot,{cover:true});
+  for(let yy=.42;yy<1.9;yy+=.22)addVisualBox(p.x,yy,p.z+.86,1.2,.055,.08,mat.darkMetal,rot);
+  const pipe=localStagePoint(cx,cz,sx*6.7,0,rot);addSolidCylinder(pipe.x,3,pipe.z,.075,5.8,mat.darkMetal,8);
+ }
+ addSolidCylinder(cx-3.8,h+.8,cz-2.1,.08,2.1,mat.metal,8);
+ addVisualBox(cx-3.8,h+1.95,cz-2.1,1.6,.07,.07,mat.metal);
+ addVisualBox(cx+2.8,h+.55,cz-1.8,3.4,.16,1.5,stageMaterials.neonCyan,rot);
+ addSandbag(front.x+Math.sin(rot)*2.2,front.z+Math.cos(rot)*2.2,5,rot);
+ addPoint(front.x,4.9,front.z+.8,0xffc77e,5,15);
+}
+
 function stageOne(){
  scene.background.set(0x8a9ca4);scene.fog.color.set(0x8a9ca4);scene.fog.density=.0038;sun.color.set(0xffedcf);sun.intensity=3.25;sun.position.set(-42,70,28);fillLight.color.set(0xb6d7ec);fillLight.intensity=.7;
  addFloor(176,132,stageMaterials.concrete);
+ // Detailed concrete range buildings, service bays and field-control rooms sit beyond the side lanes.
+ addTrainingBuilding(-70,-39,17,14,7.4,'RANGE HQ');addTrainingBuilding(70,39,17,14,7.4,'ARMORY');
+ addTrainingBuilding(70,-39,15,13,6.2,'CONTROL');addTrainingBuilding(-70,39,15,13,6.2,'MAINTENANCE');
  // Three explicit lanes with staggered waist-high cover and side routes.
  for(const z of [-30,-10,10,30]){addSandbag(0,z,12,.04);addSolidBox(-25,.72,z,5,1.42,1.1,stageMaterials.desertMetal,.1,{cover:true});addSolidBox(25,.72,z,5,1.42,1.1,stageMaterials.desertMetal,-.1,{cover:true});}
  for(const x of [-48,48]){addSolidBox(x,2.2,0,2.6,4.4,92,stageMaterials.wall,0,{cover:true});for(const z of [-42,-20,20,42])addSolidCylinder(x+(x<0?3:-3),1.35,z,.85,2.7,mat.darkMetal,14);}
@@ -427,7 +577,7 @@ function stageOne(){
 }
 function stageTwo(){
  scene.background.set(0x9b6248);scene.fog.color.set(0xa66d50);scene.fog.density=.005;sun.color.set(0xffa66b);sun.intensity=2.15;sun.position.set(-68,24,-36);fillLight.color.set(0x6d9eaa);fillLight.intensity=.28;
- addFloor(176,132,stageMaterials.asphalt);addPlanarReflection(46,116,0x8b6557,.022);
+ addFloor(176,132,stageMaterials.asphalt);
  // Container stacks create alternating narrow corridors but keep both spawn aprons clear.
  const rows=[-34,-25,-16,-7,7,16,25,34];
  rows.forEach((z,i)=>{
@@ -453,6 +603,8 @@ function stageThree(){
  for(const [x,z,w,h,d] of [[-55,-38,12,3.2,8],[55,-35,14,4,9],[-56,35,14,3.5,9],[55,38,13,3.2,8],[-31,-47,8,2.8,5],[32,47,9,3.2,6],[-68,0,8,4.2,12],[68,0,8,4.2,12]])addRock(x,z,w,h,d,rand(-.2,.2));
  for(const x of [-37,37])for(const z of [-18,18])addSolidBox(x,.72,z,6,1.44,1.15,stageMaterials.desertMetal,rand(-.08,.08),{cover:true});
  for(const x of [-18,18])for(const z of [-42,42])addContainerStage(x,z,10,0x786950,0);
+ // Two reinforced desert bunkers turn the rocky perimeter into an occupied forward base.
+ addOutpostBunker(-53,-20,0,'ALPHA');addOutpostBunker(53,20,Math.PI,'BRAVO');
  addPoint(0,13,0,0xffe2a1,34,42);
 }
 function stageFour(){
@@ -549,10 +701,8 @@ function stageFour(){
 }
 function stageFive(){
  scene.background.set(0x07121e);scene.fog.color.set(0x0a1c2b);scene.fog.density=.0022;sun.color.set(0x8aa9c8);sun.intensity=.1;sun.position.set(0,40,0);fillLight.color.set(0x75d4ec);fillLight.intensity=.28;
- addFloor(166,126,stageMaterials.polished);addPlanarReflection(160,120,0x7295a8,.028);
- // Gloss-clearcoat underlayer catches cyan lighting and environment highlights.
- const reactorFloor=new THREE.MeshPhysicalMaterial({color:0x718b9b,metalness:.48,roughness:.2,clearcoat:1,clearcoatRoughness:.12,envMapIntensity:1.35});
- addVisualBox(0,.012,0,164,.025,124,reactorFloor);
+ addFloor(166,126,stageMaterials.facilityFloor);
+ // Matte poured-concrete composite floor: no mirror plane or clear-coat overlay.
  // Fully enclosed 168 x 128 research hall. Thick perimeter walls and ceiling prevent any outdoor sightline.
  const wallY=5.1;
  addSolidBox(0,wallY,-64,170,10.2,1.2,stageMaterials.ceiling,0,{building:true});
@@ -585,6 +735,24 @@ function stageFive(){
  for(const z of [-54,54])for(const x of [-36,36]){addSolidBox(x,2.6,z,8.5,5.2,.5,stageMaterials.labGlass,0,{building:true,cover:true});addVisualBox(x,5.25,z,8.2,.12,.6,stageMaterials.neonCyan);}
  for(const x of [-24,24])for(const z of [-47,47]){addSolidBox(x,.72,z,6,1.44,1.35,stageMaterials.polished,0,{cover:true});addVisualBox(x,1.5,z,5.6,.07,1.2,stageMaterials.neonCyan);}
  addVisualBox(0,8.95,-10,22,.16,1.6,stageMaterials.neonCyan);addVisualBox(0,8.95,10,22,.16,1.6,stageMaterials.neonPink);
+ // Wall-mounted equipment bays, observation monitors and access signage make the hall read as a working lab.
+ for(const x of [-58,-20,20,58]){
+  addSolidBox(x,3,-63.35,8.6,4.8,.18,stageMaterials.facilityPanel,0,{cover:false});
+  addVisualBox(x,3.35,-63.22,5.6,2.15,.08,stageMaterials.screen);
+  addVisualBox(x,1.35,-63.18,6.6,.22,.1,mat.darkMetal);
+  addPaintedSign(x,5.5,-63.18,5.4,.58,'LAB CONTROL','AUTHORIZED RESEARCH','#83eaff','#15232a');
+  addSolidBox(x,3,63.35,8.6,4.8,.18,stageMaterials.facilityPanel,0,{cover:false});
+  addVisualBox(x,3.35,63.22,5.6,2.15,.08,stageMaterials.screen);
+  addPaintedSign(x,5.5,63.18,5.4,.58,'RESTRICTED','BIOSECURE ZONE','#ffb45e','#282321',Math.PI);
+ }
+ for(const z of [-43,-12,20,47]){
+  addSolidBox(-83.35,3,z,.18,4.5,7.6,stageMaterials.facilityPanel,0,{cover:false});
+  addVisualBox(-83.22,3.25,z, .08,2.1,4.8,stageMaterials.screen,Math.PI/2);
+  addPaintedSign(-83.18,5.35,z,4.8,.55,'SECTOR / A','MONITORING BAY','#83eaff','#15232a',Math.PI/2);
+  addSolidBox(83.35,3,z,.18,4.5,7.6,stageMaterials.facilityPanel,0,{cover:false});
+  addVisualBox(83.22,3.25,z,.08,2.1,4.8,stageMaterials.screen,-Math.PI/2);
+  addPaintedSign(83.18,5.35,z,4.8,.55,'SECTOR / B','CONTAINMENT BAY','#83eaff','#15232a',-Math.PI/2);
+ }
  for(const x of [-80,80])addPoint(x,5,0,0x36c8e7,18,38);
 }
 function rebuildMapCache(){
