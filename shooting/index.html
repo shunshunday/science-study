@@ -1366,12 +1366,12 @@ function createOperatorModel(){
  const legs=[];
  for(const side of [-1,1]){
   const leg=new THREE.Group();leg.position.set(side*.17,.98,0);body.add(leg);legs.push(leg);
-  part(new THREE.CapsuleGeometry(.135,.48,7,14),mats.cloth,leg,[0,-.3,0]);
-  part(new THREE.CapsuleGeometry(.105,.43,7,12),mats.cloth,leg,[0,-.7,.015]);
+  part(new THREE.CapsuleGeometry(.135,.48,10,24),mats.cloth,leg,[0,-.3,0]);
+  part(new THREE.CapsuleGeometry(.105,.43,10,20),mats.cloth,leg,[0,-.7,.015]);
   boxPart(leg,mats.boot,[0,-.96,.12],[.23,.14,.34]);
  }
  // Lightweight field uniform: no plate carrier, bulky pouches or heavy armour.
- part(new THREE.CapsuleGeometry(.29,.62,7,16),mats.cloth,body,[0,1.28,0]);
+ part(new THREE.CapsuleGeometry(.29,.62,12,28),mats.cloth,body,[0,1.28,0]);
  boxPart(body,mats.cloth,[0,1.02,.015],[.47,.18,.3]);
  boxPart(body,mats.accent,[0,1.43,.275],[.12,.035,.018]);
  for(const side of [-1,1]){
@@ -1379,7 +1379,7 @@ function createOperatorModel(){
   boxPart(body,mats.cloth,[side*.25,1.2,.015],[.13,.16,.16]);
  }
  part(new THREE.CylinderGeometry(.095,.105,.15,14),mats.skin,body,[0,1.72,0]);
- part(new THREE.SphereGeometry(.205,20,16),mats.skin,body,[0,1.94,.015]);
+ part(new THREE.SphereGeometry(.205,32,24),mats.skin,body,[0,1.94,.015]);
  // Visible facial features on the front of the operator's head.
  const face=new THREE.Group();body.add(face);
  const eyeMat=new THREE.MeshStandardMaterial({color:0x20201d,roughness:.72});
@@ -1396,15 +1396,15 @@ function createOperatorModel(){
   part(new THREE.CylinderGeometry(.052,.052,.04,14),mats.plate,body,[side*.205,1.95,0],[0,0,Math.PI/2]);
   part(new THREE.CylinderGeometry(.014,.014,.16,8),mats.metal,body,[side*.22,1.95,.03],[0,0,Math.PI/2]);
  }
- const helmet=part(new THREE.SphereGeometry(.25,22,16,0,Math.PI*2,0,Math.PI*.58),mats.helmet,body,[0,2.055,0]);
+ const helmet=part(new THREE.SphereGeometry(.25,36,28,0,Math.PI*2,0,Math.PI*.58),mats.helmet,body,[0,2.055,0]);
  boxPart(body,mats.plate,[0,2.05,.2],[.3,.035,.07]);
- const lightCap=part(new THREE.SphereGeometry(.218,18,12,0,Math.PI*2,0,Math.PI*.56),mats.cloth,body,[0,2.04,0]);lightCap.scale.y=.72;lightCap.visible=false;
+ const lightCap=part(new THREE.SphereGeometry(.218,30,22,0,Math.PI*2,0,Math.PI*.56),mats.cloth,body,[0,2.04,0]);lightCap.scale.y=.72;lightCap.visible=false;
  operatorHeadgear={helmet,lightCap};
  const arms=[];
  for(const side of [-1,1]){
   const arm=new THREE.Group();arm.position.set(side*.34,1.48,.02);arm.rotation.x=-.68;arm.rotation.z=side*-.08;body.add(arm);arms.push(arm);
-  part(new THREE.CapsuleGeometry(.105,.37,7,14),mats.cloth,arm,[0,-.23,0]);
-  part(new THREE.CapsuleGeometry(.085,.3,7,12),mats.cloth,arm,[0,-.59,.09]);
+  part(new THREE.CapsuleGeometry(.105,.37,10,24),mats.cloth,arm,[0,-.23,0]);
+  part(new THREE.CapsuleGeometry(.085,.3,10,20),mats.cloth,arm,[0,-.59,.09]);
   part(new THREE.BoxGeometry(.13,.13,.15),mats.glove,arm,[0,-.8,.17]);
  }
  return {root,body,arms,legs,helmet,lightCap,mats};
@@ -1429,17 +1429,17 @@ function renderOperatorOptions(){
  applyCharacterBuild();
 }
 function createArmory3D(){
- armoryRenderer=new THREE.WebGLRenderer({canvas:$('armoryPreviewCanvas'),alpha:true,antialias:false,powerPreference:'low-power'});
- armoryRenderer.setPixelRatio(Math.min(devicePixelRatio,.6));armoryRenderer.setSize(innerWidth,innerHeight,false);armoryRenderer.outputColorSpace=THREE.SRGBColorSpace;armoryRenderer.toneMapping=THREE.ACESFilmicToneMapping;armoryRenderer.toneMappingExposure=1.18;armoryRenderer.autoClear=false;
- operatorScene=new THREE.Scene();operatorScene.add(new THREE.HemisphereLight(0xd9e7e8,0x1c2424,2.0));
- const key=new THREE.DirectionalLight(0xffe4c5,3.4);key.position.set(-3,7,5);operatorScene.add(key);const rim=new THREE.DirectionalLight(0x83aeb3,2.4);rim.position.set(4,3,-4);operatorScene.add(rim);
+ armoryRenderer=new THREE.WebGLRenderer({canvas:$('armoryPreviewCanvas'),alpha:true,antialias:true,powerPreference:'high-performance',precision:'highp'});
+ armoryRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));armoryRenderer.setSize(innerWidth,innerHeight,false);armoryRenderer.outputColorSpace=THREE.SRGBColorSpace;armoryRenderer.toneMapping=THREE.ACESFilmicToneMapping;armoryRenderer.toneMappingExposure=1.06;armoryRenderer.autoClear=false;armoryRenderer.shadowMap.enabled=true;armoryRenderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ operatorScene=new THREE.Scene();operatorScene.environment=studioEnvironment;operatorScene.environmentIntensity=.85;operatorScene.add(new THREE.HemisphereLight(0xd9e7e8,0x1c2424,1.75));
+ const key=new THREE.DirectionalLight(0xffe4c5,3.8);key.position.set(-3,7,5);key.castShadow=true;key.shadow.mapSize.set(1024,1024);key.shadow.camera.left=-3;key.shadow.camera.right=3;key.shadow.camera.top=4;key.shadow.camera.bottom=-1;operatorScene.add(key);const rim=new THREE.DirectionalLight(0x83aeb3,2.8);rim.position.set(4,3,-4);operatorScene.add(rim);
  mesh(new THREE.CylinderGeometry(1.18,1.3,.16,64),new THREE.MeshStandardMaterial({color:0x263438,metalness:.72,roughness:.3}),operatorScene,[0,-.11,0]);
  mesh(new THREE.TorusGeometry(1.08,.018,10,80),new THREE.MeshStandardMaterial({color:0xd5ff42,emissive:0x6b8421,emissiveIntensity:1.1,metalness:.55,roughness:.3}),operatorScene,[0,-.018,0],[Math.PI/2,0,0]);
  mesh(new THREE.TorusGeometry(1.4,.012,8,80),new THREE.MeshBasicMaterial({color:0x648589,transparent:true,opacity:.45}),operatorScene,[0,1.15,-.42]);
  operatorPreview=createOperatorModel();operatorPreview.root.position.set(0,0,0);operatorPreview.root.scale.setScalar((10/13)*(9/10));operatorScene.add(operatorPreview.root);
  operatorCamera=new THREE.PerspectiveCamera(31,1,.1,30);operatorCamera.position.set(3.5,2.25,6.3);operatorCamera.lookAt(0,1.05,0);
- weaponScene=new THREE.Scene();weaponScene.add(new THREE.HemisphereLight(0xe6eff0,0x263035,2.0));
- const wKey=new THREE.DirectionalLight(0xffedcf,3.8);wKey.position.set(-2,4,4);weaponScene.add(wKey);const wRim=new THREE.DirectionalLight(0x9cbdc4,2.3);wRim.position.set(3,2,-3);weaponScene.add(wRim);
+ weaponScene=new THREE.Scene();weaponScene.environment=studioEnvironment;weaponScene.environmentIntensity=1.0;weaponScene.add(new THREE.HemisphereLight(0xe6eff0,0x263035,1.7));
+ const wKey=new THREE.DirectionalLight(0xffedcf,4.2);wKey.position.set(-2,4,4);weaponScene.add(wKey);const wRim=new THREE.DirectionalLight(0x9cbdc4,2.8);wRim.position.set(3,2,-3);weaponScene.add(wRim);
  weaponPreviewRoot=new THREE.Group();weaponScene.add(weaponPreviewRoot);
  weaponCamera=new THREE.PerspectiveCamera(35,1,.1,30);weaponCamera.position.set(0,.62,1.9);weaponCamera.lookAt(0,.02,0);
  refreshArmoryWeapon3D();applyCharacterBuild();
@@ -1488,7 +1488,7 @@ function updateArmoryMotion(t){
 let lastArmoryPreviewAt=0;
 function renderArmoryPreviews(){
  if(!armoryRenderer||$('menu').classList.contains('hidden'))return;
- const previewNow=performance.now();if(previewNow-lastArmoryPreviewAt<66)return;lastArmoryPreviewAt=previewNow;
+ const previewNow=performance.now();if(previewNow-lastArmoryPreviewAt<33)return;lastArmoryPreviewAt=previewNow;
  const canvasRect=$('armoryPreviewCanvas').getBoundingClientRect();armoryRenderer.setScissorTest(true);
  const draw=(element,scene,camera,bg)=>{
   if(!element||element.classList.contains('hidden'))return;const r=element.getBoundingClientRect();if(r.width<8||r.height<8)return;
