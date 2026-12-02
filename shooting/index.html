@@ -94,6 +94,7 @@
 .match-setup-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;border-bottom:1px solid #ffffff20;padding-bottom:17px;margin-bottom:18px}
 .match-setup-head h2{font-size:clamp(25px,4vw,38px);margin:5px 0}.match-setup-head p{color:#9ba8a9;font-size:12px;margin:0;line-height:1.7}
 .match-back{border:1px solid #ffffff30;background:#ffffff0c;color:#eaf0ec;padding:10px 14px;cursor:pointer;font:inherit}
+.match-stage-picker{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,1.3fr);align-items:center;gap:14px;padding:13px 15px;margin:0 0 15px;border:1px solid #d5ff4240;background:linear-gradient(110deg,#d5ff4210,#ffffff05)}.match-stage-picker label{display:block;font-size:11px;letter-spacing:1px;color:#dbe6de;margin-bottom:7px}.match-stage-picker select{width:100%;background:#111b1f;border:1px solid #ffffff38;color:#f5f8f5;padding:11px;font:inherit}.match-stage-picker p{margin:0;color:#a8b7b4;font-size:12px;line-height:1.65}@media(max-width:650px){.match-stage-picker{grid-template-columns:1fr;gap:8px}}
 .match-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .match-mode-card{min-height:145px;text-align:left;color:#edf1ee;background:linear-gradient(145deg,#ffffff12,#ffffff05);border:1px solid #ffffff30;padding:18px;cursor:pointer}
 .match-mode-card:hover{border-color:var(--acid);background:#d5ff4212}
@@ -190,6 +191,7 @@
    <div><div class="eyebrow">DEPLOYMENT / MATCH TYPE</div><h2>対戦方式を選択</h2><p>装備はそのまま。CPU戦かオンライン対戦を選んで出撃します。</p></div>
    <button class="match-back" id="matchSetupBack">装備に戻る</button>
   </header>
+  <div class="match-stage-picker"><div><label for="stageSelect">戦闘ステージ / SELECT MAP</label><select id="stageSelect"><option value="1">STAGE 1 — トレーニング・アリーナ</option><option value="2">STAGE 2 — コンテナ・ヤード</option><option value="3">STAGE 3 — デザート・アウトポスト</option><option value="4">STAGE 4 — ネオン・ダウンタウン</option><option value="5">STAGE 5 — サイバー・リアクター</option></select></div><p id="stageDescription">昼間の3レーン演習場。中央バリケードと左右の側面ルートを使った標準マップ。</p></div>
   <div id="matchModeChoice" class="match-mode-grid">
    <button class="match-mode-card" id="chooseCpuMode"><span>SOLO / BOT MATCH</span><strong>CPU戦</strong><small>自分を含めて赤・青6人ずつ。CPU人数は自動調整</small></button>
    <button class="match-mode-card" id="chooseOnlineMode"><span>REALTIME / ONLINE</span><strong>オンライン対戦</strong><small>ルームコードで参加。全員敵、または赤・青チーム戦を選べる</small></button>
@@ -606,13 +608,15 @@ const PICKUP_CONFIG={
  ammo:{amount:72,botAmount:72,respawn:18,radius:1.9,scale:1.08,rotationSpeed:1.05,bobHeight:.18,bobSpeed:1.8,aiSeekReserve:28,aiSeekMag:4,aiReserveThreshold:58}
 };
 const PICKUP_SPAWNS=[
- {type:'health',x:0,z:-49},{type:'health',x:-72,z:-25},{type:'health',x:72,z:-25},
- {type:'health',x:0,z:-15},{type:'health',x:0,z:15},{type:'health',x:-72,z:25},
- {type:'health',x:72,z:25},{type:'health',x:0,z:50},
- {type:'ammo',x:0,z:-33},{type:'ammo',x:-72,z:0},{type:'ammo',x:72,z:0},
- {type:'ammo',x:-25,z:9},{type:'ammo',x:25,z:-5},{type:'ammo',x:0,z:28},
- {type:'ammo',x:-55,z:50},{type:'ammo',x:55,z:50}
+ {type:'health',x:0,z:-49},{type:'health',x:-72,z:-25},{type:'health',x:72,z:-25},{type:'health',x:0,z:-15},{type:'health',x:0,z:15},{type:'health',x:-72,z:25},{type:'health',x:72,z:25},{type:'health',x:0,z:50},
+ {type:'ammo',x:0,z:-33},{type:'ammo',x:-72,z:0},{type:'ammo',x:72,z:0},{type:'ammo',x:-25,z:9},{type:'ammo',x:25,z:-5},{type:'ammo',x:0,z:28},{type:'ammo',x:-55,z:50},{type:'ammo',x:55,z:50}
 ];
+const PICKUP_LAYOUTS={
+ 2:[{type:'health',x:0,z:-48},{type:'health',x:-58,z:0},{type:'health',x:58,z:0},{type:'health',x:0,z:48},{type:'health',x:-9,z:0},{type:'health',x:9,z:0},{type:'ammo',x:-8,z:-35},{type:'ammo',x:8,z:35},{type:'ammo',x:0,z:-8},{type:'ammo',x:0,z:8},{type:'ammo',x:-58,z:30},{type:'ammo',x:58,z:-30}],
+ 3:[{type:'health',x:0,z:-49},{type:'health',x:-60,z:-20},{type:'health',x:60,z:20},{type:'health',x:0,z:49},{type:'health',x:-20,z:0},{type:'health',x:20,z:0},{type:'ammo',x:-35,z:-38},{type:'ammo',x:35,z:38},{type:'ammo',x:-35,z:38},{type:'ammo',x:35,z:-38},{type:'ammo',x:0,z:-22},{type:'ammo',x:0,z:22}],
+ 4:[{type:'health',x:0,z:-50},{type:'health',x:0,z:50},{type:'health',x:-12,z:0},{type:'health',x:12,z:0},{type:'health',x:-20,z:-5},{type:'health',x:20,z:5},{type:'ammo',x:-12,z:-42},{type:'ammo',x:12,z:42},{type:'ammo',x:-12,z:42},{type:'ammo',x:12,z:-42},{type:'ammo',x:0,z:-20},{type:'ammo',x:0,z:20}],
+ 5:[{type:'health',x:0,z:-55},{type:'health',x:0,z:55},{type:'health',x:-16,z:-30},{type:'health',x:16,z:30},{type:'health',x:-16,z:30},{type:'health',x:16,z:-30},{type:'ammo',x:-20,z:-48},{type:'ammo',x:20,z:48},{type:'ammo',x:-20,z:48},{type:'ammo',x:20,z:-48},{type:'ammo',x:-16,z:0},{type:'ammo',x:16,z:0}]
+};
 const pickupMaterials={
  health:new THREE.MeshStandardMaterial({color:0x19a95c,emissive:0x087b3c,emissiveIntensity:.75,metalness:.18,roughness:.34}),
  healthLight:new THREE.MeshBasicMaterial({color:0xeafff0}),
@@ -646,6 +650,7 @@ function createPickup(type,x,z){
  pickups.push(pickup);return pickup;
 }
 function buildPickups(){for(const p of PICKUP_SPAWNS)createPickup(p.type,p.x,p.z);}
+function rebuildStagePickups(stageId){for(const p of pickups)scene.remove(p.root);pickups.length=0;const layout=PICKUP_LAYOUTS[stageId]||PICKUP_SPAWNS;for(const p of layout)createPickup(p.type,p.x,p.z);}
 buildPickups();
 function resetPickups(){for(const p of pickups){p.active=true;p.respawnAt=0;p.root.visible=true;p.root.position.y=p.baseY;}}
 function nearestPickupForBot(bot,type){
@@ -1002,7 +1007,7 @@ const EXTRA_RED_SPAWNS=[...RED_SPAWNS,[-72,-32],[72,-32],[-72,18],[72,18],[-48,-
 const spawnPoints=[...RED_SPAWNS,...BLUE_SPAWNS];
 for(let i=0;i<RED_SPAWNS.length;i++)createEnemy(RED_SPAWNS[i][0],RED_SPAWNS[i][1],i,'red');
 for(let i=0;i<BLUE_SPAWNS.length;i++)createEnemy(BLUE_SPAWNS[i][0],BLUE_SPAWNS[i][1],i+RED_SPAWNS.length,'blue');
-function botSpawnPosition(e){const list=e.team==='blue'?BLUE_SPAWNS:RED_SPAWNS;const slot=Math.max(0,e.teamSlot??e.index??0),base=list[slot%list.length],ring=Math.floor(slot/list.length);return [clamp(base[0]+((ring%3)-1)*4,-70,70),clamp(base[1]+Math.floor(ring/3)*5,-58,58)];}
+function botSpawnPosition(e){let list;if(matchConfig.rule==='ffa')list=RED_SPAWNS;else list=e.team===matchConfig.playerTeam?BLUE_SPAWNS:RED_SPAWNS;const slot=Math.max(0,e.teamSlot??e.index??0),base=list[slot%list.length],ring=Math.floor(slot/list.length);return [clamp(base[0]+((ring%3)-1)*4,-70,70),clamp(base[1]+Math.floor(ring/3)*3,-58,58)];}
 
 const player={pos:V(0,1.72,46),vel:V(),yaw:0,pitch:0,hp:100,maxHp:100,grounded:true,air:0,jumpQueued:false,crouch:false,slide:0,slideDir:V(),lastDamage:0,healWait:0};camera.position.copy(player.pos);const keys={};
 let locked=false,playing=false,paused=false,gameOver=false,mouseDown=false,aiming=false,reloading=false,reloadTime=0,fireClock=0,recoil=0,cameraRecoil=0,bob=0,elapsed=0,lastFrame=performance.now(),selectedMenuWeapon=0,stepClock=0;
@@ -1014,7 +1019,7 @@ let settings={sensitivity:1,fov:80,volume:.65,quality:'medium'};
 let weaponBuild={optic:'holo',muzzle:'comp',grip:'vertical'};let characterBuild={style:'woodland',gear:'light',skin:'medium'};
 const modeDefs={tdm:{name:'チームデスマッチ',en:'TEAM DEATHMATCH',desc:'6対6。敵チームより先に30キルを獲得せよ。',goal:30}};
 let gameMode='tdm';
-let matchConfig={kind:'cpu',network:false,rule:'teams',playerTeam:'blue',enemyCpu:6,allyCpu:5,cpuCount:0,cpuRed:3,cpuBlue:3,isHost:false};
+let matchConfig={kind:'cpu',network:false,rule:'teams',playerTeam:'blue',enemyCpu:6,allyCpu:5,cpuCount:0,cpuRed:3,cpuBlue:3,isHost:false,stageId:1};
 let supabaseClient=null,networkChannel=null,onlineRoomCode='',onlineIsHost=false,onlinePlayerId='',onlinePresenceReady=false;
 let networkStateClock=0,networkBotClock=0,onlineKillCounts={};
 let publicRoomDirectoryChannel=null,publicRoomDirectoryReady=false,currentRoomPublic=false,publicRoomCreatedAt=0;
@@ -1024,7 +1029,7 @@ function down(action){return !!keys[bindings[action]];}
 function keyLabel(code){return String(code||'—').replace('Key','').replace('Digit','').replace('Arrow','').replace('ShiftLeft','左Shift').replace('ShiftRight','右Shift');}
 function loadConfig(){try{const d=JSON.parse(localStorage.getItem('ironVeilConfig')||'{}');if(d.settings)settings={...settings,...d.settings};if(d.bindings)bindings={...bindings,...d.bindings};if(d.weaponBuild)weaponBuild={...weaponBuild,...d.weaponBuild};if(d.characterBuild&&['woodland','desert','arctic','blackout','urban'].includes(d.characterBuild.style))characterBuild={...characterBuild,...d.characterBuild};if(!['light','medium','tan','brown','deep'].includes(characterBuild.skin))characterBuild.skin='medium';gameMode='tdm';if(Array.isArray(d.loadout)){const v=[...new Set(d.loadout.map(Number).filter(id=>Number.isInteger(id)&&id>=0&&id<10))].slice(0,3);if(v.length)loadout=v;}if(!['helmet','light'].includes(characterBuild.gear))characterBuild.gear='helmet';}catch(e){console.warn('設定の読み込みに失敗しました',e);}}
 function saveConfig(silent=false){try{localStorage.setItem('ironVeilConfig',JSON.stringify({settings,bindings,weaponBuild,characterBuild,loadout}));if(!silent)toast('設定を保存しました');}catch(e){toast('このブラウザでは設定を保存できません');}}
-function applySettings(){camera.fov=settings.fov;camera.updateProjectionMatrix();if(master)master.gain.setTargetAtTime(settings.volume,audioCtx.currentTime,.08);const scale={low:.55,medium:.8,high:1.0,ultra:1.15}[settings.quality]||.65;renderer.setPixelRatio(Math.min(devicePixelRatio,scale));renderer.shadowMap.enabled=settings.quality==='high'||settings.quality==='ultra';renderer.setSize(innerWidth,innerHeight);}
+function applySettings(){camera.fov=settings.fov;camera.updateProjectionMatrix();if(master&&audioCtx)master.gain.setTargetAtTime(settings.volume,audioCtx.currentTime,.08);const scale={low:.62,medium:.82,high:.94,ultra:1.0}[settings.quality]||.82;renderer.setPixelRatio(Math.min(devicePixelRatio,scale));renderer.shadowMap.enabled=settings.quality!=='low';const shadowSize=settings.quality==='ultra'?2048:settings.quality==='high'?1536:1024;sun.shadow.mapSize.set(shadowSize,shadowSize);renderer.setSize(innerWidth,innerHeight);composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight);bloomPass.strength=settings.quality==='low'?.28:.42;}
 function applyBuild(){if(weaponModel?.userData?.muzzleAddon){weaponModel.remove(weaponModel.userData.muzzleAddon);weaponModel.userData.muzzleAddon.geometry.dispose();weaponModel.userData.muzzleAddon.material.dispose();weaponModel.userData.muzzleAddon=null;}if(weaponModel&&!weaponModel.userData.isM4&&weaponBuild.muzzle==='suppressor'){const sup=mesh(new THREE.CylinderGeometry(.07,.07,.34,16),gunMaterials.receiver,weaponModel,[0,0,-1.42],[Math.PI/2,0,0],false);weaponModel.userData.muzzleAddon=sup;}if(weaponModel?.userData?.gripAddon){weaponModel.remove(weaponModel.userData.gripAddon);weaponModel.userData.gripAddon.geometry.dispose();weaponModel.userData.gripAddon.material.dispose();weaponModel.userData.gripAddon=null;}if(weaponModel&&!weaponModel.userData.isM4&&weaponBuild.grip!=='none'){const grip=mesh(new THREE.BoxGeometry(.1,.23,.13),gunMaterials.poly,weaponModel,[0,-.18,-.55],[.18,0,0],false);weaponModel.userData.gripAddon=grip;}weaponBuild.recoil=weaponBuild.grip==='vertical'?.78:weaponBuild.grip==='tactical'?.9:1;weaponBuild.spread=weaponBuild.grip==='vertical'?.88:weaponBuild.grip==='tactical'?.95:1;weaponBuild.zoom=weaponBuild.optic==='micro'?1:weaponBuild.optic==='hybrid'?1.12:1.06;weaponBuild.flash=weaponBuild.muzzle==='suppressor'?.62:1;}
 function showHub(which){renderHub(which||'settings');$('hubPanel').classList.remove('hidden');}
 function renderHub(which){
@@ -1324,11 +1329,12 @@ function switchWeapon(idx){
 function finishGame(won=false,winnerId=null){if(gameOver)return;if(matchConfig.network&&won){if(onlineIsHost)networkSend('match_finished',{winnerId:winnerId||onlinePlayerId,winnerTeam:matchConfig.rule==='teams'?matchConfig.playerTeam:null,rule:matchConfig.rule});else if(matchConfig.rule==='ffa')networkSend('match_claim_victory',{winnerId:winnerId||onlinePlayerId});}modeState.won=won;gameOver=true;playing=false;mouseDown=false;aiming=false;$('scopeOverlay').classList.remove('active');camera.fov=settings.fov;camera.updateProjectionMatrix();document.exitPointerLock?.();$('results').querySelector('h2').textContent=won?'勝利':'敗北';$('results').querySelector('p').textContent=won?'作戦目標を達成しました。戦闘データを記録しました。':'作戦失敗。戦闘データを記録しました。';$('rKills').textContent=kills;$('rHeads').textContent=headshots;$('rAcc').textContent=shots?`${Math.round(hits/shots*100)}%`:'0%';$('results').classList.remove('hidden');$('hud').style.display='none';}
 
 function resetMatch(){
+ buildStage(matchConfig.stageId||1);rebuildStagePickups(matchConfig.stageId||1);
  for(const g of grenades){scene.remove(g.obj);g.obj.geometry.dispose();g.obj.material.dispose();}grenades.length=0;
  for(const r of explosionRings){scene.remove(r.obj);r.obj.geometry.dispose();r.obj.material.dispose();}explosionRings.length=0;
  cameraRecoil=0;modeState={teamScore:0,enemyScore:0,damagePool:0,capture:0,planted:false,bombTimer:0,roundTime:180,hardpoint:0,hardpointTimer:45,won:false};
  kills=0;headshots=0;shots=0;hits=0;score=0;streak=0;stepClock=0;
- player.hp=100;player.pos.set(0,1.72,matchConfig.playerTeam==='red'?-57:57);player.vel.set(0,0,0);player.yaw=matchConfig.playerTeam==='red'?Math.PI:0;player.pitch=0;player.crouch=false;player.slide=0;player.jumpQueued=false;player.lastDamage=0;player.healWait=0;
+ player.hp=100;player.pos.set(0,1.72+stageGroundHeight(0,57),57);player.vel.set(0,0,0);player.yaw=0;player.pitch=0;player.crouch=false;player.slide=0;player.jumpQueued=false;player.lastDamage=0;player.healWait=0;
  weapons.forEach(w=>{w.mag=w.capacity;w.reserve=w.capacity*6;});
  // Remove stale remote operators before rebuilding this match.
  for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(e.isRemote){scene.remove(e.root);const mi=enemyMeshes.indexOf(e.root);if(mi>=0)enemyMeshes.splice(mi,1);enemies.splice(i,1);}}
@@ -1341,7 +1347,7 @@ function resetMatch(){
   e.disabled=false;e.isRemote=false;e.isCPU=true;e.index=i;e.botId='cpu-'+i;e.team=specs[i];const key=e.team==='blue'?'blue':e.team==='red'?'red':e.team;e.teamSlot=teamSlots[key]||0;teamSlots[key]=(teamSlots[key]||0)+1;
   const color=e.team==='blue'?0x28c8ff:0xff574d;e.teamMarker.material.color.set(color);e.teamBadge.material.color.set(color);e.teamArmband.material.color.set(color);
   e.hpValue=e.maxHp;e.lastDamage=elapsed;e.alive=true;e.dying=false;e.root.visible=true;e.hp.visible=true;e.body.rotation.set(0,0,0);e.body.position.set(0,0,0);
-  const sp=botSpawnPosition(e);e.root.position.set(sp[0],0,sp[1]);e.respawn=0;e.state='patrol';e.cover=null;e.targetBot=null;e.targetPlayer=false;e.losTimer=0;e.canSeePlayer=false;e.magAmmo=e.magCapacity;e.reserveAmmo=120;e.shot=rand(.4,1.2);e.bar.scale.x=1;e.bar.position.x=0;
+  const sp=botSpawnPosition(e);e.root.position.set(sp[0],stageGroundHeight(sp[0],sp[1]),sp[1]);e.respawn=0;e.state='patrol';e.cover=null;e.targetBot=null;e.targetPlayer=false;e.losTimer=0;e.canSeePlayer=false;e.magAmmo=e.magCapacity;e.reserveAmmo=120;e.shot=rand(.4,1.2);e.bar.scale.x=1;e.bar.position.x=0;
  });
  resetPickups();$('tacticalMapPanel').classList.add('hidden');
  uavTimer=0;elapsed=0;gameOver=false;reloading=false;$('uav').style.opacity='0';
@@ -1351,17 +1357,35 @@ function resetMatch(){
  updateHUD();minimapDraw();
 }
 
-function movePlayer(dt){if(player.jumpQueued){if(player.grounded&&player.slide<=0){player.air=8.2;player.grounded=false;player.crouch=false;sound('jump');}player.jumpQueued=false;}const sprint=down('sprint')&&(!aiming)&&!player.crouch;let speed=player.crouch?2.5:sprint?9.3:5.5;if(player.slide>0){player.slide-=dt;speed=13;player.vel.x=player.slideDir.x*speed;player.vel.z=player.slideDir.z*speed;if(player.slide<=0)player.crouch=false;}else{const forward=V(-Math.sin(player.yaw),0,-Math.cos(player.yaw));const right=V(Math.cos(player.yaw),0,-Math.sin(player.yaw));let wish=V();if(down('forward'))wish.add(forward);if(down('back'))wish.sub(forward);if(down('right'))wish.add(right);if(down('left'))wish.sub(right);if(wish.lengthSq()>0){wish.normalize().multiplyScalar(speed);player.vel.x=lerp(player.vel.x,wish.x,Math.min(1,dt*13));player.vel.z=lerp(player.vel.z,wish.z,Math.min(1,dt*13));}else{player.vel.x=lerp(player.vel.x,0,Math.min(1,dt*11));player.vel.z=lerp(player.vel.z,0,Math.min(1,dt*11));}}
-const next=player.pos.clone().add(V(player.vel.x*dt,0,player.vel.z*dt));next.x=clamp(next.x,-78,78);next.z=clamp(next.z,-63,66);if(!playerBlockedAt(next.x,next.z)){player.pos.x=next.x;player.pos.z=next.z;}else{const nx=player.pos.clone().add(V(player.vel.x*dt,0,0));if(!playerBlockedAt(nx.x,nx.z))player.pos.x=nx.x;const nz=player.pos.clone().add(V(0,0,player.vel.z*dt));if(!playerBlockedAt(nz.x,nz.z))player.pos.z=nz.z;}
-if(!player.grounded){player.air-=26*dt;player.pos.y+=player.air*dt;if(player.pos.y<= (player.crouch?1.15:1.72)){player.pos.y=player.crouch?1.15:1.72;player.air=0;player.grounded=true;}}
-const moving=Math.hypot(player.vel.x,player.vel.z);if(moving>2&&player.slide<=0){stepClock-=dt;if(stepClock<=0){sound('step');stepClock=sprint?.3:.43;}}else stepClock=0;bob+=dt*(moving>1? sprint?15:10:3);const bobAmt=moving>1?Math.min(.028,moving*.0028):.004;const cameraOffset=player.crouch?-.54:0;camera.position.set(player.pos.x,player.pos.y+cameraOffset+Math.sin(bob)*bobAmt,player.pos.z);camera.rotation.set(player.pitch+cameraRecoil,player.yaw,0,'YXZ');const ads=aiming?1:0;const precisionScope=aiming&&(weapon.id===6||weapon.id===9);$('scopeOverlay').classList.toggle('active',precisionScope);const adsFov=weapon.id===9?12:weapon.id===6?20:(weapon.id===0?58:61);camera.fov=lerp(camera.fov,ads?adsFov/(weaponBuild.zoom||1):settings.fov,Math.min(1,dt*12));camera.updateProjectionMatrix();
-const weaponBase=V(.34,-.3,-.55);const adsPos=precisionScope?V(.015,-.58,-.86):V(.015,-.205,-.48);const running=sprint&&moving>2;if(weaponModel?.userData?.sightGroup)weaponModel.userData.sightGroup.visible=true;viewArms.position.y=running?Math.sin(bob*1.8)*.025:0;viewArms.rotation.z=aiming?0:(running?Math.sin(bob*1.4)*.025:0);const target=reloading?V(.39,-.43,-.52):(aiming?adsPos:weaponBase);const lateralSway=aiming?0:(running?.045+Math.sin(bob*1.5)*.018:Math.sin(bob)*bobAmt);weaponRoot.position.x=lerp(weaponRoot.position.x,target.x+lateralSway,Math.min(1,dt*13));weaponRoot.position.y=lerp(weaponRoot.position.y,target.y+(aiming?0:(running?-.09+Math.sin(bob*1.8)*.026:Math.abs(Math.cos(bob))*bobAmt)),Math.min(1,dt*13));weaponRoot.position.z=lerp(weaponRoot.position.z,target.z,Math.min(1,dt*13));weaponRoot.rotation.x=lerp(weaponRoot.rotation.x,reloading?-.38:aiming?0:running?-.13:0,Math.min(1,dt*9));weaponRoot.rotation.z=lerp(weaponRoot.rotation.z,reloading?-.13:aiming?0:running?.08:Math.sin(bob*.5)*.012,Math.min(1,dt*7));if(recoil>0)recoil=lerp(recoil,0,Math.min(1,dt*7));cameraRecoil=lerp(cameraRecoil,0,Math.min(1,dt*8));
+function movePlayer(dt){
+ if(player.jumpQueued){if(player.grounded&&player.slide<=0){player.air=8.2;player.grounded=false;player.crouch=false;sound('jump');}player.jumpQueued=false;}
+ const sprint=down('sprint')&&!aiming&&!player.crouch;let speed=player.crouch?2.5:sprint?9.3:5.5;
+ if(player.slide>0){player.slide-=dt;speed=13;player.vel.x=player.slideDir.x*speed;player.vel.z=player.slideDir.z*speed;if(player.slide<=0)player.crouch=false;}
+ else{
+  const forward=V(-Math.sin(player.yaw),0,-Math.cos(player.yaw)),right=V(Math.cos(player.yaw),0,-Math.sin(player.yaw));let wish=V();
+  if(down('forward'))wish.add(forward);if(down('back'))wish.sub(forward);if(down('right'))wish.add(right);if(down('left'))wish.sub(right);
+  if(wish.lengthSq()>0){wish.normalize().multiplyScalar(speed);player.vel.x=lerp(player.vel.x,wish.x,Math.min(1,dt*13));player.vel.z=lerp(player.vel.z,wish.z,Math.min(1,dt*13));}
+  else{player.vel.x=lerp(player.vel.x,0,Math.min(1,dt*11));player.vel.z=lerp(player.vel.z,0,Math.min(1,dt*11));}
+ }
+ player.pos.x=clamp(player.pos.x,-78,78);player.pos.z=clamp(player.pos.z,-62,62);
+ moveActorWithCollision(player.pos,player.vel.x*dt,player.vel.z*dt,.38);
+ const floorY=stageGroundHeight(player.pos.x,player.pos.z)+(player.crouch?1.15:1.72);
+ if(!player.grounded){player.air-=26*dt;player.pos.y+=player.air*dt;if(player.pos.y<=floorY){player.pos.y=floorY;player.air=0;player.grounded=true;}}
+ else player.pos.y=floorY;
+ const moving=Math.hypot(player.vel.x,player.vel.z);
+ if(moving>2&&player.slide<=0){stepClock-=dt;if(stepClock<=0){sound('step');stepClock=sprint?.3:.43;}}else stepClock=0;
+ bob+=dt*(moving>1?(sprint?15:10):3);const bobAmt=moving>1?Math.min(.028,moving*.0028):.004,cameraOffset=player.crouch?-.54:0;
+ camera.position.set(player.pos.x,player.pos.y+cameraOffset+Math.sin(bob)*bobAmt,player.pos.z);camera.rotation.set(player.pitch+cameraRecoil,player.yaw,0,'YXZ');
+ const ads=aiming?1:0,precisionScope=aiming&&(weapon.id===6||weapon.id===9);$('scopeOverlay').classList.toggle('active',precisionScope);
+ const adsFov=weapon.id===9?12:weapon.id===6?20:(weapon.id===0?58:61);camera.fov=lerp(camera.fov,ads?adsFov/(weaponBuild.zoom||1):settings.fov,Math.min(1,dt*12));camera.updateProjectionMatrix();
+ const weaponBase=V(.34,-.3,-.55),adsPos=precisionScope?V(.015,-.58,-.86):V(.015,-.205,-.48),running=sprint&&moving>2;
+ if(weaponModel?.userData?.sightGroup)weaponModel.userData.sightGroup.visible=true;viewArms.position.y=running?Math.sin(bob*1.8)*.025:0;viewArms.rotation.z=aiming?0:(running?Math.sin(bob*1.4)*.025:0);
+ const target=reloading?V(.39,-.43,-.52):(aiming?adsPos:weaponBase),lateralSway=aiming?0:(running?.045+Math.sin(bob*1.5)*.018:Math.sin(bob)*bobAmt);
+ weaponRoot.position.x=lerp(weaponRoot.position.x,target.x+lateralSway,Math.min(1,dt*13));weaponRoot.position.y=lerp(weaponRoot.position.y,target.y+(aiming?0:(running?-.09+Math.sin(bob*1.8)*.026:Math.abs(Math.cos(bob))*bobAmt)),Math.min(1,dt*13));
+ weaponRoot.position.z=lerp(weaponRoot.position.z,target.z,Math.min(1,dt*13));weaponRoot.rotation.x=lerp(weaponRoot.rotation.x,reloading?-.38:aiming?0:running?-.13:0,Math.min(1,dt*9));weaponRoot.rotation.z=lerp(weaponRoot.rotation.z,reloading?-.13:aiming?0:running?.08:Math.sin(bob*.5)*.012,Math.min(1,dt*7));
+ if(recoil>0)recoil=lerp(recoil,0,Math.min(1,dt*7));cameraRecoil=lerp(cameraRecoil,0,Math.min(1,dt*8));
 }
-
-function botBlockedAt(x,z,r=.42){
- for(const b of colliders){if(b.max.y>.8&&x+r>b.min.x&&x-r<b.max.x&&z+r>b.min.z&&z-r<b.max.z)return true;}
- return false;
-}
+function botBlockedAt(x,z,r=.42){return playerBlockedAt(x,z,stageGroundHeight(x,z),r);}
 function damageBot(target,dmg,attackerTeam,attackerId=null){
  if(!target||!target.alive)return;
  if(target.isRemote&&matchConfig.network){networkSend('player_hit',{targetId:target.networkId,shooterId:'cpu-host',shooterTeam:attackerTeam,damage:dmg,head:false});return;}
@@ -1384,7 +1408,7 @@ function enemyUpdate(e,dt){
   if(e.dying){const fall=clamp((elapsed-e.deathAt)/.72,0,1);e.body.rotation.x=lerp(0,1.32,fall);e.root.position.y=lerp(.02,-.16,fall);if(fall>=1){e.root.visible=false;e.dying=false;}}
   if(gameMode!=='snd'&&elapsed>=e.respawn){
    e.alive=true;e.dying=false;e.hpValue=e.maxHp;e.lastDamage=elapsed;e.root.visible=true;e.hp.visible=true;e.body.rotation.set(0,0,0);e.body.position.set(0,0,0);
-   const sp=botSpawnPosition(e);e.root.position.set(sp[0],0,sp[1]);e.bar.scale.x=1;e.bar.position.x=0;e.state='patrol';e.shot=rand(.3,1.1);e.magAmmo=e.magCapacity;e.reserveAmmo=120;e.targetBot=null;e.targetPlayer=false;e.canSeePlayer=false;e.lastSeenAt=-99;e.reactionUntil=elapsed;e.aimProgress=0;e.reloading=false;e.reloadTimer=0;e.burstLeft=Math.floor(rand(2,5));e.burstPause=0;e.moveVelocity.set(0,0,0);e.cover=null;
+   const sp=botSpawnPosition(e);e.root.position.set(sp[0],stageGroundHeight(sp[0],sp[1]),sp[1]);e.bar.scale.x=1;e.bar.position.x=0;e.state='patrol';e.shot=rand(.3,1.1);e.magAmmo=e.magCapacity;e.reserveAmmo=120;e.targetBot=null;e.targetPlayer=false;e.canSeePlayer=false;e.lastSeenAt=-99;e.reactionUntil=elapsed;e.aimProgress=0;e.reloading=false;e.reloadTimer=0;e.burstLeft=Math.floor(rand(2,5));e.burstPause=0;e.moveVelocity.set(0,0,0);e.cover=null;
   }
   return;
  }
@@ -1676,7 +1700,7 @@ function frame(now){
  try{
   update(dt);
   if(!playing&&!$('menu').classList.contains('hidden'))return;
-  renderer.render(scene,camera);
+  composer.render();
  }catch(err){
   frameFatalError=err;
   playing=false;paused=true;mouseDown=false;
@@ -1709,13 +1733,13 @@ function applyCpuStates(packet){const bots=Array.isArray(packet)?packet:packet?.
 function handleOnlineBroadcast(event,payload){if(!payload)return;if(event==='player_state'){if(payload.id!==onlinePlayerId)upsertRemotePlayer({userId:payload.id,name:payload.name,team:payload.team,x:payload.x,y:payload.y,z:payload.z,yaw:payload.yaw,pitch:payload.pitch,hp:payload.hp,alive:payload.alive});}else if(event==='player_hit'){if(payload.targetId===onlinePlayerId)hitPlayer(Number(payload.damage)||0,payload.shooterId||null,payload.shooterTeam||null);}else if(event==='player_eliminated'){const victim=enemies.find(e=>e.isRemote&&e.networkId===payload.targetId);if(victim){victim.alive=false;victim.dying=false;victim.root.visible=false;victim.hp.visible=false;}if(payload.shooterId){onlineKillCounts[payload.shooterId]=(onlineKillCounts[payload.shooterId]||0)+1;}if(matchConfig.rule==='teams'&&payload.shooterTeam){if(payload.shooterTeam===matchConfig.playerTeam)modeState.teamScore++;else modeState.enemyScore++;}if(payload.shooterId===onlinePlayerId){kills++;score+=100;streak++;addFeed('OPERATOR ELIMINATED');if(matchConfig.rule==='ffa'&&kills>=20)finishGame(true,onlinePlayerId);}if(matchConfig.rule==='teams'&&modeState.teamScore>=30)finishGame(true);else if(matchConfig.rule==='teams'&&modeState.enemyScore>=30)finishGame(false);updateHUD();}
  else if(event==='cpu_eliminated'){if(payload.shooterId){onlineKillCounts[payload.shooterId]=(onlineKillCounts[payload.shooterId]||0)+1;}if(payload.shooterId===onlinePlayerId){kills++;score+=100;streak++;addFeed('CPU ELIMINATED');if(matchConfig.rule==='ffa'&&kills>=20)finishGame(true,onlinePlayerId);}if(matchConfig.rule==='ffa'&&onlineIsHost&&payload.shooterId&&onlineKillCounts[payload.shooterId]>=20)networkSend('match_finished',{winnerId:payload.shooterId,rule:'ffa'});updateHUD();}
  else if(event==='match_claim_victory'){if(onlineIsHost&&matchConfig.rule==='ffa'&&payload.winnerId&&onlineKillCounts[payload.winnerId]>=20)networkSend('match_finished',{winnerId:payload.winnerId,rule:'ffa'});}
- else if(event==='match_finished'){const won=payload.winnerId===onlinePlayerId||(payload.winnerTeam&&payload.winnerTeam===matchConfig.playerTeam);finishGame(!!won);}else if(event==='cpu_hit'){if(onlineIsHost&&playing){const target=enemies.find(e=>e.isCPU&&e.botId===payload.botId);if(target)damageBot(target,Number(payload.damage)||0,payload.attackerTeam||'blue',payload.shooterId||null);}}else if(event==='cpu_state'){if(!onlineIsHost&&playing)applyCpuStates(payload);}else if(event==='start_match'){if(!onlineIsHost&&!playing){const c=payload.config||{};matchConfig={kind:'online',network:true,rule:c.rule||'teams',playerTeam:c.rule==='ffa'?'ffa-'+onlinePlayerId:$('onlineTeam').value,cpuCount:c.cpuCount||0,cpuRed:c.cpuRed||0,cpuBlue:c.cpuBlue||0,isHost:false};startConfiguredMatch();}}}
+ else if(event==='match_finished'){const won=payload.winnerId===onlinePlayerId||(payload.winnerTeam&&payload.winnerTeam===matchConfig.playerTeam);finishGame(!!won);}else if(event==='cpu_hit'){if(onlineIsHost&&playing){const target=enemies.find(e=>e.isCPU&&e.botId===payload.botId);if(target)damageBot(target,Number(payload.damage)||0,payload.attackerTeam||'blue',payload.shooterId||null);}}else if(event==='cpu_state'){if(!onlineIsHost&&playing)applyCpuStates(payload);}else if(event==='start_match'){if(!onlineIsHost&&!playing){const c=payload.config||{};matchConfig={kind:'online',network:true,rule:c.rule||'teams',playerTeam:c.rule==='ffa'?'ffa-'+onlinePlayerId:$('onlineTeam').value,cpuCount:c.cpuCount||0,cpuRed:c.cpuRed||0,cpuBlue:c.cpuBlue||0,isHost:false,stageId:Number(c.stageId)||1};startConfiguredMatch();}}}
 async function connectOnlineRoom(code,isHost,isPublic=false){ensureOnlineId();if(!navigator.onLine)throw new Error('インターネットに接続されていません。');if(!supabaseClient)supabaseClient=createSupabaseClient('https://tmgfcmzufamxuzsuedza.supabase.co','sb_publishable_2hmdBWipev_2go57lH7wdA_fpHAP-Ng',{realtime:{params:{eventsPerSecond:30}}});if(networkChannel){try{await supabaseClient.removeChannel(networkChannel);}catch(e){}networkChannel=null;}onlineRoomCode=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(onlineRoomCode.length!==6)throw new Error('部屋コードは6桁で入力してください。');onlineIsHost=!!isHost;onlineKillCounts={};onlinePresenceReady=false;currentRoomPublic=!!isPublic;publicRoomCreatedAt=isHost?Date.now():0;$('publicRoomDirectoryPanel').classList.add('hidden');$('onlineRoomCode').textContent=onlineRoomCode;$('onlineCodeBox').classList.toggle('hidden',currentRoomPublic);$('onlineVisibilityStatus').textContent=currentRoomPublic?'公開ルーム：一覧から誰でも参加できます。':'非公開ルーム：部屋コードを知っている人だけ参加できます。';$('onlineJoinControls').classList.add('hidden');$('onlineLobby').classList.remove('hidden');$('onlineStatus').textContent='Supabase Realtimeに接続中...';const ch=supabaseClient.channel('iron-veil-room-'+onlineRoomCode,{config:{broadcast:{self:false},presence:{key:onlinePlayerId}}});networkChannel=ch;ch.on('presence',{event:'sync'},()=>renderOnlineRoster());for(const ev of ['player_state','player_hit','player_eliminated','cpu_hit','cpu_state','cpu_eliminated','match_claim_victory','match_finished','start_match'])ch.on('broadcast',{event:ev},({payload})=>handleOnlineBroadcast(ev,payload));await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('接続がタイムアウトしました。Supabaseの状態を確認してください。')),15000);ch.subscribe(async status=>{if(status==='SUBSCRIBED'){clearTimeout(timer);onlinePresenceReady=true;try{await ch.track(onlinePresencePayload());const joined=getRoomParticipants();if(joined.length>11){await ch.untrack();reject(new Error('対人プレイヤーは自分を含めて最大11人です。部屋が満員です。'));return;}resolve();}catch(err){reject(err);}}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){clearTimeout(timer);reject(new Error('オンラインルームに接続できません: '+status));}});});renderOnlineRoster();if(currentRoomPublic&&onlineIsHost)await updatePublicRoomPresence();}
 async function updateOnlinePresence(){if(!networkChannel||!onlinePresenceReady)return;try{await networkChannel.track(onlinePresencePayload());renderOnlineRoster();}catch(e){console.warn(e);}}
 function leaveOnlineRoom(){onlinePresenceReady=false;if(currentRoomPublic&&publicRoomDirectoryChannel)publicRoomDirectoryChannel.untrack().catch(()=>{});currentRoomPublic=false;publicRoomCreatedAt=0;onlineIsHost=false;onlineRoomCode='';if(networkChannel&&supabaseClient){const ch=networkChannel;networkChannel=null;supabaseClient.removeChannel(ch).catch(()=>{});}if($('onlineLobby'))$('onlineLobby').classList.add('hidden');if($('onlineJoinControls'))$('onlineJoinControls').classList.remove('hidden');if($('publicRoomDirectoryPanel'))$('publicRoomDirectoryPanel').classList.remove('hidden');}
 function networkTick(dt){if(!matchConfig.network||!networkChannel||!playing)return;networkStateClock+=dt;networkBotClock+=dt;if(networkStateClock>=.075){networkStateClock=0;networkSend('player_state',{id:onlinePlayerId,name:onlineName(),x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.yaw,pitch:player.pitch,hp:player.hp,alive:player.hp>0,team:matchConfig.rule==='ffa'?'ffa-'+onlinePlayerId:matchConfig.playerTeam});}if(matchConfig.isHost&&networkBotClock>=.12){networkBotClock=0;const bots=enemies.filter(e=>e.isCPU&&!e.disabled).map(e=>({id:e.botId,team:e.team,x:e.root.position.x,y:e.root.position.y,z:e.root.position.z,yaw:e.root.rotation.y,hp:e.hpValue,alive:e.alive,dying:e.dying}));networkSend('cpu_state',{bots,scores:{redScore:matchConfig.playerTeam==='red'?modeState.teamScore:modeState.enemyScore,blueScore:matchConfig.playerTeam==='blue'?modeState.teamScore:modeState.enemyScore}});}}
 async function beginOnlineSetup(){$('matchModeChoice').classList.add('hidden');$('onlineOptions').classList.remove('hidden');$('cpuOptions').classList.add('hidden');$('onlineJoinControls').classList.remove('hidden');$('onlineLobby').classList.add('hidden');$('publicRoomList').innerHTML='<div class="public-room-empty">公開中の部屋を読み込んでいます...</div>';try{await ensurePublicRoomDirectory();}catch(err){$('publicRoomList').textContent='公開ルーム一覧を取得できません: '+err.message;$('publicRoomCount').textContent='接続エラー';}}
-async function startOnlineMatch(){if(!onlineIsHost||!networkChannel)return;const people=getRoomParticipants();if(people.length<2){$('onlineStatus').textContent='対戦開始には2人以上の参加が必要です。';return;}if(people.length>11){$('onlineStatus').textContent='対人プレイヤーは自分を含めて最大11人です。';return;}const rule=$('onlineRule').value,cpuCount=Number($('onlineCpuCount').value)||0;let cpuRed=0,cpuBlue=0;if(rule==='ffa'){cpuRed=cpuCount;}else{const redPlayers=people.filter(p=>p.team==='red').length,bluePlayers=people.length-redPlayers;cpuRed=clamp(Math.round((bluePlayers+cpuCount-redPlayers)/2),0,cpuCount);cpuBlue=cpuCount-cpuRed;}const config={rule,cpuCount,cpuRed,cpuBlue};await networkSend('start_match',{config});matchConfig={kind:'online',network:true,rule,playerTeam:rule==='ffa'?'ffa-'+onlinePlayerId:$('onlineTeam').value,cpuCount,cpuRed:config.cpuRed,cpuBlue:config.cpuBlue,isHost:true};await startConfiguredMatch();}
+async function startOnlineMatch(){if(!onlineIsHost||!networkChannel)return;const people=getRoomParticipants();if(people.length<2){$('onlineStatus').textContent='対戦開始には2人以上の参加が必要です。';return;}if(people.length>11){$('onlineStatus').textContent='対人プレイヤーは自分を含めて最大11人です。';return;}const rule=$('onlineRule').value,cpuCount=Number($('onlineCpuCount').value)||0;let cpuRed=0,cpuBlue=0;if(rule==='ffa'){cpuRed=cpuCount;}else{const redPlayers=people.filter(p=>p.team==='red').length,bluePlayers=people.length-redPlayers;cpuRed=clamp(Math.round((bluePlayers+cpuCount-redPlayers)/2),0,cpuCount);cpuBlue=cpuCount-cpuRed;}const config={rule,cpuCount,cpuRed,cpuBlue,stageId:Number($('stageSelect').value)||1};await networkSend('start_match',{config});matchConfig={kind:'online',network:true,rule,playerTeam:rule==='ffa'?'ffa-'+onlinePlayerId:$('onlineTeam').value,cpuCount,cpuRed:config.cpuRed,cpuBlue:config.cpuBlue,isHost:true,stageId:config.stageId};await startConfiguredMatch();}
 
 async function startConfiguredMatch(){
  if(deployBusy)return;
@@ -1732,17 +1756,12 @@ async function startConfiguredMatch(){
   $('hud').style.display='none';
   if(armoryRenderer)armoryRenderer.setSize(1,1,false);
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  // Start at low rendering cost to avoid a GPU stall on the first gameplay frame.
-  settings.quality='low';
-  renderer.shadowMap.enabled=false;
-  renderer.setPixelRatio(Math.min(devicePixelRatio,.5));
-  renderer.setSize(innerWidth,innerHeight);
+  // Retain the chosen quality profile; low preset is raised to medium for stage reflections and shadows.
+  if(settings.quality==='low')settings.quality='medium';
   audioInit();
   if(audioCtx?.state==='suspended')audioCtx.resume();
   selectedMenuWeapon=currentWeapon;
   applySettings();
-  renderer.shadowMap.enabled=false;
-  renderer.setPixelRatio(Math.min(devicePixelRatio,.65));
   applyBuild();
   resetMatch();
   if(weapon.id===0&&m4Mixer)playM4Animation('Draw',.92);
@@ -1765,17 +1784,19 @@ async function startConfiguredMatch(){
   const panel=document.createElement('pre');panel.style.cssText='position:fixed;z-index:99999;left:50%;top:12px;transform:translateX(-50%);width:min(92vw,760px);max-height:42vh;overflow:auto;padding:14px 18px;background:rgba(40,8,8,.97);border:1px solid #ff6658;border-radius:8px;color:#fff;font:13px/1.5 system-ui;white-space:pre-wrap;overflow-wrap:anywhere';panel.textContent='出陣処理エラー：'+(err&&err.message?err.message:String(err))+'\n\n'+(err&&err.stack?err.stack:'');document.body.appendChild(panel);
  }
 }
-$('deploy').addEventListener('click',()=>{$('menu').classList.add('hidden');$('matchSetup').classList.remove('hidden');$('matchModeChoice').classList.remove('hidden');$('cpuOptions').classList.add('hidden');$('onlineOptions').classList.add('hidden');if(armoryRenderer)armoryRenderer.setSize(innerWidth,innerHeight,false);});
+const stageDescriptions=['昼間の3レーン演習場。中央バリケードと左右の側面ルートを使った標準マップ。','夕暮れの港湾コンテナ迷路。金属コンテナの反射と狭い近距離通路が交差する。','砂漠前線基地。中央の高台へスロープで登り、外周から狙撃できる。','ネオンが濡れた路面に映る市街地。4棟の建物へ入り、家具を遮蔽物にできる。','天井と厚い外壁で閉じた研究施設。中央リアクターとガラス隔壁、実験設備が待ち受ける。'];
+$('stageSelect').addEventListener('change',()=>{$('stageDescription').textContent=stageDescriptions[(Number($('stageSelect').value)||1)-1];});
+$('deploy').addEventListener('click',()=>{$('menu').classList.add('hidden');$('matchSetup').classList.remove('hidden');$('matchModeChoice').classList.remove('hidden');$('cpuOptions').classList.add('hidden');$('onlineOptions').classList.add('hidden');$('stageDescription').textContent=stageDescriptions[(Number($('stageSelect').value)||1)-1];if(armoryRenderer)armoryRenderer.setSize(innerWidth,innerHeight,false);});
 
 $('matchSetupBack').addEventListener('click',()=>{$('matchSetup').classList.add('hidden');$('menu').classList.remove('hidden');});
-$('chooseCpuMode').addEventListener('click',()=>{leaveOnlineRoom();matchConfig={kind:'cpu',network:false,rule:'teams',playerTeam:$('cpuPlayerTeam').value,enemyCpu:6,allyCpu:5,cpuCount:0,cpuRed:0,cpuBlue:0,isHost:false};startConfiguredMatch();});
+$('chooseCpuMode').addEventListener('click',()=>{leaveOnlineRoom();matchConfig={kind:'cpu',network:false,rule:'teams',playerTeam:$('cpuPlayerTeam').value,enemyCpu:6,allyCpu:5,cpuCount:0,cpuRed:0,cpuBlue:0,isHost:false,stageId:Number($('stageSelect').value)||1};startConfiguredMatch();});
 $('chooseOnlineMode').addEventListener('click',beginOnlineSetup);
 $('cpuBackChoice').addEventListener('click',()=>{$('cpuOptions').classList.add('hidden');$('matchModeChoice').classList.remove('hidden');});
 $('onlineBackChoice').addEventListener('click',()=>{$('onlineOptions').classList.add('hidden');$('matchModeChoice').classList.remove('hidden');});
 $('cpuEnemyCount').addEventListener('input',()=>{$('cpuEnemyOut').textContent=$('cpuEnemyCount').value;});
 $('cpuAllyCount').addEventListener('input',()=>{$('cpuAllyOut').textContent=$('cpuAllyCount').value;});
 $('onlineCpuCount').addEventListener('input',()=>{$('onlineCpuOut').textContent=$('onlineCpuCount').value;});
-$('startCpuMatch').addEventListener('click',()=>{leaveOnlineRoom();matchConfig={kind:'cpu',network:false,rule:'teams',playerTeam:$('cpuPlayerTeam').value,enemyCpu:Number($('cpuEnemyCount').value),allyCpu:Number($('cpuAllyCount').value),cpuCount:0,cpuRed:0,cpuBlue:0,isHost:false};startConfiguredMatch();});
+$('startCpuMatch').addEventListener('click',()=>{leaveOnlineRoom();matchConfig={kind:'cpu',network:false,rule:'teams',playerTeam:$('cpuPlayerTeam').value,enemyCpu:Number($('cpuEnemyCount').value),allyCpu:Number($('cpuAllyCount').value),cpuCount:0,cpuRed:0,cpuBlue:0,isHost:false,stageId:Number($('stageSelect').value)||1};startConfiguredMatch();});
 $('createOnlineRoom').addEventListener('click',async()=>{const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];$('onlinePlayerName').value=localStorage.getItem('ironVeilPlayerName')||'PLAYER';const isPublic=$('roomVisibility').value==='public';try{if(isPublic)await ensurePublicRoomDirectory();await connectOnlineRoom(code,true,isPublic);}catch(err){$('onlineStatus').textContent=err.message;leaveOnlineRoom();}});
 $('joinOnlineRoom').addEventListener('click',async()=>{$('onlinePlayerName').value=localStorage.getItem('ironVeilPlayerName')||'PLAYER';const code=$('joinRoomCode').value.trim().toUpperCase();try{await connectOnlineRoom(code,false,false);}catch(err){$('onlineStatus').textContent=err.message;leaveOnlineRoom();}});
 $('onlineRule').addEventListener('change',updateOnlinePresence);$('onlineTeam').addEventListener('change',updateOnlinePresence);$('onlineCpuCount').addEventListener('change',updateOnlinePresence);
@@ -1794,7 +1815,7 @@ $('hubClose').addEventListener('click',()=>$('hubPanel').classList.add('hidden')
 $('hubSave').addEventListener('click',()=>{applySettings();applyBuild();saveConfig();});
 $('hubReset').addEventListener('click',()=>{settings={sensitivity:1,fov:80,volume:.65,quality:'medium'};bindings={...defaultBindings};weaponBuild={optic:'holo',muzzle:'comp',grip:'vertical'};gameMode='tdm';applyBuild();applySettings();renderHub('settings');saveConfig();});
 document.addEventListener('keydown',e=>{if(captureAction){if(e.code==='Escape'){captureAction=null;renderHub('controls');return;}bindings[captureAction]=e.code;captureAction=null;saveConfig();renderHub('controls');e.preventDefault();return;}if(e.code==='KeyM'&&playing&&!e.repeat){$('tacticalMapPanel').classList.toggle('hidden');e.preventDefault();return;}keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(!playing||e.repeat)return;if(e.code===bindings.aim)aiming=true;if(e.code===bindings.reload)reload();if(e.code===bindings.weapon1)switchWeapon(0);if(e.code===bindings.weapon2)switchWeapon(1);if(e.code===bindings.weapon3&&loadout.length>2)switchWeapon(2);if(e.code===bindings.interact)objectiveInteraction();if(e.code===bindings.grenade)throwGrenade();if(e.code===bindings.crouch){if(down('sprint')&&Math.hypot(player.vel.x,player.vel.z)>4){player.slide=.7;player.slideDir.set(player.vel.x,0,player.vel.z).normalize();player.crouch=true;}else player.crouch=!player.crouch;}if(e.code===bindings.jump){player.jumpQueued=true;}if(e.code==='Escape'){mouseDown=false;aiming=false;}});document.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code===bindings.aim)aiming=false;if(e.code===bindings.sprint&&player.slide<=0)player.crouch=false;});window.addEventListener('wheel',e=>{if(playing&&locked&&loadout.length>1)switchWeapon((currentWeapon+(e.deltaY>0?1:loadout.length-1))%loadout.length);},{passive:true});window.addEventListener('blur',()=>{mouseDown=false;aiming=false;});
-window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);if(armoryRenderer)armoryRenderer.setSize(innerWidth,innerHeight,false);});
+window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight);if(armoryRenderer)armoryRenderer.setSize(innerWidth,innerHeight,false);});
 $('loading').style.display='none';applySettings();updateHUD();
 </script>
 </body></html>
