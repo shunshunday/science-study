@@ -312,8 +312,8 @@ function playerBlockedAt(x,z){
 
 
 const BOT_COMBAT_CONFIG={
- enemy:{spotRange:88,losRefresh:.08,thinkMin:.22,thinkMax:.36,fireMin:.24,fireMax:.38,hitChance:.94,damageMin:17,damageMax:23,moveSpeed:3.9,strafeSpeed:2.05},
- ally:{spotRange:76,losRefresh:.11,thinkMin:.28,thinkMax:.44,fireMin:.34,fireMax:.5,hitChance:.82,damageMin:12,damageMax:17,moveSpeed:3.5,strafeSpeed:1.8},
+ enemy:{spotRange:88,losRefresh:.12,thinkMin:.28,thinkMax:.44,fireMin:.34,fireMax:.52,hitChance:.48,damageMin:17,damageMax:23,moveSpeed:5.5,strafeSpeed:2.8},
+ ally:{spotRange:76,losRefresh:.14,thinkMin:.34,thinkMax:.52,fireMin:.42,fireMax:.62,hitChance:.4,damageMin:12,damageMax:17,moveSpeed:5.5,strafeSpeed:2.6},
 };
 const PICKUP_CONFIG={
  health:{amount:40,respawn:18,radius:1.85,scale:1.12,rotationSpeed:1.25,bobHeight:.2,bobSpeed:2.1,aiSeekBelow:68,emergencyHp:25},
@@ -1140,10 +1140,10 @@ function enemyUpdate(e,dt){
  let move=V();
  if(e.state==='pickup'&&pickupTarget){
   const toPickup=V(pickupTarget.x-pos.x,0,pickupTarget.z-pos.z);
-  if(toPickup.length()>1.25){toPickup.normalize();const strafe=V(-toPickup.z,0,toPickup.x).multiplyScalar(Math.sin(elapsed*1.35+e.index)*.22);move.copy(toPickup.add(strafe).normalize()).multiplyScalar(2.35);}
+  if(toPickup.length()>1.25){toPickup.normalize();const strafe=V(-toPickup.z,0,toPickup.x).multiplyScalar(Math.sin(elapsed*1.35+e.index)*.22);move.copy(toPickup.add(strafe).normalize()).multiplyScalar(5.5);}
  }else if(e.state==='patrol'){
   const d=e.target.clone().sub(pos);d.y=0;
-  if(d.length()<2)e.target.set(rand(-40,40),0,rand(-48,48));else move.copy(d.normalize()).multiplyScalar(1.65);
+  if(d.length()<2)e.target.set(rand(-40,40),0,rand(-48,48));else move.copy(d.normalize()).multiplyScalar(5.5);
  }else if(e.state==='engage'){
   const dir=toTarget.clone().normalize();
   if(targetDistance>14)move.copy(dir).multiplyScalar(combat.moveSpeed);
@@ -1154,7 +1154,7 @@ function enemyUpdate(e,dt){
   if(away.lengthSq()<.01)away.set(pos.x-e.cover.center.x,0,pos.z-e.cover.center.z);
   away.normalize();const b=e.cover.box;const edge=Math.abs(away.x)*(b.max.x-b.min.x)*.5+Math.abs(away.z)*(b.max.z-b.min.z)*.5+.9;
   const goal=V(e.cover.center.x+away.x*edge-pos.x,0,e.cover.center.z+away.z*edge-pos.z);
-  if(goal.length()>1.2)move.copy(goal.normalize()).multiplyScalar(2.35);else if(!visible){e.state='patrol';e.cover=null;}
+  if(goal.length()>1.2)move.copy(goal.normalize()).multiplyScalar(5.5);else if(!visible){e.state='patrol';e.cover=null;}
  }else if(e.state==='cover'&&!e.cover)e.state=visible?'engage':'patrol';
  if(move.lengthSq()>0){
   const direction=move.clone().normalize(),side=V(-direction.z,0,direction.x);
@@ -1187,7 +1187,7 @@ function enemyUpdate(e,dt){
    if(e.magAmmo<=0){if(e.reserveAmmo>0){const reloadCount=Math.min(e.magCapacity,e.reserveAmmo);e.magAmmo=reloadCount;e.reserveAmmo-=reloadCount;}else e.shot=.85;}
    if(e.magAmmo>0){
     e.magAmmo--;
-    const chance=clamp(combat.hitChance-(targetDistance/260),.58,combat.hitChance);
+    const chance=clamp(combat.hitChance-(targetDistance/300),.18,combat.hitChance);
     if(Math.random()<chance){
      const end=targetPos.clone().add(V(rand(-.5,.5),e.targetPlayer?rand(-.45,.35):rand(.65,1.35),rand(-.5,.5)));
      const start=e.rifle.localToWorld(V(0,0,1.08));
