@@ -1734,7 +1734,7 @@ function enemyUpdate(e,dt){
     cover:(recentlyHit?.72:.12)+lowHealth*1.15+e.caution*.18+(targetDistance<17?.2:0)+(bestCover?.25:0),
     flank:(targetDistance>18&&nearbyFlankers===0?.52:0)+(e.role==='flanker'?.62:0)+e.aggression*.13+(nearbyFlankers>0?-.9:0),
     support:(e.role==='support'?.72:.08)+(pressure===0&&alliesEngaging>0?.22:0)+(alliesEngaging===0?-.2:0),
-    retreat:(e.hpValue<72?1.1:e.hpValue<114?.62:0)+((recentlyHit&&e.hpValue<58)?.3:0)+e.caution*.05
+    retreat:(e.hpValue<72?1.1:e.hpValue<114?.62:0)+((recentlyHit&&e.hpValue<174)?.3:0)+e.caution*.05
    };
    for(const key of Object.keys(scores))scores[key]+=(Math.random()-.5)*.24;
    const choice=Object.keys(scores).sort((a,b)=>scores[b]-scores[a])[0];
