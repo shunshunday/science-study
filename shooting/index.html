@@ -1643,8 +1643,8 @@ function movePlayer(dt){
  const target=reloading?V(.39,-.43,-.52):(aiming?adsPos:weaponBase),lateralSway=aiming?0:(running?.045+Math.sin(bob*1.5)*.018:Math.sin(bob)*bobAmt);
  // Move the support hand onto the handguard for a shouldered ADS stance.
  const aimBlend=aiming?1:0;
- sleeveL.position.lerp(V(-.205,-.135,-.31),Math.min(1,dt*14));
- sleeveR.position.lerp(V(.205,-.205,-.10),Math.min(1,dt*14));
+ sleeveL.position.lerpVectors(V(-.235,-.22,-.25),V(-.205,-.135,-.31),Math.min(1,dt*14)*aimBlend);
+ sleeveR.position.lerpVectors(V(.235,-.29,-.08),V(.205,-.205,-.10),Math.min(1,dt*14)*aimBlend);
  sleeveL.rotation.z=lerp(sleeveL.rotation.z,lerp(-.35,-.22,aimBlend),Math.min(1,dt*12));
  sleeveR.rotation.z=lerp(sleeveR.rotation.z,lerp(.35,.22,aimBlend),Math.min(1,dt*12));
  viewArms.rotation.x=lerp(viewArms.rotation.x,aiming?-.035:0,Math.min(1,dt*12));
