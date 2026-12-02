@@ -926,8 +926,9 @@ function canCollectorUsePickup(p,collector){
 function collectPickup(p,collector){
  if(!p.active||!canCollectorUsePickup(p,collector))return false;
  const cfg=PICKUP_CONFIG[p.type],isPlayer=collector==='player';
+ let restoredDisplayHp=0;
  if(p.type==='health'){
-  if(isPlayer){const beforeHp=player.hp;player.hp=Math.min(player.maxHp,player.hp+cfg.amount);const restoredDisplayHp=Math.ceil((player.hp-beforeHp)/2);player.lastDamage=elapsed;player.healWait=4;updateHUD();}
+  if(isPlayer){const beforeHp=player.hp;player.hp=Math.min(player.maxHp,player.hp+cfg.amount);restoredDisplayHp=Math.ceil((player.hp-beforeHp)/2);player.lastDamage=elapsed;player.healWait=4;updateHUD();}
   else{collector.hpValue=Math.min(collector.maxHp,collector.hpValue+cfg.amount);collector.bar.scale.x=collector.hpValue/collector.maxHp;collector.bar.position.x=-.29*(1-collector.hpValue/collector.maxHp);}
   sound('pickupHealth');
   if(isPlayer){toast('HP +' + restoredDisplayHp + ' 回復');addFeed('HEALTH PACK ACQUIRED');$('pickupFlash').style.background='radial-gradient(ellipse at center,transparent 20%,rgba(35,255,126,.45) 100%)';$('pickupFlash').style.opacity='.75';clearTimeout(collectPickup.flashTimer);collectPickup.flashTimer=setTimeout(()=>$('pickupFlash').style.opacity='0',220); }
