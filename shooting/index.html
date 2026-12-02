@@ -1596,7 +1596,7 @@ function resetMatch(){
  for(const r of explosionRings){scene.remove(r.obj);r.obj.geometry.dispose();r.obj.material.dispose();}explosionRings.length=0;
  cameraRecoil=0;matchOvertime=false;playerDeadUntil=0;playerInvulnerableUntil=0;spectateTarget=null;matchStats={};modeState={teamScore:0,enemyScore:0,damagePool:0,capture:0,planted:false,bombTimer:0,roundTime:180,hardpoint:0,hardpointTimer:45,won:false};
  kills=0;headshots=0;shots=0;hits=0;score=0;streak=0;stepClock=0;
- player.hp=player.maxHp;player.pos.set(0,1.72+stageGroundHeight(0,57),57);player.vel.set(0,0,0);player.yaw=0;player.pitch=0;player.grounded=true;player.air=0;player.coyoteTime=.2;player.jumpBuffer=0;player.crouch=false;player.slide=0;player.jumpQueued=false;player.jumpBuffer=0;player.coyoteTime=.12;player.lastDamage=0;player.healWait=0;
+ player.hp=player.maxHp;const playerSpawnZ=matchConfig.playerTeam==='red'?-56:56;player.pos.set(8,1.72+stageGroundHeight(8,playerSpawnZ),playerSpawnZ);player.vel.set(0,0,0);player.yaw=matchConfig.playerTeam==='red'?0:Math.PI;player.pitch=0;player.grounded=true;player.air=0;player.coyoteTime=.2;player.jumpBuffer=0;player.crouch=false;player.slide=0;player.jumpQueued=false;player.jumpBuffer=0;player.coyoteTime=.12;player.lastDamage=0;player.healWait=0;
  weapons.forEach(w=>{w.mag=w.capacity;w.reserve=w.capacity*6;});
  // Remove stale remote operators before rebuilding this match.
  for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(e.isRemote){scene.remove(e.root);const mi=enemyMeshes.indexOf(e.root);if(mi>=0)enemyMeshes.splice(mi,1);enemies.splice(i,1);}}
@@ -1864,7 +1864,7 @@ function enemyUpdate(e,dt){
  const moving=actualMove.lengthSq()>.18;
  const shouldAim=visible&&elapsed>=e.reactionUntil&&targetDistance<combat.spotRange*.98;
  const faceMove=moving&&(sprinting||!visible||e.state==='patrol'||e.state==='investigate'||e.state==='pickup'||e.state==='flank');
- const facing=faceMove?actualMove:(visible?toTarget:(moving?actualMove:V()));
+ const facing=(visible&&shouldAim)?toTarget:(faceMove?actualMove:(visible?toTarget:(moving?actualMove:V())));
  if(facing.lengthSq()>.001){
   const desiredYaw=Math.atan2(facing.x,facing.z),yawDelta=Math.atan2(Math.sin(desiredYaw-e.root.rotation.y),Math.cos(desiredYaw-e.root.rotation.y));
   e.root.rotation.y+=yawDelta*Math.min(1,dt*(e.turnRate||5.4));
