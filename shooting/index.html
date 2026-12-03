@@ -1939,7 +1939,7 @@ function enemyUpdate(e,dt){
  if(navGoal&&move.lengthSq()>.01){const waypoint=botNavWaypoint(e,pos,navGoal);if(waypoint){const route=waypoint.clone().sub(pos);route.y=0;if(route.length()>.35)move.copy(route.normalize().multiplyScalar(move.length()));}}
  if(move.lengthSq()>0){
   const separation=V();
-  for(const mate of enemies){if(mate===e||!mate.alive||mate.disabled||mate.team!==e.team)continue;const dx=pos.x-mate.root.position.x,dz=pos.z-mate.root.position.z,d2=dx*dx+dz*dz;if(d2>0.01&&d2<27.04){const distance=Math.sqrt(d2),strength=(1-distance/5.2)*1.45;separation.x+=dx/distance*strength;separation.z+=dz/distance*strength;}}
+  for(const mate of enemies){if(mate===e||!mate.alive||mate.disabled||mate.team!==e.team)continue;const dx=pos.x-mate.root.position.x,dz=pos.z-mate.root.position.z,d2=dx*dx+dz*dz;if(d2>0.01&&d2<72.25){const distance=Math.sqrt(d2),strength=(1-distance/8.5)*3.2;separation.x+=dx/distance*strength;separation.z+=dz/distance*strength;}}
   move.add(separation);
  }
  const wantsSprint=move.lengthSq()>5&&((e.state==='flank')||(e.state==='investigate'&&targetDistance>22)||(e.state==='patrol'&&Math.random()<.018)||(e.state==='pickup'&&pickupDistance>14)||(e.state==='engage'&&targetDistance>29&&e.role==='entry'));
