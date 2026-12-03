@@ -2190,9 +2190,11 @@ function captureIntroActors(actors){
   introSavedActors.push(saved);
  }
 }
-function introTeamCameraData(actors){
- const pts=actors.map(a=>a.root.position),xs=pts.map(p=>p.x),zs=pts.map(p=>p.z);
- const minX=Math.min(...xs),maxX=Math.max(...xs),centerZ=zs.reduce((a,b)=>a+b,0)/Math.max(1,zs.length);
+function introTeamCameraData(actors,team){
+ const pts=actors.map(a=>a.root.position);
+ if(!pts.length){const centerZ=team==='blue'?59:-59;return {minX:-25,maxX:25,centerZ,frontSide:centerZ>=0?1:-1,centerX:0};}
+ const xs=pts.map(p=>p.x),zs=pts.map(p=>p.z);
+ const minX=Math.min(...xs),maxX=Math.max(...xs),centerZ=zs.reduce((a,b)=>a+b,0)/zs.length;
  return {minX,maxX,centerZ,frontSide:centerZ>=0?1:-1,centerX:(minX+maxX)/2};
 }
 function restoreIntroLineup(){
@@ -2220,7 +2222,7 @@ function restoreIntroLineup(){
  }
 }
 function runMatchIntro(){
- matchIntroActive=true;syncRemotePlayersFromPresence();
+ syncRemotePlayersFromPresence();matchIntroActive=true;
  if(gameAvatar){
   gameAvatar.root.position.set(player.pos.x,stageGroundHeight(player.pos.x,player.pos.z),player.pos.z);
   gameAvatar.root.rotation.y=player.yaw+Math.PI;
@@ -2233,7 +2235,7 @@ function runMatchIntro(){
  captureIntroActors(groups.blue.concat(groups.red));
  const stageNames=['TRAINING ARENA','CONTAINER YARD','DESERT OUTPOST','NEON DOWNTOWN','CYBER REACTOR'];
  const stageId=clamp(Number(matchConfig.stageId)||1,1,5);
- const blueCam=introTeamCameraData(groups.blue),redCam=introTeamCameraData(groups.red);
+ const blueCam=introTeamCameraData(groups.blue,'blue'),redCam=introTeamCameraData(groups.red,'red');
  $('introEyebrow').textContent='STAGE '+String(stageId).padStart(2,'0')+' / OPERATION AREA';
  $('introTitle').textContent=stageNames[stageId-1];$('introSub').textContent='TACTICAL OPERATIONS AREA';
  $('introPhase').textContent='STAGE REVEAL';$('introLeft').textContent='BLACKSITE / IRON VEIL';$('introRight').textContent='SCANNING BATTLEFIELD';
@@ -2247,7 +2249,7 @@ function updateIntroTeamCamera(data,p){
  const x=lerp(data.minX-3.2,data.maxX+3.2,clamp(p,0,1));
  const z=data.centerZ+data.frontSide*13.5;
  camera.position.set(x,3.35,z);
- camera.lookAt(x,data.centerZ+1.48,data.centerZ===0?0:data.centerZ);
+ camera.lookAt(x,1.48,data.centerZ);
 }
 function updateMatchIntro(dt){
  if(!matchIntroState)return;
