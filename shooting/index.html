@@ -856,7 +856,7 @@ function nearestOpenNavCell(id,radius=5){
 }
 function findNavigationPath(start,goal){
  let startId=nearestOpenNavCell(navId(start.x,start.z),3),goalId=nearestOpenNavCell(navId(goal.x,goal.z),5);
- if(startId<0||goalId<0||startId===goalId)return [];
+ if(startId<0||goalId<0)return [];if(startId===goalId)return [goal.clone()];
  const count=navBlocked.length,gScore=new Float32Array(count);gScore.fill(Infinity);
  const parent=new Int32Array(count);parent.fill(-1);const closed=new Uint8Array(count),heap=[];
  const heuristic=(id)=>{const dx=Math.abs(id%navWidth-goalId%navWidth),dz=Math.abs(Math.floor(id/navWidth)-Math.floor(goalId/navWidth));return Math.max(dx,dz)+(Math.SQRT2-1)*Math.min(dx,dz);};
@@ -876,7 +876,7 @@ function findNavigationPath(start,goal){
 class AIMovement{
  static waypoint(bot,pos,goal){const goalId=navId(goal.x,goal.z);if(!bot.navProgressPos)bot.navProgressPos=pos.clone();if(elapsed-(bot.navProgressAt||elapsed)>.9&&pos.distanceTo(bot.navProgressPos)<.42)bot.navStuck=true;else if(pos.distanceTo(bot.navProgressPos)>.42){bot.navProgressAt=elapsed;bot.navProgressPos.copy(pos);bot.navStuck=false;}if(!bot.navPath||bot.navGoalId!==goalId||elapsed>=(bot.navRepathAt||0)||bot.navStuck){bot.navPath=findNavigationPath(pos,goal);bot.navPathIndex=0;bot.navGoalId=goalId;bot.navRepathAt=elapsed+(bot.navStuck?.28:1.25+Math.random()*.4);bot.navStuck=false;bot.navProgressAt=elapsed;bot.navProgressPos.copy(pos);}while(bot.navPath&&bot.navPathIndex<bot.navPath.length&&pos.distanceTo(bot.navPath[bot.navPathIndex])<.95)bot.navPathIndex++;return bot.navPath&&bot.navPath[bot.navPathIndex]||null;}
  static separation(bot,pos){const force=V();for(const mate of enemies){if(mate===bot||!mate.alive||mate.disabled||mate.team!==bot.team)continue;const dx=pos.x-mate.root.position.x,dz=pos.z-mate.root.position.z,d2=dx*dx+dz*dz;if(d2>.001&&d2<100){const d=Math.sqrt(d2),f=(1-d/10)*4.4;force.x+=dx/d*f;force.z+=dz/d*f;}}return force;}
- static safeStep(pos,v,dt,r=.48){const n=v.length()*dt;if(n<.001)return false;const dir=v.clone().normalize(),side=V(-dir.z,0,dir.x),dirs=[dir,dir.clone().addScaledVector(side,.85).normalize(),dir.clone().addScaledVector(side,-.85).normalize(),side,side.clone().negate(),dir.clone().negate()];for(const q of dirs){const x=pos.x+q.x*n,z=pos.z+q.z*n;if(x<-78||x>78||z<-62||z>62)continue;if(moveActorWithCollision(pos,q.x*n,q.z*n,r))return true;}return false;}
+ static safeStep(pos,v,dt,r=.48){const n=v.length()*dt;if(n<.001)return false;const dir=v.clone().normalize(),side=V(-dir.z,0,dir.x),dirs=[dir,dir.clone().addScaledVector(side,.85).normalize(),dir.clone().addScaledVector(side,-.85).normalize(),side,side.clone().negate()];for(const q of dirs){const x=pos.x+q.x*n,z=pos.z+q.z*n;if(x<-78||x>78||z<-62||z>62)continue;if(moveActorWithCollision(pos,q.x*n,q.z*n,r))return true;}return false;}
 }
 function botNavWaypoint(bot,pos,goal){return AIMovement.waypoint(bot,pos,goal);}
 function buildStage(stageId=1){
@@ -1914,7 +1914,7 @@ function enemyUpdateCore(e,dt){
  if(elapsed<(e.openingMoveUntil||0)&&!visible){const openingDelta=e.target.clone().sub(pos);openingDelta.y=0;const openingElapsed=elapsed-(e.openingMoveStart??elapsed);const acceleration=clamp(openingElapsed/4.2,0,1);const openingSpeed=lerp(1.15,moveSpeed*.98,acceleration);if(openingDelta.length()>2.2){navGoal=e.target.clone();move.copy(openingDelta.normalize()).multiplyScalar(openingSpeed);}else{e.openingMoveUntil=elapsed;}}
  // Route every movement intent, including combat strafing and retreating, through obstacle-aware navigation.
  if(!navGoal&&move.lengthSq()>.01){navGoal=pos.clone().addScaledVector(move.clone().normalize(),7);}
- if(navGoal&&move.lengthSq()>.01){const waypoint=botNavWaypoint(e,pos,navGoal);if(waypoint){const route=waypoint.clone().sub(pos);route.y=0;if(route.length()>.25)move.copy(route.normalize().multiplyScalar(move.length()));}else{move.set(0,0,0);e.navPath=null;}}
+ if(navGoal&&move.lengthSq()>.01){const waypoint=botNavWaypoint(e,pos,navGoal);if(waypoint){const route=waypoint.clone().sub(pos);route.y=0;if(route.length()>.25)move.copy(route.normalize().multiplyScalar(move.length()));}else{e.navPath=null;e.navRepathAt=elapsed+.35;}}
  if(move.lengthSq()>0){
   move.add(AIMovement.separation(e,pos));
  }
