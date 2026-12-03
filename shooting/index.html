@@ -121,6 +121,7 @@
 .match-warning{font-size:10px;line-height:1.7;color:#81918f;margin-top:12px}
 @media(max-width:650px){.match-mode-grid,.match-fields{grid-template-columns:1fr}.match-setup-card{padding:17px}.match-mode-card{min-height:110px}.match-room-code{font-size:22px}}
 /* ONLINE WAITING RANGE + MATCH INTRO */
+#hud.waiting-training-hud .topline,#hud.waiting-training-hud .objective,#hud.waiting-training-hud .team-kills,#hud.waiting-training-hud .match-timer,#hud.waiting-training-hud .topright,#hud.waiting-training-hud .killfeed,#hud.waiting-training-hud #minimap,#hud.waiting-training-hud .map-caption,#hud.waiting-training-hud .uav,#hud.waiting-training-hud .hit-text,#hud.waiting-training-hud .interact{display:none!important}
 #waitTrainingHud{position:fixed;z-index:14;left:18px;top:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;pointer-events:none;text-shadow:0 2px 12px #000}
 #waitTrainingHud.hidden,#matchIntro.hidden{display:none!important}
 .wait-info{padding:13px 16px;background:rgba(5,11,14,.74);border:1px solid #d5ff4260;backdrop-filter:blur(8px);min-width:min(330px,60vw)}
@@ -1305,7 +1306,7 @@ function botOpeningPosition(e){const slot=Math.max(0,e.teamSlot??e.index??0),lan
 
 const player={pos:V(0,1.72,46),vel:V(),yaw:0,pitch:0,hp:200,maxHp:200,grounded:true,air:0,jumpQueued:false,jumpBuffer:0,coyoteTime:.2,crouch:false,slide:0,slideDir:V(),lastDamage:0,healWait:0};camera.position.copy(player.pos);const keys={};
 let locked=false,playing=false,paused=false,gameOver=false,mouseDown=false,aiming=false,reloading=false,reloadTime=0,fireClock=0,recoil=0,cameraRecoil=0,bob=0,elapsed=0,lastFrame=performance.now(),selectedMenuWeapon=0,stepClock=0;
-let waitingTraining=false,waitingNetworkClock=0,matchIntroActive=false,matchIntroState=null,matchIntroResolve=null;
+let waitingTraining=false,waitingNetworkClock=0,matchIntroActive=false,matchIntroState=null,matchIntroResolve=null,trainingDummies=[];
 let playerDeadUntil=0,playerInvulnerableUntil=0,spectateTarget=null,matchStats={},matchOvertime=false,thirdPersonView=false,gameAvatar=null,gameAvatarMaterials=[];
 
 const defaultBindings={forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',jump:'Space',aim:'ShiftLeft',sprint:'KeyE',crouch:'KeyC',reload:'KeyR',grenade:'KeyG',weapon1:'Digit1',weapon2:'Digit2',weapon3:'Digit3',interact:'KeyF',thirdPerson:'KeyV'};
@@ -2129,21 +2130,21 @@ function prepareOnlineTraining(){
   e.disabled=false;e.isTrainingDummy=true;e.isRemote=false;e.isCPU=true;e.team=dummyTeam;e.alive=true;e.dying=false;e.hpValue=e.maxHp;e.root.visible=true;e.hp.visible=false;e.nameTag.visible=false;e.teamBadge.visible=false;e.teamMarker.visible=false;
   const [x,z]=dummySpots[i];e.root.position.set(x,stageGroundHeight(x,z),z);e.root.rotation.y=Math.PI;e.body.rotation.set(0,0,0);e.body.position.set(0,0,0);
  });
- for(const p of pickups){if(p.obj)p.obj.visible=false;}
+ for(const p of pickups){if(p.root)p.root.visible=false;}
  player.hp=player.maxHp;player.pos.set(0,1.72+stageGroundHeight(0,49),49);player.vel.set(0,0,0);player.yaw=0;player.pitch=0;player.grounded=true;player.air=0;player.crouch=false;player.slide=0;player.jumpQueued=false;
  weapons.forEach(w=>{w.mag=w.capacity;w.reserve=w.capacity*6;});
  weapon=weapons[loadout[currentWeapon]];
  if(!weaponModel||weaponModel.userData.weaponId!==weapon.id)setWeapon(currentWeapon);
  if(gameAvatar){gameAvatar.team=matchConfig.playerTeam;gameAvatar.root.visible=thirdPersonView;gameAvatar.nameTag?.userData.setLabel(onlineName());}
  aiming=false;mouseDown=false;reloading=false;paused=false;elapsed=0;waitingNetworkClock=0;waitingTraining=true;playing=true;gameOver=false;
- $('menu').classList.add('hidden');$('matchSetup').classList.add('hidden');$('game').classList.remove('armory-hidden');$('hud').style.display='none';$('waitTrainingHud').classList.remove('hidden');$('waitPointerHint').classList.toggle('hidden',locked);$('matchIntro').classList.add('hidden');
+ $('menu').classList.add('hidden');$('matchSetup').classList.add('hidden');$('game').classList.remove('armory-hidden');$('hud').classList.add('waiting-training-hud');$('hud').style.display='block';$('waitTrainingHud').classList.remove('hidden');$('waitPointerHint').classList.toggle('hidden',locked);$('matchIntro').classList.add('hidden');
  camera.position.set(player.pos.x,player.pos.y,player.pos.z);camera.rotation.set(player.pitch,player.yaw,0,'YXZ');updateAmmo();
  syncRemotePlayersFromPresence();
 }
 function exitOnlineTraining(){
  if(!waitingTraining)return;
  waitingTraining=false;playing=false;paused=false;mouseDown=false;aiming=false;keys['KeyW']=keys['KeyA']=keys['KeyS']=keys['KeyD']=false;
- $('waitTrainingHud').classList.add('hidden');$('waitPointerHint').classList.add('hidden');$('matchSetup').classList.remove('hidden');$('game').classList.add('armory-hidden');$('hud').style.display='none';
+ $('waitTrainingHud').classList.add('hidden');$('waitPointerHint').classList.add('hidden');$('matchSetup').classList.remove('hidden');$('game').classList.add('armory-hidden');$('hud').classList.remove('waiting-training-hud');$('hud').style.display='none';
  document.exitPointerLock?.();
  for(const e of enemies)if(e.isRemote){e.root.visible=false;e.hp.visible=false;}
 }
@@ -2251,7 +2252,7 @@ async function startOnlineMatch(){if(!onlineIsHost||!networkChannel)return;rende
 
 async function startConfiguredMatch(){
  if(deployBusy)return;
- deployBusy=true;waitingTraining=false;playing=false;paused=false;mouseDown=false;aiming=false;
+ deployBusy=true;waitingTraining=false;playing=false;paused=false;mouseDown=false;aiming=false;$('hud').classList.remove('waiting-training-hud');
  $('waitTrainingHud').classList.add('hidden');$('waitPointerHint').classList.add('hidden');$('matchIntro').classList.add('hidden');
  frameFatalError=null;
  const deployButton=$('deploy');
@@ -2276,7 +2277,7 @@ async function startConfiguredMatch(){
   if(networkChannel){try{await networkChannel.track(onlinePresencePayload());}catch(e){console.warn('出撃位置の同期に失敗:',e);}}
   await runMatchIntro();
   $('hud').style.display='block';
-  playing=true;
+  playing=true;deployBusy=false;
   paused=false;
   if(!locked)renderer.domElement.requestPointerLock?.();
   toast('MISSION LIVE');
@@ -2315,7 +2316,7 @@ $('onlinePlayerName').addEventListener('change',()=>{try{localStorage.setItem('i
 $('copyOnlineCode').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(onlineRoomCode);$('onlineStatus').textContent='部屋コードをコピーしました。';}catch(e){$('onlineStatus').textContent='部屋コード: '+onlineRoomCode;}});
 $('leaveOnlineRoom').addEventListener('click',leaveOnlineRoom);$('startOnlineMatch').addEventListener('click',startOnlineMatch);$('waitEnterTraining').addEventListener('click',()=>{renderer.domElement.requestPointerLock?.();});$('waitStartMatch').addEventListener('click',startOnlineMatch);$('waitLeaveRoom').addEventListener('click',leaveOnlineRoom);
 
-$('resume').addEventListener('click',()=>{paused=false;$('pause').classList.add('hidden');renderer.domElement.requestPointerLock?.();});$('endMission').addEventListener('click',()=>{if(!gameOver)finishGame(false);$('pause').classList.add('hidden');});$('again').addEventListener('click',()=>{resetMatch();$('results').classList.add('hidden');$('hud').style.display='block';playing=true;syncRemotePlayersFromPresence();renderer.domElement.requestPointerLock?.();});$('backMenu').addEventListener('click',()=>{leaveOnlineRoom();$('matchSetup').classList.add('hidden');deployBusy=false;$('deploy').disabled=false;$('deploy').textContent='この装備で出陣';if(armoryRenderer)armoryRenderer.setSize(innerWidth,innerHeight,false);$('results').classList.add('hidden');$('hud').style.display='none';aiming=false;mouseDown=false;$('scopeOverlay').classList.remove('active');camera.fov=settings.fov;camera.updateProjectionMatrix();$('menu').classList.remove('hidden');$('game').classList.add('armory-hidden');});
+$('resume').addEventListener('click',()=>{paused=false;$('pause').classList.add('hidden');renderer.domElement.requestPointerLock?.();});$('endMission').addEventListener('click',()=>{if(!gameOver)finishGame(false);$('pause').classList.add('hidden');});$('again').addEventListener('click',()=>{if(matchConfig.network&&!onlineIsHost){toast('ホストの再戦開始を待っています');return;}if(matchConfig.network){networkSend('start_match',{config:{rule:matchConfig.rule,cpuCount:matchConfig.cpuCount||0,cpuRed:matchConfig.cpuRed||0,cpuBlue:matchConfig.cpuBlue||0,stageId:matchConfig.stageId||1}});}deployBusy=false;$('results').classList.add('hidden');renderer.domElement.requestPointerLock?.();startConfiguredMatch();});$('backMenu').addEventListener('click',()=>{leaveOnlineRoom();$('matchSetup').classList.add('hidden');deployBusy=false;$('deploy').disabled=false;$('deploy').textContent='この装備で出陣';if(armoryRenderer)armoryRenderer.setSize(innerWidth,innerHeight,false);$('results').classList.add('hidden');$('hud').style.display='none';aiming=false;mouseDown=false;$('scopeOverlay').classList.remove('active');camera.fov=settings.fov;camera.updateProjectionMatrix();$('menu').classList.remove('hidden');$('game').classList.add('armory-hidden');});
 // Weapon selection is handled by the armory loadout controls.
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;if(waitingTraining)$('waitPointerHint').classList.toggle('hidden',locked);if(!locked&&playing&&!gameOver&&!waitingTraining){paused=true;$('pause').classList.remove('hidden');}if(locked){paused=false;$('pause').classList.add('hidden');}});
 document.addEventListener('mousemove',e=>{if(!locked||!playing||!$('tacticalMapPanel').classList.contains('hidden'))return;const s=(aiming?.00135:.0021)*settings.sensitivity;player.yaw-=e.movementX*s;player.pitch=clamp(player.pitch-e.movementY*s,-1.35,1.35);});
