@@ -304,7 +304,7 @@ function noiseTexture(base,detail=70,repeat=4,metal=false){const c=document.crea
 const texConcrete=noiseTexture('#777a73',180,8),texMetal=noiseTexture('#465158',170,5,true),texDirt=noiseTexture('#625e52',120,10),texRubber=noiseTexture('#1c2224',130,2),texPaint=noiseTexture('#65705f',120,4),texAsphalt=noiseTexture('#343a3c',260,10);
 const mat={ground:new THREE.MeshStandardMaterial({map:texConcrete,roughness:.92}),dirt:new THREE.MeshStandardMaterial({map:texDirt,roughness:1}),metal:new THREE.MeshStandardMaterial({map:texMetal,metalness:.78,roughness:.45}),darkMetal:new THREE.MeshStandardMaterial({color:0x222a2e,metalness:.8,roughness:.34}),paint:new THREE.MeshStandardMaterial({map:texPaint,roughness:.68,metalness:.2}),rubber:new THREE.MeshStandardMaterial({map:texRubber,roughness:.98}),sand:new THREE.MeshStandardMaterial({color:0xaaa083,roughness:1}),yellow:new THREE.MeshStandardMaterial({color:0xc4a33e,roughness:.72}),glass:new THREE.MeshPhysicalMaterial({color:0x25353a,metalness:.32,roughness:.26,clearcoat:.55,clearcoatRoughness:.22}),white:new THREE.MeshStandardMaterial({color:0xcbd0c9,roughness:.76}),red:new THREE.MeshStandardMaterial({color:0x743a32,roughness:.85})};
 const staticObjects=[],colliders=[],coverObjects=[],mapBuildingBoxes=[],pickups=[],enemies=[],enemyMeshes=[],casings=[],tracers=[],particles=[],decals=[],grenades=[],explosionRings=[];
-const mapRoot=new THREE.Group();scene.add(mapRoot);const collisionMeshes=[],movementSolids=[];let currentStageId=1,navBlocked=new Uint8Array(0),navWidth=80,navHeight=66;
+const mapRoot=new THREE.Group();scene.add(mapRoot);const collisionMeshes=[],movementSolids=[];let currentStageId=1,navBlocked=new Uint8Array(0),navWidth=107,navHeight=88;
 function mesh(geo,material,parent=scene,pos=[0,0,0],rot=[0,0,0],shadow=true){const m=new THREE.Mesh(geo,material);m.position.set(...pos);m.rotation.set(...rot);m.castShadow=shadow;m.receiveShadow=true;parent.add(m);return m;}
 function box(parent,x,y,z,w,h,d,material,collide=false,cover=false,rotation=0){const m=mesh(new THREE.BoxGeometry(w,h,d),material,parent,[x,y,z],[0,rotation,0]);if(parent===mapRoot)staticObjects.push(m);if(collide){m.updateWorldMatrix(true,false);const b=new THREE.Box3().setFromObject(m);colliders.push(b);collisionMeshes.push(m);if(cover)coverObjects.push({box:b,center:V(x,y,z)});}return m;}
 function cylinder(parent,x,y,z,r1,r2,h,material,segments=12,rotation=[0,0,0]){return mesh(new THREE.CylinderGeometry(r1,r2,h,segments),material,parent,[x,y,z],rotation);}
@@ -832,14 +832,14 @@ function moveActorWithCollision(position,dx,dz,radius=.38){
  }
  position.y=stageGroundHeight(position.x,position.z);return moved;
 }
-const NAV_CELL=2,NAV_X0=-80,NAV_Z0=-66;
+const NAV_CELL=1.5,NAV_X0=-80,NAV_Z0=-66;
 function navId(x,z){const ix=clamp(Math.floor((x-NAV_X0)/NAV_CELL),0,navWidth-1),iz=clamp(Math.floor((z-NAV_Z0)/NAV_CELL),0,navHeight-1);return iz*navWidth+ix;}
 function navPoint(id){const ix=id%navWidth,iz=Math.floor(id/navWidth);return V(NAV_X0+(ix+.5)*NAV_CELL,0,NAV_Z0+(iz+.5)*NAV_CELL);}
 function buildNavigationGrid(){
  navBlocked=new Uint8Array(navWidth*navHeight);
  for(let iz=0;iz<navHeight;iz++)for(let ix=0;ix<navWidth;ix++){
   const x=NAV_X0+(ix+.5)*NAV_CELL,z=NAV_Z0+(iz+.5)*NAV_CELL;
-  navBlocked[iz*navWidth+ix]=playerBlockedAt(x,z,stageGroundHeight(x,z),.42)?1:0;
+  navBlocked[iz*navWidth+ix]=playerBlockedAt(x,z,stageGroundHeight(x,z),.62)?1:0;
  }
 }
 function heapPush(heap,id,f){
@@ -862,7 +862,7 @@ function findNavigationPath(start,goal){
  const heuristic=(id)=>{const dx=Math.abs(id%navWidth-goalId%navWidth),dz=Math.abs(Math.floor(id/navWidth)-Math.floor(goalId/navWidth));return Math.max(dx,dz)+(Math.SQRT2-1)*Math.min(dx,dz);};
  gScore[startId]=0;heapPush(heap,startId,heuristic(startId));let found=false,expanded=0;
  const dirs=[[-1,0,1],[1,0,1],[0,-1,1],[0,1,1],[-1,-1,Math.SQRT2],[1,-1,Math.SQRT2],[-1,1,Math.SQRT2],[1,1,Math.SQRT2]];
- while(heap.length&&expanded<1900){
+ while(heap.length&&expanded<6500){
   const node=heapPop(heap),id=node.id;if(closed[id])continue;closed[id]=1;expanded++;
   if(id===goalId){found=true;break;}
   const x=id%navWidth,z=Math.floor(id/navWidth);
@@ -873,14 +873,12 @@ function findNavigationPath(start,goal){
  }
  if(!found)return [];const path=[];let cur=goalId;while(cur!==startId&&cur>=0){path.push(navPoint(cur));cur=parent[cur];if(path.length>navBlocked.length)break;}path.reverse();return path;
 }
-function botNavWaypoint(bot,pos,goal){
- const goalId=navId(goal.x,goal.z);
- if(!bot.navPath||bot.navGoalId!==goalId||elapsed>=(bot.navRepathAt||0)){
-  bot.navPath=findNavigationPath(pos,goal);bot.navPathIndex=0;bot.navGoalId=goalId;bot.navRepathAt=elapsed+1.05+Math.random()*.35;
- }
- while(bot.navPath&&bot.navPathIndex<bot.navPath.length&&pos.distanceTo(bot.navPath[bot.navPathIndex])<1.35)bot.navPathIndex++;
- return bot.navPath&&bot.navPath[bot.navPathIndex]||null;
+class AIMovement{
+ static waypoint(bot,pos,goal){const goalId=navId(goal.x,goal.z);if(!bot.navProgressPos)bot.navProgressPos=pos.clone();if(elapsed-(bot.navProgressAt||elapsed)>.9&&pos.distanceTo(bot.navProgressPos)<.42)bot.navStuck=true;else if(pos.distanceTo(bot.navProgressPos)>.42){bot.navProgressAt=elapsed;bot.navProgressPos.copy(pos);bot.navStuck=false;}if(!bot.navPath||bot.navGoalId!==goalId||elapsed>=(bot.navRepathAt||0)||bot.navStuck){bot.navPath=findNavigationPath(pos,goal);bot.navPathIndex=0;bot.navGoalId=goalId;bot.navRepathAt=elapsed+(bot.navStuck?.28:1.25+Math.random()*.4);bot.navStuck=false;bot.navProgressAt=elapsed;bot.navProgressPos.copy(pos);}while(bot.navPath&&bot.navPathIndex<bot.navPath.length&&pos.distanceTo(bot.navPath[bot.navPathIndex])<.95)bot.navPathIndex++;return bot.navPath&&bot.navPath[bot.navPathIndex]||null;}
+ static separation(bot,pos){const force=V();for(const mate of enemies){if(mate===bot||!mate.alive||mate.disabled||mate.team!==bot.team)continue;const dx=pos.x-mate.root.position.x,dz=pos.z-mate.root.position.z,d2=dx*dx+dz*dz;if(d2>.001&&d2<100){const d=Math.sqrt(d2),f=(1-d/10)*4.4;force.x+=dx/d*f;force.z+=dz/d*f;}}return force;}
+ static safeStep(pos,v,dt,r=.48){const n=v.length()*dt;if(n<.001)return false;const dir=v.clone().normalize(),side=V(-dir.z,0,dir.x),dirs=[dir,dir.clone().addScaledVector(side,.85).normalize(),dir.clone().addScaledVector(side,-.85).normalize(),side,side.clone().negate(),dir.clone().negate()];for(const q of dirs){const x=pos.x+q.x*n,z=pos.z+q.z*n;if(x<-78||x>78||z<-62||z>62)continue;if(moveActorWithCollision(pos,q.x*n,q.z*n,r))return true;}return false;}
 }
+function botNavWaypoint(bot,pos,goal){return AIMovement.waypoint(bot,pos,goal);}
 function buildStage(stageId=1){
  currentStageId=clamp(Number(stageId)||1,1,5);mapRoot.traverse(o=>{if(o.isMesh&&o.geometry)o.geometry.dispose();if(o.isReflector){o.getRenderTarget?.()?.dispose?.();o.material?.dispose?.();}});mapRoot.clear();
  staticObjects.length=0;collisionMeshes.length=0;colliders.length=0;coverObjects.length=0;mapBuildingBoxes.length=0;movementSolids.length=0;
@@ -892,8 +890,9 @@ function buildStage(stageId=1){
 }
 buildStage(1);
 
+const AITuningConfig={preset:'standard',standard:{senseRange:92,senseInterval:.14,reactionScale:1,aimScale:1,accuracyScale:1,movementScale:1,pathClearance:.62,stuckSeconds:.9},elite:{senseRange:108,senseInterval:.10,reactionScale:.72,aimScale:1.22,accuracyScale:1.16,movementScale:1.06,pathClearance:.66,stuckSeconds:.72},veteran:{senseRange:120,senseInterval:.075,reactionScale:.52,aimScale:1.38,accuracyScale:1.28,movementScale:1.1}};
 const BOT_COMBAT_CONFIG={
- enemy:{spotRange:92,losRefresh:.14,thinkMin:.3,thinkMax:.48,fireMin:.38,fireMax:.56,hitChance:.34,damageMin:13,damageMax:18,moveSpeed:5.5,strafeSpeed:2.75},
+ enemy:{spotRange:AITuningConfig.standard.senseRange,losRefresh:AITuningConfig.standard.senseInterval,thinkMin:.3,thinkMax:.48,fireMin:.38,fireMax:.56,hitChance:.34,damageMin:13,damageMax:18,moveSpeed:5.5,strafeSpeed:2.75},
  ally:{spotRange:88,losRefresh:.16,thinkMin:.34,thinkMax:.52,fireMin:.44,fireMax:.62,hitChance:.31,damageMin:11,damageMax:15,moveSpeed:5.35,strafeSpeed:2.5},
 };
 const PICKUP_CONFIG={
@@ -1767,7 +1766,12 @@ function damageBot(target,dmg,attackerTeam,attackerId=null){
 
  updateHUD();
 }
-function enemyUpdate(e,dt){
+class AISense{static scan(e,combat,pos,eye){const old=e.targetPlayer?'player':(e.targetBot?.botId||null),list=[];e.targetBot=null;e.targetPlayer=false;for(const o of enemies){if(o===e||!o.alive||o.disabled)continue;if(matchConfig.rule!=='ffa'&&o.team===e.team)continue;list.push({bot:o,player:false,pos:o.root.position,d:pos.distanceTo(o.root.position)});}if(player.hp>0&&(matchConfig.rule==='ffa'||e.team!==matchConfig.playerTeam))list.push({bot:null,player:true,pos:player.pos,d:pos.distanceTo(player.pos)});list.sort((a,b)=>a.d-b.d);for(const c of list){if(c.d>combat.spotRange)break;const chest=c.pos.clone().add(V(0,c.player?-.25:1.15,0));if(rayOccluded(eye,chest))continue;e.targetBot=c.bot;e.targetPlayer=c.player;e.canSeePlayer=true;const id=c.player?'player':c.bot.botId;if(id!==old){e.reactionUntil=elapsed+e.reactionDelay+rand(0,.22);e.focusTargetId=id;e.focusUntil=elapsed+rand(2.4,5.2);}e.lastSeenPos.copy(c.pos);e.lastSeenAt=elapsed;break;}if(!e.targetBot&&!e.targetPlayer)e.canSeePlayer=false;}}
+class AIDecision{static pickup(bot,h,a){if(bot.hpValue<PICKUP_CONFIG.health.emergencyHp)return h;if(bot.hpValue<PICKUP_CONFIG.health.aiSeekBelow&&h)return h;if(bot.reserveAmmo<=PICKUP_CONFIG.ammo.aiSeekReserve||(bot.magAmmo<=PICKUP_CONFIG.ammo.aiSeekMag&&bot.reserveAmmo<=PICKUP_CONFIG.ammo.aiReserveThreshold))return a||h;return h;}}
+class AICombat{static reload(bot){return !bot.reloading&&bot.magAmmo<=0&&bot.reserveAmmo>0;}static canFire(bot,visible,distance,cfg,aim){return visible&&distance<cfg.spotRange*.98&&aim&&!bot.reloading;}}
+class AIController{static update(bot,dt){return enemyUpdateCore(bot,dt);}}
+function enemyUpdate(e,dt){return AIController.update(e,dt);}
+function enemyUpdateCore(e,dt){
  if(e.disabled||e.isRemote||(matchConfig.network&&!matchConfig.isHost&&e.isCPU))return;
  if(!e.alive){
   if(e.dying){const fall=clamp((elapsed-e.deathAt)/.72,0,1);e.body.rotation.x=lerp(0,1.32,fall);e.root.position.y=lerp(.02,-.16,fall);if(fall>=1){e.root.visible=false;e.dying=false;}}
@@ -1782,43 +1786,7 @@ function enemyUpdate(e,dt){
  const combat=matchConfig.rule==='ffa'||e.team!==matchConfig.playerTeam?BOT_COMBAT_CONFIG.enemy:BOT_COMBAT_CONFIG.ally;
  // CPU operators rotate between their three weapon slots during the fight.
  if(elapsed>=(e.weaponSwitchAt||0)){const previous=e.weaponSlot??0;let next=Math.floor(Math.random()*3);if(next===previous)next=(next+1+Math.floor(Math.random()*2))%3;e.weaponSlot=next;e.weaponSwitchAt=elapsed+rand(8,17);e.magAmmo=Math.min(e.magAmmo,e.magCapacity);}
- e.losTimer-=dt;
- if(e.losTimer<=0){
-  e.losTimer=rand(combat.losRefresh*.78,combat.losRefresh*1.28);
-  const oldTarget=e.targetPlayer?'player':(e.targetBot?.botId||null);
-  e.targetBot=null;e.targetPlayer=false;
-  const candidates=[];
-  if(matchConfig.rule==='ffa'){
-   for(const other of enemies){if(other!==e&&other.alive&&!other.disabled)candidates.push({bot:other,player:false,pos:other.root.position,d:pos.distanceTo(other.root.position)});}
-   if(player.hp>0)candidates.push({bot:null,player:true,pos:player.pos,d:pos.distanceTo(player.pos)});
-  }else{
-   for(const other of enemies){if(other!==e&&other.alive&&!other.disabled&&other.team!==e.team)candidates.push({bot:other,player:false,pos:other.root.position,d:pos.distanceTo(other.root.position)});}
-   if(e.team!==matchConfig.playerTeam&&player.hp>0)candidates.push({bot:null,player:true,pos:player.pos,d:pos.distanceTo(player.pos)});
-  }
-  candidates.sort((a,b)=>{
-   const score=c=>{
-    const id=c.player?'player':(c.bot?.botId||null);
-    const focus=id===e.focusTargetId&&elapsed<e.focusUntil?e.focusBias*6:0;
-    const weak=c.bot?((1-c.bot.hpValue/c.bot.maxHp)*(2+e.finisherBias*2)):0;
-    const teammatePressure=c.bot?enemies.reduce((n,m)=>n+(m!==e&&m.alive&&!m.disabled&&m.team===e.team&&m.targetBot===c.bot?1:0),0)*e.crowdAvoidance:0;
-    const distanceWeight=e.role==='entry'?.94:e.role==='support'?1.06:1;
-    return c.d*distanceWeight-(c.player?e.playerHuntBias:0)-weak+teammatePressure-focus-(id===oldTarget?2.2:0);
-   };
-   return score(a)-score(b);
-  });
-  for(const candidate of candidates){
-   if(candidate.d>combat.spotRange)break;
-   const chest=candidate.pos.clone().add(V(0,candidate.player?-.25:1.15,0));
-   if(!rayOccluded(eye,chest)){
-    e.targetBot=candidate.bot;e.targetPlayer=candidate.player;e.canSeePlayer=true;
-    const newTarget=candidate.player?'player':(candidate.bot?.botId||null);
-    if(newTarget!==oldTarget){e.reactionUntil=elapsed+e.reactionDelay+rand(0,.22);e.focusTargetId=newTarget;e.focusUntil=elapsed+rand(2.4,5.2);}
-    e.lastSeenPos.copy(candidate.pos);e.lastSeenAt=elapsed;
-    break;
-   }
-  }
-  if(!e.targetBot&&!e.targetPlayer)e.canSeePlayer=false;
- }
+ e.losTimer-=dt;if(e.losTimer<=0){e.losTimer=rand(combat.losRefresh*.78,combat.losRefresh*1.28);AISense.scan(e,combat,pos,eye);}
  const targetPos=e.targetPlayer?player.pos:(e.targetBot&&e.targetBot.alive?e.targetBot.root.position:null);
  const toTarget=targetPos?targetPos.clone().sub(pos):V();toTarget.y=0;
  const targetDistance=targetPos?toTarget.length():Infinity;
@@ -1884,9 +1852,7 @@ function enemyUpdate(e,dt){
    if(e.state==='patrol'&&e.target.distanceTo(pos)<3)e.target.set(rand(-30,30),0,rand(-30,30));
   }
  }
- let pickupTarget=null;
- if(e.hpValue<PICKUP_CONFIG.health.aiSeekBelow)pickupTarget=nearestPickupForBot(e,'health');
- if((e.reserveAmmo<=PICKUP_CONFIG.ammo.aiSeekReserve||(e.magAmmo<=PICKUP_CONFIG.ammo.aiSeekMag&&e.reserveAmmo<=PICKUP_CONFIG.ammo.aiReserveThreshold))&&!(e.hpValue<PICKUP_CONFIG.health.emergencyHp))pickupTarget=nearestPickupForBot(e,'ammo')||pickupTarget;
+ const pickupTarget=AIDecision.pickup(e,nearestPickupForBot(e,'health'),nearestPickupForBot(e,'ammo'));
  const pickupDistance=pickupTarget?Math.hypot(pickupTarget.x-pos.x,pickupTarget.z-pos.z):Infinity;
  if(pickupTarget&&pickupDistance<42&&(!visible||targetDistance>22||(e.hpValue<PICKUP_CONFIG.health.emergencyHp&&targetDistance>12)))e.state='pickup';
  else if(visible&&e.state==='pickup'&&targetDistance<17)e.state=e.hpValue<129?'cover':'engage';
@@ -1936,11 +1902,9 @@ function enemyUpdate(e,dt){
   else if(!visible&&elapsed-e.lastSeenAt>2.5){e.state='investigate';e.cover=null;}
  }else if(e.state==='cover'&&!e.cover)e.state=visible?'engage':'investigate';
  if(elapsed<(e.openingMoveUntil||0)&&!visible){const openingDelta=e.target.clone().sub(pos);openingDelta.y=0;const openingElapsed=elapsed-(e.openingMoveStart??elapsed);const acceleration=clamp(openingElapsed/4.2,0,1);const openingSpeed=lerp(1.15,moveSpeed*.98,acceleration);if(openingDelta.length()>2.2){move.copy(openingDelta.normalize()).multiplyScalar(openingSpeed);navGoal=null;}else{e.openingMoveUntil=elapsed;}}
- if(navGoal&&move.lengthSq()>.01){const waypoint=botNavWaypoint(e,pos,navGoal);if(waypoint){const route=waypoint.clone().sub(pos);route.y=0;if(route.length()>.35)move.copy(route.normalize().multiplyScalar(move.length()));}}
+ if(navGoal&&move.lengthSq()>.01){const waypoint=botNavWaypoint(e,pos,navGoal);if(waypoint){const route=waypoint.clone().sub(pos);route.y=0;if(route.length()>.25)move.copy(route.normalize().multiplyScalar(move.length()));}else{move.set(0,0,0);e.navPath=null;}}
  if(move.lengthSq()>0){
-  const separation=V();
-  for(const mate of enemies){if(mate===e||!mate.alive||mate.disabled||mate.team!==e.team)continue;const dx=pos.x-mate.root.position.x,dz=pos.z-mate.root.position.z,d2=dx*dx+dz*dz;if(d2>0.01&&d2<72.25){const distance=Math.sqrt(d2),strength=(1-distance/8.5)*3.2;separation.x+=dx/distance*strength;separation.z+=dz/distance*strength;}}
-  move.add(separation);
+  move.add(AIMovement.separation(e,pos));
  }
  const wantsSprint=move.lengthSq()>5&&((e.state==='flank')||(e.state==='investigate'&&targetDistance>22)||(e.state==='patrol'&&Math.random()<.018)||(e.state==='pickup'&&pickupDistance>14)||(e.state==='engage'&&targetDistance>29&&e.role==='entry'));
  if(!e.sprintUntil)e.sprintUntil=0;
@@ -1953,14 +1917,7 @@ function enemyUpdate(e,dt){
  e.moveVelocity.lerp(desiredVelocity,Math.min(1,dt*(move.lengthSq()>0?5.2:3.3)));
  const actualMove=e.moveVelocity;
  if(actualMove.lengthSq()>.025){
-  const direction=actualMove.clone().normalize(),side=V(-direction.z,0,direction.x);
-  const candidates=[direction,direction.clone().add(side.clone().multiplyScalar(.8)).normalize(),direction.clone().sub(side.clone().multiplyScalar(.8)).normalize(),side,side.clone().negate()];
-  const step=actualMove.length()*dt;
-  for(const d of candidates){
-   const nx=pos.x+d.x*step,nz=pos.z+d.z*step;
-   if(nx<-78||nx>78||nz<-62||nz>62)continue;
-   if(moveActorWithCollision(pos,d.x*step,d.z*step,.42))break;
-  }
+  AIMovement.safeStep(pos,actualMove,dt,.48);
  }
  const moving=actualMove.lengthSq()>.18;
  const shouldAim=visible&&elapsed>=e.reactionUntil&&targetDistance<combat.spotRange*.98;
@@ -1998,8 +1955,8 @@ function enemyUpdate(e,dt){
   e.reloadTimer-=dt;
   if(e.reloadTimer<=0){const reloadCount=Math.min(e.magCapacity,e.reserveAmmo);e.magAmmo=reloadCount;e.reserveAmmo-=reloadCount;e.reloading=false;e.shot=rand(.18,.42);e.burstLeft=Math.floor(rand(2,5));}
  }
- if(visible&&targetDistance<combat.spotRange*.98&&(e.state!=='pickup'||targetDistance<16)&&shouldAim&&!e.reloading){
-  if(e.magAmmo<=0&&e.reserveAmmo>0){e.reloading=true;e.reloadTimer=rand(1.35,2.05);e.aimProgress*=.55;}
+ if(AICombat.canFire(e,visible,targetDistance,combat,shouldAim)&&(e.state!=='pickup'||targetDistance<16)){
+  if(AICombat.reload(e)){e.reloading=true;e.reloadTimer=rand(1.35,2.05);e.aimProgress*=.55;}
   else{
    e.burstPause=Math.max(0,e.burstPause-dt);e.shot-=dt;
    if(e.burstPause<=0&&e.shot<=0){
