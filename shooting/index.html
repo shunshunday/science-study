@@ -1295,7 +1295,7 @@ for(const side of [-1,1]){
 const hp=new THREE.Group();const barBg=mesh(new THREE.PlaneGeometry(.62,.065),new THREE.MeshBasicMaterial({color:0x171d1d,transparent:true,opacity:.85}),hp,[0,2.32,0]);const bar=mesh(new THREE.PlaneGeometry(.58,.035),new THREE.MeshBasicMaterial({color:0xd4ff45}),hp,[0,2.32,.006]);root.add(hp);
 const teamMarker=mesh(new THREE.RingGeometry(.42,.56,24),new THREE.MeshBasicMaterial({color:teamColor,transparent:true,opacity:.82,side:THREE.DoubleSide,depthWrite:false}),root,[0,.035,0],[-Math.PI/2,0,0],false);
 const e={root,body,head,arms,legs,nameTag,rifle,muzzleFlash,teamBadge,teamArmband,hp,bar,team,teamMarker,maxHp:200,hpValue:200,lastDamage:0,alive:true,dying:false,deathAt:0,respawn:0,index,state:'patrol',target:V(rand(-20,20),0,rand(-35,-8)),think:rand(1,3),shot:rand(.4,1.5),walk:rand(0,6),health:200,cover:null,losTimer:0,canSeePlayer:false,targetBot:null,targetPlayer:false,isCPU:true,isRemote:false,disabled:false,networkId:null,botId:'cpu-'+index,teamSlot:index,magAmmo:30,magCapacity:30,reserveAmmo:120,weaponSlot:Math.floor(Math.random()*3),weaponSwitchAt:rand(7,15),
- skill:rand(.34,.62),aggression:rand(.78,1.22),caution:rand(.82,1.2),reactionDelay:rand(.26,.62),speedFactor:rand(.88,1.07),role:['entry','flanker','support','steady'][Math.abs(index)%4],moveVelocity:V(),lastSeenPos:V(x,0,z),lastSeenAt:-99,reactionUntil:0,aimProgress:0,strafeSign:Math.random()<.5?-1:1,strafeUntil:0,burstLeft:Math.floor(rand(6,12)),burstPause:0,reloading:false,reloadTimer:0,flankPos:V(),flankUntil:0,lookOffset:rand(-.16,.16),sprintUntil:0,sprintCooldown:rand(.5,2.2),crouchBlend:0,turnRate:rand(4.2,6.8),idleLookUntil:0};enemies.push(e);enemyMeshes.push(root);return e;}
+ skill:rand(.34,.62),aggression:rand(.78,1.22),caution:rand(.82,1.2),reactionDelay:rand(.26,.62),speedFactor:rand(.88,1.07),role:['entry','flanker','support','steady'][Math.abs(index)%4],preferredRange:[13,21,29,25][Math.abs(index)%4]+rand(-2.8,2.8),brainTempo:rand(.88,1.34),focusBias:rand(.65,1.4),playerHuntBias:rand(.2,2.2),finisherBias:rand(.7,1.4),flankBias:rand(.72,1.5),coverBias:rand(.72,1.5),supportBias:rand(.72,1.5),survivalBias:rand(.8,1.3),crowdAvoidance:rand(.8,1.5),flankSideBias:Math.random()<.5?-1:1,focusTargetId:null,focusUntil:0,lastTactic:'',lastTacticAt:0,moveVelocity:V(),lastSeenPos:V(x,0,z),lastSeenAt:-99,reactionUntil:0,aimProgress:0,strafeSign:Math.random()<.5?-1:1,strafeUntil:0,burstLeft:Math.floor(rand(6,12)),burstPause:0,reloading:false,reloadTimer:0,flankPos:V(),flankUntil:0,lookOffset:rand(-.16,.16),sprintUntil:0,sprintCooldown:rand(.5,2.2),crouchBlend:0,turnRate:rand(4.2,6.8),idleLookUntil:0};enemies.push(e);enemyMeshes.push(root);return e;}
 const RED_SPAWNS=[[-25,-59],[-15,-59],[-5,-59],[5,-59],[15,-59],[25,-59]];
 const BLUE_SPAWNS=[[-25,59],[-15,59],[-5,59],[5,59],[15,59],[25,59]];
 const EXTRA_RED_SPAWNS=[...RED_SPAWNS,[-72,-32],[72,-32],[-72,18],[72,18],[-48,-43]];
@@ -1797,7 +1797,14 @@ function enemyUpdate(e,dt){
    if(e.team!==matchConfig.playerTeam&&player.hp>0)candidates.push({bot:null,player:true,pos:player.pos,d:pos.distanceTo(player.pos)});
   }
   candidates.sort((a,b)=>{
-   const score=c=>c.d-(c.player?Math.min(5,e.aggression*2):0)-(c.bot&&c.bot.hpValue<c.bot.maxHp*.35?3:0)-((c.player?'player':(c.bot?.botId||null))===oldTarget?4:0);
+   const score=c=>{
+    const id=c.player?'player':(c.bot?.botId||null);
+    const focus=id===e.focusTargetId&&elapsed<e.focusUntil?e.focusBias*6:0;
+    const weak=c.bot?((1-c.bot.hpValue/c.bot.maxHp)*(2+e.finisherBias*2)):0;
+    const teammatePressure=c.bot?enemies.reduce((n,m)=>n+(m!==e&&m.alive&&!m.disabled&&m.team===e.team&&m.targetBot===c.bot?1:0),0)*e.crowdAvoidance:0;
+    const distanceWeight=e.role==='entry'?.94:e.role==='support'?1.06:1;
+    return c.d*distanceWeight-(c.player?e.playerHuntBias:0)-weak+teammatePressure-focus-(id===oldTarget?2.2:0);
+   };
    return score(a)-score(b);
   });
   for(const candidate of candidates){
@@ -1806,7 +1813,7 @@ function enemyUpdate(e,dt){
    if(!rayOccluded(eye,chest)){
     e.targetBot=candidate.bot;e.targetPlayer=candidate.player;e.canSeePlayer=true;
     const newTarget=candidate.player?'player':(candidate.bot?.botId||null);
-    if(newTarget!==oldTarget)e.reactionUntil=elapsed+e.reactionDelay+rand(0,.22);
+    if(newTarget!==oldTarget){e.reactionUntil=elapsed+e.reactionDelay+rand(0,.22);e.focusTargetId=newTarget;e.focusUntil=elapsed+rand(2.4,5.2);}
     e.lastSeenPos.copy(candidate.pos);e.lastSeenAt=elapsed;
     break;
    }
@@ -1823,7 +1830,7 @@ function enemyUpdate(e,dt){
  const recentlyHit=elapsed-e.lastDamage<1.65;
  e.think-=dt;e.walk+=dt*(e.state==='engage'||e.state==='flank'?4.1:2.55);
  if(e.think<=0){
-  e.think=rand(combat.thinkMin,combat.thinkMax)*(e.caution>1.08?1.08:.96);
+  e.think=rand(combat.thinkMin,combat.thinkMax)*(e.caution>1.08?1.08:.96)*(e.brainTempo||1);
   if(visible){
    // Utility-based tactical choice: personality, health, squad spacing and current pressure all matter.
    const nearbyAllies=enemies.filter(m=>m!==e&&m.alive&&!m.disabled&&m.team===e.team&&pos.distanceTo(m.root.position)<24);
@@ -1834,25 +1841,26 @@ function enemyUpdate(e,dt){
     const d=cover.center.distanceTo(pos);if(d>22)continue;
     const away=V(cover.center.x-targetPos.x,0,cover.center.z-targetPos.z);
     if(away.lengthSq()<.01)continue;away.normalize();
-    const score=d+Math.max(0,13-away.dot(toTarget))*0.22+(cover===e.cover?-2:0);
+    const occupied=nearbyAllies.filter(m=>m.root.position.distanceTo(cover.center)<5.5).length;
+    const score=d+Math.max(0,13-away.dot(toTarget))*0.22+occupied*(1.9+e.crowdAvoidance*1.2)+(cover===e.cover?-2.8:0)-e.coverBias*.35;
     if(score<bestCoverScore){bestCover=cover;bestCoverScore=score;}
    }
    const pressure=nearbyAllies.filter(m=>m.canSeePlayer&&m.targetPlayer===e.targetPlayer).length;
    const lowHealth=1-e.hpValue/e.maxHp;
    const scores={
-    engage:1.05+e.aggression*.32+Math.min(.35,alliesEngaging*.07)-targetDistance*.003,
-    cover:(recentlyHit?.72:.12)+lowHealth*1.15+e.caution*.18+(targetDistance<17?.2:0)+(bestCover?.25:0),
-    flank:(targetDistance>18&&nearbyFlankers===0?.52:0)+(e.role==='flanker'?.62:0)+e.aggression*.13+(nearbyFlankers>0?-.9:0),
-    support:(e.role==='support'?.72:.08)+(pressure===0&&alliesEngaging>0?.22:0)+(alliesEngaging===0?-.2:0),
-    retreat:(e.hpValue<72?1.1:e.hpValue<114?.62:0)+((recentlyHit&&e.hpValue<174)?.3:0)+e.caution*.05
+    engage:1.02+e.aggression*.32+(e.role==='entry'?.28:0)+Math.min(.35,alliesEngaging*.07)-targetDistance*.003,
+    cover:(recentlyHit?.72:.12)+lowHealth*1.15+e.caution*.18+e.coverBias*.48+(targetDistance<17?.2:0)+(bestCover?.25:0),
+    flank:((targetDistance>18&&nearbyFlankers===0?.52:0)+(e.role==='flanker'?.62:0)+e.aggression*.13)*e.flankBias+(nearbyFlankers>0?-.9:0),
+    support:((e.role==='support'?.72:.08)+(pressure===0&&alliesEngaging>0?.22:0)+(alliesEngaging===0?-.2:0))*e.supportBias,
+    retreat:(e.hpValue<72?1.1:e.hpValue<114?.62:0)+((recentlyHit&&e.hpValue<174)?.3:0)+e.caution*.05+e.survivalBias*.12
    };
    for(const key of Object.keys(scores))scores[key]+=(Math.random()-.5)*.24;
    const choice=Object.keys(scores).sort((a,b)=>scores[b]-scores[a])[0];
-   e.previousState=e.state;e.state=choice==='retreat'?'cover':choice;
+   e.previousState=e.state;e.state=choice==='retreat'?'cover':choice;e.lastTactic=e.state;e.lastTacticAt=elapsed;
    if(e.state==='cover')e.cover=bestCover;
    else if(e.state==='flank'){
     const dir=toTarget.clone().normalize(),side=V(-dir.z,0,dir.x).multiplyScalar(e.strafeSign);
-    const flankSide=nearbyFlankers%2===0?1:-1;
+    const flankSide=(e.teamSlot%2===0?1:-1)*(e.flankSideBias||1);
     e.flankPos.copy(targetPos).addScaledVector(dir,-rand(5,10)).addScaledVector(side,rand(10,16)*flankSide);
     e.flankUntil=elapsed+rand(3.2,5.4);
    }else if(e.state==='support'){
@@ -1905,8 +1913,9 @@ function enemyUpdate(e,dt){
   else e.state='engage';
  }else if(e.state==='engage'&&visible){
   const dir=toTarget.clone().normalize(),side=V(-dir.z,0,dir.x).multiplyScalar(e.strafeSign);
-  if(targetDistance>19)move.copy(dir).multiplyScalar(moveSpeed*(targetDistance>34?1.02:.84));
-  else if(targetDistance<7.5)move.copy(dir).multiplyScalar(-moveSpeed*.36);
+  const preferred=e.preferredRange||19;
+  if(targetDistance>preferred+3)move.copy(dir).multiplyScalar(moveSpeed*(targetDistance>preferred+15?1.02:.84));
+  else if(targetDistance<preferred-3)move.copy(dir).multiplyScalar(-moveSpeed*(targetDistance<7.5?.48:.3));
   else{
    if(elapsed>e.strafeUntil){e.strafeSign=Math.random()<.5?-1:1;e.strafeUntil=elapsed+rand(.8,1.9);}
    const lateral=side.multiplyScalar(rand(.48,.76));
