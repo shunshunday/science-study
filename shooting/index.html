@@ -2224,8 +2224,10 @@ function tightenIntroTeam(actors){if(actors.length<2)return;const center=actors.
 function introTeamCameraData(actors,team){
  const pts=actors.map(a=>a.root.position);
  if(!pts.length){const centerZ=team==='blue'?59:-59;return {minX:-25,maxX:25,centerZ,frontSide:centerZ>=0?-1:1,centerX:0};}
- const xs=pts.map(p=>p.x),zs=pts.map(p=>p.z);
- const minX=Math.min(...xs),maxX=Math.max(...xs),centerZ=zs.reduce((a,b)=>a+b,0)/zs.length;
+ const xs=pts.map(p=>p.x).sort((a,b)=>a-b),zs=pts.map(p=>p.z);
+ const centerZ=zs.reduce((a,b)=>a+b,0)/zs.length;
+ // Six-player teams: pan across only the middle four operators, not the two outermost.
+ const minX=xs.length>=6?xs[1]:xs[0],maxX=xs.length>=6?xs[xs.length-2]:xs[xs.length-1];
  return {minX,maxX,centerZ,frontSide:centerZ>=0?-1:1,centerX:(minX+maxX)/2};
 }
 function restoreIntroLineup(){
@@ -2279,10 +2281,10 @@ function runMatchIntro(){
   return new Promise(resolve=>{matchIntroResolve=resolve;});
 }
 function updateIntroTeamCamera(data,p){
- // Keep the whole lineup comfortably inside the frame, including the outermost operators.
- const x=lerp(data.minX-1.4,data.maxX+1.4,clamp(p,0,1));
- const z=data.centerZ+data.frontSide*16;
- camera.position.set(x,8.6,z);
+ // Sweep horizontally across the middle four players only.
+ const x=lerp(data.minX,data.maxX,clamp(p,0,1));
+ const z=data.centerZ+data.frontSide*10.5;
+ camera.position.set(x,7.8,z);
  camera.lookAt(x,1.55,data.centerZ);
 }
 function updateMatchIntro(dt){
