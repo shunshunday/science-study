@@ -1979,12 +1979,12 @@ function enemyUpdateCore(e,dt){
  const pos=e.root.position,eye=pos.clone().add(V(0,1.55,0));
  const baseCombat=matchConfig.rule==='ffa'||e.team!==matchConfig.playerTeam?BOT_COMBAT_CONFIG.enemy:BOT_COMBAT_CONFIG.ally,tuning=botTune();
  const combat={...baseCombat,spotRange:tuning.senseRange,losRefresh:tuning.senseInterval,moveSpeed:baseCombat.moveSpeed*tuning.movementScale,hitChance:baseCombat.hitChance*tuning.accuracyScale};
- // Select a firing profile based on engagement distance instead of random switching.
- if(elapsed>=(e.weaponSwitchAt||0)){const desired=AICombat.preferredWeapon(targetPos?targetDistance:24);if(desired!==(e.weaponSlot??0)){e.weaponSlot=desired;e.weaponSwitchAt=elapsed+rand(2.8,4.2);}else e.weaponSwitchAt=elapsed+rand(5,8);}
  e.losTimer-=dt;if(e.losTimer<=0){e.losTimer=rand(combat.losRefresh*.78,combat.losRefresh*1.28);AISense.scan(e,combat,pos,eye);}
  const targetPos=e.targetPlayer?player.pos:(e.targetBot&&e.targetBot.alive?e.targetBot.root.position:null);
  const toTarget=targetPos?targetPos.clone().sub(pos):V();toTarget.y=0;
  const targetDistance=targetPos?toTarget.length():Infinity;
+ // Select a firing profile only after targetPos and targetDistance are initialized.
+ if(elapsed>=(e.weaponSwitchAt||0)){const desired=AICombat.preferredWeapon(targetPos?targetDistance:24);if(desired!==(e.weaponSlot??0)){e.weaponSlot=desired;e.weaponSwitchAt=elapsed+rand(2.8,4.2);}else e.weaponSwitchAt=elapsed+rand(5,8);}
  const visible=!!targetPos&&targetDistance<combat.spotRange&&e.canSeePlayer;
  // Break the opening move immediately when an opponent is spotted and switch to combat.
  if(visible&&elapsed<(e.openingMoveUntil||0)){e.openingMoveUntil=elapsed;e.state='engage';e.cover=null;e.think=0;}
