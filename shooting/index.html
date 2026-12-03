@@ -1665,7 +1665,7 @@ function movePlayer(dt){
   player.crouch=false;
   const standingFloor=stageGroundHeight(player.pos.x,player.pos.z)+1.72;
   player.pos.y=Math.max(player.pos.y,standingFloor);
-  player.air=13.8;player.grounded=false;player.coyoteTime=0;player.jumpBuffer=0;sound('jump');
+  player.air=10.35;player.grounded=false;player.coyoteTime=0;player.jumpBuffer=0;sound('jump');
  }else player.jumpBuffer=Math.max(0,player.jumpBuffer-dt);
  const sprint=down('sprint')&&!aiming&&!player.crouch;let speed=player.crouch?1.9:sprint?9.3:5.5;
  if(player.slide>0){player.slide-=dt;speed=13;player.vel.x=player.slideDir.x*speed;player.vel.z=player.slideDir.z*speed;if(player.slide<=0)player.crouch=false;}
