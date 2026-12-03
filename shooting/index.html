@@ -1817,6 +1817,8 @@ function enemyUpdate(e,dt){
  const toTarget=targetPos?targetPos.clone().sub(pos):V();toTarget.y=0;
  const targetDistance=targetPos?toTarget.length():Infinity;
  const visible=!!targetPos&&targetDistance<combat.spotRange&&e.canSeePlayer;
+ // Break the opening move immediately when an opponent is spotted and switch to combat.
+ if(visible&&elapsed<(e.openingMoveUntil||0)){e.openingMoveUntil=elapsed;e.state='engage';e.cover=null;e.think=0;}
  const recentlySeen=elapsed-e.lastSeenAt<3.2;
  const recentlyHit=elapsed-e.lastDamage<1.65;
  e.think-=dt;e.walk+=dt*(e.state==='engage'||e.state==='flank'?4.1:2.55);
@@ -1920,7 +1922,7 @@ function enemyUpdate(e,dt){
   if(goal.length()>1.4){navGoal=coverGoal;move.copy(goal.normalize()).multiplyScalar(moveSpeed*.86);}
   else if(!visible&&elapsed-e.lastSeenAt>2.5){e.state='investigate';e.cover=null;}
  }else if(e.state==='cover'&&!e.cover)e.state=visible?'engage':'investigate';
- if(elapsed<(e.openingMoveUntil||0)){const openingDelta=e.target.clone().sub(pos);openingDelta.y=0;const openingElapsed=elapsed-(e.openingMoveStart??elapsed);const acceleration=clamp(openingElapsed/4.2,0,1);const openingSpeed=lerp(1.15,moveSpeed*.98,acceleration);if(openingDelta.length()>2.2){move.copy(openingDelta.normalize()).multiplyScalar(openingSpeed);navGoal=null;}else{e.openingMoveUntil=elapsed;}}
+ if(elapsed<(e.openingMoveUntil||0)&&!visible){const openingDelta=e.target.clone().sub(pos);openingDelta.y=0;const openingElapsed=elapsed-(e.openingMoveStart??elapsed);const acceleration=clamp(openingElapsed/4.2,0,1);const openingSpeed=lerp(1.15,moveSpeed*.98,acceleration);if(openingDelta.length()>2.2){move.copy(openingDelta.normalize()).multiplyScalar(openingSpeed);navGoal=null;}else{e.openingMoveUntil=elapsed;}}
  if(navGoal&&move.lengthSq()>.01){const waypoint=botNavWaypoint(e,pos,navGoal);if(waypoint){const route=waypoint.clone().sub(pos);route.y=0;if(route.length()>.35)move.copy(route.normalize().multiplyScalar(move.length()));}}
  if(move.lengthSq()>0){
   const separation=V();
