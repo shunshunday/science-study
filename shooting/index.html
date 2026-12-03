@@ -2261,7 +2261,8 @@ function runMatchIntro(){
  }
  introWeaponState={weapon:weaponRoot.visible,arms:viewArms.visible,avatarRifle:gameAvatar?.rifle?.visible??true,fov:camera.fov};
  weaponRoot.visible=false;viewArms.visible=false;
- if(gameAvatar?.rifle)gameAvatar.rifle.visible=false;
+ // Keep the local operator's world-model rifle visible during stage and team introductions.
+ if(gameAvatar?.rifle)gameAvatar.rifle.visible=true;
  introSavedActors=[];
  const introGroups=makeIntroActors();const introLineup=introGroups.blue.concat(introGroups.red);captureIntroActors(introLineup);tightenIntroTeam(introGroups.blue);tightenIntroTeam(introGroups.red);
  const stageNames=['TRAINING ARENA','CONTAINER YARD','DESERT OUTPOST','NEON DOWNTOWN','CYBER REACTOR'];
