@@ -1913,6 +1913,11 @@ function enemyUpdate(e,dt){
    if(Math.random()<.16)lateral.addScaledVector(dir,-.35);
    move.copy(lateral).multiplyScalar(combat.strafeSpeed*e.speedFactor);
   }
+ }else if(e.state==='engage'&&!visible){
+  // If line of sight is lost during combat, advance to the last seen position instead of standing still.
+  const searchGoal=e.lastSeenPos.clone().sub(pos);searchGoal.y=0;
+  if(searchGoal.length()>2.2&&elapsed-e.lastSeenAt<5.5){navGoal=e.lastSeenPos.clone();move.copy(searchGoal.normalize()).multiplyScalar(moveSpeed*.78);}
+  else if(elapsed-e.lastSeenAt>=2.25){e.state='patrol';e.target.set(rand(-30,30),0,rand(-30,30));}
  }else if(e.state==='cover'&&e.cover){
   const threat=targetPos||e.lastSeenPos;
   const away=V(e.cover.center.x-threat.x,0,e.cover.center.z-threat.z);
