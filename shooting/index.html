@@ -1275,9 +1275,7 @@ for(const side of [-1,1]){
  gearBox(body,enemyMats.armor,[side*.22,.63,.12],[.14,.22,.12],[0,0,side*.08]);
  gearBox(body,enemyMats.strap,[side*.22,.72,.185],[.12,.025,.018]);
 
- ellipsoid(body,enemyMats.boot,[side*.19,.08,.1],[.15,.13,.27],16);
- gearBox(body,enemyMats.boot,[side*.19,.025,.1],[.31,.045,.43]);
- for(let k=0;k<4;k++)gearBox(body,enemyMats.metal,[side*.19,.13+k*.035,.22],[.045,.012,.012]);
+ // Removed the unused static boot-like mesh; articulated legs already provide the feet.
 }
 // More realistic articulated gloves and fabric/armor forearms follow the existing arm pivots.
 for(const side of [-1,1]){
