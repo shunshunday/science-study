@@ -2279,9 +2279,9 @@ function runMatchIntro(){
   return new Promise(resolve=>{matchIntroResolve=resolve;});
 }
 function updateIntroTeamCamera(data,p){
- const x=lerp(data.minX-3.2,data.maxX+3.2,clamp(p,0,1));
- const z=data.centerZ+data.frontSide*13.5;
- camera.position.set(x,9.2,data.centerZ+data.frontSide*20);
+ const x=lerp(data.minX-2.2,data.maxX+2.2,clamp(p,0,1));
+ const z=data.centerZ+data.frontSide*10.5;
+ camera.position.set(x,7.8,data.centerZ+data.frontSide*15);
  camera.lookAt(x,1.55,data.centerZ);
 }
 function updateMatchIntro(dt){
