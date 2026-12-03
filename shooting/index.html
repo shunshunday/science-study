@@ -1192,12 +1192,11 @@ function strapBand(parent,x,y,z,radius,length,material,axis='y'){
 function makeNameTag(label,color=0xffffff){const c=document.createElement('canvas');c.width=512;c.height=144;const ctx=c.getContext('2d');ctx.font='bold 69px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=15;ctx.strokeStyle='rgba(0,0,0,.88)';ctx.strokeText(label,256,72);ctx.fillStyle='#'+color.toString(16).padStart(6,'0');ctx.fillText(label,256,72);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false}));sprite.raycast=()=>{};sprite.scale.set(3.75,.705,1);sprite.position.set(0,2.48,0);sprite.renderOrder=20;sprite.userData.label=label;sprite.userData.setLabel=next=>{if(sprite.userData.label===next)return;sprite.userData.label=next;ctx.clearRect(0,0,512,144);ctx.strokeText(next,256,72);ctx.fillText(next,256,72);tex.needsUpdate=true;};return sprite;}
 function createEnemy(x,z,index,team='red'){const root=new THREE.Group();root.position.set(x,0,z);scene.add(root);const body=new THREE.Group();root.add(body);const torso=mesh(new THREE.CapsuleGeometry(.34,.62,5,9),enemyMats.cloth,body,[0,1.12,0]);torso.castShadow=true;mesh(new THREE.BoxGeometry(.62,.45,.38),enemyMats.armor,body,[0,1.28,.015]);mesh(new THREE.BoxGeometry(.56,.12,.39),enemyMats.armor,body,[0,1.02,.01]);
 const head=mesh(new THREE.SphereGeometry(.205,14,12),enemyMats.skin,body,[0,1.83,0]);
-// Face covering, comms headset, plate-carrier pouches and rear pack.
-mesh(new THREE.BoxGeometry(.27,.12,.27),enemyMats.armor,body,[0,1.69,.13]);
+// Comms headset, plate-carrier pouches and rear pack; keep the operator's face clear.
 for(const side of [-1,1]){mesh(new THREE.SphereGeometry(.07,9,8),enemyMats.armor,body,[side*.22,1.83,0]);mesh(new THREE.BoxGeometry(.16,.18,.1),enemyMats.armor,body,[side*.18,1.22,.22]);mesh(new THREE.BoxGeometry(.1,.2,.08),enemyMats.boot,body,[side*.38,1.43,.02]);}
 mesh(new THREE.BoxGeometry(.43,.52,.22),enemyMats.armor,body,[0,1.28,-.29]);
 const helmet=mesh(new THREE.SphereGeometry(.235,14,9,0,Math.PI*2,0,Math.PI*.57),enemyMats.helmet,body,[0,1.91,0]);if(index===999){helmet.userData.operatorPart='helmet';const fieldCap=mesh(new THREE.SphereGeometry(.218,20,14,0,Math.PI*2,0,Math.PI*.56),enemyMats.cloth,body,[0,1.9,0]);fieldCap.scale.y=.72;fieldCap.userData.operatorPart='fieldCap';fieldCap.visible=false;}mesh(new THREE.BoxGeometry(.31,.055,.12),enemyMats.visor,body,[0,1.84,.17]);mesh(new THREE.BoxGeometry(.23,.07,.29),enemyMats.armor,body,[0,1.56,-.18]);
-const nameTag=makeNameTag('CPU '+(index+1),team==='blue'?0x67cfff:0xff8279);root.add(nameTag);const arms=[],legs=[];for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.43,1.44,.02);body.add(arm);const upper=capsule(.105,.38,enemyMats.cloth);upper.position.y=-.22;arm.add(upper);const elbow=mesh(new THREE.SphereGeometry(.105,8,8),enemyMats.armor,arm,[0,-.44,0]);const fore=capsule(.085,.32,enemyMats.armor);fore.position.set(0,-.62,.09);arm.add(fore);const hand=mesh(new THREE.BoxGeometry(.13,.12,.16),enemyMats.skin,arm,[0,-.83,.12]);arms.push(arm);
+const nameTag=makeNameTag('CPU '+(index+1),team==='blue'?0x67cfff:0xff8279);root.add(nameTag);const arms=[],legs=[];for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.43,1.44,.02);body.add(arm);const upper=capsule(.105,.34,enemyMats.cloth);upper.position.set(0,-.12,.015);arm.add(upper);const elbow=mesh(new THREE.SphereGeometry(.105,8,8),enemyMats.armor,arm,[0,-.235,.035]);const fore=capsule(.085,.32,enemyMats.armor);fore.position.set(0,-.235,.19);fore.rotation.x=-1.12;arm.add(fore);const hand=mesh(new THREE.BoxGeometry(.13,.12,.16),enemyMats.skin,arm,[0,-.29,.39]);arms.push(arm);
 const leg=new THREE.Group();leg.position.set(side*.19,.98,0);body.add(leg);const thigh=capsule(.14,.4,enemyMats.cloth);thigh.position.y=-.23;leg.add(thigh);const shin=capsule(.105,.4,enemyMats.cloth);shin.position.set(0,-.68,.015);leg.add(shin);mesh(new THREE.BoxGeometry(.22,.13,.38),enemyMats.boot,leg,[0,-.94,.1]);legs.push(leg);}
 // Compact carbine, now with optic, handguard rails, magazine, grip and stock details.
 const rifle=new THREE.Group();body.add(rifle);
@@ -1252,14 +1251,11 @@ cylinder(body,.34,1.57,.105,.035,.035,.18,enemyMats.metal,10,[Math.PI/2,0,0]);
 gearBox(body,enemyMats.armor,[0,1.25,-.4],[.42,.5,.2]);
 gearBox(body,enemyMats.strap,[0,1.0,-.35],[.43,.06,.08]);
 // Helmet rails, front NVG mount, goggles, headset cups and a fabric face covering.
-ellipsoid(body,enemyMats.visor,[0,1.78,.17],[.145,.075,.045],18);
 for(const side of [-1,1]){
- ellipsoid(body,enemyMats.visor,[side*.095,1.83,.18],[.085,.055,.035],18);
  ellipsoid(body,enemyMats.helmet,[side*.235,1.84,0],[.09,.11,.095],16);
  gearBox(body,enemyMats.strap,[side*.235,1.84,.08],[.09,.12,.035]);
  gearBox(body,enemyMats.strap,[side*.13,1.94,.02],[.045,.035,.29]);
 }
-ellipsoid(body,enemyMats.strap,[0,1.68,.14],[.15,.095,.11],16);
 gearBox(body,enemyMats.plate,[0,1.99,.205],[.10,.095,.06]);
 gearBox(body,enemyMats.metal,[0,2.04,.245],[.09,.055,.035]);
 gearBox(body,enemyMats.armor,[0,1.93,-.2],[.22,.10,.12]);
@@ -1280,13 +1276,12 @@ for(const side of [-1,1]){
 // More realistic articulated gloves and fabric/armor forearms follow the existing arm pivots.
 for(const side of [-1,1]){
  const arm=arms[side===-1?0:1];
- ellipsoid(arm,enemyMats.armor,[0,-.23,.015],[.135,.19,.13],16);
- ellipsoid(arm,enemyMats.plate,[0,-.45,.10],[.115,.105,.11],16);
- ellipsoid(arm,enemyMats.armor,[0,-.63,.09],[.105,.21,.11],16);
- gearBox(arm,enemyMats.strap,[0,-.52,.18],[.18,.035,.025]);
- gearBox(arm,enemyMats.strap,[0,-.71,.16],[.17,.035,.025]);
- ellipsoid(arm,enemyMats.glove,[0,-.84,.13],[.09,.075,.11],16);
- for(let finger=0;finger<4;finger++)ellipsoid(arm,enemyMats.glove,[-.06+finger*.04,-.89,.20],[.022,.055,.035],10);
+ ellipsoid(arm,enemyMats.armor,[0,-.12,.025],[.135,.16,.12],16);
+ ellipsoid(arm,enemyMats.plate,[0,-.235,.19],[.115,.09,.10],16);
+ ellipsoid(arm,enemyMats.armor,[0,-.27,.27],[.105,.13,.10],16);
+ gearBox(arm,enemyMats.strap,[0,-.24,.25],[.18,.03,.025]);
+ ellipsoid(arm,enemyMats.glove,[0,-.29,.39],[.09,.075,.11],16);
+ for(let finger=0;finger<4;finger++)ellipsoid(arm,enemyMats.glove,[-.06+finger*.04,-.31,.46],[.022,.055,.035],10);
 }
 
 const hp=new THREE.Group();const barBg=mesh(new THREE.PlaneGeometry(.62,.065),new THREE.MeshBasicMaterial({color:0x171d1d,transparent:true,opacity:.85}),hp,[0,2.32,0]);const bar=mesh(new THREE.PlaneGeometry(.58,.035),new THREE.MeshBasicMaterial({color:0xd4ff45}),hp,[0,2.32,.006]);root.add(hp);
@@ -1721,8 +1716,8 @@ function movePlayer(dt){
   gameAvatar.legs[1].rotation.z=-playerSideSign*.10*playerSideRun-playerStep*playerSideRun*.045;
   gameAvatar.legs[0].rotation.y=playerSideSign*playerSideRun*(.16+.09*playerStep);
   gameAvatar.legs[1].rotation.y=-playerSideSign*playerSideRun*(.16-.09*playerStep);
-  gameAvatar.arms[0].rotation.x=-.92-.30*playerAimBlend+playerArmSwing+playerCrouchBlend*.28;
-  gameAvatar.arms[1].rotation.x=-.92-.30*playerAimBlend-playerArmSwing+playerCrouchBlend*.28;
+  gameAvatar.arms[0].rotation.x=-.16-.08*playerAimBlend+playerArmSwing*.35+playerCrouchBlend*.08;
+  gameAvatar.arms[1].rotation.x=-.16-.08*playerAimBlend-playerArmSwing*.35+playerCrouchBlend*.08;
   gameAvatar.arms[0].rotation.z=lerp(.34,.20,playerAimBlend);
   gameAvatar.arms[1].rotation.z=lerp(-.34,-.20,playerAimBlend);
   gameAvatar.rifle.rotation.x=lerp(.02,-.045,playerAimBlend);
@@ -1945,7 +1940,7 @@ function enemyUpdateCore(e,dt){
  e.aimProgress=lerp(e.aimProgress||0,shouldAim?1:(visible?.58:.18),Math.min(1,dt*(shouldAim?2.6:1.7)*tuning.aimScale));
  const armSwing=sprinting?Math.sin(stride)*.16:Math.sin(stride)*run*.045;
  // Raise elbows and tuck the stock into the shoulder while aiming.
- e.arms[0].rotation.x=-.92-.30*e.aimProgress+armSwing*.35+crouch*.12;e.arms[1].rotation.x=-.92-.30*e.aimProgress-armSwing*.35+crouch*.12;
+ e.arms[0].rotation.x=-.16-.08*e.aimProgress+armSwing*.15+crouch*.06;e.arms[1].rotation.x=-.16-.08*e.aimProgress-armSwing*.15+crouch*.06;
  e.arms[0].rotation.z=lerp(.34,.20,e.aimProgress);e.arms[1].rotation.z=lerp(-.34,-.20,e.aimProgress);
  e.rifle.rotation.x=lerp(.02,-.045,e.aimProgress);e.rifle.position.y=1.38+lerp(0,.16,e.aimProgress);
  const lean=visible?clamp(-actualMove.dot(toTarget.clone().normalize())*.018,-.035,.035):0;
