@@ -1195,7 +1195,7 @@ const head=mesh(new THREE.SphereGeometry(.205,14,12),enemyMats.skin,body,[0,1.83
 // Comms headset, plate-carrier pouches and rear pack; keep the operator's face clear.
 for(const side of [-1,1]){mesh(new THREE.SphereGeometry(.07,9,8),enemyMats.armor,body,[side*.22,1.83,0]);mesh(new THREE.BoxGeometry(.16,.18,.1),enemyMats.armor,body,[side*.18,1.22,.22]);mesh(new THREE.BoxGeometry(.1,.2,.08),enemyMats.boot,body,[side*.38,1.43,.02]);}
 mesh(new THREE.BoxGeometry(.43,.52,.22),enemyMats.armor,body,[0,1.28,-.29]);
-const helmet=mesh(new THREE.SphereGeometry(.235,14,9,0,Math.PI*2,0,Math.PI*.57),enemyMats.helmet,body,[0,1.91,0]);if(index===999){helmet.userData.operatorPart='helmet';const fieldCap=mesh(new THREE.SphereGeometry(.218,20,14,0,Math.PI*2,0,Math.PI*.56),enemyMats.cloth,body,[0,1.9,0]);fieldCap.scale.y=.72;fieldCap.userData.operatorPart='fieldCap';fieldCap.visible=false;}mesh(new THREE.BoxGeometry(.31,.055,.12),enemyMats.visor,body,[0,1.84,.17]);mesh(new THREE.BoxGeometry(.23,.07,.29),enemyMats.armor,body,[0,1.56,-.18]);
+const helmet=mesh(new THREE.SphereGeometry(.235,14,9,0,Math.PI*2,0,Math.PI*.57),enemyMats.helmet,body,[0,1.91,0]);if(index===999){helmet.userData.operatorPart='helmet';const fieldCap=mesh(new THREE.SphereGeometry(.218,20,14,0,Math.PI*2,0,Math.PI*.56),enemyMats.cloth,body,[0,1.9,0]);fieldCap.scale.y=.72;fieldCap.userData.operatorPart='fieldCap';fieldCap.visible=false;}mesh(new THREE.BoxGeometry(.23,.07,.29),enemyMats.armor,body,[0,1.56,-.18]);
 const nameTag=makeNameTag('CPU '+(index+1),team==='blue'?0x67cfff:0xff8279);root.add(nameTag);const arms=[],legs=[];for(const side of [-1,1]){const arm=new THREE.Group();arm.position.set(side*.43,1.44,.02);body.add(arm);const upper=capsule(.105,.34,enemyMats.cloth);upper.position.set(0,-.12,.015);arm.add(upper);const elbow=mesh(new THREE.SphereGeometry(.105,8,8),enemyMats.armor,arm,[0,-.235,.035]);const fore=capsule(.085,.32,enemyMats.armor);fore.position.set(0,-.235,.19);fore.rotation.x=-1.12;arm.add(fore);const hand=mesh(new THREE.BoxGeometry(.13,.12,.16),enemyMats.skin,arm,[0,-.29,.39]);arms.push(arm);
 const leg=new THREE.Group();leg.position.set(side*.19,.98,0);body.add(leg);const thigh=capsule(.14,.4,enemyMats.cloth);thigh.position.y=-.23;leg.add(thigh);const shin=capsule(.105,.4,enemyMats.cloth);shin.position.set(0,-.68,.015);leg.add(shin);mesh(new THREE.BoxGeometry(.22,.13,.38),enemyMats.boot,leg,[0,-.94,.1]);legs.push(leg);}
 // Compact carbine, now with optic, handguard rails, magazine, grip and stock details.
@@ -1256,8 +1256,6 @@ for(const side of [-1,1]){
  gearBox(body,enemyMats.strap,[side*.235,1.84,.08],[.09,.12,.035]);
  gearBox(body,enemyMats.strap,[side*.13,1.94,.02],[.045,.035,.29]);
 }
-gearBox(body,enemyMats.plate,[0,1.99,.205],[.10,.095,.06]);
-gearBox(body,enemyMats.metal,[0,2.04,.245],[.09,.055,.035]);
 gearBox(body,enemyMats.armor,[0,1.93,-.2],[.22,.10,.12]);
 // Antenna, cable routing, shoulder identification tabs and chest buckles.
 cylinder(body,-.31,1.73,-.08,.012,.012,.44,enemyMats.strap,8,[0,0,-.12]);
