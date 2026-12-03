@@ -1268,6 +1268,7 @@ const spawnPoints=[...RED_SPAWNS,...BLUE_SPAWNS];
 for(let i=0;i<RED_SPAWNS.length;i++)createEnemy(RED_SPAWNS[i][0],RED_SPAWNS[i][1],i,'red');
 for(let i=0;i<BLUE_SPAWNS.length;i++)createEnemy(BLUE_SPAWNS[i][0],BLUE_SPAWNS[i][1],i+RED_SPAWNS.length,'blue');
 function botSpawnPosition(e){let list;if(matchConfig.rule==='ffa')list=RED_SPAWNS;else list=e.team==='blue'?BLUE_SPAWNS:RED_SPAWNS;let slot=Math.max(0,e.teamSlot??e.index??0);if(matchConfig.rule!=='ffa'&&e.team===matchConfig.playerTeam&&slot>=3)slot++;const base=list[slot%list.length];return [base[0],base[1]];}
+function botOpeningPosition(e){const slot=Math.max(0,e.teamSlot??e.index??0),lane=(slot-2.5)*6.2+(e.openingLaneOffset||0);if(matchConfig.rule==='ffa'){const angle=(slot*2.399)+(e.index*.31),radius=10+(slot%3)*3;return V(Math.cos(angle)*radius,0,Math.sin(angle)*radius);}const side=e.team==='red'?-1:1;return V(clamp(lane,-19,19),0,side*(6+(slot%2)*3+(e.openingDepthOffset||0)));}
 
 const player={pos:V(0,1.72,46),vel:V(),yaw:0,pitch:0,hp:200,maxHp:200,grounded:true,air:0,jumpQueued:false,jumpBuffer:0,coyoteTime:.2,crouch:false,slide:0,slideDir:V(),lastDamage:0,healWait:0};camera.position.copy(player.pos);const keys={};
 let locked=false,playing=false,paused=false,gameOver=false,mouseDown=false,aiming=false,reloading=false,reloadTime=0,fireClock=0,recoil=0,cameraRecoil=0,bob=0,elapsed=0,lastFrame=performance.now(),selectedMenuWeapon=0,stepClock=0;
@@ -1611,7 +1612,7 @@ function resetMatch(){
   const color=e.team==='blue'?0x28c8ff:0xff574d;e.teamMarker.material.color.set(color);e.teamBadge.material.color.set(color);e.teamArmband.material.color.set(color);
   e.hpValue=e.maxHp;e.lastDamage=elapsed;e.alive=true;e.dying=false;e.root.visible=true;matchStats[e.botId]={team:e.team,kills:0,deaths:0};e.hp.visible=true;e.body.rotation.set(0,0,0);e.body.position.set(0,0,0);
   const sp=botSpawnPosition(e);e.root.position.set(sp[0],stageGroundHeight(sp[0],sp[1]),sp[1]);e.root.rotation.y=e.team==='red'?0:Math.PI;e.respawn=0;e.state='patrol';e.cover=null;e.targetBot=null;e.targetPlayer=false;e.losTimer=0;e.canSeePlayer=false;e.magAmmo=e.magCapacity;e.reserveAmmo=120;e.shot=rand(.4,1.2);e.bar.scale.x=1;e.bar.position.x=0;
-  e.target.set(rand(-8,8),0,rand(-8,8));e.think=0;e.openingMoveUntil=9;e.moveVelocity.set(e.target.x-sp[0],0,e.target.z-sp[1]).normalize().multiplyScalar(4.8);e.lastSeenAt=-99;e.reactionUntil=elapsed+e.reactionDelay;
+  e.openingLaneOffset=rand(-1.8,1.8);e.openingDepthOffset=rand(-1.5,1.5);e.target.copy(botOpeningPosition(e));e.think=0;e.openingMoveStart=rand(0,.65)+Math.max(0,e.teamSlot||0)*.1;e.openingMoveUntil=16;e.moveVelocity.set(e.target.x-sp[0],0,e.target.z-sp[1]).normalize().multiplyScalar(4.8);e.lastSeenAt=-99;e.reactionUntil=elapsed+e.reactionDelay;
  });
  if(gameAvatar){const playerTeamColor=matchConfig.playerTeam==='red'?0xff574d:0x28c8ff;gameAvatar.team=matchConfig.playerTeam;gameAvatar.teamMarker.material.color.setHex(playerTeamColor);gameAvatar.teamBadge.material.color.setHex(playerTeamColor);gameAvatar.teamArmband.material.color.setHex(playerTeamColor);gameAvatar.nameTag?.userData.setLabel(onlineName());}
  matchStats[onlineName()||'YOU']={team:matchConfig.playerTeam,kills:0,deaths:0};resetPickups();$('tacticalMapPanel').classList.add('hidden');
@@ -1733,7 +1734,7 @@ function enemyUpdate(e,dt){
   if(e.dying){const fall=clamp((elapsed-e.deathAt)/.72,0,1);e.body.rotation.x=lerp(0,1.32,fall);e.root.position.y=lerp(.02,-.16,fall);if(fall>=1){e.root.visible=false;e.dying=false;}}
   if(gameMode!=='snd'&&elapsed>=e.respawn){
    e.alive=true;e.dying=false;e.hpValue=e.maxHp;e.lastDamage=elapsed;e.root.visible=true;e.hp.visible=true;e.body.rotation.set(0,0,0);e.body.position.set(0,0,0);
-   const sp=botSpawnPosition(e);e.root.position.set(sp[0],stageGroundHeight(sp[0],sp[1]),sp[1]);e.root.rotation.y=e.team==='red'?0:Math.PI;e.bar.scale.x=1;e.bar.position.x=0;e.state='patrol';e.target.set(rand(-8,8),0,rand(-8,8));e.think=0;e.openingMoveUntil=elapsed+9;e.losTimer=0;e.moveVelocity.set(e.target.x-sp[0],0,e.target.z-sp[1]).normalize().multiplyScalar(4.8);e.shot=rand(.3,1.1);e.magAmmo=e.magCapacity;e.reserveAmmo=120;e.weaponSlot=Math.floor(Math.random()*3);e.weaponSwitchAt=elapsed+rand(7,15);e.targetBot=null;e.targetPlayer=false;e.canSeePlayer=false;e.lastSeenAt=-99;e.reactionUntil=elapsed;e.aimProgress=0;e.reloading=false;e.reloadTimer=0;e.burstLeft=Math.floor(rand(2,5));e.burstPause=0;e.cover=null;
+   const sp=botSpawnPosition(e);e.root.position.set(sp[0],stageGroundHeight(sp[0],sp[1]),sp[1]);e.root.rotation.y=e.team==='red'?0:Math.PI;e.bar.scale.x=1;e.bar.position.x=0;e.state='patrol';e.openingLaneOffset=rand(-1.8,1.8);e.openingDepthOffset=rand(-1.5,1.5);e.target.copy(botOpeningPosition(e));e.think=0;e.openingMoveStart=elapsed+rand(0,.65)+Math.max(0,e.teamSlot||0)*.1;e.openingMoveUntil=elapsed+16;e.losTimer=0;e.moveVelocity.set(e.target.x-sp[0],0,e.target.z-sp[1]).normalize().multiplyScalar(4.8);e.shot=rand(.3,1.1);e.magAmmo=e.magCapacity;e.reserveAmmo=120;e.weaponSlot=Math.floor(Math.random()*3);e.weaponSwitchAt=elapsed+rand(7,15);e.targetBot=null;e.targetPlayer=false;e.canSeePlayer=false;e.lastSeenAt=-99;e.reactionUntil=elapsed;e.aimProgress=0;e.reloading=false;e.reloadTimer=0;e.burstLeft=Math.floor(rand(2,5));e.burstPause=0;e.cover=null;
   }
   return;
  }
@@ -1831,7 +1832,7 @@ function enemyUpdate(e,dt){
     for(const mate of enemies){if(mate===e||!mate.alive||mate.disabled||mate.team!==e.team)continue;if(!mate.canSeePlayer&&elapsed-mate.lastSeenAt>1.5)continue;const d=pos.distanceTo(mate.root.position);if(d<supportDist&&d>7&&d<30){support=mate;supportDist=d;}}
    }
    e.supportTarget=support||null;e.state=support?'support':'patrol';
-   if(e.state==='patrol'&&e.target.distanceTo(pos)<3)e.target.set(rand(-22,22),0,rand(-22,22));
+   if(e.state==='patrol'&&e.target.distanceTo(pos)<3)e.target.set(rand(-30,30),0,rand(-30,30));
   }
  }
  let pickupTarget=null;
@@ -1879,11 +1880,11 @@ function enemyUpdate(e,dt){
   if(goal.length()>1.4){navGoal=coverGoal;move.copy(goal.normalize()).multiplyScalar(moveSpeed*.86);}
   else if(!visible&&elapsed-e.lastSeenAt>2.5){e.state='investigate';e.cover=null;}
  }else if(e.state==='cover'&&!e.cover)e.state=visible?'engage':'investigate';
- if(elapsed<(e.openingMoveUntil||0)&&!visible){const openingDelta=e.target.clone().sub(pos);openingDelta.y=0;if(openingDelta.length()<3)e.target.set(rand(-18,18),0,e.team==='red'?rand(12,28):rand(-28,-12));else{move.copy(openingDelta.normalize()).multiplyScalar(moveSpeed*.9);navGoal=null;}}
+ if(elapsed<(e.openingMoveUntil||0)&&!visible){const openingDelta=e.target.clone().sub(pos);openingDelta.y=0;const openingElapsed=elapsed-(e.openingMoveStart??elapsed);const acceleration=clamp(openingElapsed/4.2,0,1);const openingSpeed=lerp(1.15,moveSpeed*.98,acceleration);if(openingDelta.length()>2.2){move.copy(openingDelta.normalize()).multiplyScalar(openingSpeed);navGoal=null;}else{e.openingMoveUntil=elapsed;}}
  if(navGoal&&move.lengthSq()>.01){const waypoint=botNavWaypoint(e,pos,navGoal);if(waypoint){const route=waypoint.clone().sub(pos);route.y=0;if(route.length()>.35)move.copy(route.normalize().multiplyScalar(move.length()));}}
  if(move.lengthSq()>0){
   const separation=V();
-  for(const mate of enemies){if(mate===e||!mate.alive||mate.disabled||mate.team!==e.team)continue;const dx=pos.x-mate.root.position.x,dz=pos.z-mate.root.position.z,d2=dx*dx+dz*dz;if(d2>0.01&&d2<10.5){const strength=(1-Math.sqrt(d2)/3.25)*.8;separation.x+=dx/Math.sqrt(d2)*strength;separation.z+=dz/Math.sqrt(d2)*strength;}}
+  for(const mate of enemies){if(mate===e||!mate.alive||mate.disabled||mate.team!==e.team)continue;const dx=pos.x-mate.root.position.x,dz=pos.z-mate.root.position.z,d2=dx*dx+dz*dz;if(d2>0.01&&d2<27.04){const distance=Math.sqrt(d2),strength=(1-distance/5.2)*1.45;separation.x+=dx/distance*strength;separation.z+=dz/distance*strength;}}
   move.add(separation);
  }
  const wantsSprint=move.lengthSq()>5&&((e.state==='flank')||(e.state==='investigate'&&targetDistance>22)||(e.state==='patrol'&&Math.random()<.018)||(e.state==='pickup'&&pickupDistance>14)||(e.state==='engage'&&targetDistance>29&&e.role==='entry'));
