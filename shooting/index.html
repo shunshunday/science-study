@@ -2294,7 +2294,7 @@ function updateMatchIntro(dt){
  if(!matchIntroState)return;
  const st=matchIntroState;st.time+=dt;const t=st.time;
  const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
- if(t>=3.8&&!st.teamShotsPrepared){introAllowRemoteSync=true;syncRemotePlayersFromPresence();introAllowRemoteSync=false;const groups=st.groups;hideNearbyIntroProps(groups.blue.concat(groups.red));$('matchIntro').classList.add('team-shot');st.blueCam=introTeamCameraData(groups.blue,'blue');st.redCam=introTeamCameraData(groups.red,'red');st.teamShotsPrepared=true;}
+ if(t>=3.8&&!st.teamShotsPrepared){introAllowRemoteSync=true;syncRemotePlayersFromPresence();introAllowRemoteSync=false;const groups=st.groups;for(const saved of introSavedActors)saved.root.position.copy(saved.position);tightenIntroTeam(groups.blue);tightenIntroTeam(groups.red);hideNearbyIntroProps(groups.blue.concat(groups.red));$('matchIntro').classList.add('team-shot');st.blueCam=introTeamCameraData(groups.blue,'blue');st.redCam=introTeamCameraData(groups.red,'red');st.teamShotsPrepared=true;}
  if(t<3.8){
   const p=ease(t/3.8);camera.position.copy(st.from).lerp(st.to,p);const look=st.lookFrom.clone().lerp(st.lookTo,p);camera.lookAt(look);
   camera.fov=68;camera.updateProjectionMatrix();
