@@ -2298,11 +2298,11 @@ function runMatchIntro(){
   return new Promise(resolve=>{matchIntroResolve=resolve;});
 }
 function updateIntroTeamCamera(data,p){
- // Sweep horizontally across the middle four players from a slightly higher, more forward-facing angle.
+ // Sweep horizontally across the middle four players from a slightly lower, more front-facing angle.
  const x=lerp(data.minX,data.maxX,clamp(p,0,1));
- const z=data.centerZ+data.frontSide*10.0;
- camera.position.set(x,7.2,z);
- camera.lookAt(x,2.15,data.centerZ);
+ const z=data.centerZ+data.frontSide*8.8;
+ camera.position.set(x,6.6,z);
+ camera.lookAt(x,2.0,data.centerZ);
 }
 function updateMatchIntro(dt){
  if(!matchIntroState)return;
