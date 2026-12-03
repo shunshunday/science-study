@@ -2192,7 +2192,7 @@ function captureIntroActors(actors){
 }
 function introTeamCameraData(actors,team){
  const pts=actors.map(a=>a.root.position);
- if(!pts.length){const centerZ=team==='blue'?59:-59;return {minX:-25,maxX:25,centerZ,frontSide:centerZ>=0?1:-1,centerX:0};}
+ if(!pts.length){const centerZ=team==='blue'?59:-59;return {minX:-25,maxX:25,centerZ,frontSide:centerZ>=0?-1:1,centerX:0};}
  const xs=pts.map(p=>p.x),zs=pts.map(p=>p.z);
  const minX=Math.min(...xs),maxX=Math.max(...xs),centerZ=zs.reduce((a,b)=>a+b,0)/zs.length;
  return {minX,maxX,centerZ,frontSide:centerZ>=0?-1:1,centerX:(minX+maxX)/2};
