@@ -2220,7 +2220,7 @@ function captureIntroActors(actors){
   introSavedActors.push(saved);
  }
 }
-function tightenIntroTeam(actors){if(actors.length<2)return;const center=actors.reduce((sum,a)=>sum+a.root.position.x,0)/actors.length;for(const a of actors)a.root.position.x=center+(a.root.position.x-center)*.58;}
+function tightenIntroTeam(actors){if(actors.length<2)return;const center=actors.reduce((sum,a)=>sum+a.root.position.x,0)/actors.length;for(const a of actors)a.root.position.x=center+(a.root.position.x-center)*.25;}
 function introTeamCameraData(actors,team){
  const pts=actors.map(a=>a.root.position);
  if(!pts.length){const centerZ=team==='blue'?59:-59;return {minX:-25,maxX:25,centerZ,frontSide:centerZ>=0?-1:1,centerX:0};}
@@ -2267,6 +2267,7 @@ function runMatchIntro(){
  weaponRoot.visible=false;viewArms.visible=false;
  if(gameAvatar?.rifle)gameAvatar.rifle.visible=false;
  introSavedActors=[];
+ const introGroups=makeIntroActors();const introLineup=introGroups.blue.concat(introGroups.red);captureIntroActors(introLineup);tightenIntroTeam(introGroups.blue);tightenIntroTeam(introGroups.red);
  const stageNames=['TRAINING ARENA','CONTAINER YARD','DESERT OUTPOST','NEON DOWNTOWN','CYBER REACTOR'];
  const stageId=clamp(Number(matchConfig.stageId)||1,1,5);
  $('introEyebrow').textContent='STAGE '+String(stageId).padStart(2,'0')+' / OPERATION AREA';
@@ -2279,7 +2280,7 @@ function runMatchIntro(){
  introAmmoDisplay=$('ammo').style.display;$('ammo').style.display='none';
  if(isReactor)hideReactorCeiling();
  camera.fov=68;camera.updateProjectionMatrix();
- matchIntroState={time:0,stageId,blueCount:0,redCount:0,blueCam:null,redCam:null,teamShotsPrepared:false,from:isReactor?new THREE.Vector3(30,13,34):new THREE.Vector3(0,34,76),to:isReactor?new THREE.Vector3(17,10,20):new THREE.Vector3(34,20,42),lookFrom:isReactor?new THREE.Vector3(0,3.2,0):new THREE.Vector3(0,0,0),lookTo:isReactor?new THREE.Vector3(0,3.2,0):new THREE.Vector3(0,1.2,0)};
+ matchIntroState={time:0,stageId,blueCount:introGroups.blue.length,redCount:introGroups.red.length,groups:introGroups,blueCam:null,redCam:null,teamShotsPrepared:false,from:isReactor?new THREE.Vector3(30,13,34):new THREE.Vector3(0,34,76),to:isReactor?new THREE.Vector3(17,10,20):new THREE.Vector3(34,20,42),lookFrom:isReactor?new THREE.Vector3(0,3.2,0):new THREE.Vector3(0,0,0),lookTo:isReactor?new THREE.Vector3(0,3.2,0):new THREE.Vector3(0,1.2,0)};
  camera.position.copy(matchIntroState.from);camera.lookAt(matchIntroState.lookFrom);
   return new Promise(resolve=>{matchIntroResolve=resolve;});
 }
@@ -2293,7 +2294,7 @@ function updateMatchIntro(dt){
  if(!matchIntroState)return;
  const st=matchIntroState;st.time+=dt;const t=st.time;
  const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
- if(t>=3.8&&!st.teamShotsPrepared){introAllowRemoteSync=true;syncRemotePlayersFromPresence();introAllowRemoteSync=false;const groups=makeIntroActors();captureIntroActors(groups.blue.concat(groups.red));tightenIntroTeam(groups.blue);tightenIntroTeam(groups.red);hideNearbyIntroProps(groups.blue.concat(groups.red));$('matchIntro').classList.add('team-shot');st.blueCount=groups.blue.length;st.redCount=groups.red.length;st.blueCam=introTeamCameraData(groups.blue,'blue');st.redCam=introTeamCameraData(groups.red,'red');st.teamShotsPrepared=true;}
+ if(t>=3.8&&!st.teamShotsPrepared){introAllowRemoteSync=true;syncRemotePlayersFromPresence();introAllowRemoteSync=false;const groups=st.groups;hideNearbyIntroProps(groups.blue.concat(groups.red));$('matchIntro').classList.add('team-shot');st.blueCam=introTeamCameraData(groups.blue,'blue');st.redCam=introTeamCameraData(groups.red,'red');st.teamShotsPrepared=true;}
  if(t<3.8){
   const p=ease(t/3.8);camera.position.copy(st.from).lerp(st.to,p);const look=st.lookFrom.clone().lerp(st.lookTo,p);camera.lookAt(look);
   camera.fov=68;camera.updateProjectionMatrix();
@@ -2307,6 +2308,8 @@ function updateMatchIntro(dt){
   $('introPhase').textContent='HOSTILE FORCES';$('introEyebrow').textContent='RED TEAM / '+st.redCount+' OPERATORS';$('introTitle').textContent='RED TEAM';$('introSub').textContent='HOSTILE OPERATORS';$('introRight').textContent='HOSTILE FORCES';$('introCount').textContent='';
  }else{
   $('matchIntro').classList.remove('team-shot');
+  restoreIntroProps();
+  if(introWeaponState){weaponRoot.visible=introWeaponState.weapon;viewArms.visible=introWeaponState.arms;if(gameAvatar?.rifle)gameAvatar.rifle.visible=introWeaponState.avatarRifle;introWeaponState=null;}
   const ct=t-13.8;const dir=new THREE.Vector3(-Math.sin(player.yaw)*Math.cos(player.pitch),Math.sin(player.pitch),-Math.cos(player.yaw)*Math.cos(player.pitch));
   if(thirdPersonView){camera.position.set(player.pos.x+Math.sin(player.yaw)*4.2,player.pos.y+1.25,player.pos.z+Math.cos(player.yaw)*4.2);camera.lookAt(camera.position.clone().addScaledVector(dir,10));}
   else{camera.position.set(player.pos.x,player.pos.y,player.pos.z);camera.lookAt(camera.position.clone().addScaledVector(dir,10));}
