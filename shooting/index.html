@@ -414,10 +414,10 @@ function addPlanarReflection(width,depth,color=0x879ca5,y=.026){
  const r=new Reflector(new THREE.PlaneGeometry(width,depth),{clipBias:.003,textureWidth:512,textureHeight:512,color});r.rotation.x=-Math.PI/2;r.position.y=y;r.userData.noRaycast=true;r.userData.noCollision=true;mapRoot.add(r);return r;
 }
 function addPoint(x,y,z,color=0x79dfff,intensity=16,distance=24){
- const l=new THREE.PointLight(color,intensity*.12,distance,2);l.position.set(x,y,z);mapRoot.add(l);return l;
+ const l=new THREE.PointLight(color,intensity*.06,distance,2);l.position.set(x,y,z);mapRoot.add(l);return l;
 }
 function addSpot(x,y,z,tx,ty,tz,color=0xffdfb4,intensity=30,angle=.55){
- const l=new THREE.SpotLight(color,intensity*.12,32,angle,.48,1.5);l.position.set(x,y,z);l.target.position.set(tx,ty,tz);l.castShadow=false;mapRoot.add(l,l.target);return l;
+ const l=new THREE.SpotLight(color,intensity*.06,32,angle,.48,1.5);l.position.set(x,y,z);l.target.position.set(tx,ty,tz);l.castShadow=false;mapRoot.add(l,l.target);return l;
 }
 function addNeonSign(x,y,z,w,color='cyan',rot=0){
  const material=color==='pink'?stageMaterials.neonPink:stageMaterials.neonCyan;addVisualBox(x,y,z,w,.22,.12,material,rot);
