@@ -1175,6 +1175,9 @@ const enemyMats={
  armor:new THREE.MeshStandardMaterial({color:0x343a35,metalness:.12,roughness:.72,map:texWebbing,bumpMap:texWebbing,bumpScale:.012}),
  plate:new THREE.MeshStandardMaterial({color:0x242b29,metalness:.16,roughness:.64}),
  skin:new THREE.MeshStandardMaterial({color:0x9a806b,roughness:.9,map:texSkin,bumpMap:texSkin,bumpScale:.012}),
+ eyeWhite:new THREE.MeshStandardMaterial({color:0xe7dfcf,roughness:.72}),
+ eyeDark:new THREE.MeshStandardMaterial({color:0x211d19,roughness:.55}),
+ faceDetail:new THREE.MeshStandardMaterial({color:0x49352d,roughness:.82}),
  helmet:new THREE.MeshStandardMaterial({color:0x41483c,metalness:.15,roughness:.58,map:texCamo,bumpMap:texCamo,bumpScale:.012}),
  visor:new THREE.MeshPhysicalMaterial({color:0x111d20,metalness:.62,roughness:.16,clearcoat:1,clearcoatRoughness:.08}),
  boot:new THREE.MeshStandardMaterial({color:0x171d1b,roughness:.96,map:texRubber}),
@@ -1192,6 +1195,15 @@ function strapBand(parent,x,y,z,radius,length,material,axis='y'){
 function makeNameTag(label,color=0xffffff){const c=document.createElement('canvas');c.width=512;c.height=144;const ctx=c.getContext('2d');ctx.font='bold 69px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=15;ctx.strokeStyle='rgba(0,0,0,.88)';ctx.strokeText(label,256,72);ctx.fillStyle='#'+color.toString(16).padStart(6,'0');ctx.fillText(label,256,72);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false,depthWrite:false}));sprite.raycast=()=>{};sprite.scale.set(3.75,.705,1);sprite.position.set(0,2.48,0);sprite.renderOrder=20;sprite.userData.label=label;sprite.userData.setLabel=next=>{if(sprite.userData.label===next)return;sprite.userData.label=next;ctx.clearRect(0,0,512,144);ctx.strokeText(next,256,72);ctx.fillText(next,256,72);tex.needsUpdate=true;};return sprite;}
 function createEnemy(x,z,index,team='red'){const root=new THREE.Group();root.position.set(x,0,z);scene.add(root);const body=new THREE.Group();root.add(body);const torso=mesh(new THREE.CapsuleGeometry(.34,.62,5,9),enemyMats.cloth,body,[0,1.12,0]);torso.castShadow=true;mesh(new THREE.BoxGeometry(.62,.45,.38),enemyMats.armor,body,[0,1.28,.015]);mesh(new THREE.BoxGeometry(.56,.12,.39),enemyMats.armor,body,[0,1.02,.01]);
 const head=mesh(new THREE.SphereGeometry(.205,14,12),enemyMats.skin,body,[0,1.83,0]);
+// Human facial features are part of the shared operator model used in the menu and in combat.
+ellipsoid(body,enemyMats.eyeWhite,[-.073,1.865,.181],[.031,.022,.014],14);
+ellipsoid(body,enemyMats.eyeWhite,[.073,1.865,.181],[.031,.022,.014],14);
+ellipsoid(body,enemyMats.eyeDark,[-.073,1.864,.195],[.013,.016,.008],12);
+ellipsoid(body,enemyMats.eyeDark,[.073,1.864,.195],[.013,.016,.008],12);
+gearBox(body,enemyMats.faceDetail,[-.073,1.901,.181],[.071,.014,.018],[0,0,-.08]);
+gearBox(body,enemyMats.faceDetail,[.073,1.901,.181],[.071,.014,.018],[0,0,.08]);
+ellipsoid(body,enemyMats.skin,[0,1.821,.199],[.026,.043,.028],12);
+gearBox(body,enemyMats.faceDetail,[0,1.775,.189],[.068,.012,.012]);
 // Comms headset, plate-carrier pouches and rear pack; keep the operator's face clear.
 for(const side of [-1,1]){mesh(new THREE.SphereGeometry(.07,9,8),enemyMats.armor,body,[side*.22,1.83,0]);mesh(new THREE.BoxGeometry(.16,.18,.1),enemyMats.armor,body,[side*.18,1.22,.22]);mesh(new THREE.BoxGeometry(.1,.2,.08),enemyMats.boot,body,[side*.38,1.43,.02]);}
 mesh(new THREE.BoxGeometry(.43,.52,.22),enemyMats.armor,body,[0,1.28,-.29]);
