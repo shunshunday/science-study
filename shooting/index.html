@@ -2240,14 +2240,15 @@ function runMatchIntro(){
  $('introCount').textContent='';$('introCount').classList.remove('go');
  $('matchIntro').classList.remove('hidden');
  camera.fov=68;camera.updateProjectionMatrix();
- matchIntroState={time:0,stageId,blueCount:0,redCount:0,blueCam:null,redCam:null,teamShotsPrepared:false,from:new THREE.Vector3(0,34,76),to:new THREE.Vector3(34,20,42),lookFrom:new THREE.Vector3(0,0,0),lookTo:new THREE.Vector3(0,1.2,0)};
+ const isReactor=stageId===5;
+ matchIntroState={time:0,stageId,blueCount:0,redCount:0,blueCam:null,redCam:null,teamShotsPrepared:false,from:isReactor?new THREE.Vector3(58,17,52):new THREE.Vector3(0,34,76),to:isReactor?new THREE.Vector3(36,11,29):new THREE.Vector3(34,20,42),lookFrom:isReactor?new THREE.Vector3(0,3.2,0):new THREE.Vector3(0,0,0),lookTo:isReactor?new THREE.Vector3(0,3.2,0):new THREE.Vector3(0,1.2,0)};
  return new Promise(resolve=>{matchIntroResolve=resolve;});
 }
 function updateIntroTeamCamera(data,p){
  const x=lerp(data.minX-3.2,data.maxX+3.2,clamp(p,0,1));
  const z=data.centerZ+data.frontSide*13.5;
- camera.position.set(x,3.35,z);
- camera.lookAt(x,1.48,data.centerZ);
+ camera.position.set(x,9.2,data.centerZ+data.frontSide*20);
+ camera.lookAt(x,1.55,data.centerZ);
 }
 function updateMatchIntro(dt){
  if(!matchIntroState)return;
@@ -2258,14 +2259,14 @@ function updateMatchIntro(dt){
   const p=ease(t/3.8);camera.position.copy(st.from).lerp(st.to,p);const look=st.lookFrom.clone().lerp(st.lookTo,p);camera.lookAt(look);
   camera.fov=68;camera.updateProjectionMatrix();
   $('introPhase').textContent='STAGE REVEAL';$('introEyebrow').textContent='STAGE '+String(st.stageId).padStart(2,'0')+' / OPERATION AREA';$('introRight').textContent='SCANNING BATTLEFIELD';$('introCount').textContent='';
- }else if(t<6.35){
-  const p=(t-3.8)/2.55;updateIntroTeamCamera(st.blueCam,ease(p));camera.fov=54;camera.updateProjectionMatrix();
+ }else if(t<7.2){
+  const p=(t-3.8)/3.4;updateIntroTeamCamera(st.blueCam,ease(p));camera.fov=58;camera.updateProjectionMatrix();
   $('introPhase').textContent='FRIENDLY FORCES';$('introEyebrow').textContent='BLUE TEAM / '+st.blueCount+' OPERATORS';$('introTitle').textContent='BLUE TEAM';$('introSub').textContent='OPERATORS ON THE LINE';$('introRight').textContent='FRIENDLY FORCES';$('introCount').textContent='';
- }else if(t<8.9){
-  const p=(t-6.35)/2.55;updateIntroTeamCamera(st.redCam,ease(p));camera.fov=54;camera.updateProjectionMatrix();
+ }else if(t<10.6){
+  const p=(t-7.2)/3.4;updateIntroTeamCamera(st.redCam,ease(p));camera.fov=58;camera.updateProjectionMatrix();
   $('introPhase').textContent='HOSTILE FORCES';$('introEyebrow').textContent='RED TEAM / '+st.redCount+' OPERATORS';$('introTitle').textContent='RED TEAM';$('introSub').textContent='HOSTILE OPERATORS';$('introRight').textContent='HOSTILE FORCES';$('introCount').textContent='';
  }else{
-  const ct=t-8.9;const dir=new THREE.Vector3(-Math.sin(player.yaw)*Math.cos(player.pitch),Math.sin(player.pitch),-Math.cos(player.yaw)*Math.cos(player.pitch));
+  const ct=t-10.6;const dir=new THREE.Vector3(-Math.sin(player.yaw)*Math.cos(player.pitch),Math.sin(player.pitch),-Math.cos(player.yaw)*Math.cos(player.pitch));
   if(thirdPersonView){camera.position.set(player.pos.x+Math.sin(player.yaw)*4.2,player.pos.y+1.25,player.pos.z+Math.cos(player.yaw)*4.2);camera.lookAt(camera.position.clone().addScaledVector(dir,10));}
   else{camera.position.set(player.pos.x,player.pos.y,player.pos.z);camera.lookAt(camera.position.clone().addScaledVector(dir,10));}
   camera.fov=settings.fov;camera.updateProjectionMatrix();
@@ -2275,7 +2276,7 @@ function updateMatchIntro(dt){
   else if(ct<2.25){$('introCount').textContent='1';$('introCount').classList.remove('go');}
   else{$('introCount').textContent='GO!';$('introCount').classList.add('go');$('introRight').textContent='MISSION LIVE';}
  }
- if(t>=11.9){
+ if(t>=13.6){
   restoreIntroLineup();matchIntroActive=false;matchIntroState=null;$('matchIntro').classList.add('hidden');
   const done=matchIntroResolve;matchIntroResolve=null;if(done)done();
  }
