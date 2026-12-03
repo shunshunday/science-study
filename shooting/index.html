@@ -2233,17 +2233,11 @@ function restoreIntroLineup(){
  if(introHudDisplay!==null){$('hud').style.display=introHudDisplay;introHudDisplay=null;}
  if(introAmmoDisplay!==null){$('ammo').style.display=introAmmoDisplay;introAmmoDisplay=null;}
 
- for(const a of introSavedActors){a.root.position.copy(a.position);a.root.visible=a.visible;for(const [o,v] of a.labels)o.visible=v;if(a.actor?.isRemote){if(a.actor.nameTag)a.actor.nameTag.visible=true;if(a.actor.teamMarker)a.actor.teamMarker.visible=true;if(a.actor.teamBadge)a.actor.teamBadge.visible=true;if(a.actor.rifle)a.actor.rifle.visible=true;if(a.actor.muzzleFlash)a.actor.muzzleFlash.visible=false;if(a.actor.hp)a.actor.hp.visible=a.actor.alive;if(a.actor.bar)a.actor.bar.visible=true;}}
+ for(const a of introSavedActors){a.root.visible=a.visible;for(const [o,v] of a.labels)o.visible=v;if(a.actor?.isRemote){if(a.actor.nameTag)a.actor.nameTag.visible=true;if(a.actor.teamMarker)a.actor.teamMarker.visible=true;if(a.actor.teamBadge)a.actor.teamBadge.visible=true;if(a.actor.rifle)a.actor.rifle.visible=true;if(a.actor.muzzleFlash)a.actor.muzzleFlash.visible=false;if(a.actor.hp)a.actor.hp.visible=a.actor.alive;if(a.actor.bar)a.actor.bar.visible=true;}}
+ const localIntroActor=introSavedActors.find(a=>a.actor===gameAvatar);
+ if(localIntroActor){player.pos.x=localIntroActor.root.position.x;player.pos.z=localIntroActor.root.position.z;player.pos.y=stageGroundHeight(player.pos.x,player.pos.z);}
  introSavedActors=[];
- if(matchConfig.network&&networkChannel){
-  const latest=getRoomParticipants();
-  for(const e of enemies)if(e.isRemote){
-   const p=latest.find(v=>v.userId===e.networkId);
-   if(p&&Number.isFinite(p.x)&&Number.isFinite(p.z)){e.root.position.set(p.x,stageGroundHeight(p.x,p.z),p.z);if(Number.isFinite(p.yaw))e.root.rotation.y=p.yaw+Math.PI;}
-  }
- }
  if(gameAvatar){
-  gameAvatar.root.position.set(player.pos.x,stageGroundHeight(player.pos.x,player.pos.z),player.pos.z);
   gameAvatar.root.rotation.y=player.yaw+Math.PI;
   gameAvatar.root.visible=thirdPersonView;
   if(introWeaponState&&gameAvatar.rifle)gameAvatar.rifle.visible=introWeaponState.avatarRifle;
@@ -2308,8 +2302,6 @@ function updateMatchIntro(dt){
   $('introPhase').textContent='HOSTILE FORCES';$('introEyebrow').textContent='RED TEAM / '+st.redCount+' OPERATORS';$('introTitle').textContent='RED TEAM';$('introSub').textContent='HOSTILE OPERATORS';$('introRight').textContent='HOSTILE FORCES';$('introCount').textContent='';
  }else{
   $('matchIntro').classList.remove('team-shot');
-  if(!st.returnPositions){st.returnPositions=introSavedActors.map(a=>({root:a.root,from:a.root.position.clone(),to:a.position.clone()}));}
-  const returnP=ease((t-11.8)/2.25);for(const item of st.returnPositions)item.root.position.lerpVectors(item.from,item.to,returnP);
   restoreIntroProps();
   if(introWeaponState){weaponRoot.visible=introWeaponState.weapon;viewArms.visible=introWeaponState.arms;if(gameAvatar?.rifle)gameAvatar.rifle.visible=introWeaponState.avatarRifle;introWeaponState=null;}
   const ct=t-11.8;const dir=new THREE.Vector3(-Math.sin(player.yaw)*Math.cos(player.pitch),Math.sin(player.pitch),-Math.cos(player.yaw)*Math.cos(player.pitch));
