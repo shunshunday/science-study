@@ -1866,7 +1866,7 @@ function enemyUpdateCore(e,dt){
  const pickupDistance=pickupTarget?Math.hypot(pickupTarget.x-pos.x,pickupTarget.z-pos.z):Infinity;
  if(pickupTarget&&pickupDistance<42&&(!visible||targetDistance>22||(e.hpValue<PICKUP_CONFIG.health.emergencyHp&&targetDistance>12)))e.state='pickup';
  else if(visible&&e.state==='pickup'&&targetDistance<17)e.state=e.hpValue<129?'cover':'engage';
- let move=V(),navGoal=null;
+ let move=V(),navGoal=null,movementWaypoint=null;
  const moveSpeed=combat.moveSpeed*e.speedFactor;
  if(e.state==='pickup'&&pickupTarget){
   navGoal=V(pickupTarget.x,0,pickupTarget.z);const toPickup=V(pickupTarget.x-pos.x,0,pickupTarget.z-pos.z);
@@ -1914,7 +1914,7 @@ function enemyUpdateCore(e,dt){
  if(elapsed<(e.openingMoveUntil||0)&&!visible){const openingDelta=e.target.clone().sub(pos);openingDelta.y=0;const openingElapsed=elapsed-(e.openingMoveStart??elapsed);const acceleration=clamp(openingElapsed/4.2,0,1);const openingSpeed=lerp(1.15,moveSpeed*.98,acceleration);if(openingDelta.length()>2.2){navGoal=e.target.clone();move.copy(openingDelta.normalize()).multiplyScalar(openingSpeed);}else{e.openingMoveUntil=elapsed;}}
  // Route every movement intent, including combat strafing and retreating, through obstacle-aware navigation.
  if(!navGoal&&move.lengthSq()>.01){navGoal=pos.clone().addScaledVector(move.clone().normalize(),7);}
- if(navGoal&&move.lengthSq()>.01){const waypoint=botNavWaypoint(e,pos,navGoal);if(waypoint){const route=waypoint.clone().sub(pos);route.y=0;if(route.length()>.25)move.copy(route.normalize().multiplyScalar(move.length()));}else{e.navPath=null;e.navRepathAt=elapsed+.35;}}
+ if(navGoal&&move.lengthSq()>.01){const waypoint=botNavWaypoint(e,pos,navGoal);if(waypoint){movementWaypoint=waypoint;const route=waypoint.clone().sub(pos);route.y=0;if(route.length()>.25)move.copy(route.normalize().multiplyScalar(move.length()));}else{e.navPath=null;e.navRepathAt=elapsed+.35;}}
  if(move.lengthSq()>0){
   move.add(AIMovement.separation(e,pos));
  }
@@ -1929,7 +1929,7 @@ function enemyUpdateCore(e,dt){
  e.moveVelocity.lerp(desiredVelocity,Math.min(1,dt*(move.lengthSq()>0?5.2:3.3)));
  const actualMove=e.moveVelocity;
  if(actualMove.lengthSq()>.025){
-  const beforeMove=pos.clone(),moved=AIMovement.safeStep(pos,actualMove,dt,.48,typeof waypoint!=='undefined'&&waypoint?waypoint:navGoal);
+  const beforeMove=pos.clone(),moved=AIMovement.safeStep(pos,actualMove,dt,.48,movementWaypoint||navGoal);
   if(moved&&dt>1e-5){actualMove.set((pos.x-beforeMove.x)/dt,0,(pos.z-beforeMove.z)/dt);}
   else{actualMove.set(0,0,0);e.moveVelocity.set(0,0,0);e.navPath=null;e.navRepathAt=elapsed+.16;}
  }
