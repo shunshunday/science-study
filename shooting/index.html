@@ -2270,10 +2270,10 @@ function runMatchIntro(){
  $('introPhase').textContent='STAGE REVEAL';$('introLeft').textContent='BLACKSITE / IRON VEIL';$('introRight').textContent='SCANNING BATTLEFIELD';
  $('introCount').textContent='';$('introCount').classList.remove('go');
  $('matchIntro').classList.remove('hidden');$('matchIntro').classList.remove('team-shot');
+ const isReactor=stageId===5;
  introHudDisplay=$('hud').style.display;$('hud').style.display='none';
  if(isReactor)hideReactorCeiling();
  camera.fov=68;camera.updateProjectionMatrix();
- const isReactor=stageId===5;
  matchIntroState={time:0,stageId,blueCount:0,redCount:0,blueCam:null,redCam:null,teamShotsPrepared:false,from:isReactor?new THREE.Vector3(30,13,34):new THREE.Vector3(0,34,76),to:isReactor?new THREE.Vector3(17,10,20):new THREE.Vector3(34,20,42),lookFrom:isReactor?new THREE.Vector3(0,3.2,0):new THREE.Vector3(0,0,0),lookTo:isReactor?new THREE.Vector3(0,3.2,0):new THREE.Vector3(0,1.2,0)};
  return new Promise(resolve=>{matchIntroResolve=resolve;});
 }
