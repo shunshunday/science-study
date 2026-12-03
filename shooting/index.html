@@ -2087,7 +2087,7 @@ async function startConfiguredMatch(){
   // Let the browser paint the loading state before preparing the match.
   $('menu').classList.add('hidden');
   $('matchSetup').classList.add('hidden');
-  $('game').classList.remove('armory-hidden');
+  $('game').classList.add('armory-hidden');
   $('hud').style.display='none';
   if(armoryRenderer)armoryRenderer.setSize(1,1,false);
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
@@ -2099,6 +2099,7 @@ async function startConfiguredMatch(){
   applySettings();
   applyBuild();
   resetMatch();
+  $('game').classList.remove('armory-hidden');
   if(weapon.id===0&&m4Mixer)playM4Animation('Draw',.92);
   $('hud').style.display='block';
   playing=true;
