@@ -316,6 +316,7 @@
 </script>
 <script type="module">
 import * as THREE from 'three';
+let trainingRangeTargets=[];
 import { createClient as createSupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.107.0?bundle';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
@@ -1421,7 +1422,7 @@ function botOpeningPosition(e){const slot=Math.max(0,e.teamSlot??e.index??0),lan
 
 const player={pos:V(0,1.72,46),vel:V(),yaw:0,pitch:0,hp:200,maxHp:200,grounded:true,air:0,jumpQueued:false,jumpBuffer:0,coyoteTime:.2,crouch:false,slide:0,slideDir:V(),lastDamage:0,healWait:0};camera.position.copy(player.pos);const keys={};
 let locked=false,playing=false,paused=false,gameOver=false,mouseDown=false,aiming=false,reloading=false,reloadTime=0,fireClock=0,recoil=0,cameraRecoil=0,bob=0,elapsed=0,lastFrame=performance.now(),selectedMenuWeapon=0,stepClock=0;
-let waitingTraining=false,waitingNetworkClock=0,matchIntroActive=false,matchIntroState=null,matchIntroResolve=null,trainingDummies=[],trainingRangeTargets=[],trainingRangeTargetMeshes=[],trainingRangeClock=0,introWeaponState=null,introAllowRemoteSync=false;
+let waitingTraining=false,waitingNetworkClock=0,matchIntroActive=false,matchIntroState=null,matchIntroResolve=null,trainingDummies=[],trainingRangeTargetMeshes=[],trainingRangeClock=0,introWeaponState=null,introAllowRemoteSync=false;
 let playerDeadUntil=0,playerInvulnerableUntil=0,spectateTarget=null,matchStats={},matchOvertime=false,thirdPersonView=false,gameAvatar=null,gameAvatarMaterials=[];
 
 const defaultBindings={forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',jump:'Space',aim:'ShiftLeft',sprint:'KeyE',crouch:'KeyC',reload:'KeyR',grenade:'KeyG',weapon1:'Digit1',weapon2:'Digit2',weapon3:'Digit3',interact:'KeyF',thirdPerson:'KeyV'};
