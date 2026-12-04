@@ -2841,7 +2841,8 @@ function handleOnlineBroadcast(event,payload){
  }
  if(waitingTraining&&!['player_state','start_match'].includes(event))return;
  if(event==='player_state'){
-  if(payload.matchId&&matchConfig.matchId&&payload.matchId!==matchConfig.matchId)return;
+  if(waitingTraining&&payload.matchId)return;
+  if(!waitingTraining&&matchConfig.network&&payload.matchId!==matchConfig.matchId)return;
   if(payload.id!==onlinePlayerId)upsertRemotePlayer({userId:payload.id,name:payload.name,team:payload.team,x:payload.x,y:payload.y,z:payload.z,yaw:payload.yaw,pitch:payload.pitch,hp:payload.hp,alive:payload.alive});
  }else if(event==='start_match'){
   if(!onlineIsHost){const packet=payload.activeMatch||payload;if(!applyOnlineMatchPacket(packet))console.warn('試合開始データを適用できませんでした',payload);}
