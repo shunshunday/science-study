@@ -2858,8 +2858,7 @@ function updateMatchIntro(dt){
   if(thirdPersonView){camera.position.set(player.pos.x+Math.sin(player.yaw)*4.2,player.pos.y+1.25,player.pos.z+Math.cos(player.yaw)*4.2);camera.lookAt(camera.position.clone().addScaledVector(dir,10));}
   else{camera.position.set(player.pos.x,player.pos.y,player.pos.z);camera.lookAt(camera.position.clone().addScaledVector(dir,10));}
   camera.fov=settings.fov;camera.updateProjectionMatrix();
-  $('introPhase').textContent='DEPLOYMENT';$('introEyebrow').textContent='ALL UNITS';$('introTitle').textContent='';$('introSub').textContent='';$('introRight').textContent='AWAITING GO SIGNAL';
-  if(ct!==null){if(ct<.75){$('introCount').textContent='3';$('introCount').classList.remove('go');}else if(ct<1.5){$('introCount').textContent='2';$('introCount').classList.remove('go');}else if(ct<2.25){$('introCount').textContent='1';$('introCount').classList.remove('go');}else{$('introCount').textContent='GO!';$('introCount').classList.add('go');$('introRight').textContent='MISSION LIVE';}}
+  if(ct!==null){$('introPhase').textContent='DEPLOYMENT';$('introEyebrow').textContent='ALL UNITS';$('introTitle').textContent='';$('introSub').textContent='';$('introRight').textContent='AWAITING GO SIGNAL';if(ct<.75){$('introCount').textContent='3';$('introCount').classList.remove('go');}else if(ct<1.5){$('introCount').textContent='2';$('introCount').classList.remove('go');}else if(ct<2.25){$('introCount').textContent='1';$('introCount').classList.remove('go');}else{$('introCount').textContent='GO!';$('introCount').classList.add('go');$('introRight').textContent='MISSION LIVE';}}
  }
  if(matchConfig.network?onlineCountdownMatchId===matchConfig.matchId&&onlineCountdownStartAt>0&&(Date.now()-onlineCountdownStartAt)>=3000:t>=12.8){
   restoreIntroLineup();matchIntroActive=false;matchIntroState=null;$('matchIntro').classList.add('hidden');
