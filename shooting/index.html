@@ -3108,8 +3108,22 @@ async function connectOnlineRoom(code,isHost,isPublic=false){
  const ch=new CloudflareRoomChannel(onlineRoomCode);networkChannel=ch;
  ch.on('presence',{event:'sync'},()=>{
   const people=getRoomParticipants();
-  if(onlineIsHost||people.some(p=>p.isHost))onlineHostSeen=true;
-  else if(onlineHostSeen){leaveOnlineRoom();toast('ホストが退出したため部屋を解散しました');return;}
+  const currentHost=people.find(p=>p.isHost);
+  if(currentHost)onlineHostSeen=true;
+  // ホスト退出時は、最も早く参加した残りのプレイヤーへAI操作を引き継ぐ。
+  if(!currentHost&&onlineHostSeen&&people.length){
+   const successor=people.slice().sort((a,b)=>(Number(a.onlineAt)||0)-(Number(b.onlineAt)||0)||String(a.userId).localeCompare(String(b.userId)))[0];
+   if(successor?.userId===onlinePlayerId){
+    onlineIsHost=true;
+    if(matchConfig?.network)matchConfig.isHost=true;
+    if(onlineActiveMatch?.matchId&&matchConfig?.network){
+     onlineActiveMatch={...onlineActiveMatch,players:onlineActiveMatch.players||[],config:{...(onlineActiveMatch.config||{}),rule:matchConfig.rule,cpuCount:matchConfig.cpuCount||0,cpuRed:matchConfig.cpuRed||0,cpuBlue:matchConfig.cpuBlue||0,cpuTeams:matchConfig.cpuTeams||[],stageId:matchConfig.stageId}};
+     onlineActiveMatchId=onlineActiveMatch.matchId;
+    }
+    updateOnlinePresence();
+    toast('AIの担当を引き継ぎました');
+   }
+  }
   if(!onlineIsHost&&waitingTraining)trySyncOnlineMatchFromPresence();
   if(waitingTraining)syncRemotePlayersFromPresence();
   renderOnlineRoster();syncOnlineIntroStateFromPresence();
