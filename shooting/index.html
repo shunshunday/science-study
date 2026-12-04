@@ -253,7 +253,7 @@
  </div>
 </div>
 <div id="waitTrainingHud" class="hidden">
- <div class="wait-info"><small>SCIENCE BATTLE / ONLINE CAMPUS</small><strong>SCIENCE BATTLE CAMPUS</strong><span id="waitPlayerCount">接続を待っています...</span><span>広場・装備庫・交流デッキ・射撃場・移動コースを自由に探索できます。</span></div>
+ <div class="wait-info"><small>SCIENCE BATTLE / ONLINE CAMPUS</small><strong>SHOOTING RANGE</strong><span id="waitPlayerCount">接続を待っています...</span><span>固定的と左右に動く的を狙い、右側のスロープから高台にも上がれます。</span></div>
  <div class="wait-actions"><button id="waitEnterTraining" class="primary">クリックして視点操作</button><button id="waitStartMatch" class="primary" disabled>対戦開始（ホスト）</button><button id="waitLeaveRoom">退出</button></div>
 </div>
 <div id="waitPointerHint" class="wait-hint hidden">クリックして視点操作を再開</div>
@@ -532,6 +532,12 @@ function addRamp(x,z,w,length,rise,direction=1,material=stageMaterials.sand){
  ramp.userData.noRaycast=true; // The walkable slope is handled by stageGroundHeight; it is not a blocking wall.
 }
 function stageGroundHeight(x,z){
+ if(currentStageId===6){
+  if(Math.abs(z)>8)return 0;
+  if(x>=18&&x<=33)return 3.2;
+  if(x>8&&x<18)return (x-8)/10*3.2;
+  return 0;
+ }
  if(currentStageId!==3||Math.abs(x)>11.2)return 0;
  if(z>=-12&&z<=12)return 1.45;
  if(z>12&&z<24)return clamp((24-z)/12*1.45,0,1.45);
@@ -1364,7 +1370,7 @@ function botOpeningPosition(e){const slot=Math.max(0,e.teamSlot??e.index??0),lan
 
 const player={pos:V(0,1.72,46),vel:V(),yaw:0,pitch:0,hp:200,maxHp:200,grounded:true,air:0,jumpQueued:false,jumpBuffer:0,coyoteTime:.2,crouch:false,slide:0,slideDir:V(),lastDamage:0,healWait:0};camera.position.copy(player.pos);const keys={};
 let locked=false,playing=false,paused=false,gameOver=false,mouseDown=false,aiming=false,reloading=false,reloadTime=0,fireClock=0,recoil=0,cameraRecoil=0,bob=0,elapsed=0,lastFrame=performance.now(),selectedMenuWeapon=0,stepClock=0;
-let waitingTraining=false,waitingNetworkClock=0,matchIntroActive=false,matchIntroState=null,matchIntroResolve=null,trainingDummies=[],introWeaponState=null,introAllowRemoteSync=false;
+let waitingTraining=false,waitingNetworkClock=0,matchIntroActive=false,matchIntroState=null,matchIntroResolve=null,trainingDummies=[],trainingRangeTargets=[],trainingRangeTargetMeshes=[],trainingRangeClock=0,introWeaponState=null,introAllowRemoteSync=false;
 let playerDeadUntil=0,playerInvulnerableUntil=0,spectateTarget=null,matchStats={},matchOvertime=false,thirdPersonView=false,gameAvatar=null,gameAvatarMaterials=[];
 
 const defaultBindings={forward:'KeyW',back:'KeyS',left:'KeyA',right:'KeyD',jump:'Space',aim:'ShiftLeft',sprint:'KeyE',crouch:'KeyC',reload:'KeyR',grenade:'KeyG',weapon1:'Digit1',weapon2:'Digit2',weapon3:'Digit3',interact:'KeyF',thirdPerson:'KeyV'};
@@ -1669,8 +1675,8 @@ function throwGrenade(){if(!playing||waitingTraining||!locked||performance.now()
 function spawnExplosion(pos,ownerTeam=null,ownerId=null){emitAISound(pos,112,'explosion',ownerId,ownerTeam);spawnParticles(pos,0xff9a3c,64,15);spawnParticles(pos,0xffdf9b,24,8);const light=new THREE.PointLight(0xff8b3b,24,18,2);light.position.copy(pos);scene.add(light);setTimeout(()=>{scene.remove(light);light.dispose?.();},220);const ring=mesh(new THREE.TorusGeometry(.9,.11,8,48),new THREE.MeshBasicMaterial({color:0xffb25f,transparent:true,opacity:.9}),scene,[pos.x,.18,pos.z],[Math.PI/2,0,0],false);explosionRings.push({obj:ring,life:.55,max:.55});for(const e of enemies){if(!e.alive||(ownerTeam&&matchConfig.rule!=='ffa'&&e.team===ownerTeam))continue;const d=e.root.position.distanceTo(pos);if(d<9&&!rayOccluded(pos,e.root.position.clone().add(V(0,1,0))))damageBot(e,Math.round(145*(1-d/9)),ownerTeam||'neutral',ownerId||'explosion');}const pd=player.pos.distanceTo(pos);if(pd<6&&!(ownerTeam&&matchConfig.rule!=='ffa'&&ownerTeam===matchConfig.playerTeam))hitPlayer(Math.round(38*(1-pd/6)),ownerId,ownerTeam);sound('explosion');}
 function updateGrenades(dt){for(let i=grenades.length-1;i>=0;i--){const g=grenades[i];g.fuse-=dt;g.life-=dt;g.vel.y-=9.8*dt;g.obj.position.addScaledVector(g.vel,dt);const wall=colliders.find(b=>b.containsPoint(g.obj.position));if(wall){g.vel.x*=-.36;g.vel.z*=-.36;g.vel.y=Math.abs(g.vel.y)*.42;}if(g.obj.position.y<.14){g.obj.position.y=.14;g.vel.y=Math.abs(g.vel.y)*.43;g.vel.x*=.78;g.vel.z*=.78;}g.obj.rotation.x+=dt*8;g.obj.rotation.z+=dt*5;if(g.fuse<=0){const p=g.obj.position.clone();scene.remove(g.obj);g.obj.geometry.dispose();g.obj.material.dispose();grenades.splice(i,1);spawnExplosion(p,g.ownerTeam,g.ownerId);}}for(let i=explosionRings.length-1;i>=0;i--){const r=explosionRings[i];r.life-=dt;const p=1-r.life/r.max;r.obj.scale.setScalar(1+p*5);r.obj.material.opacity=Math.max(0,r.life/r.max);if(r.life<=0){scene.remove(r.obj);r.obj.geometry.dispose();r.obj.material.dispose();explosionRings.splice(i,1);}}}
 function fire(){if(!playing||reloading)return;if(weapon.mag<=0){sound('empty');reload();return;}weapon.mag=Math.max(0,weapon.mag-1);shots++;updateAmmo();fireClock=1/weapon.rate;if(weapon.id===0&&m4Mixer){const clip=m4Actions.Fire?.getClip();playM4Animation('Fire',1/weapon.rate);}recoil=Math.min(recoil+(aiming?.017:.027)*(weaponBuild.recoil||1),.12);cameraRecoil=Math.min(cameraRecoil+(aiming?.022:.04)*(weaponBuild.recoil||1),.14);weaponRoot.rotation.x-=.045;weaponRoot.position.z+=.055;weaponRoot.rotation.z+=rand(-.008,.008);muzzleFlash.visible=true;if(gameAvatar){gameAvatar.weaponKick=.105;gameAvatar.muzzleFlashTime=.065;}muzzleLight.intensity=19*(weaponBuild.flash||1);setTimeout(()=>{muzzleFlash.visible=false;muzzleLight.intensity=0;},47);sound('gun');emitAISound(player.pos,weaponBuild.muzzle==='suppressor'?34:96,'gun',onlinePlayerId||'player',matchConfig.playerTeam);ejectCasing();
-const spread=weapon.spread*(weaponBuild.spread||1)*(aiming?.28:1)*(player.crouch?.7:1)*(down('sprint')?1.8:1);const cameraOrigin=camera.position.clone();const aimDirection=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);const aimPoint=cameraOrigin.clone().addScaledVector(aimDirection,weapon.range);weaponRoot.updateWorldMatrix(true,false);const origin=muzzleFlash.getWorldPosition(new THREE.Vector3());const weaponRight=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);const weaponForward=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);origin.addScaledVector(weaponRight,.045).addScaledVector(weaponForward,.07);const dir=aimPoint.sub(origin).normalize();dir.x+=rand(-spread,spread);dir.y+=rand(-spread,spread);dir.z+=rand(-spread,spread);dir.normalize();const ray=new THREE.Raycaster(origin,dir,0,weapon.range);ray.camera=camera;let target=null,point=origin.clone().addScaledVector(dir,weapon.range);let wallHit=ray.intersectObjects(staticObjects,true).find(h=>h.distance>.025);const ints=ray.intersectObjects(enemyMeshes.filter(e=>e.visible),true);if(ints.length&&(!wallHit||ints[0].distance<wallHit.distance)){for(const h of ints){if(wallHit&&h.distance>wallHit.distance)break;let o=h.object;let e=null;while(o&&o.parent){e=enemies.find(x=>x.root===o||x.body===o);if(e)break;o=o.parent;}if(!e){let par=h.object;while(par&&!par.userData.enemyRoot)par=par.parent;e=par?.userData.enemyRoot;}if(!e)e=enemies.find(x=>h.object===x.head||h.object.parent===x.body);if(e&&e.alive&&!e.disabled&&(waitingTraining?!!e.isTrainingDummy:(matchConfig.rule==='ffa'||e.team!==matchConfig.playerTeam))){target={enemy:e,hit:h};point=h.point;break;}}}
-if(target&&wallHit&&wallHit.distance<target.hit.distance){target=null;point=wallHit.point;}if(target){const e=target.enemy;hits++;const isHead=target.hit.object===e.head||target.hit.object.parent===e.head;const dmg=isHead?weapon.head:weapon.damage;if(e.isTrainingDummy){e.body.rotation.x=-.045;setTimeout(()=>{if(e.body)e.body.rotation.x=0;},90);}else if(matchConfig.network&&e.isRemote)networkSend('player_hit',{targetId:e.networkId,shooterId:onlinePlayerId,shooterTeam:matchConfig.playerTeam,damage:dmg,head:isHead});else if(matchConfig.network&&e.isCPU&&!matchConfig.isHost)networkSend('cpu_hit',{botId:e.botId,damage:dmg,attackerTeam:matchConfig.playerTeam,head:isHead,shooterId:onlinePlayerId});else{e.hpValue=Math.max(0,e.hpValue-dmg);e.lastDamage=elapsed;e.lastAttackerId=onlinePlayerId||'player';e.lastAttackerTeam=matchConfig.playerTeam;e.bar.scale.x=Math.max(.001,e.hpValue/e.maxHp);e.bar.position.x=-.29*(1-e.hpValue/e.maxHp);e.hp.quaternion.copy(camera.quaternion);if(e.hpValue<=0)killEnemy(e,isHead);}showHit(isHead);sound(isHead?'head':'hit');spawnParticles(point,isHead?0xeaff78:0xffc36b,isHead?13:8,isHead?7:4);}
+const spread=weapon.spread*(weaponBuild.spread||1)*(aiming?.28:1)*(player.crouch?.7:1)*(down('sprint')?1.8:1);const cameraOrigin=camera.position.clone();const aimDirection=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);const aimPoint=cameraOrigin.clone().addScaledVector(aimDirection,weapon.range);weaponRoot.updateWorldMatrix(true,false);const origin=muzzleFlash.getWorldPosition(new THREE.Vector3());const weaponRight=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);const weaponForward=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);origin.addScaledVector(weaponRight,.045).addScaledVector(weaponForward,.07);const dir=aimPoint.sub(origin).normalize();dir.x+=rand(-spread,spread);dir.y+=rand(-spread,spread);dir.z+=rand(-spread,spread);dir.normalize();const ray=new THREE.Raycaster(origin,dir,0,weapon.range);ray.camera=camera;let target=null,point=origin.clone().addScaledVector(dir,weapon.range);let wallHit=ray.intersectObjects(staticObjects,true).find(h=>h.distance>.025);const rangeHit=waitingTraining?(ray.intersectObjects(trainingRangeTargetMeshes,false).find(h=>h.distance>.025&&(!wallHit||h.distance<wallHit.distance))||null):null;const ints=ray.intersectObjects(enemyMeshes.filter(e=>e.visible),true);if(ints.length&&(!wallHit||ints[0].distance<wallHit.distance)){for(const h of ints){if(wallHit&&h.distance>wallHit.distance)break;let o=h.object;let e=null;while(o&&o.parent){e=enemies.find(x=>x.root===o||x.body===o);if(e)break;o=o.parent;}if(!e){let par=h.object;while(par&&!par.userData.enemyRoot)par=par.parent;e=par?.userData.enemyRoot;}if(!e)e=enemies.find(x=>h.object===x.head||h.object.parent===x.body);if(e&&e.alive&&!e.disabled&&(waitingTraining?!!e.isTrainingDummy:(matchConfig.rule==='ffa'||e.team!==matchConfig.playerTeam))){target={enemy:e,hit:h};point=h.point;break;}}}
+if(rangeHit&&(!target||rangeHit.distance<target.hit.distance))target=null;if(target&&wallHit&&wallHit.distance<target.hit.distance){target=null;point=wallHit.point;}if(rangeHit&&(!target||rangeHit.distance<target.hit.distance)){const rt=rangeHit.object.userData.rangeTarget;if(rt)rt.hits++;hits++;point=rangeHit.point;showHit(false);sound('hit');spawnParticles(point,0xffc36b,9,4);}else if(target){const e=target.enemy;hits++;const isHead=target.hit.object===e.head||target.hit.object.parent===e.head;const dmg=isHead?weapon.head:weapon.damage;if(e.isTrainingDummy){e.body.rotation.x=-.045;setTimeout(()=>{if(e.body)e.body.rotation.x=0;},90);}else if(matchConfig.network&&e.isRemote)networkSend('player_hit',{targetId:e.networkId,shooterId:onlinePlayerId,shooterTeam:matchConfig.playerTeam,damage:dmg,head:isHead});else if(matchConfig.network&&e.isCPU&&!matchConfig.isHost)networkSend('cpu_hit',{botId:e.botId,damage:dmg,attackerTeam:matchConfig.playerTeam,head:isHead,shooterId:onlinePlayerId});else{e.hpValue=Math.max(0,e.hpValue-dmg);e.lastDamage=elapsed;e.lastAttackerId=onlinePlayerId||'player';e.lastAttackerTeam=matchConfig.playerTeam;e.bar.scale.x=Math.max(.001,e.hpValue/e.maxHp);e.bar.position.x=-.29*(1-e.hpValue/e.maxHp);e.hp.quaternion.copy(camera.quaternion);if(e.hpValue<=0)killEnemy(e,isHead);}showHit(isHead);sound(isHead?'head':'hit');spawnParticles(point,isHead?0xeaff78:0xffc36b,isHead?13:8,isHead?7:4);}
 else{const hit=wallHit;if(hit){point=hit.point;spawnParticles(point,0xffad5d,6,2.5);spawnDecal(point,hit.face?hit.face.normal.clone().transformDirection(hit.object.matrixWorld):V(0,1,0));}}
 const muzzle=origin.clone();const visualEnd=point.distanceTo(muzzle)<.45?muzzle.clone().addScaledVector(dir,1.8):point;spawnTracer(muzzle,visualEnd,0xffb13b,.34);updateAmmo();if(weapon.mag===0&&weapon.reserve>0){toast('弾切れ — 自動リロード');reload();}}
 function killEnemy(e,head){if(e.botId&&matchStats[e.botId])matchStats[e.botId].deaths++;if(matchConfig.network&&e.isCPU)networkSend('cpu_eliminated',{botId:e.botId,shooterId:onlinePlayerId,shooterTeam:matchConfig.playerTeam,head});e.alive=false;e.dying=true;e.deathAt=elapsed;e.root.visible=true;e.hp.visible=false;e.root.position.y=.02;e.respawn=elapsed+rand(5.5,7.5);kills++;const statKey=onlineName()||'YOU';matchStats[statKey]??={team:matchConfig.playerTeam,kills:0,deaths:0};matchStats[statKey].kills++;if(gameMode==='tdm'&&matchConfig.rule==='teams')modeState.teamScore++;if(head)headshots++;streak++;score+=head?150:100;sound('kill');addFeed(head?'HEADSHOT CONFIRMED':'HOSTILE ELIMINATED');$('hitText').textContent=head?'+150　HEADSHOT':'+100　ELIMINATION';$('hitText').style.opacity='1';setTimeout(()=>$('hitText').style.opacity='0',500);if(streak>=3&&uavTimer<=elapsed){uavTimer=elapsed+13;$('uav').style.opacity='1';$('uav').style.animation='none';sound('uav');toast('UAV DEPLOYED');}if(gameMode==='snd'&&enemies.filter(x=>x.alive).length===0)finishGame(true);else if(matchConfig.rule==='ffa'&&kills>=20)finishGame(true,onlinePlayerId);updateHUD();}
@@ -2331,218 +2337,71 @@ function setRemoteGhostAppearance(e,ghost){
  }
  e.remoteGhost=!!ghost;
 }
+function addLobbyRangeTarget(x,y,z,options={}){
+ const root=new THREE.Group();root.position.set(x,y,z);mapRoot.add(root);
+ const target={root,baseX:x,travel:options.travel||0,speed:options.speed||0,phase:options.phase||0,moving:!!options.moving,hits:0};
+ const meshes=[
+  mesh(new THREE.CircleGeometry(.98,36),mat.darkMetal,root,[0,0,0],[0,0,0],false),
+  mesh(new THREE.CircleGeometry(.82,36),mat.white,root,[0,0,.018],[0,0,0],false),
+  mesh(new THREE.TorusGeometry(.62,.085,9,40),mat.red,root,[0,0,.035],[0,0,0],false),
+  mesh(new THREE.TorusGeometry(.36,.06,9,40),mat.white,root,[0,0,.045],[0,0,0],false),
+  mesh(new THREE.CircleGeometry(.17,28),mat.red,root,[0,0,.055],[0,0,0],false)
+ ];
+ for(const m of meshes){m.userData.rangeTarget=target;trainingRangeTargetMeshes.push(m);}
+ if(!options.moving){
+  addVisualBox(x,y*.5,z-.24,.13,Math.max(.2,y),.16,mat.darkMetal);
+  addVisualBox(x,.12,z-.24,.78,.24,.72,mat.darkMetal);
+ }else{
+  addVisualBox(x,y,z-.18,.58,.18,.34,mat.darkMetal);
+ }
+ trainingRangeTargets.push(target);
+ return target;
+}
+function updateLobbyRangeTargets(dt){
+ trainingRangeClock+=dt;
+ for(const target of trainingRangeTargets){
+  if(!target.moving)continue;
+  target.root.position.x=target.baseX+Math.sin(trainingRangeClock*target.speed+target.phase)*target.travel;
+ }
+}
 function buildOnlineLobbyStage(){
  currentStageId=6;
  mapRoot.traverse(o=>{if(o.isMesh&&o.geometry)o.geometry.dispose();if(o.isReflector){o.getRenderTarget?.()?.dispose?.();o.material?.dispose?.();}});
  mapRoot.clear();
  staticObjects.length=0;collisionMeshes.length=0;colliders.length=0;coverObjects.length=0;mapBuildingBoxes.length=0;movementSolids.length=0;
- scene.background.set(0x9db9c5);scene.fog.color.set(0x9db9c5);scene.fog.density=.0017;
- sun.color.set(0xffefd3);sun.intensity=2.0;sun.position.set(-54,95,38);
- fillLight.color.set(0xd4e3e6);fillLight.intensity=.34;
- // OUTDOOR CAMPUS / a real walkable plaza instead of a closed empty box.
- addFloor(156,120,stageMaterials.asphalt);
- addVisualBox(0,-.02,0,146,.08,110,stageMaterials.facilityFloor);
- // Wide stone promenade and separate paved activity zones.
- addVisualBox(0,.035,13,18,.07,76,stageMaterials.concrete);
- addVisualBox(0,.065,13,11,.025,76,stageMaterials.polished);
- for(const x of [-8.8,8.8])addVisualBox(x,.07,13,.18,.025,76,stageMaterials.desertMetal);
- for(let z=-39;z<=44;z+=8){
-  addVisualBox(0,.085,z,10,.025,.12,stageMaterials.desertMetal);
+ trainingRangeTargets.length=0;trainingRangeTargetMeshes.length=0;trainingRangeClock=0;
+ scene.background.set(0x9eabb0);scene.fog.color.set(0x9eabb0);scene.fog.density=.0008;
+ sun.color.set(0xfff1d9);sun.intensity=2.15;sun.position.set(-42,92,34);
+ fillLight.color.set(0xdce3e3);fillLight.intensity=.38;
+ // A simple, open shooting range: one flat floor, a backstop, targets and one ramp.
+ addFloor(108,132,stageMaterials.asphalt);
+ addVisualBox(0,.025,0,100,.045,124,stageMaterials.asphalt);
+ for(const x of [-52,52])addSolidBox(x,1.15,0,.55,2.3,126,stageMaterials.facilityPanel,0,{cover:false});
+ addSolidBox(0,1.15,63,104,2.3,.55,stageMaterials.facilityPanel,0,{cover:false});
+ addSolidBox(0,3.4,-57,58,6.8,1.2,stageMaterials.facilityPanel,0,{cover:false});
+ addVisualBox(0,.055,15,44,.035,.12,stageMaterials.desertMetal);
+ addVisualBox(0,.055,-4,44,.035,.12,stageMaterials.desertMetal);
+ addVisualBox(0,.055,-23,44,.035,.12,stageMaterials.desertMetal);
+ // Fixed targets at different heights and distances.
+ const fixedTargets=[[-14,1.55,-21],[-5,2.55,-28],[5,1.65,-22],[14,2.9,-30],[-12,3.45,-36],[12,1.55,-36],[0,2.05,-33]];
+ for(const p of fixedTargets)addLobbyRangeTarget(p[0],p[1],p[2]);
+ // Two long horizontal rails with targets that travel left and right at a steady rhythm.
+ for(const [y,z,speed,phase] of [[2.35,-43,.92,0],[3.75,-50,.68,Math.PI]]){
+  addVisualBox(0,y,z-.22,31,.16,.24,mat.darkMetal);
+  for(const x of [-15.2,15.2])addVisualBox(x,y*.5,z-.22,.22,y, .28,mat.darkMetal);
+  addLobbyRangeTarget(0,y,z,{moving:true,travel:13.1,speed,phase});
  }
- // Low perimeter walls, broken by broad openings so the campus feels open.
- addSolidBox(-76,1.5,0,1.3,3,116,stageMaterials.facilityPanel,0,{cover:false});
- addSolidBox(76,1.5,0,1.3,3,116,stageMaterials.facilityPanel,0,{cover:false});
- for(const x of [-68,-48,-28,28,48,68]){
-  addVisualBox(x,1.8,-57.7,13,3.6,.8,stageMaterials.facilityPanel);
-  addVisualBox(x,3.72,-57.7,13,.22,1.05,stageMaterials.desertMetal);
- }
- addSolidBox(-10,1.15,-58,42,2.3,.85,stageMaterials.facilityPanel,0,{cover:false});
- addSolidBox(42,1.15,-58,42,2.3,.85,stageMaterials.facilityPanel,0,{cover:false});
- addSolidBox(-10,1.15,58,42,2.3,.85,stageMaterials.facilityPanel,0,{cover:false});
- addSolidBox(42,1.15,58,42,2.3,.85,stageMaterials.facilityPanel,0,{cover:false});
- // MAIN GATE: layered stone piers, a heavy canopy and an actual campus sign.
- for(const x of [-20,20]){
-  addSolidBox(x,4.7,48,2.2,9.4,2.2,stageMaterials.facilityPanel,0,{cover:false});
-  addVisualBox(x,9.55,48,3.1,.5,3.1,stageMaterials.polished);
-  addVisualBox(x,3.3,46.82,1.25,3.2,.12,stageMaterials.desertMetal);
- }
- addVisualBox(0,9.4,48,42,.85,2.4,stageMaterials.facilityDesk);
- addVisualBox(0,8.95,46.74,31,1.75,.16,stageMaterials.concrete);
- addPaintedSign(0,9.0,46.63,25,1.3,'SCIENCE BATTLE','ONLINE COMMONS / TRAINING CAMPUS','#e4dfca','#303b40');
- // Main plaza paving: large inset panels and stone borders, all matte.
- addVisualBox(0,.045,7,62,.08,44,stageMaterials.concrete);
- for(const x of [-29,-19,-9,9,19,29])addVisualBox(x,.10,7,.12,.035,42,stageMaterials.desertMetal);
- for(const z of [-13,-3,7,17,27])addVisualBox(0,.105,z,60,.035,.12,stageMaterials.desertMetal);
- // CENTRAL LANDMARK: a sculpted atom / orbit monument made of metal and stone, not LEDs.
- cylinder(mapRoot,0,.34,7,4.8,5.4,.62,stageMaterials.facilityDesk,40);
- cylinder(mapRoot,0,.72,7,3.9,4.4,.28,stageMaterials.polished,40);
- const sculpture=new THREE.Group();sculpture.position.set(0,1.15,7);mapRoot.add(sculpture);
- mesh(new THREE.TorusGeometry(3.1,.12,10,64),stageMaterials.desertMetal,sculpture,[0,1.15,0],[.42,.2,.18],true);
- mesh(new THREE.TorusGeometry(3.1,.12,10,64),stageMaterials.polished,sculpture,[0,1.15,0],[1.15,1.1,.85],true);
- mesh(new THREE.TorusGeometry(3.1,.12,10,64),stageMaterials.facilityDesk,sculpture,[0,1.15,0],[1.8,.55,1.35],true);
- mesh(new THREE.SphereGeometry(.72,24,16),stageMaterials.desertMetal,sculpture,[0,1.15,0],[0,0,0],true);
- for(const p of [[2.5,2.3,0],[-2.4,.2,1.3],[.4,2.6,-1.7]]){
-  mesh(new THREE.SphereGeometry(.28,16,12),stageMaterials.polished,sculpture,p,[0,0,0],true);
- }
- addPaintedSign(0,4.6,12.2,13,1.05,'SCIENCE PLAZA','MEET / MOVE / PRACTICE','#d8d5c8','#364147');
- // ARMORY WEST: a substantial open-front building with a canopy, window bays and equipment displays.
- addSolidBox(-48,4.2,-5,29,8.4,1.1,stageMaterials.facilityPanel,0,{cover:false});
- addSolidBox(-62.4,4.2,5,1.1,8.4,21,stageMaterials.facilityPanel,0,{cover:false});
- addSolidBox(-33.6,4.2,5,1.1,8.4,21,stageMaterials.facilityPanel,0,{cover:false});
- addVisualBox(-48,8.55,5,30,.55,22,stageMaterials.facilityDesk);
- addVisualBox(-48,9,5,31,.16,23,stageMaterials.polished);
- for(const x of [-59,-48,-37]){
-  addSolidBox(x,3.65,15,.52,7.3,.72,stageMaterials.desertMetal,0,{cover:false});
-  addVisualBox(x,7.9,15,1.15,.22,1.15,stageMaterials.polished);
- }
- for(const x of [-57,-48,-39]){
-  addVisualBox(x,5.35,-4.38,6.5,2.65,.08,stageMaterials.glass);
-  addVisualBox(x,5.35,-4.28,.12,2.9,.14,stageMaterials.desertMetal);
-  addVisualBox(x,4.05,-4.25,6.7,.14,.18,stageMaterials.desertMetal);
- }
- addPaintedSign(-48,7.45,-4.25,18,1.25,'ARMORY','WEAPON CUSTOMIZATION','#e3ddc9','#303a3f');
- // Equipment benches and enclosed display cases.
- for(const x of [-57,-48,-39]){
-  addVisualBox(x,1.1,4.7,7.8,.2,2.0,stageMaterials.wood);
-  addSolidBox(x,.73,4.7,7.2,1.25,1.5,stageMaterials.facilityDesk,0,{cover:false});
-  addVisualBox(x,2.25,4.1,6.8,1.0,.08,stageMaterials.glass);
-  for(const z of [3.85,4.7,5.55])addVisualBox(x,1.65,z,6.7,.035,.05,stageMaterials.desertMetal);
- }
- // Armory entrance stairs and broad landing.
- for(let i=0;i<4;i++)addSolidBox(-48,.12+i*.18,17.1+i*.72,17,.24+i*.36,1.45,stageMaterials.concrete,0,{cover:false});
- // SQUAD PAVILION EAST: tiered social steps, tables, benches and a sheltered board.
- addSolidBox(48,4.0,-4,28,8,1.1,stageMaterials.facilityPanel,0,{cover:false});
- addSolidBox(62.4,4.0,6,1.1,8,21,stageMaterials.facilityPanel,0,{cover:false});
- addSolidBox(33.6,4.0,6,1.1,8,21,stageMaterials.facilityPanel,0,{cover:false});
- addVisualBox(48,8.15,6,30,.45,22,stageMaterials.facilityDesk);
- addVisualBox(48,8.5,6,31,.16,23,stageMaterials.polished);
- for(const x of [36,48,60]){
-  addSolidBox(x,3.3,15,.5,6.6,.7,stageMaterials.desertMetal,0,{cover:false});
-  addVisualBox(x,6.7,15,1.05,.2,1.05,stageMaterials.polished);
- }
- addPaintedSign(48,7.15,-3.25,19,1.2,'SQUAD DECK','MEET YOUR TEAM / ONLINE','#e4dfca','#303b40');
- // Open windows along the side wall and a wall-mounted notice board.
- for(const z of [-1,5,11]){
-  addVisualBox(33.04,5.1,z, .09,2.6,4.7,stageMaterials.glass);
-  addVisualBox(32.94,5.1,z, .15,2.9,.12,stageMaterials.desertMetal);
-  addVisualBox(32.94,3.78,z, .15,.12,4.8,stageMaterials.desertMetal);
- }
- addVisualBox(48,3.35,-3.25,17,3.1,.22,stageMaterials.facilityDesk);
- addVisualBox(48,3.35,-3.08,15.8,2.3,.06,stageMaterials.concrete);
- // Social benches with proper backs, arms and tables.
- for(const x of [39,48,57]){
-  addSolidBox(x,.55,5.1,5.2,.65,1.65,stageMaterials.wood,0,{cover:false});
-  addVisualBox(x,1.05,5.82,5.2,.9,.24,stageMaterials.sofa);
-  addVisualBox(x,1.0,4.32,.22,.9,1.75,stageMaterials.desertMetal);
-  addVisualBox(x,.48,9.0,4.5,.18,2.6,stageMaterials.wood);
-  addVisualBox(x,.86,9.0,4.5,.18,2.6,stageMaterials.facilityDesk);
- }
- // SHADED WALKWAYS connect the buildings to the central square.
- for(const x of [-29,29]){
-  for(const z of [-4,8,20]){
-   addSolidBox(x,3.4,z,.62,6.8,.62,stageMaterials.desertMetal,0,{cover:false});
-   addVisualBox(x,6.95,z,.98,.22,.98,stageMaterials.polished);
-  }
-  addVisualBox(x,7.1,8,3.4,.55,34,stageMaterials.facilityDesk);
-  addVisualBox(x,7.42,8,3.65,.14,34,stageMaterials.wood);
- }
- // PERGOLA in the plaza: shade slats, structural posts and a stone seating edge.
- for(const x of [-17,17])for(const z of [-7,13]){
-  addSolidBox(x,3.5,z,.72,7,.72,stageMaterials.desertMetal,0,{cover:false});
-  addVisualBox(x,7.1,z,1.12,.3,1.12,stageMaterials.polished);
- }
- for(let x=-17;x<=17;x+=2.4)addVisualBox(x,7.2,-7,.16,.28,20,stageMaterials.wood);
- addVisualBox(0,7.05,3,35,.32,.5,stageMaterials.facilityDesk);
- // LANDSCAPING: raised stone beds, small trees and low shrubs; no luminous materials.
- function lobbyTree(x,z,scale=1){
-  addSolidBox(x,.55,z,4.5,1.1,4.5,stageMaterials.facilityDesk,0,{cover:false});
-  cylinder(mapRoot,x,2.8*scale,z,.28*scale,.38*scale,4.1*scale,stageMaterials.wood,10);
-  for(const p of [[0,4.7,0],[-.7,4.25,.25],[.72,4.35,-.2],[.1,5.25,.3]]){
-   mesh(new THREE.SphereGeometry(1.15*scale,10,8),stageMaterials.sofa,mapRoot,[x+p[0]*scale,p[1]*scale,z+p[2]*scale],[0,0,0],true);
-  }
- }
- for(const [x,z,k] of [[-25,-12,.9],[25,-12,.9],[-25,25,1],[25,25,1],[-65,27,.85],[65,27,.85],[-65,-11,.8],[65,-11,.8]]){
-  lobbyTree(x,z,k);
- }
- // Low planting strips along the social walk, with repeated shrubs and stone curbs.
- for(const x of [-22,22]){
-  addSolidBox(x,.35,4,2.8,.7,27,stageMaterials.facilityDesk,0,{cover:false});
-  for(let z=-7;z<=15;z+=3){
-   mesh(new THREE.SphereGeometry(.78,9,7),stageMaterials.sofa,mapRoot,[x,.95,z],[0,0,0],false);
-  }
- }
- // ENTRY COURT: low planters, benches and a broad set of shallow steps to the promenade.
- for(const x of [-12,12]){
-  addSolidBox(x,.48,39,6,.96,3.8,stageMaterials.facilityDesk,0,{cover:false});
-  for(let z=37;z<=41;z+=1.4)cylinder(mapRoot,x,.98,z,.16,.16,1.2,stageMaterials.wood,8);
- }
- for(let i=0;i<5;i++)addSolidBox(0,.09+i*.1,28+i*1.2,22,.18+i*.2,1.15,stageMaterials.concrete,0,{cover:false});
- // TRAINING RANGE NORTH: four human-target lanes, proper safety partitions and a heavy backstop.
- addSolidBox(0,4.8,-50.4,112,9.6,1.8,stageMaterials.facilityPanel,0,{cover:false});
- addVisualBox(0,9.75,-49.42,114,.45,2.2,stageMaterials.desertMetal);
- addPaintedSign(0,8.5,-49.38,28,1.25,'TRAINING DECK','LIVE FIRE / PRACTICE RANGE','#e4dfca','#303b40');
- for(const x of [-12,0,12]){
-  addSolidBox(x,.9,-31.2,.32,1.8,34,stageMaterials.facilityPanel,0,{cover:false});
-  for(const z of [-44,-38,-32,-26,-20])addVisualBox(x,.45,z,.48,.9,.58,stageMaterials.desertMetal);
- }
- // Lane floor markings are painted stone strips rather than lights.
- for(const x of [-24,-18,-12,-6,0,6,12,18,24]){
-  addVisualBox(x,.055,-31,.055,.02,33,stageMaterials.desertMetal);
- }
- for(const z of [-44,-38,-32,-26,-20]){
-  addVisualBox(0,.06,z,58,.025,.08,stageMaterials.concrete);
- }
- const targetXs=[-18,-6,6,18];
- targetXs.forEach((x,i)=>{
-  addSolidBox(x,2.7,-42.4,4.6,5.4,.72,stageMaterials.facilityDesk,0,{cover:false});
-  addVisualBox(x,2.7,-42.0,4.05,4.85,.08,stageMaterials.trainingWall);
-  addVisualBox(x,5.45,-41.92,4.2,.12,.16,stageMaterials.desertMetal);
-  addVisualBox(x,.9,-41.92,4.2,.12,.16,stageMaterials.desertMetal);
-  addVisualBox(x-1.88,2.7,-41.92,.12,5.0,.16,stageMaterials.desertMetal);
-  addVisualBox(x+1.88,2.7,-41.92,.12,5.0,.16,stageMaterials.desertMetal);
-  addPaintedSign(x,6.25,-41.88,2.7,.45,'LANE 0'+(i+1),'', '#e4dfca','#303b40');
- });
- // A covered spectator gallery overlooks the range from the side.
- for(const z of [-42,-30,-18]){
-  addSolidBox(34,3.2,z,.65,6.4,.65,stageMaterials.desertMetal,0,{cover:false});
-  addSolidBox(60,3.2,z,.65,6.4,.65,stageMaterials.desertMetal,0,{cover:false});
- }
- addVisualBox(47,6.55,-30,27,.4,28,stageMaterials.facilityDesk);
- addVisualBox(47,6.82,-30,28,.14,29,stageMaterials.wood);
- addPaintedSign(47,5.3,-16.9,18,1.0,'RANGE VIEW','OBSERVATION DECK','#e4dfca','#303b40');
- // MOVEMENT COURSE west: ramps, low walls, platforms and cargo obstacles.
- addSolidBox(-49,.55,-21,17,1.1,4.0,stageMaterials.facilityDesk,0,{cover:false});
- for(let i=0;i<5;i++){
-  addSolidBox(-58+i*4.3,.38+i*.42,-29,3.4,.76+i*.84,3.6,stageMaterials.desertMetal,0,{cover:false});
-  addVisualBox(-58+i*4.3,.82+i*.42,-30.86,3.1,.12,.18,stageMaterials.polished);
- }
- addSolidBox(-50,.8,-39,13,1.6,2.1,stageMaterials.wood,0,{cover:false});
- addSolidBox(-50,1.8,-43,13,.25,5.6,stageMaterials.facilityDesk,0,{cover:false});
- addPaintedSign(-49,4.2,-18.6,15,1.0,'MOVEMENT COURSE','JUMP / SLIDE / VAULT','#e4dfca','#303b40');
- // EAST SERVICE YARD: workshop frontage, cargo crates and vehicle display plinth.
- addSolidBox(48,3.7,-8,28,7.4,1.0,stageMaterials.facilityPanel,0,{cover:false});
- addSolidBox(34,3.7,-20,1.0,7.4,24,stageMaterials.facilityPanel,0,{cover:false});
- addSolidBox(62,3.7,-20,1.0,7.4,24,stageMaterials.facilityPanel,0,{cover:false});
- addVisualBox(48,7.65,-20,29,.45,25,stageMaterials.facilityDesk);
- addPaintedSign(48,6.55,-7.4,19,1.0,'FIELD GARAGE','EQUIPMENT / SERVICE','#e4dfca','#303b40');
- for(const x of [39,48,57]){
-  addSolidBox(x,.85,-16,4.5,1.7,3.5,stageMaterials.desertMetal,0,{cover:false});
-  for(let k=0;k<4;k++)addVisualBox(x-1.5+k,1.75,-16, .08,1.85,3.58,stageMaterials.polished);
- }
- addVisualBox(48,.08,-30,20,.16,9,stageMaterials.concrete);
- addSolidBox(48,.45,-30,13,.9,5,stageMaterials.facilityDesk,0,{cover:false});
- // Surface detail on the outlying paths, plus heavy bollards and railings.
- for(const x of [-70,70])for(const z of [-38,-25,-12,1,14,27,40]){
-  cylinder(mapRoot,x,.65,z,.32,.32,1.3,stageMaterials.desertMetal,10);
- }
- for(const x of [-31,31]){
-  addVisualBox(x,1.5,31,.16,3,.16,stageMaterials.desertMetal);
-  addVisualBox(x,3.05,31,5.8,.22,.22,stageMaterials.wood);
- }
+ // A single broad ramp rises to a compact upper deck on the right side.
+ const rampAngle=Math.atan2(3.2,10);
+ mesh(new THREE.BoxGeometry(10,.22,8),stageMaterials.concrete,mapRoot,[13,1.6,0],[0,0,-rampAngle],true);
+ addVisualBox(25.5,3.0,0,15,.4,16,stageMaterials.facilityDesk);
+ for(const x of [19,32])for(const z of [-6.5,6.5])addVisualBox(x,1.58,z,.42,3.16,.42,mat.darkMetal);
+ for(const z of [-7.7,7.7])addVisualBox(25.5,3.45,z,14.5,.5,.18,stageMaterials.desertMetal);
+ for(const x of [18.5,32.5])addVisualBox(x,3.45,0,.18,.5,15.3,stageMaterials.desertMetal);
+ addVisualBox(13, .045,0,10,.06,8,stageMaterials.concrete);
  rebuildMapCache();
- $('mapCaption').innerHTML='SCIENCE BATTLE CAMPUS <span>M : MAP</span>';
+ $('mapCaption').innerHTML='SHOOTING RANGE <span>M : MAP</span>';
 }
-
 function prepareOnlineTraining(){
  matchConfig={kind:'online',network:true,rule:$('onlineRule').value||'teams',playerTeam:$('onlineRule').value==='ffa'?'ffa-'+onlinePlayerId:$('onlineTeam').value||'blue',cpuCount:Number($('onlineCpuCount').value)||0,cpuRed:0,cpuBlue:0,isHost:onlineIsHost,stageId:1};
  buildOnlineLobbyStage();rebuildStagePickups(1);
@@ -2550,15 +2409,10 @@ function prepareOnlineTraining(){
   if(!e.isCPU)continue;
   e.isTrainingDummy=false;e.disabled=true;e.alive=false;e.dying=false;e.root.visible=false;e.hp.visible=false;
  }
- trainingDummies=enemies.filter(e=>e.isCPU).slice(0,4);
- const dummyTeam=matchConfig.playerTeam==='red'?'blue':'red';
- const dummySpots=[[-18,-32],[-6,-32],[6,-32],[18,-32]];
- trainingDummies.forEach((e,i)=>{
-  e.disabled=false;e.isTrainingDummy=true;e.isRemote=false;e.isCPU=true;e.team=dummyTeam;e.alive=true;e.dying=false;e.hpValue=e.maxHp;e.root.visible=true;e.hp.visible=false;e.nameTag.visible=false;e.teamBadge.visible=false;e.teamMarker.visible=false;
-  const [x,z]=dummySpots[i];e.root.position.set(x,stageGroundHeight(x,z),z);e.root.rotation.y=0;e.body.rotation.set(0,0,0);if(e.bar)e.bar.visible=false;e.body.position.set(0,0,0);
- });
+ trainingDummies=[];
+ trainingRangeClock=0;
  for(const p of pickups){if(p.root)p.root.visible=false;}
- player.hp=player.maxHp;player.pos.set(0,1.72+stageGroundHeight(0,34),34);player.vel.set(0,0,0);player.yaw=0;player.pitch=0;player.grounded=true;player.air=0;player.crouch=false;player.slide=0;player.jumpQueued=false;
+ player.hp=player.maxHp;player.pos.set(0,1.72+stageGroundHeight(0,38),38);player.vel.set(0,0,0);player.yaw=0;player.pitch=0;player.grounded=true;player.air=0;player.crouch=false;player.slide=0;player.jumpQueued=false;
  weapons.forEach(w=>{w.mag=w.capacity;w.reserve=Infinity;});
  weapon=weapons[loadout[currentWeapon]];
  if(!weaponModel||weaponModel.userData.weaponId!==weapon.id)setWeapon(currentWeapon);
@@ -2582,6 +2436,7 @@ function updateTrainingEffects(dt){
 }
 function updateWaitingTraining(dt){
  if(paused)return;
+ updateLobbyRangeTargets(dt);
  if(m4Mixer)m4Mixer.update(dt);
  fireClock=Math.max(0,fireClock-dt);if(mouseDown&&fireClock<=0)fire();
  movePlayer(dt);
