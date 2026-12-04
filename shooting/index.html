@@ -1623,7 +1623,11 @@ function initArmoryUI(){
  renderArmoryUI();
 }
 
-loadConfig();weapon=weapons[loadout[0]];selectedArmoryWeapon=weapon.id;if(!weaponModel||weaponModel.userData.weaponId!==weapon.id)setWeapon(currentWeapon);else updateAmmo();applyBuild();createArmory3D();initArmoryUI();
+loadConfig();weapon=weapons[loadout[0]];selectedArmoryWeapon=weapon.id;if(!weaponModel||weaponModel.userData.weaponId!==weapon.id)setWeapon(currentWeapon);else updateAmmo();applyBuild();
+// 武器一覧・所持スロットを先に描画し、3Dプレビューの失敗で装備UI全体が止まらないようにする。
+initArmoryUI();
+try{createArmory3D();refreshArmoryWeapon3D();}catch(armoryPreviewError){console.warn('Armory 3D preview unavailable; keeping the 2D weapon catalog active.',armoryPreviewError);armoryRenderer=null;}
+
 
 
 const objectiveAnchors=[domPoint,...hardpoints],objectiveMarkers=[];
