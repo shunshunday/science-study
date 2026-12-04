@@ -163,7 +163,7 @@
 .wait-room-code{display:flex;align-items:center;gap:9px}
 .wait-room-code span{font-size:9px;letter-spacing:2px;color:#b5c1bd}
 .wait-room-code b{font-size:19px;letter-spacing:3px;color:var(--acid)}
-.wait-room-code button{padding:5px 9px;border:1px solid #ffffff40;background:#ffffff10;color:#fff;font:inherit;font-size:10px;cursor:pointer}
+.wait-room-code button{padding:5px 9px;border:1px solid #ffffff40;background:#ffffff10;color:#fff;font:inherit;font-size:10px;cursor:pointer}#copyOnlineCode{position:relative;z-index:16;pointer-events:auto!important;cursor:pointer;touch-action:manipulation}
 .wait-room-visibility{font-size:10px;color:#b5c1bd;margin-top:5px}
 .wait-roster{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;max-height:82px;overflow:auto}
 .wait-roster .match-player{min-width:100px;padding:5px 7px;background:#ffffff0b;border:1px solid #ffffff20;font-size:10px}
@@ -3148,7 +3148,26 @@ $('createOnlineRoom').addEventListener('click',async()=>{const chars='ABCDEFGHJK
 $('joinOnlineRoom').addEventListener('click',async()=>{$('onlinePlayerName').value=localStorage.getItem('ironVeilPlayerName')||'PLAYER';const code=$('joinRoomCode').value.trim().toUpperCase();try{await connectOnlineRoom(code,false,false);}catch(err){$('onlineStatus').textContent=err.message;leaveOnlineRoom();}});
 $('onlineRule').addEventListener('change',()=>{updateOnlinePresence();renderOnlineRoster();});$('onlineCpuCount').addEventListener('input',()=>{$('onlineCpuOut').textContent=$('onlineCpuCount').value;});$('onlineCpuCount').addEventListener('change',updateOnlinePresence);$('waitStageSelect').addEventListener('change',updateOnlinePresence);
 $('onlinePlayerName').addEventListener('change',()=>{try{localStorage.setItem('ironVeilPlayerName',onlineName());}catch(e){}updateOnlinePresence();});
-$('copyOnlineCode').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(onlineRoomCode);$('onlineStatus').textContent='部屋コードをコピーしました。';}catch(e){$('onlineStatus').textContent='部屋コード: '+onlineRoomCode;}});
+async function copyOnlineRoomCode(){
+ const code=String(onlineRoomCode||$('onlineRoomCode')?.textContent||'').trim();
+ if(!code||code==='------'){$('onlineStatus').textContent='コピーする部屋コードがありません。';return;}
+ try{
+  if(!navigator.clipboard?.writeText)throw new Error('Clipboard API unavailable');
+  await navigator.clipboard.writeText(code);
+ }catch(primaryError){
+  let copied=false,field=null;
+  try{
+   field=document.createElement('textarea');field.value=code;field.setAttribute('readonly','');
+   field.style.position='fixed';field.style.left='-9999px';field.style.top='0';
+   document.body.appendChild(field);field.focus();field.select();field.setSelectionRange(0,field.value.length);
+   copied=document.execCommand('copy');
+  }catch(fallbackError){console.warn('部屋コードのコピーに失敗:',fallbackError);}
+  finally{if(field?.isConnected)field.remove();}
+  if(!copied){$('onlineStatus').textContent='コピーできませんでした。部屋コード: '+code;return;}
+ }
+ $('onlineStatus').textContent='部屋コードをコピーしました。';
+}
+$('copyOnlineCode').addEventListener('click',copyOnlineRoomCode);
 $('leaveOnlineRoom').addEventListener('click',leaveOnlineRoom);$('waitEnterTraining').addEventListener('click',()=>{requestGamePointerLock();});$('waitStartMatch').addEventListener('click',startOnlineMatch);$('waitLeaveRoom').addEventListener('click',()=>onlineIsHost?disbandOnlineRoom():leaveOnlineRoom());
 
 $('resume').addEventListener('click',()=>{paused=false;$('pause').classList.add('hidden');requestGamePointerLock();});$('endMission').addEventListener('click',()=>{if(!gameOver)finishGame(false);$('pause').classList.add('hidden');});$('again').addEventListener('click',()=>{if(matchConfig.network&&!onlineIsHost){toast('ホストの再戦開始を待っています');return;}if(matchConfig.network){const matchId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);resetOnlineIntroSync();onlineActiveMatch={...(onlineActiveMatch||{}),matchId,config:{rule:matchConfig.rule,cpuCount:matchConfig.cpuCount||0,cpuRed:matchConfig.cpuRed||0,cpuBlue:matchConfig.cpuBlue||0,stageId:matchConfig.stageId||1},players:onlineActiveMatch?.players||[]};onlineActiveMatchId=matchId;matchConfig.matchId=matchId;networkSend('start_match',{activeMatch:onlineActiveMatch});}deployBusy=false;$('results').classList.add('hidden');requestGamePointerLock();startConfiguredMatch();});$('backMenu').addEventListener('click',()=>{leaveOnlineRoom();$('matchSetup').classList.add('hidden');deployBusy=false;$('deploy').disabled=false;$('deploy').textContent='この装備で出陣';if(armoryRenderer)armoryRenderer.setSize(innerWidth,innerHeight,false);$('results').classList.add('hidden');$('hud').style.display='none';aiming=false;mouseDown=false;$('scopeOverlay').classList.remove('active');camera.fov=settings.fov;camera.updateProjectionMatrix();$('menu').classList.remove('hidden');$('game').classList.add('armory-hidden');});
