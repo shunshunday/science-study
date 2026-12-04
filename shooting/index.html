@@ -370,7 +370,7 @@ const camera=new THREE.PerspectiveCamera(80,innerWidth/innerHeight,.06,230);
 camera.rotation.order='YXZ';
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(devicePixelRatio,1.15));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.18;
-$('game').appendChild(renderer.domElement);function requestGamePointerLock(){try{const pending=requestGamePointerLock();if(pending&&typeof pending.catch==='function')pending.catch(()=>{});}catch(err){console.debug('Pointer Lockを取得できませんでした:',err);}}
+$('game').appendChild(renderer.domElement);function requestGamePointerLock(){try{const pending=renderer.domElement.requestPointerLock?.();if(pending&&typeof pending.catch==='function')pending.catch(()=>{});}catch(err){console.debug('Pointer Lockを取得できませんでした:',err);}}
 // A compact PMREM environment map gives metal, glass and polished surfaces real image-based specular highlights.
 const pmremGenerator=new THREE.PMREMGenerator(renderer);const roomEnvironment=new RoomEnvironment();const studioEnvironment=pmremGenerator.fromScene(roomEnvironment,.04).texture;scene.environment=studioEnvironment;scene.environmentIntensity=.72;pmremGenerator.dispose();
 // Bloom is intentionally restrained so bright neon and reactor lighting glow without washing out targets.
