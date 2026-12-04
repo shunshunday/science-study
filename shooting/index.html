@@ -271,7 +271,7 @@
     <div class="match-field"><label for="joinRoomCode">部屋コードで参加</label><input class="match-code-input" id="joinRoomCode" maxlength="6" placeholder="6桁のコード"><div class="match-actions"><button class="match-action" id="joinOnlineRoom">参加する</button></div></div>
    </div><div class="match-field" id="publicRoomDirectoryPanel" style="grid-column:1/-1"><label>公開中の部屋 <span id="publicRoomCount">検索中...</span></label><div id="publicRoomList" class="public-room-list"><div class="public-room-empty">公開中の部屋を読み込んでいます...</div></div></div>
    <div id="onlineLobby" class="hidden">
-    <div class="match-field"><label for="onlinePlayerName">プレイヤー名</label><input class="match-code-input" id="onlinePlayerName" maxlength="16" value="PLAYER"></div>
+    <div class="match-field hidden" aria-hidden="true"><label for="onlinePlayerName">プレイヤー名</label><input class="match-code-input" id="onlinePlayerName" maxlength="16" value="PLAYER" tabindex="-1"></div>
     <div class="match-status" id="onlineStatus">接続中...</div>
     <div class="match-actions"><button class="match-action" id="leaveOnlineRoom">退出する</button></div>
    </div>
