@@ -285,7 +285,6 @@
    <div class="wait-setting-grid">
     <div class="wait-setting-field"><label for="onlineRule">対戦形式</label><select id="onlineRule"><option value="ffa">全員が敵（FFA）</option><option value="teams">チーム戦（赤・青）</option></select></div>
     <div class="wait-setting-field"><label for="onlineCpuCount">追加するAI：<output id="onlineCpuOut">0</output>人</label><input id="onlineCpuCount" type="range" min="0" max="10" step="1" value="0"></div>
-    <div class="wait-setting-field" style="grid-column:1/-1"><label for="waitStageSelect">戦闘ステージ / STAGE</label><select id="waitStageSelect"><option value="0">RANDOM — ランダム</option><option value="1">STAGE 1 — トレーニング・アリーナ</option><option value="2">STAGE 2 — コンテナ・ヤード</option><option value="3">STAGE 3 — デザート・アウトポスト</option><option value="4">STAGE 4 — ネオン・ダウンタウン</option><option value="5">STAGE 5 — サイバー・リアクター</option></select></div>
    </div>
   </section>
   <input type="hidden" id="onlineTeam" value="blue">
@@ -2496,7 +2495,7 @@ let deployBusy=false;
 
 function ensureOnlineId(){if(onlinePlayerId)return onlinePlayerId;try{onlinePlayerId=crypto.randomUUID?crypto.randomUUID():'p'+Math.random().toString(36).slice(2)+Date.now().toString(36);}catch(e){onlinePlayerId='p'+Math.random().toString(36).slice(2)+Date.now().toString(36);}return onlinePlayerId;}
 function onlineName(){return (($('homePlayerName')?.value||localStorage.getItem('ironVeilPlayerName')||$('onlinePlayerName')?.value||'PLAYER').trim().slice(0,16)||'PLAYER');}
-function onlinePresencePayload(){const activeMatch=matchConfig.network&&onlineActiveMatch&&matchConfig.matchId===onlineActiveMatch.matchId&&!waitingTraining?onlineActiveMatch:null,cpuCount=activeMatch?Number(matchConfig.cpuCount)||0:Number($('onlineCpuCount').value)||0,cpuTeams=activeMatch?(activeMatch.config.cpuTeams||[]):(onlineIsHost?syncOnlineCpuTeams(cpuCount):[]);return {userId:ensureOnlineId(),name:onlineName(),team:activeMatch?matchConfig.playerTeam:$('onlineTeam').value,rule:activeMatch?matchConfig.rule:$('onlineRule').value,cpuCount, cpuTeams,stageId:activeMatch?Number(activeMatch.config.stageId):Number($('waitStageSelect')?.value??0),matchStarted:!!activeMatch,matchId:activeMatch?.matchId||'',activeMatch,isHost:onlineIsHost,aiControllerId:onlineAiControllerId||(onlineIsHost?onlinePlayerId:''),onlineAt:Date.now(),x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.yaw,pitch:player.pitch,hp:player.hp,alive:true,invulnerable:elapsed<playerInvulnerableUntil,waiting:!!waitingTraining,crouch:!!player.crouch,grounded:!!player.grounded,vx:player.vel.x,vz:player.vel.z,sprinting:down('sprint')&&!aiming&&!player.crouch,aiming:!!aiming,kills:Number(onlineKillCounts[onlinePlayerId]??kills)||0,weaponId:currentWeapon,introReadyMatchId:onlineIntroReadyMatchId===matchConfig.matchId?onlineIntroReadyMatchId:'',countdownMatchId:onlineCountdownMatchId,countdownStartAt:onlineCountdownStartAt};}
+function onlinePresencePayload(){const activeMatch=matchConfig.network&&onlineActiveMatch&&matchConfig.matchId===onlineActiveMatch.matchId&&!waitingTraining?onlineActiveMatch:null,cpuCount=activeMatch?Number(matchConfig.cpuCount)||0:Number($('onlineCpuCount').value)||0,cpuTeams=activeMatch?(activeMatch.config.cpuTeams||[]):(onlineIsHost?syncOnlineCpuTeams(cpuCount):[]);return {userId:ensureOnlineId(),name:onlineName(),team:activeMatch?matchConfig.playerTeam:$('onlineTeam').value,rule:activeMatch?matchConfig.rule:$('onlineRule').value,cpuCount, cpuTeams,stageId:activeMatch?Number(activeMatch.config.stageId):0,matchStarted:!!activeMatch,matchId:activeMatch?.matchId||'',activeMatch,isHost:onlineIsHost,aiControllerId:onlineAiControllerId||(onlineIsHost?onlinePlayerId:''),onlineAt:Date.now(),x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.yaw,pitch:player.pitch,hp:player.hp,alive:true,invulnerable:elapsed<playerInvulnerableUntil,waiting:!!waitingTraining,crouch:!!player.crouch,grounded:!!player.grounded,vx:player.vel.x,vz:player.vel.z,sprinting:down('sprint')&&!aiming&&!player.crouch,aiming:!!aiming,kills:Number(onlineKillCounts[onlinePlayerId]??kills)||0,weaponId:currentWeapon,introReadyMatchId:onlineIntroReadyMatchId===matchConfig.matchId?onlineIntroReadyMatchId:'',countdownMatchId:onlineCountdownMatchId,countdownStartAt:onlineCountdownStartAt};}
 function getRoomParticipants(){if(!networkChannel)return [];const byUser=new Map();for(const p of Object.values(networkChannel.presenceState()).flat()){if(!p||!p.userId)continue;const prev=byUser.get(p.userId);if(!prev||(Number(p.onlineAt)||0)>(Number(prev.onlineAt)||0))byUser.set(p.userId,p);}return [...byUser.values()];}
  function isOnlineAiController(){return !matchConfig.network||onlineAiControllerId===onlinePlayerId;}
 function syncOnlineCpuTeams(count,people=getRoomParticipants()){
@@ -2902,7 +2901,6 @@ function renderOnlineRoster(){
   $('onlineRule').value=host.rule||'teams';
   $('onlineCpuCount').value=String(host.cpuCount??0);
   $('onlineCpuOut').textContent=$('onlineCpuCount').value;
-  if(Number.isInteger(Number(host.stageId)))$('waitStageSelect').value=String(host.stageId);
   onlineCpuTeams=Array.isArray(host.cpuTeams)?host.cpuTeams.slice(0,Number(host.cpuCount)||0):[];
   if(matchConfig?.network){matchConfig.rule=$('onlineRule').value;matchConfig.playerTeam=$('onlineRule').value==='ffa'?'ffa-'+onlinePlayerId:$('onlineTeam').value;}
  }
@@ -2944,7 +2942,7 @@ function renderOnlineRoster(){
   }
   roster.appendChild(row);
  }
- $('onlineRule').disabled=!onlineIsHost;$('onlineCpuCount').disabled=!onlineIsHost;$('waitStageSelect').disabled=!onlineIsHost;
+ $('onlineRule').disabled=!onlineIsHost;$('onlineCpuCount').disabled=!onlineIsHost;
  $('waitHostSettings').classList.toggle('hidden',!onlineIsHost);
  $('waitStartMatch').style.display=onlineIsHost?'':'none';
  $('waitLeaveRoom').textContent=onlineIsHost?'解散':'退出';
@@ -2994,7 +2992,7 @@ function applyOnlineMatchPacket(packet){
  if(deployBusy)return false;
  onlineActiveMatch=active;onlineActiveMatchId=matchId;resetOnlineIntroSync();
  const rule=config.rule==='ffa'?'ffa':'teams',side=mine.side==='red'?'red':'blue',team=rule==='ffa'?'ffa-'+onlinePlayerId:(mine.team==='red'?'red':'blue');
- $('onlineTeam').value=side;$('waitStageSelect').value=String(Number(config.stageId));
+ $('onlineTeam').value=side;
  matchConfig={kind:'online',network:true,rule,playerTeam:team,cpuCount:Number(config.cpuCount)||0,cpuRed:Number(config.cpuRed)||0,cpuBlue:Number(config.cpuBlue)||0,cpuTeams:Array.isArray(config.cpuTeams)?config.cpuTeams:[],isHost:false,stageId:Number(config.stageId),matchId,players,spawnX:Number(mine.spawnX),spawnZ:Number(mine.spawnZ),spawnYaw:Number(mine.spawnYaw)||0};
  startConfiguredMatch();
  return true;
@@ -3167,10 +3165,7 @@ async function startOnlineMatch(){
  });
  const mine=assignments.find(p=>p.userId===onlinePlayerId);
  if(!mine){$('waitPlayerCount').textContent='参加者情報を同期できませんでした。もう一度お試しください。';return;}
- let stageId=Number($('waitStageSelect').value);
- if(!Number.isInteger(stageId)||stageId<0||stageId>5)stageId=0;
- if(stageId===0)stageId=1+Math.floor(Math.random()*5);
- $('waitStageSelect').value=String(stageId);
+ const stageId=1+Math.floor(Math.random()*5);
  const config={rule,cpuCount,cpuRed,cpuBlue,cpuTeams,stageId};
  const matchId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);
  resetOnlineIntroSync();onlineActiveMatch={matchId,config,players:assignments};onlineActiveMatchId=matchId;
@@ -3247,7 +3242,7 @@ $('onlineCpuCount').addEventListener('input',()=>{$('onlineCpuOut').textContent=
 $('startCpuMatch').addEventListener('click',()=>{requestGamePointerLock();leaveOnlineRoom();matchConfig={kind:'cpu',network:false,rule:'teams',playerTeam:$('cpuPlayerTeam').value,enemyCpu:Number($('cpuEnemyCount').value),allyCpu:Number($('cpuAllyCount').value),cpuCount:0,cpuRed:0,cpuBlue:0,isHost:false,stageId:Number($('stageSelect').value)||0};startConfiguredMatch();});
 $('createOnlineRoom').addEventListener('click',async()=>{const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];$('onlinePlayerName').value=localStorage.getItem('ironVeilPlayerName')||'PLAYER';const isPublic=$('roomVisibility').value==='public';try{if(isPublic)await ensurePublicRoomDirectory();await connectOnlineRoom(code,true,isPublic);}catch(err){$('onlineStatus').textContent=err.message;leaveOnlineRoom();}});
 $('joinOnlineRoom').addEventListener('click',async()=>{$('onlinePlayerName').value=localStorage.getItem('ironVeilPlayerName')||'PLAYER';const code=$('joinRoomCode').value.trim().toUpperCase();$('joinRoomCode').value='';try{await connectOnlineRoom(code,false,false);}catch(err){$('onlineStatus').textContent=err.message;leaveOnlineRoom();}});
-$('onlineRule').addEventListener('change',()=>{updateOnlinePresence();renderOnlineRoster();});$('onlineCpuCount').addEventListener('input',()=>{$('onlineCpuOut').textContent=$('onlineCpuCount').value;});$('onlineCpuCount').addEventListener('change',updateOnlinePresence);$('waitStageSelect').addEventListener('change',updateOnlinePresence);
+$('onlineRule').addEventListener('change',()=>{updateOnlinePresence();renderOnlineRoster();});$('onlineCpuCount').addEventListener('input',()=>{$('onlineCpuOut').textContent=$('onlineCpuCount').value;});$('onlineCpuCount').addEventListener('change',updateOnlinePresence);
 $('onlinePlayerName').addEventListener('change',()=>{try{localStorage.setItem('ironVeilPlayerName',onlineName());}catch(e){}updateOnlinePresence();});
 async function copyOnlineRoomCode(){
  const code=String(onlineRoomCode||$('onlineRoomCode')?.textContent||'').trim();
