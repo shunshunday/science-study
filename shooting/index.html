@@ -1784,7 +1784,7 @@ function showDamagePopup(damage,isHead){
  if(!el){
   el=document.createElement('div');el.id='rangeDamagePopup';document.body.appendChild(el);
  }
- el.textContent='-'+Math.round(damage)+(isHead?' HEADSHOT':' DAMAGE');
+ el.textContent='-'+Math.round(damage/2)+(isHead?' HEADSHOT':' DAMAGE');
  el.style.setProperty('position','fixed','important');
  el.style.setProperty('left','calc(50% + 11px)','important');
  el.style.setProperty('top','calc(50% + 28px)','important');
