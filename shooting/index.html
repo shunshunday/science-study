@@ -253,7 +253,7 @@
  </div>
 </div>
 <div id="waitTrainingHud" class="hidden">
- <div class="wait-info"><small>SCIENCE BATTLE / ONLINE CAMPUS</small><strong>SHOOTING RANGE</strong><span id="waitPlayerCount">接続を待っています...</span><span>固定的と左右に動く的を狙い、右側のスロープから高台にも上がれます。</span></div>
+ <div class="wait-info"><small>ONLINE PRACTICE / WAITING AREA</small><strong>SHOOTING RANGE</strong><span id="waitPlayerCount">接続を待っています...</span><span>固定的と左右に動く的を狙い、右側のスロープから高台にも上がれます。</span></div>
  <div class="wait-actions"><button id="waitEnterTraining" class="primary">クリックして視点操作</button><button id="waitStartMatch" class="primary" disabled>対戦開始（ホスト）</button><button id="waitLeaveRoom">退出</button></div>
 </div>
 <div id="waitPointerHint" class="wait-hint hidden">クリックして視点操作を再開</div>
@@ -2393,7 +2393,7 @@ function buildOnlineLobbyStage(){
  }
  // A single broad ramp rises to a compact upper deck on the right side.
  const rampAngle=Math.atan2(3.2,10);
- mesh(new THREE.BoxGeometry(10,.22,8),stageMaterials.concrete,mapRoot,[13,1.6,0],[0,0,-rampAngle],true);
+ mesh(new THREE.BoxGeometry(10,.22,16),stageMaterials.concrete,mapRoot,[13,1.6,0],[0,0,-rampAngle],true);
  addVisualBox(25.5,3.0,0,15,.4,16,stageMaterials.facilityDesk);
  for(const x of [19,32])for(const z of [-6.5,6.5])addVisualBox(x,1.58,z,.42,3.16,.42,mat.darkMetal);
  for(const z of [-7.7,7.7])addVisualBox(25.5,3.45,z,14.5,.5,.18,stageMaterials.desertMetal);
