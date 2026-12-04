@@ -866,6 +866,16 @@ function playerBlockedAt(x,z,groundY=stageGroundHeight(x,z),radius=.38){
   const q=p.clone().applyMatrix4(o.inverse),b=o.box,rx=radius*o.unitRx,rz=radius*o.unitRz;
   if(q.x+rx>b.min.x&&q.x-rx<b.max.x&&q.y+.53>b.min.y&&q.y-.53<b.max.y&&q.z+rz>b.min.z&&q.z-rz<b.max.z)return true;
  }
+ // Upright practice targets are solid to the player's body, including while moving.
+ const playerBottom=groundY+.09,playerTop=groundY+1.15;
+ for(const target of trainingRangeTargets){
+  if(!target.active||target.falling||target.down||target.rising)continue;
+  const tx=target.root.position.x,tz=target.root.position.z;
+  const targetGround=stageGroundHeight(tx,tz);
+  const boardY=target.root.position.y+target.targetY+targetGround;
+  if(playerTop<=boardY-.98||playerBottom>=boardY+.98)continue;
+  if(Math.abs(x-tx)<.98+radius&&Math.abs(z-(tz+.07))<.16+radius)return true;
+ }
  return false;
 }
 function moveActorWithCollision(position,dx,dz,radius=.38){
@@ -2420,11 +2430,11 @@ function setRemoteGhostAppearance(e,ghost){
 }
 const rangeTargetHitMaterial=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false,side:THREE.DoubleSide});
 const rangeTargetMaterials={
- outer:new THREE.MeshStandardMaterial({color:0x343d39,roughness:.96,metalness:.04}),
- face:new THREE.MeshStandardMaterial({color:0x85877d,roughness:1,metalness:0}),
+ outer:new THREE.MeshStandardMaterial({color:0x343d39,roughness:.96,metalness:.04,side:THREE.DoubleSide}),
+ face:new THREE.MeshStandardMaterial({color:0x85877d,roughness:1,metalness:0,side:THREE.DoubleSide}),
  ring:new THREE.MeshStandardMaterial({color:0x805047,roughness:.94,metalness:0}),
- inner:new THREE.MeshStandardMaterial({color:0x626a60,roughness:.98,metalness:0}),
- center:new THREE.MeshStandardMaterial({color:0xa08050,roughness:.96,metalness:0}),
+ inner:new THREE.MeshStandardMaterial({color:0x626a60,roughness:.98,metalness:0,side:THREE.DoubleSide}),
+ center:new THREE.MeshStandardMaterial({color:0xa08050,roughness:.96,metalness:0,side:THREE.DoubleSide}),
  stand:new THREE.MeshStandardMaterial({color:0x303735,roughness:.9,metalness:.12})
 };
 function addLobbyRangeTarget(x,y,z,options={}){
