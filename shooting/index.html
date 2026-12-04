@@ -1907,7 +1907,7 @@ function resetMatch(){
  // Remove stale remote operators before rebuilding this match.
  for(let i=enemies.length-1;i>=0;i--){const e=enemies[i];if(e.isRemote){scene.remove(e.root);const mi=enemyMeshes.indexOf(e.root);if(mi>=0)enemyMeshes.splice(mi,1);enemies.splice(i,1);}}
  const specs=[];
- if(matchConfig.network){if(matchConfig.rule==='ffa'){for(let i=0;i<(matchConfig.cpuCount||0);i++)specs.push('ffa-cpu-'+i);}else{for(let i=0;i<(matchConfig.cpuRed||0);i++)specs.push('red');for(let i=0;i<(matchConfig.cpuBlue||0);i++)specs.push('blue');}}
+ if(matchConfig.network){if(matchConfig.rule==='ffa'){for(let i=0;i<(matchConfig.cpuCount||0);i++)specs.push('ffa-cpu-'+i);}else{const cpuTeams=Array.isArray(matchConfig.cpuTeams)?matchConfig.cpuTeams:[];if(cpuTeams.length){for(let i=0;i<Math.max(Number(matchConfig.cpuCount)||0,cpuTeams.length);i++)specs.push(cpuTeams[i]==='red'?'red':'blue');}else{for(let i=0;i<(matchConfig.cpuRed||0);i++)specs.push('red');for(let i=0;i<(matchConfig.cpuBlue||0);i++)specs.push('blue');}}}
  else{const enemyTeam=matchConfig.playerTeam==='red'?'blue':'red';for(let i=0;i<(matchConfig.enemyCpu||6);i++)specs.push(enemyTeam);for(let i=0;i<(matchConfig.allyCpu||5);i++)specs.push(matchConfig.playerTeam||'blue');}
  const cpuList=enemies.filter(e=>e.isCPU);while(cpuList.length<specs.length){const idx=cpuList.length;const pos=RED_SPAWNS[idx%RED_SPAWNS.length];cpuList.push(createEnemy(pos[0],pos[1],idx,'red'));}
  const teamSlots={red:0,blue:0};
@@ -3002,7 +3002,7 @@ function applyOnlineMatchPacket(packet){
  onlineActiveMatch=active;onlineActiveMatchId=matchId;resetOnlineIntroSync();
  const rule=config.rule==='ffa'?'ffa':'teams',side=mine.side==='red'?'red':'blue',team=rule==='ffa'?'ffa-'+onlinePlayerId:(mine.team==='red'?'red':'blue');
  $('onlineTeam').value=side;$('waitStageSelect').value=String(Number(config.stageId));
- matchConfig={kind:'online',network:true,rule,playerTeam:team,cpuCount:Number(config.cpuCount)||0,cpuRed:Number(config.cpuRed)||0,cpuBlue:Number(config.cpuBlue)||0,isHost:false,stageId:Number(config.stageId),matchId,players,spawnX:Number(mine.spawnX),spawnZ:Number(mine.spawnZ),spawnYaw:Number(mine.spawnYaw)||0};
+ matchConfig={kind:'online',network:true,rule,playerTeam:team,cpuCount:Number(config.cpuCount)||0,cpuRed:Number(config.cpuRed)||0,cpuBlue:Number(config.cpuBlue)||0,cpuTeams:Array.isArray(config.cpuTeams)?config.cpuTeams:[],isHost:false,stageId:Number(config.stageId),matchId,players,spawnX:Number(mine.spawnX),spawnZ:Number(mine.spawnZ),spawnYaw:Number(mine.spawnYaw)||0};
  startConfiguredMatch();
  return true;
 }
@@ -3103,7 +3103,7 @@ async function startOnlineMatch(){
  const matchId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);
  resetOnlineIntroSync();onlineActiveMatch={matchId,config,players:assignments};onlineActiveMatchId=matchId;
  $('onlineTeam').value=mine.side;
- matchConfig={kind:'online',network:true,rule,playerTeam:mine.team,cpuCount,cpuRed,cpuBlue,isHost:true,stageId,matchId,players:assignments,spawnX:mine.spawnX,spawnZ:mine.spawnZ,spawnYaw:mine.spawnYaw};
+ matchConfig={kind:'online',network:true,rule,playerTeam:mine.team,cpuCount,cpuRed,cpuBlue,cpuTeams,isHost:true,stageId,matchId,players:assignments,spawnX:mine.spawnX,spawnZ:mine.spawnZ,spawnYaw:mine.spawnYaw};
  const sent=await networkSend('start_match',{activeMatch:onlineActiveMatch});
  if(!sent){onlineActiveMatch=null;onlineActiveMatchId='';$('waitPlayerCount').textContent='試合開始の同期に失敗しました。接続状態を確認して再度開始してください。';return;}
  await startConfiguredMatch();
