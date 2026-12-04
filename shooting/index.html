@@ -822,6 +822,19 @@ function playerBlockedAt(x,z,groundY=stageGroundHeight(x,z),radius=.38){
   const q=p.clone().applyMatrix4(o.inverse),b=o.box,rx=radius*o.unitRx,rz=radius*o.unitRz;
   if(q.x+rx>b.min.x&&q.x-rx<b.max.x&&q.y+.53>b.min.y&&q.y-.53<b.max.y&&q.z+rz>b.min.z&&q.z-rz<b.max.z)return true;
  }
+ // Physical player-vs-target collision. Target positions are read every frame,
+ // so horizontal practice targets remain solid while they travel.
+ const playerBottom=groundY+.08,playerTop=groundY+1.82;
+ for(const target of trainingRangeTargets){
+  if(!target.active||target.falling||target.down||target.rising)continue;
+  const targetGround=stageGroundHeight(target.root.position.x,target.root.position.z);
+  const boardY=target.root.position.y+target.targetY+targetGround;
+  const boardBottom=boardY-.98,boardTop=boardY+.98;
+  if(playerTop<=boardBottom||playerBottom>=boardTop)continue;
+  const dx=Math.abs(x-target.root.position.x);
+  const dz=Math.abs(z-(target.root.position.z+.035));
+  if(dx<.98+radius&&dz<.16+radius)return true;
+ }
  return false;
 }
 function moveActorWithCollision(position,dx,dz,radius=.38){
@@ -2375,7 +2388,7 @@ function setRemoteGhostAppearance(e,ghost){
 const rangeTargetHitMaterial=new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false,side:THREE.DoubleSide});
 const rangeTargetMaterials={
  outer:new THREE.MeshStandardMaterial({color:0x343d39,roughness:.96,metalness:.04}),
- face:new THREE.MeshStandardMaterial({color:0x85877d,roughness:1,metalness:0}),
+ face:new THREE.MeshStandardMaterial({color:0x85877d,roughness:1,metalness:0,side:THREE.DoubleSide}),
  ring:new THREE.MeshStandardMaterial({color:0x805047,roughness:.94,metalness:0}),
  inner:new THREE.MeshStandardMaterial({color:0x626a60,roughness:.98,metalness:0}),
  center:new THREE.MeshStandardMaterial({color:0xa08050,roughness:.96,metalness:0}),
