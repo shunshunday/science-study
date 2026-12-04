@@ -253,8 +253,8 @@
   </div>
   <section id="cpuOptions" class="match-subpanel hidden">
    <h3>CPU戦の設定</h3><div class="match-stage-picker"><div><label for="stageSelect">戦闘ステージ / SELECT MAP</label><select id="stageSelect"><option value="0">RANDOM — ランダム</option><option value="1">STAGE 1 — トレーニング・アリーナ</option><option value="2">STAGE 2 — コンテナ・ヤード</option><option value="3">STAGE 3 — デザート・アウトポスト</option><option value="4">STAGE 4 — ネオン・ダウンタウン</option><option value="5">STAGE 5 — サイバー・リアクター</option></select></div><p id="stageDescription">昼間の3レーン演習場。中央バリケードと左右の側面ルートを使った標準マップ。</p></div><div class="match-fields">
-    <div class="match-field"><label for="cpuEnemyCount">敵CPU <output id="cpuEnemyOut">0</output>人</label><input id="cpuEnemyCount" type="range" min="0" max="16" value="0"></div>
-    <div class="match-field"><label for="cpuAllyCount">味方CPU <output id="cpuAllyOut">0</output>人</label><input id="cpuAllyCount" type="range" min="0" max="16" value="0"></div>
+    <div class="match-field"><label for="cpuEnemyCount">敵CPU <output id="cpuEnemyOut">1</output>人</label><input id="cpuEnemyCount" type="range" min="1" max="6" value="1"></div>
+    <div class="match-field"><label for="cpuAllyCount">味方CPU <output id="cpuAllyOut">0</output>人</label><input id="cpuAllyCount" type="range" min="0" max="6" value="0"></div>
     <div class="match-field"><label for="cpuPlayerTeam">自分のチーム</label><select id="cpuPlayerTeam"><option value="blue">青チーム</option><option value="red">赤チーム</option></select></div>
    </div><div class="match-actions"><button class="match-action primary" id="startCpuMatch">CPU戦に出撃</button><button class="match-action" id="cpuBackChoice">戻る</button></div>
   </section>
