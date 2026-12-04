@@ -2336,79 +2336,211 @@ function buildOnlineLobbyStage(){
  mapRoot.traverse(o=>{if(o.isMesh&&o.geometry)o.geometry.dispose();if(o.isReflector){o.getRenderTarget?.()?.dispose?.();o.material?.dispose?.();}});
  mapRoot.clear();
  staticObjects.length=0;collisionMeshes.length=0;colliders.length=0;coverObjects.length=0;mapBuildingBoxes.length=0;movementSolids.length=0;
- scene.background.set(0x9bc8d1);scene.fog.color.set(0x9bc8d1);scene.fog.density=.0022;
- sun.color.set(0xfff3d6);sun.intensity=1.85;sun.position.set(-36,82,22);
- fillLight.color.set(0xc8e9f2);fillLight.intensity=.28;
- addFloor(144,108,stageMaterials.facilityFloor);
- // A bright, open training campus with clear sightlines and a compact social plaza.
- addSolidBox(-72,5.5,0,1.8,11,108,stageMaterials.ceiling,0,{cover:false});
- addSolidBox(72,5.5,0,1.8,11,108,stageMaterials.ceiling,0,{cover:false});
- addSolidBox(0,5.5,-54,144,11,1.8,stageMaterials.ceiling,0,{cover:false});
- addSolidBox(0,5.5,54,144,11,1.8,stageMaterials.ceiling,0,{cover:false});
- // Glass frontage and roof beams make the space feel like a real multiplayer hub.
- for(const x of [-61,-41,41,61]){
-  addSolidBox(x,5.2,-52.7,.18,8,.12,stageMaterials.labGlass,0,{cover:false});
-  addSolidBox(x,5.2,52.7,.18,8,.12,stageMaterials.labGlass,0,{cover:false});
-  addVisualBox(x,9.35,0,.34,.34,105,stageMaterials.polished);
+ scene.background.set(0x9db9c5);scene.fog.color.set(0x9db9c5);scene.fog.density=.0017;
+ sun.color.set(0xffefd3);sun.intensity=2.0;sun.position.set(-54,95,38);
+ fillLight.color.set(0xd4e3e6);fillLight.intensity=.34;
+ // OUTDOOR CAMPUS / a real walkable plaza instead of a closed empty box.
+ addFloor(156,120,stageMaterials.asphalt);
+ addVisualBox(0,-.02,0,146,.08,110,stageMaterials.facilityFloor);
+ // Wide stone promenade and separate paved activity zones.
+ addVisualBox(0,.035,13,18,.07,76,stageMaterials.concrete);
+ addVisualBox(0,.065,13,11,.025,76,stageMaterials.polished);
+ for(const x of [-8.8,8.8])addVisualBox(x,.07,13,.18,.025,76,stageMaterials.desertMetal);
+ for(let z=-39;z<=44;z+=8){
+  addVisualBox(0,.085,z,10,.025,.12,stageMaterials.desertMetal);
  }
- for(const z of [-36,0,36]){
-  addVisualBox(0,12.1,z,138,.32,.42,stageMaterials.polished);
-  addVisualBox(-68,11.95,z,.42,.32,34,stageMaterials.polished);
-  addVisualBox(68,11.95,z,.42,.32,34,stageMaterials.polished);
+ // Low perimeter walls, broken by broad openings so the campus feels open.
+ addSolidBox(-76,1.5,0,1.3,3,116,stageMaterials.facilityPanel,0,{cover:false});
+ addSolidBox(76,1.5,0,1.3,3,116,stageMaterials.facilityPanel,0,{cover:false});
+ for(const x of [-68,-48,-28,28,48,68]){
+  addVisualBox(x,1.8,-57.7,13,3.6,.8,stageMaterials.facilityPanel);
+  addVisualBox(x,3.72,-57.7,13,.22,1.05,stageMaterials.desertMetal);
  }
- for(const x of [-68,68])for(const z of [-50,50]){
-  addVisualBox(x,5.5,z,2.4,11,2.4,stageMaterials.facilityPanel);
+ addSolidBox(-10,1.15,-58,42,2.3,.85,stageMaterials.facilityPanel,0,{cover:false});
+ addSolidBox(42,1.15,-58,42,2.3,.85,stageMaterials.facilityPanel,0,{cover:false});
+ addSolidBox(-10,1.15,58,42,2.3,.85,stageMaterials.facilityPanel,0,{cover:false});
+ addSolidBox(42,1.15,58,42,2.3,.85,stageMaterials.facilityPanel,0,{cover:false});
+ // MAIN GATE: layered stone piers, a heavy canopy and an actual campus sign.
+ for(const x of [-20,20]){
+  addSolidBox(x,4.7,48,2.2,9.4,2.2,stageMaterials.facilityPanel,0,{cover:false});
+  addVisualBox(x,9.55,48,3.1,.5,3.1,stageMaterials.polished);
+  addVisualBox(x,3.3,46.82,1.25,3.2,.12,stageMaterials.desertMetal);
  }
- addPaintedSign(0,5.6,7,9,1.7,'SCIENCE BATTLE','ONLINE SOCIAL PLAZA','#d5ff42','#18282d');
- // Seating pods around the plaza invite players to gather while they wait.
- for(const a of [0,Math.PI/2,Math.PI,Math.PI*1.5]){
-  const x=Math.sin(a)*12,z=7+Math.cos(a)*12;
-  addVisualBox(x,.48,z,4.4,.72,1.55,stageMaterials.sofa,a);
-  addVisualBox(x,.95,z,4.4,.22,1.55,stageMaterials.facilityPanel,a);
-  addVisualBox(x,.08,z,5,.1,2.1,stageMaterials.polished,a);
+ addVisualBox(0,9.4,48,42,.85,2.4,stageMaterials.facilityDesk);
+ addVisualBox(0,8.95,46.74,31,1.75,.16,stageMaterials.concrete);
+ addPaintedSign(0,9.0,46.63,25,1.3,'SCIENCE BATTLE','ONLINE COMMONS / TRAINING CAMPUS','#e4dfca','#303b40');
+ // Main plaza paving: large inset panels and stone borders, all matte.
+ addVisualBox(0,.045,7,62,.08,44,stageMaterials.concrete);
+ for(const x of [-29,-19,-9,9,19,29])addVisualBox(x,.10,7,.12,.035,42,stageMaterials.desertMetal);
+ for(const z of [-13,-3,7,17,27])addVisualBox(0,.105,z,60,.035,.12,stageMaterials.desertMetal);
+ // CENTRAL LANDMARK: a sculpted atom / orbit monument made of metal and stone, not LEDs.
+ cylinder(mapRoot,0,.34,7,4.8,5.4,.62,stageMaterials.facilityDesk,40);
+ cylinder(mapRoot,0,.72,7,3.9,4.4,.28,stageMaterials.polished,40);
+ const sculpture=new THREE.Group();sculpture.position.set(0,1.15,7);mapRoot.add(sculpture);
+ mesh(new THREE.TorusGeometry(3.1,.12,10,64),stageMaterials.desertMetal,sculpture,[0,1.15,0],[.42,.2,.18],true);
+ mesh(new THREE.TorusGeometry(3.1,.12,10,64),stageMaterials.polished,sculpture,[0,1.15,0],[1.15,1.1,.85],true);
+ mesh(new THREE.TorusGeometry(3.1,.12,10,64),stageMaterials.facilityDesk,sculpture,[0,1.15,0],[1.8,.55,1.35],true);
+ mesh(new THREE.SphereGeometry(.72,24,16),stageMaterials.desertMetal,sculpture,[0,1.15,0],[0,0,0],true);
+ for(const p of [[2.5,2.3,0],[-2.4,.2,1.3],[.4,2.6,-1.7]]){
+  mesh(new THREE.SphereGeometry(.28,16,12),stageMaterials.polished,sculpture,p,[0,0,0],true);
  }
- addPaintedSign(-47,5.2,5.9,22,2.2,'ARMORY','LOADOUT / WEAPON SYSTEMS','#d5ff42','#17252a');
- for(const x of [-55,-47,-39]){
-  addVisualBox(x,2.8,3.2,3.2,2.5,.22,stageMaterials.facilityPanel);
-  addVisualBox(x,2.9,3.05,2.5,1.75,.08,stageMaterials.labGlass);
-  addVisualBox(x,1.85,3.45,2.8,.12,.55,stageMaterials.polished);
+ addPaintedSign(0,4.6,12.2,13,1.05,'SCIENCE PLAZA','MEET / MOVE / PRACTICE','#d8d5c8','#364147');
+ // ARMORY WEST: a substantial open-front building with a canopy, window bays and equipment displays.
+ addSolidBox(-48,4.2,-5,29,8.4,1.1,stageMaterials.facilityPanel,0,{cover:false});
+ addSolidBox(-62.4,4.2,5,1.1,8.4,21,stageMaterials.facilityPanel,0,{cover:false});
+ addSolidBox(-33.6,4.2,5,1.1,8.4,21,stageMaterials.facilityPanel,0,{cover:false});
+ addVisualBox(-48,8.55,5,30,.55,22,stageMaterials.facilityDesk);
+ addVisualBox(-48,9,5,31,.16,23,stageMaterials.polished);
+ for(const x of [-59,-48,-37]){
+  addSolidBox(x,3.65,15,.52,7.3,.72,stageMaterials.desertMetal,0,{cover:false});
+  addVisualBox(x,7.9,15,1.15,.22,1.15,stageMaterials.polished);
  }
- // SOCIAL DECK: benches, low tables and a public holographic information wall.
- addSolidBox(45,.62,8,19,1.24,4.2,stageMaterials.facilityDesk,0,{cover:false});
- addPaintedSign(45,5.1,5.8,19,2,'SQUAD DECK','MEET YOUR TEAM / ONLINE','#65eaff','#17252a');
- for(const x of [37,45,53]){
-  addVisualBox(x,.52,1.6,4.2,.72,1.5,stageMaterials.sofa);
-  addVisualBox(x,.91,1.6,4.2,.18,1.5,stageMaterials.facilityPanel);
+ for(const x of [-57,-48,-39]){
+  addVisualBox(x,5.35,-4.38,6.5,2.65,.08,stageMaterials.glass);
+  addVisualBox(x,5.35,-4.28,.12,2.9,.14,stageMaterials.desertMetal);
+  addVisualBox(x,4.05,-4.25,6.7,.14,.18,stageMaterials.desertMetal);
  }
- addVisualBox(45,2.9,-.8,12,3.2,.18,stageMaterials.facilityPanel);
- addVisualBox(45,2.9,-.67,11.3,2.45,.08,stageMaterials.labGlass);
- // DEPLOYMENT TERMINAL: decorative landmark beside the central spawn.
- addSolidBox(25,.85,31,8,1.7,3.2,stageMaterials.facilityDesk,0,{cover:false});
- addVisualBox(25,2.18,29.35,7.2,1.05,.14,stageMaterials.labGlass);
- addPaintedSign(25,5.3,29.2,11,1.7,'DEPLOYMENT','HOST STARTS THE MATCH','#d5ff42','#17252a');
- // TRAINING RANGE: four clear lanes with illuminated distance markers and backboards.
- addSolidBox(0,5.4,-50.8,135,10.8,1.2,stageMaterials.facilityPanel,0,{cover:false});
- addPaintedSign(0,9.1,-50.05,31,1.75,'TRAINING DECK','LIVE FIRE / PRACTICE RANGE','#d5ff42','#17252a');
- for(let z of [-44,-36,-28,-20]){
-  addVisualBox(0,.045,z,118,.025,.08,stageMaterials.polished);
+ addPaintedSign(-48,7.45,-4.25,18,1.25,'ARMORY','WEAPON CUSTOMIZATION','#e3ddc9','#303a3f');
+ // Equipment benches and enclosed display cases.
+ for(const x of [-57,-48,-39]){
+  addVisualBox(x,1.1,4.7,7.8,.2,2.0,stageMaterials.wood);
+  addSolidBox(x,.73,4.7,7.2,1.25,1.5,stageMaterials.facilityDesk,0,{cover:false});
+  addVisualBox(x,2.25,4.1,6.8,1.0,.08,stageMaterials.glass);
+  for(const z of [3.85,4.7,5.55])addVisualBox(x,1.65,z,6.7,.035,.05,stageMaterials.desertMetal);
  }
- const boardXs=[-18,-6,6,18];
- boardXs.forEach((x,i)=>{
-  addVisualBox(x,2.65,-39.3,5.2,5.25,.28,stageMaterials.facilityDesk);
-  addVisualBox(x,2.65,-39.1,4.65,4.65,.08,stageMaterials.labGlass);
-  addVisualBox(x,.45,-39.05,.3,.9,.35,stageMaterials.polished);
+ // Armory entrance stairs and broad landing.
+ for(let i=0;i<4;i++)addSolidBox(-48,.12+i*.18,17.1+i*.72,17,.24+i*.36,1.45,stageMaterials.concrete,0,{cover:false});
+ // SQUAD PAVILION EAST: tiered social steps, tables, benches and a sheltered board.
+ addSolidBox(48,4.0,-4,28,8,1.1,stageMaterials.facilityPanel,0,{cover:false});
+ addSolidBox(62.4,4.0,6,1.1,8,21,stageMaterials.facilityPanel,0,{cover:false});
+ addSolidBox(33.6,4.0,6,1.1,8,21,stageMaterials.facilityPanel,0,{cover:false});
+ addVisualBox(48,8.15,6,30,.45,22,stageMaterials.facilityDesk);
+ addVisualBox(48,8.5,6,31,.16,23,stageMaterials.polished);
+ for(const x of [36,48,60]){
+  addSolidBox(x,3.3,15,.5,6.6,.7,stageMaterials.desertMetal,0,{cover:false});
+  addVisualBox(x,6.7,15,1.05,.2,1.05,stageMaterials.polished);
+ }
+ addPaintedSign(48,7.15,-3.25,19,1.2,'SQUAD DECK','MEET YOUR TEAM / ONLINE','#e4dfca','#303b40');
+ // Open windows along the side wall and a wall-mounted notice board.
+ for(const z of [-1,5,11]){
+  addVisualBox(33.04,5.1,z, .09,2.6,4.7,stageMaterials.glass);
+  addVisualBox(32.94,5.1,z, .15,2.9,.12,stageMaterials.desertMetal);
+  addVisualBox(32.94,3.78,z, .15,.12,4.8,stageMaterials.desertMetal);
+ }
+ addVisualBox(48,3.35,-3.25,17,3.1,.22,stageMaterials.facilityDesk);
+ addVisualBox(48,3.35,-3.08,15.8,2.3,.06,stageMaterials.concrete);
+ // Social benches with proper backs, arms and tables.
+ for(const x of [39,48,57]){
+  addSolidBox(x,.55,5.1,5.2,.65,1.65,stageMaterials.wood,0,{cover:false});
+  addVisualBox(x,1.05,5.82,5.2,.9,.24,stageMaterials.sofa);
+  addVisualBox(x,1.0,4.32,.22,.9,1.75,stageMaterials.desertMetal);
+  addVisualBox(x,.48,9.0,4.5,.18,2.6,stageMaterials.wood);
+  addVisualBox(x,.86,9.0,4.5,.18,2.6,stageMaterials.facilityDesk);
+ }
+ // SHADED WALKWAYS connect the buildings to the central square.
+ for(const x of [-29,29]){
+  for(const z of [-4,8,20]){
+   addSolidBox(x,3.4,z,.62,6.8,.62,stageMaterials.desertMetal,0,{cover:false});
+   addVisualBox(x,6.95,z,.98,.22,.98,stageMaterials.polished);
+  }
+  addVisualBox(x,7.1,8,3.4,.55,34,stageMaterials.facilityDesk);
+  addVisualBox(x,7.42,8,3.65,.14,34,stageMaterials.wood);
+ }
+ // PERGOLA in the plaza: shade slats, structural posts and a stone seating edge.
+ for(const x of [-17,17])for(const z of [-7,13]){
+  addSolidBox(x,3.5,z,.72,7,.72,stageMaterials.desertMetal,0,{cover:false});
+  addVisualBox(x,7.1,z,1.12,.3,1.12,stageMaterials.polished);
+ }
+ for(let x=-17;x<=17;x+=2.4)addVisualBox(x,7.2,-7,.16,.28,20,stageMaterials.wood);
+ addVisualBox(0,7.05,3,35,.32,.5,stageMaterials.facilityDesk);
+ // LANDSCAPING: raised stone beds, small trees and low shrubs; no luminous materials.
+ function lobbyTree(x,z,scale=1){
+  addSolidBox(x,.55,z,4.5,1.1,4.5,stageMaterials.facilityDesk,0,{cover:false});
+  cylinder(mapRoot,x,2.8*scale,z,.28*scale,.38*scale,4.1*scale,stageMaterials.wood,10);
+  for(const p of [[0,4.7,0],[-.7,4.25,.25],[.72,4.35,-.2],[.1,5.25,.3]]){
+   mesh(new THREE.SphereGeometry(1.15*scale,10,8),stageMaterials.sofa,mapRoot,[x+p[0]*scale,p[1]*scale,z+p[2]*scale],[0,0,0],true);
+  }
+ }
+ for(const [x,z,k] of [[-25,-12,.9],[25,-12,.9],[-25,25,1],[25,25,1],[-65,27,.85],[65,27,.85],[-65,-11,.8],[65,-11,.8]]){
+  lobbyTree(x,z,k);
+ }
+ // Low planting strips along the social walk, with repeated shrubs and stone curbs.
+ for(const x of [-22,22]){
+  addSolidBox(x,.35,4,2.8,.7,27,stageMaterials.facilityDesk,0,{cover:false});
+  for(let z=-7;z<=15;z+=3){
+   mesh(new THREE.SphereGeometry(.78,9,7),stageMaterials.sofa,mapRoot,[x,.95,z],[0,0,0],false);
+  }
+ }
+ // ENTRY COURT: low planters, benches and a broad set of shallow steps to the promenade.
+ for(const x of [-12,12]){
+  addSolidBox(x,.48,39,6,.96,3.8,stageMaterials.facilityDesk,0,{cover:false});
+  for(let z=37;z<=41;z+=1.4)cylinder(mapRoot,x,.98,z,.16,.16,1.2,stageMaterials.wood,8);
+ }
+ for(let i=0;i<5;i++)addSolidBox(0,.09+i*.1,28+i*1.2,22,.18+i*.2,1.15,stageMaterials.concrete,0,{cover:false});
+ // TRAINING RANGE NORTH: four human-target lanes, proper safety partitions and a heavy backstop.
+ addSolidBox(0,4.8,-50.4,112,9.6,1.8,stageMaterials.facilityPanel,0,{cover:false});
+ addVisualBox(0,9.75,-49.42,114,.45,2.2,stageMaterials.desertMetal);
+ addPaintedSign(0,8.5,-49.38,28,1.25,'TRAINING DECK','LIVE FIRE / PRACTICE RANGE','#e4dfca','#303b40');
+ for(const x of [-12,0,12]){
+  addSolidBox(x,.9,-31.2,.32,1.8,34,stageMaterials.facilityPanel,0,{cover:false});
+  for(const z of [-44,-38,-32,-26,-20])addVisualBox(x,.45,z,.48,.9,.58,stageMaterials.desertMetal);
+ }
+ // Lane floor markings are painted stone strips rather than lights.
+ for(const x of [-24,-18,-12,-6,0,6,12,18,24]){
+  addVisualBox(x,.055,-31,.055,.02,33,stageMaterials.desertMetal);
+ }
+ for(const z of [-44,-38,-32,-26,-20]){
+  addVisualBox(0,.06,z,58,.025,.08,stageMaterials.concrete);
+ }
+ const targetXs=[-18,-6,6,18];
+ targetXs.forEach((x,i)=>{
+  addSolidBox(x,2.7,-42.4,4.6,5.4,.72,stageMaterials.facilityDesk,0,{cover:false});
+  addVisualBox(x,2.7,-42.0,4.05,4.85,.08,stageMaterials.trainingWall);
+  addVisualBox(x,5.45,-41.92,4.2,.12,.16,stageMaterials.desertMetal);
+  addVisualBox(x,.9,-41.92,4.2,.12,.16,stageMaterials.desertMetal);
+  addVisualBox(x-1.88,2.7,-41.92,.12,5.0,.16,stageMaterials.desertMetal);
+  addVisualBox(x+1.88,2.7,-41.92,.12,5.0,.16,stageMaterials.desertMetal);
+  addPaintedSign(x,6.25,-41.88,2.7,.45,'LANE 0'+(i+1),'', '#e4dfca','#303b40');
  });
- for(const x of [-62,62]){
-  addVisualBox(x,6,-25,1.2,12,40,stageMaterials.facilityPanel);
-  addVisualBox(x,12,-25,1.5,.22,40,stageMaterials.polished);
+ // A covered spectator gallery overlooks the range from the side.
+ for(const z of [-42,-30,-18]){
+  addSolidBox(34,3.2,z,.65,6.4,.65,stageMaterials.desertMetal,0,{cover:false});
+  addSolidBox(60,3.2,z,.65,6.4,.65,stageMaterials.desertMetal,0,{cover:false});
  }
- // A few planters soften the industrial campus without blocking movement.
- for(const [x,z] of [[-61,25],[61,25],[-61,-8],[61,-8]]){
-  addSolidBox(x,.42,z,4.8,.84,3.2,stageMaterials.facilityDesk,0,{cover:false});
-  cylinder(mapRoot,x,1.5,z,.9,.9,1.9,stageMaterials.sofa,10);
+ addVisualBox(47,6.55,-30,27,.4,28,stageMaterials.facilityDesk);
+ addVisualBox(47,6.82,-30,28,.14,29,stageMaterials.wood);
+ addPaintedSign(47,5.3,-16.9,18,1.0,'RANGE VIEW','OBSERVATION DECK','#e4dfca','#303b40');
+ // MOVEMENT COURSE west: ramps, low walls, platforms and cargo obstacles.
+ addSolidBox(-49,.55,-21,17,1.1,4.0,stageMaterials.facilityDesk,0,{cover:false});
+ for(let i=0;i<5;i++){
+  addSolidBox(-58+i*4.3,.38+i*.42,-29,3.4,.76+i*.84,3.6,stageMaterials.desertMetal,0,{cover:false});
+  addVisualBox(-58+i*4.3,.82+i*.42,-30.86,3.1,.12,.18,stageMaterials.polished);
+ }
+ addSolidBox(-50,.8,-39,13,1.6,2.1,stageMaterials.wood,0,{cover:false});
+ addSolidBox(-50,1.8,-43,13,.25,5.6,stageMaterials.facilityDesk,0,{cover:false});
+ addPaintedSign(-49,4.2,-18.6,15,1.0,'MOVEMENT COURSE','JUMP / SLIDE / VAULT','#e4dfca','#303b40');
+ // EAST SERVICE YARD: workshop frontage, cargo crates and vehicle display plinth.
+ addSolidBox(48,3.7,-8,28,7.4,1.0,stageMaterials.facilityPanel,0,{cover:false});
+ addSolidBox(34,3.7,-20,1.0,7.4,24,stageMaterials.facilityPanel,0,{cover:false});
+ addSolidBox(62,3.7,-20,1.0,7.4,24,stageMaterials.facilityPanel,0,{cover:false});
+ addVisualBox(48,7.65,-20,29,.45,25,stageMaterials.facilityDesk);
+ addPaintedSign(48,6.55,-7.4,19,1.0,'FIELD GARAGE','EQUIPMENT / SERVICE','#e4dfca','#303b40');
+ for(const x of [39,48,57]){
+  addSolidBox(x,.85,-16,4.5,1.7,3.5,stageMaterials.desertMetal,0,{cover:false});
+  for(let k=0;k<4;k++)addVisualBox(x-1.5+k,1.75,-16, .08,1.85,3.58,stageMaterials.polished);
+ }
+ addVisualBox(48,.08,-30,20,.16,9,stageMaterials.concrete);
+ addSolidBox(48,.45,-30,13,.9,5,stageMaterials.facilityDesk,0,{cover:false});
+ // Surface detail on the outlying paths, plus heavy bollards and railings.
+ for(const x of [-70,70])for(const z of [-38,-25,-12,1,14,27,40]){
+  cylinder(mapRoot,x,.65,z,.32,.32,1.3,stageMaterials.desertMetal,10);
+ }
+ for(const x of [-31,31]){
+  addVisualBox(x,1.5,31,.16,3,.16,stageMaterials.desertMetal);
+  addVisualBox(x,3.05,31,5.8,.22,.22,stageMaterials.wood);
  }
  rebuildMapCache();
- $('mapCaption').innerHTML='ONLINE HUB / SCIENCE BATTLE <span>M : MAP</span>';
+ $('mapCaption').innerHTML='SCIENCE BATTLE CAMPUS <span>M : MAP</span>';
 }
 
 function prepareOnlineTraining(){
