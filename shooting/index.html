@@ -1661,13 +1661,31 @@ function toast(txt){$('toast').textContent=txt;$('toast').style.opacity='1';clea
 function addFeed(text){const f=document.createElement('div');f.className='feed';f.innerHTML=`<strong>YOU</strong>　${text}`;$('killfeed').prepend(f);while($('killfeed').children.length>4)$('killfeed').lastChild.remove();setTimeout(()=>f.remove(),4500);}
 function showHit(head=false,damageText=null){const h=$('hitmarker');h.classList.toggle('head',head);h.style.opacity='1';clearTimeout(showHit.t);showHit.t=setTimeout(()=>h.style.opacity='0',115);if(damageText!==null){const label=$('hitText');label.textContent=damageText;label.style.opacity='1';clearTimeout(showHit.ht);showHit.ht=setTimeout(()=>label.style.opacity='0',650);}else if(head){$('hitText').style.opacity='1';clearTimeout(showHit.ht);showHit.ht=setTimeout(()=>$('hitText').style.opacity='0',450);}}
 let rangeDamagePopupTimer=0;
-function showRangeDamagePopup(damage,isHead){
- const el=$('rangeDamagePopup');
- if(!el)return;
- el.textContent='-'+Math.round(damage)+(isHead?' HEADSHOT':' DAMAGE');
- el.classList.add('visible');
+function showRangeDamagePopup(damage,isCenter){
+ let el=document.getElementById('rangeDamagePopup');
+ if(!el){
+  el=document.createElement('div');el.id='rangeDamagePopup';document.body.appendChild(el);
+ }
+ el.textContent='-'+Math.round(damage)+(isCenter?' CENTER HIT':' DAMAGE');
+ el.style.setProperty('position','fixed','important');
+ el.style.setProperty('left','50%','important');
+ el.style.setProperty('top','calc(50% + 42px)','important');
+ el.style.setProperty('transform','translateX(-50%)','important');
+ el.style.setProperty('z-index','2147483647','important');
+ el.style.setProperty('display','block','important');
+ el.style.setProperty('visibility','visible','important');
+ el.style.setProperty('opacity','1','important');
+ el.style.setProperty('padding','7px 13px','important');
+ el.style.setProperty('background','rgba(8,12,12,.94)','important');
+ el.style.setProperty('border','1px solid #c5df75','important');
+ el.style.setProperty('color','#e8f3c4','important');
+ el.style.setProperty('font','900 15px/1.2 system-ui,sans-serif','important');
+ el.style.setProperty('letter-spacing','1.4px','important');
+ el.style.setProperty('text-shadow','0 2px 5px #000','important');
+ el.style.setProperty('pointer-events','none','important');
+ el.style.setProperty('white-space','nowrap','important');
  clearTimeout(rangeDamagePopupTimer);
- rangeDamagePopupTimer=setTimeout(()=>el.classList.remove('visible'),850);
+ rangeDamagePopupTimer=setTimeout(()=>{if(el&&el.isConnected)el.style.setProperty('opacity','0','important');},900);
 }
 function updateMatchTimer(){const el=$('matchTimer');if(!el)return;const seconds=Math.max(0,Math.ceil(modeState.roundTime));el.textContent=matchOvertime?'OT':String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');el.style.color=matchOvertime?'#ffd36a':'#fff';}
 function updateHUD(){if($('objective')){$('objective').querySelector('b').textContent=matchConfig.rule==='ffa'?'FREE FOR ALL':modeDefs[gameMode].name;$('objective').querySelector('div').textContent=matchConfig.rule==='ffa'?'参加者全員が敵。最後まで生き残れ':modeHudText();}$('health').textContent=Math.ceil(player.hp/2);$('healthFill').style.width=`${player.hp/player.maxHp*100}%`;$('healthState').textContent=player.hp>130?'STABLE':player.hp>60?'WOUNDED':'CRITICAL';$('score').textContent=String(score).padStart(5,'0');$('streak').textContent=matchConfig.rule==='teams'?((matchConfig.playerTeam==='red'?'RED ':'BLUE ')+modeState.teamScore+'　—　'+(matchConfig.playerTeam==='red'?'BLUE ':'RED ')+modeState.enemyScore):('連続キル　× '+streak);const blueCount=matchConfig.playerTeam==='blue'?modeState.teamScore:modeState.enemyScore;const redCount=matchConfig.playerTeam==='red'?modeState.teamScore:modeState.enemyScore;if($('blueKills'))$('blueKills').textContent=String(blueCount);if($('redKills'))$('redKills').textContent=String(redCount);updateMatchTimer();if($('objective'))$('objective').querySelector('div').textContent=matchOvertime?'延長戦：先に1キル':(matchConfig.rule==='ffa'?'個人戦':'チームデスマッチ');updateAmmo();$('crosshair').classList.toggle('ads',aiming);}
@@ -1684,15 +1702,15 @@ function fire(){if(!playing||reloading)return;if(weapon.mag<=0){sound('empty');r
 const spread=weapon.spread*(weaponBuild.spread||1)*(aiming?.28:1)*(player.crouch?.7:1)*(down('sprint')?1.8:1);const cameraOrigin=camera.position.clone();const aimDirection=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);const aimPoint=cameraOrigin.clone().addScaledVector(aimDirection,weapon.range);weaponRoot.updateWorldMatrix(true,false);const origin=muzzleFlash.getWorldPosition(new THREE.Vector3());const weaponRight=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);const weaponForward=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);origin.addScaledVector(weaponRight,.045).addScaledVector(weaponForward,.07);const dir=aimPoint.sub(origin).normalize();dir.x+=rand(-spread,spread);dir.y+=rand(-spread,spread);dir.z+=rand(-spread,spread);dir.normalize();const ray=new THREE.Raycaster(origin,dir,0,weapon.range);ray.camera=camera;let target=null,point=origin.clone().addScaledVector(dir,weapon.range);let wallHit=ray.intersectObjects(staticObjects,true).find(h=>h.distance>.025);const rangeHit=waitingTraining?(ray.intersectObjects(trainingRangeTargetMeshes,false).find(h=>h.distance>.025&&h.object.userData.rangeTarget?.active&&(!wallHit||h.distance<wallHit.distance))||null):null;const ints=ray.intersectObjects(enemyMeshes.filter(e=>e.visible),true);if(ints.length&&(!wallHit||ints[0].distance<wallHit.distance)){for(const h of ints){if(wallHit&&h.distance>wallHit.distance)break;let o=h.object;let e=null;while(o&&o.parent){e=enemies.find(x=>x.root===o||x.body===o);if(e)break;o=o.parent;}if(!e){let par=h.object;while(par&&!par.userData.enemyRoot)par=par.parent;e=par?.userData.enemyRoot;}if(!e)e=enemies.find(x=>h.object===x.head||h.object.parent===x.body);if(e&&e.alive&&!e.disabled&&(waitingTraining?!!e.isTrainingDummy:(matchConfig.rule==='ffa'||e.team!==matchConfig.playerTeam))){target={enemy:e,hit:h};point=h.point;break;}}}
 if(rangeHit&&(!target||rangeHit.distance<target.hit.distance))target=null;if(target&&wallHit&&wallHit.distance<target.hit.distance){target=null;point=wallHit.point;}if(rangeHit&&(!target||rangeHit.distance<target.hit.distance)){
  const rt=rangeHit.object.userData.rangeTarget;
- const isHead=!!rangeHit.object.userData.rangeHead;
- const dmg=isHead?weapon.head:weapon.damage;
+ const isCenter=!!rangeHit.object.userData.rangeCenter;
+ const dmg=isCenter?weapon.head:weapon.damage;
  if(rt){
   rt.hits++;
   rt.hp=Math.max(0,rt.hp-dmg);
   if(rt.hp<=0){rt.hp=0;rt.active=false;rt.falling=true;rt.fallTime=0;toast('TARGET DOWN');}
  }
- hits++;point=rangeHit.point;showHit(isHead);showRangeDamagePopup(dmg,isHead);
- sound(isHead?'head':'hit');spawnParticles(point,isHead?0xeaff78:0xffc36b,isHead?13:9,isHead?7:4);
+ hits++;point=rangeHit.point;showHit(false);showRangeDamagePopup(dmg,isCenter);
+ sound('hit');spawnParticles(point,isCenter?0xb89a62:0x9d9d86,isCenter?13:9,4);
 }else if(target){const e=target.enemy;hits++;const isHead=target.hit.object===e.head||target.hit.object.parent===e.head;const dmg=isHead?weapon.head:weapon.damage;if(e.isTrainingDummy){e.body.rotation.x=-.045;setTimeout(()=>{if(e.body)e.body.rotation.x=0;},90);}else if(matchConfig.network&&e.isRemote)networkSend('player_hit',{targetId:e.networkId,shooterId:onlinePlayerId,shooterTeam:matchConfig.playerTeam,damage:dmg,head:isHead});else if(matchConfig.network&&e.isCPU&&!matchConfig.isHost)networkSend('cpu_hit',{botId:e.botId,damage:dmg,attackerTeam:matchConfig.playerTeam,head:isHead,shooterId:onlinePlayerId});else{e.hpValue=Math.max(0,e.hpValue-dmg);e.lastDamage=elapsed;e.lastAttackerId=onlinePlayerId||'player';e.lastAttackerTeam=matchConfig.playerTeam;e.bar.scale.x=Math.max(.001,e.hpValue/e.maxHp);e.bar.position.x=-.29*(1-e.hpValue/e.maxHp);e.hp.quaternion.copy(camera.quaternion);if(e.hpValue<=0)killEnemy(e,isHead);}showHit(isHead);sound(isHead?'head':'hit');spawnParticles(point,isHead?0xeaff78:0xffc36b,isHead?13:8,isHead?7:4);}
 else{const hit=wallHit;if(hit){point=hit.point;spawnParticles(point,0xffad5d,6,2.5);spawnDecal(point,hit.face?hit.face.normal.clone().transformDirection(hit.object.matrixWorld):V(0,1,0));}}
 const muzzle=origin.clone();const visualEnd=point.distanceTo(muzzle)<.45?muzzle.clone().addScaledVector(dir,1.8):point;spawnTracer(muzzle,visualEnd,0xffb13b,.34);updateAmmo();if(weapon.mag===0&&weapon.reserve>0){toast('弾切れ — 自動リロード');reload();}}
@@ -2354,22 +2372,30 @@ function setRemoteGhostAppearance(e,ghost){
  }
  e.remoteGhost=!!ghost;
 }
+const rangeTargetMaterials={
+ outer:new THREE.MeshStandardMaterial({color:0x343d39,roughness:.96,metalness:.04}),
+ face:new THREE.MeshStandardMaterial({color:0x85877d,roughness:1,metalness:0}),
+ ring:new THREE.MeshStandardMaterial({color:0x805047,roughness:.94,metalness:0}),
+ inner:new THREE.MeshStandardMaterial({color:0x626a60,roughness:.98,metalness:0}),
+ center:new THREE.MeshStandardMaterial({color:0xa08050,roughness:.96,metalness:0}),
+ stand:new THREE.MeshStandardMaterial({color:0x303735,roughness:.9,metalness:.12})
+};
 function addLobbyRangeTarget(x,y,z,options={}){
  const root=new THREE.Group();root.position.set(x,0,z);mapRoot.add(root);
  const target={root,baseX:x,targetY:y,travel:options.travel||0,speed:options.speed||0,phase:options.phase||0,moving:!!options.moving,hits:0,maxHp:200,hp:200,active:true,falling:false,down:false,fallTime:0,respawnAt:0};
  const meshes=[
-  mesh(new THREE.CircleGeometry(.98,36),mat.darkMetal,root,[0,y,0],[0,0,0],false),
-  mesh(new THREE.CircleGeometry(.82,36),mat.white,root,[0,y,.018],[0,0,0],false),
-  mesh(new THREE.TorusGeometry(.62,.085,9,40),mat.red,root,[0,y,.035],[0,0,0],false),
-  mesh(new THREE.TorusGeometry(.36,.06,9,40),mat.white,root,[0,y,.045],[0,0,0],false),
-  mesh(new THREE.CircleGeometry(.17,28),mat.red,root,[0,y,.055],[0,0,0],false)
+  mesh(new THREE.CircleGeometry(.98,36),rangeTargetMaterials.outer,root,[0,y,0],[0,0,0],false),
+  mesh(new THREE.CircleGeometry(.82,36),rangeTargetMaterials.face,root,[0,y,.018],[0,0,0],false),
+  mesh(new THREE.TorusGeometry(.62,.085,9,40),rangeTargetMaterials.ring,root,[0,y,.035],[0,0,0],false),
+  mesh(new THREE.TorusGeometry(.36,.06,9,40),rangeTargetMaterials.inner,root,[0,y,.045],[0,0,0],false),
+  mesh(new THREE.CircleGeometry(.17,28),rangeTargetMaterials.center,root,[0,y,.055],[0,0,0],false)
  ];
- meshes.forEach((m,i)=>{m.userData.rangeTarget=target;if(i===4)m.userData.rangeHead=true;trainingRangeTargetMeshes.push(m);});
+ meshes.forEach((m,i)=>{m.userData.rangeTarget=target;if(i===4)m.userData.rangeCenter=true;trainingRangeTargetMeshes.push(m);});
  if(!options.moving){
-  mesh(new THREE.BoxGeometry(.13,Math.max(.2,y),.16),mat.darkMetal,root,[0,y*.5,-.24],[0,0,0],false);
-  mesh(new THREE.BoxGeometry(.78,.24,.72),mat.darkMetal,root,[0,.12,-.24],[0,0,0],false);
+  mesh(new THREE.BoxGeometry(.13,Math.max(.2,y),.16),rangeTargetMaterials.stand,root,[0,y*.5,-.24],[0,0,0],false);
+  mesh(new THREE.BoxGeometry(.78,.24,.72),rangeTargetMaterials.stand,root,[0,.12,-.24],[0,0,0],false);
  }else{
-  mesh(new THREE.BoxGeometry(.58,.18,.34),mat.darkMetal,root,[0,y,-.18],[0,0,0],false);
+  mesh(new THREE.BoxGeometry(.58,.18,.34),rangeTargetMaterials.stand,root,[0,y,-.18],[0,0,0],false);
  }
  trainingRangeTargets.push(target);
  return target;
