@@ -88,8 +88,10 @@ export class GameRoom {
       type: "server_ready",
       version: SERVER_VERSION,
       clientId,
-      serverAt: Date.now()
+      serverAt: Date.now(),
+      presence: this.ctx.getWebSockets().filter(peer => peer !== server).map(peer => peer.deserializeAttachment()?.presence).filter(Boolean)
     }));
+    this.broadcastPresence();
 
     return new Response(null, {
       status: 101,
@@ -118,47 +120,44 @@ export class GameRoom {
       return;
     }
 
-    if (!message || typeof message !== "object" || !RELAY_EVENTS.has(message.event)) {
+    if (!message || typeof message !== "object") {
+      socket.send(JSON.stringify({ type: "error", error: "Invalid message" }));
+      return;
+    }
+    const attachment = socket.deserializeAttachment() || {};
+    if (message.type === "presence_update" || message.type === "presence_remove") {
+      attachment.presence = message.type === "presence_remove" ? null : (message.payload && typeof message.payload === "object" ? message.payload : null);
+      socket.serializeAttachment(attachment);
+      this.broadcastPresence();
+      return;
+    }
+    if (!RELAY_EVENTS.has(message.event)) {
       socket.send(JSON.stringify({ type: "error", error: "Unsupported event" }));
       return;
     }
-
-    const attachment = socket.deserializeAttachment() || {};
     const packet = JSON.stringify({
-      type: "event",
+      type: "broadcast",
       event: message.event,
       payload: message.payload && typeof message.payload === "object" ? message.payload : {},
       senderId: attachment.clientId || null,
       serverAt: Date.now()
     });
-
     for (const peer of this.ctx.getWebSockets()) {
       if (peer === socket) continue;
-      try {
-        peer.send(packet);
-      } catch {
-        // Ignore a peer that is already closing; its close event removes it.
-      }
+      try { peer.send(packet); } catch {}
+    }
+  }
+
+  broadcastPresence() {
+    const members = this.ctx.getWebSockets().map(peer => peer.deserializeAttachment()?.presence).filter(Boolean);
+    const packet = JSON.stringify({ type: "presence_sync", members, serverAt: Date.now() });
+    for (const peer of this.ctx.getWebSockets()) {
+      try { peer.send(packet); } catch {}
     }
   }
 
   webSocketClose(socket, code, reason) {
-    const attachment = socket.deserializeAttachment() || {};
-    const packet = JSON.stringify({
-      type: "peer_left",
-      clientId: attachment.clientId || null,
-      serverAt: Date.now()
-    });
-
-    for (const peer of this.ctx.getWebSockets()) {
-      if (peer === socket) continue;
-      try {
-        peer.send(packet);
-      } catch {
-        // Ignore closing peers.
-      }
-    }
-
+    this.broadcastPresence();
     if (code !== 1000 && code !== 1001) {
       console.info("Room socket closed", { code, reason: String(reason || "").slice(0, 120) });
     }
