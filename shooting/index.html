@@ -3143,11 +3143,10 @@ function leaveOnlineRoom(){exitOnlineTraining();onlineActiveMatch=null;onlineAct
 function networkTick(dt){if(!matchConfig.network||!networkChannel||!playing)return;networkStateClock+=dt;networkBotClock+=dt;if(networkStateClock>=.075){networkStateClock=0;networkSend('player_state',{id:onlinePlayerId,name:onlineName(),matchId:matchConfig.matchId,stageId:matchConfig.stageId,x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.yaw,pitch:player.pitch,hp:player.hp,alive:player.hp>0,invulnerable:elapsed<playerInvulnerableUntil,crouch:!!player.crouch,grounded:!!player.grounded,jumpHeight:Math.max(0,player.pos.y-stageGroundHeight(player.pos.x,player.pos.z)-(player.crouch?1.15:1.72)),vx:player.vel.x,vz:player.vel.z,sprinting:down('sprint')&&!aiming&&!player.crouch,aiming:!!aiming,team:matchConfig.playerTeam,kills:Number(onlineKillCounts[onlinePlayerId]??kills)||0});}if(isOnlineAiController()&&!waitingTraining&&networkBotClock>=.12){networkBotClock=0;const bots=enemies.filter(e=>e.isCPU&&!e.disabled).map(e=>({id:e.botId,team:e.team,x:e.root.position.x,y:e.root.position.y,z:e.root.position.z,yaw:e.root.rotation.y,hp:e.hpValue,alive:e.alive,dying:e.dying,invulnerable:elapsed<(e.invulnerableUntil||0)}));networkSend('cpu_state',{matchId:matchConfig.matchId,bots,scores:{redScore:teamKillTotals.red,blueScore:teamKillTotals.blue}});}}
 async function beginOnlineSetup(){$('matchModeChoice').classList.add('hidden');$('onlineOptions').classList.remove('hidden');$('cpuOptions').classList.add('hidden');$('onlineJoinControls').classList.remove('hidden');$('onlineLobby').classList.add('hidden');$('publicRoomList').innerHTML='<div class="public-room-empty">公開中の部屋を読み込んでいます...</div>';try{await ensurePublicRoomDirectory();}catch(err){$('publicRoomList').textContent='公開ルーム一覧を取得できません: '+err.message;$('publicRoomCount').textContent='接続エラー';}}
 function teamSpawnPosition(side,slot,count=1,stageId=1){
- // チームはマップの最北端・最南端の中央寄りに、壁から少し離して横一列で配置する。
- const columns=Math.min(6,Math.max(1,count)),col=slot%columns,row=Math.floor(slot/columns);
- const x=columns===1?0:-10+20*col/(columns-1);
- const inward=side==='red'?1:-1;
- const z=(side==='red'?-56:56)+inward*row*4;
+ // プレイヤーとCPUを含むチーム全員を、壁の少し手前で中央揃えの横一列に並べる。
+ const total=Math.max(1,Number(count)||1),index=clamp(Number(slot)||0,0,total-1);
+ const spacing=4.5,x=(index-(total-1)/2)*spacing;
+ const z=side==='red'?-56:56;
  return [x,z];
 }
 function onlineTeamSpawn(side,slot,count=1,stageId=matchConfig.stageId||1){return teamSpawnPosition(side,slot,count,stageId);}
