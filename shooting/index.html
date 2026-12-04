@@ -2681,7 +2681,7 @@ function prepareOnlineTraining(){
  trainingDummies=[];
  trainingRangeClock=0;
  for(const p of pickups){if(p.root)p.root.visible=false;}
- player.hp=player.maxHp;const lobbySpawnZ=35;player.pos.set(0,1.72+stageGroundHeight(0,lobbySpawnZ),lobbySpawnZ);player.vel.set(0,0,0);player.yaw=0;player.pitch=0;player.grounded=true;player.air=0;player.crouch=false;player.slide=0;player.jumpQueued=false;
+ player.hp=player.maxHp;const lobbySpawnZ=48;player.pos.set(0,1.72+stageGroundHeight(0,lobbySpawnZ),lobbySpawnZ);player.vel.set(0,0,0);player.yaw=0;player.pitch=0;player.grounded=true;player.air=0;player.crouch=false;player.slide=0;player.jumpQueued=false;
  weapons.forEach(w=>{w.mag=w.capacity;w.reserve=Infinity;});
  weapon=weapons[loadout[currentWeapon]];
  if(!weaponModel||weaponModel.userData.weaponId!==weapon.id)setWeapon(currentWeapon);
