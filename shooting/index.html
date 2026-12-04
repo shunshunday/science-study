@@ -1493,6 +1493,7 @@ const modeDefs={tdm:{name:'チームデスマッチ',en:'TEAM DEATHMATCH',desc:'
 let gameMode='tdm';
 let matchConfig={kind:'cpu',network:false,rule:'teams',playerTeam:'blue',enemyCpu:6,allyCpu:5,cpuCount:0,cpuRed:3,cpuBlue:3,isHost:false,stageId:1};
 let supabaseClient=null,networkChannel=null,onlineRoomCode='',onlineIsHost=false,onlinePlayerId='',onlinePresenceReady=false,onlineHostSeen=false,onlineActiveMatch=null,onlineActiveMatchId='';
+let onlineCpuTeams=[];
 let networkStateClock=0,networkBotClock=0,onlineKillCounts={},teamKillTotals={blue:0,red:0};
 let onlineIntroReadyMatchId='',onlineIntroReadyUsers=new Set(),onlineCountdownMatchId='',onlineCountdownStartAt=0,onlineCountdownSchedulePending=false;
 let publicRoomDirectoryChannel=null,publicRoomDirectoryReady=false,currentRoomPublic=false,publicRoomCreatedAt=0;
@@ -2508,8 +2509,20 @@ let deployBusy=false;
 
 function ensureOnlineId(){if(onlinePlayerId)return onlinePlayerId;try{onlinePlayerId=crypto.randomUUID?crypto.randomUUID():'p'+Math.random().toString(36).slice(2)+Date.now().toString(36);}catch(e){onlinePlayerId='p'+Math.random().toString(36).slice(2)+Date.now().toString(36);}return onlinePlayerId;}
 function onlineName(){return (($('homePlayerName')?.value||localStorage.getItem('ironVeilPlayerName')||$('onlinePlayerName')?.value||'PLAYER').trim().slice(0,16)||'PLAYER');}
-function onlinePresencePayload(){const activeMatch=matchConfig.network&&onlineActiveMatch&&matchConfig.matchId===onlineActiveMatch.matchId&&!waitingTraining?onlineActiveMatch:null;return {userId:ensureOnlineId(),name:onlineName(),team:activeMatch?matchConfig.playerTeam:$('onlineTeam').value,rule:activeMatch?matchConfig.rule:$('onlineRule').value,cpuCount:activeMatch?Number(matchConfig.cpuCount)||0:Number($('onlineCpuCount').value),stageId:activeMatch?Number(activeMatch.config.stageId):Number($('waitStageSelect')?.value??0),matchStarted:!!activeMatch,matchId:activeMatch?.matchId||'',activeMatch,isHost:onlineIsHost,onlineAt:Date.now(),x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.yaw,pitch:player.pitch,hp:player.hp,alive:true,invulnerable:elapsed<playerInvulnerableUntil,waiting:!!waitingTraining,crouch:!!player.crouch,grounded:!!player.grounded,vx:player.vel.x,vz:player.vel.z,sprinting:down('sprint')&&!aiming&&!player.crouch,aiming:!!aiming,kills:Number(onlineKillCounts[onlinePlayerId]??kills)||0,weaponId:currentWeapon,introReadyMatchId:onlineIntroReadyMatchId===matchConfig.matchId?onlineIntroReadyMatchId:'',countdownMatchId:onlineCountdownMatchId,countdownStartAt:onlineCountdownStartAt};}
+function onlinePresencePayload(){const activeMatch=matchConfig.network&&onlineActiveMatch&&matchConfig.matchId===onlineActiveMatch.matchId&&!waitingTraining?onlineActiveMatch:null,cpuCount=activeMatch?Number(matchConfig.cpuCount)||0:Number($('onlineCpuCount').value)||0,cpuTeams=activeMatch?(activeMatch.config.cpuTeams||[]):(onlineIsHost?syncOnlineCpuTeams(cpuCount):[]);return {userId:ensureOnlineId(),name:onlineName(),team:activeMatch?matchConfig.playerTeam:$('onlineTeam').value,rule:activeMatch?matchConfig.rule:$('onlineRule').value,cpuCount, cpuTeams,stageId:activeMatch?Number(activeMatch.config.stageId):Number($('waitStageSelect')?.value??0),matchStarted:!!activeMatch,matchId:activeMatch?.matchId||'',activeMatch,isHost:onlineIsHost,onlineAt:Date.now(),x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.yaw,pitch:player.pitch,hp:player.hp,alive:true,invulnerable:elapsed<playerInvulnerableUntil,waiting:!!waitingTraining,crouch:!!player.crouch,grounded:!!player.grounded,vx:player.vel.x,vz:player.vel.z,sprinting:down('sprint')&&!aiming&&!player.crouch,aiming:!!aiming,kills:Number(onlineKillCounts[onlinePlayerId]??kills)||0,weaponId:currentWeapon,introReadyMatchId:onlineIntroReadyMatchId===matchConfig.matchId?onlineIntroReadyMatchId:'',countdownMatchId:onlineCountdownMatchId,countdownStartAt:onlineCountdownStartAt};}
 function getRoomParticipants(){if(!networkChannel)return [];const byUser=new Map();for(const p of Object.values(networkChannel.presenceState()).flat()){if(!p||!p.userId)continue;const prev=byUser.get(p.userId);if(!prev||(Number(p.onlineAt)||0)>(Number(prev.onlineAt)||0))byUser.set(p.userId,p);}return [...byUser.values()];}
+function syncOnlineCpuTeams(count,people=getRoomParticipants()){
+ const n=clamp(Math.floor(Number(count)||0),0,10);
+ const next=Array.from({length:n},(_,i)=>onlineCpuTeams[i]==='red'||onlineCpuTeams[i]==='blue'?onlineCpuTeams[i]:null);
+ const totals={red:0,blue:0};
+ for(const p of people)totals[p.team==='red'?'red':'blue']++;
+ for(let i=0;i<n;i++){
+  if(!next[i])next[i]=totals.red<=totals.blue?'red':'blue';
+  totals[next[i]]++;
+ }
+ onlineCpuTeams=next;
+ return next.slice();
+}
 async function waitForRoomHostPresence(timeout=2800){const started=Date.now();while(Date.now()-started<timeout){const host=getRoomParticipants().find(p=>p.isHost);if(host){onlineHostSeen=true;return host;}await new Promise(resolve=>setTimeout(resolve,100));}return null;}
 function resetOnlineIntroSync(){onlineIntroReadyMatchId='';onlineIntroReadyUsers=new Set();onlineCountdownMatchId='';onlineCountdownStartAt=0;onlineCountdownSchedulePending=false;}
 function publishOnlineIntroReady(matchId){
@@ -2897,9 +2910,12 @@ function renderOnlineRoster(){
   $('onlineCpuCount').value=String(host.cpuCount??0);
   $('onlineCpuOut').textContent=$('onlineCpuCount').value;
   if(Number.isInteger(Number(host.stageId)))$('waitStageSelect').value=String(host.stageId);
+  onlineCpuTeams=Array.isArray(host.cpuTeams)?host.cpuTeams.slice(0,Number(host.cpuCount)||0):[];
   if(matchConfig?.network){matchConfig.rule=$('onlineRule').value;matchConfig.playerTeam=$('onlineRule').value==='ffa'?'ffa-'+onlinePlayerId:$('onlineTeam').value;}
  }
  const teamMode=$('onlineRule').value==='teams';
+ const cpuCount=Math.max(0,Math.min(10,Math.floor(Number($('onlineCpuCount').value)||0)));
+ const cpuTeams=onlineIsHost?syncOnlineCpuTeams(cpuCount,people):(Array.from({length:cpuCount},(_,i)=>onlineCpuTeams[i]==='red'?'red':onlineCpuTeams[i]==='blue'?'blue':'red'));
  roster.textContent='';
  for(const p of people){
   const row=document.createElement('div');row.className='match-player';
@@ -2918,11 +2934,28 @@ function renderOnlineRoster(){
   }
   roster.appendChild(row);
  }
+ for(let i=0;i<cpuCount;i++){
+  const team=cpuTeams[i]||'red';
+  const row=document.createElement('div');row.className='match-player cpu-player';
+  const name=document.createElement('b');name.textContent='CPU'+(i+1);row.appendChild(name);
+  if(onlineIsHost&&teamMode){
+   const select=document.createElement('select');select.className='wait-team-select';select.setAttribute('aria-label','CPU'+(i+1)+'のチーム');
+   select.innerHTML='<option value="blue">青</option><option value="red">赤</option>';select.value=team;
+   select.addEventListener('change',()=>{
+    onlineCpuTeams[i]=select.value;
+    updateOnlinePresence();
+   });
+   row.appendChild(select);
+  }else{
+   const side=document.createElement('span');side.className='wait-player-team';side.textContent=teamMode?(team==='red'?'RED':'BLUE'):'FFA';row.appendChild(side);
+  }
+  roster.appendChild(row);
+ }
  $('onlineRule').disabled=!onlineIsHost;$('onlineCpuCount').disabled=!onlineIsHost;$('waitStageSelect').disabled=!onlineIsHost;
  $('waitHostSettings').classList.toggle('hidden',!onlineIsHost);
  $('waitStartMatch').style.display=onlineIsHost?'':'none';
  $('waitLeaveRoom').textContent=onlineIsHost?'解散':'退出';
- $('onlineStatus').textContent=people.length+' 人が参加中'+(onlineIsHost?'。ホストです。':'。ホストがチームとAIを設定します。');
+ $('onlineStatus').textContent=people.length+' 人 + CPU '+cpuCount+'体 が参加中'+(onlineIsHost?'。ホストです。':'。ホストがチームとAIを設定します。');
  if(waitingTraining||matchIntroActive)syncRemotePlayersFromPresence();
  if(waitingTraining){
   const waitingPeople=getWaitingRoomParticipants();
@@ -3049,12 +3082,8 @@ async function startOnlineMatch(){
  const ordered=people.slice().sort((a,b)=>a.isHost===b.isHost?String(a.userId).localeCompare(String(b.userId)):(a.isHost?-1:1));
  const redCount=ordered.filter(p=>p.team==='red').length,forceBalance=rule==='teams'&&(redCount===0||redCount===ordered.length);
  const sideEntries=ordered.map((p,i)=>({p,side:rule==='ffa'?(i%2===0?'blue':'red'):forceBalance?(i%2===0?'blue':'red'):(p.team==='red'?'red':'blue')}));
- let cpuRed=0,cpuBlue=0;
- if(rule==='ffa')cpuRed=cpuCount;
- else{
-  const redPlayers=sideEntries.filter(x=>x.side==='red').length,bluePlayers=sideEntries.length-redPlayers;
-  cpuRed=clamp(Math.round((bluePlayers+cpuCount-redPlayers)/2),0,cpuCount);cpuBlue=cpuCount-cpuRed;
- }
+ const cpuTeams=rule==='teams'?syncOnlineCpuTeams(cpuCount,ordered):Array(cpuCount).fill('ffa');
+ const cpuRed=cpuTeams.filter(team=>team==='red').length,cpuBlue=cpuTeams.filter(team=>team==='blue').length;
  const redPlayers=sideEntries.filter(x=>x.side==='red').length,bluePlayers=sideEntries.length-redPlayers;
  const redTotal=redPlayers+cpuRed,blueTotal=bluePlayers+cpuBlue;
  let redSlot=0,blueSlot=0;
@@ -3070,7 +3099,7 @@ async function startOnlineMatch(){
  if(!Number.isInteger(stageId)||stageId<0||stageId>5)stageId=0;
  if(stageId===0)stageId=1+Math.floor(Math.random()*5);
  $('waitStageSelect').value=String(stageId);
- const config={rule,cpuCount,cpuRed,cpuBlue,stageId};
+ const config={rule,cpuCount,cpuRed,cpuBlue,cpuTeams,stageId};
  const matchId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);
  resetOnlineIntroSync();onlineActiveMatch={matchId,config,players:assignments};onlineActiveMatchId=matchId;
  $('onlineTeam').value=mine.side;
@@ -3142,7 +3171,7 @@ $('cpuBackChoice').addEventListener('click',()=>{$('cpuOptions').classList.add('
 $('onlineBackChoice').addEventListener('click',()=>{$('onlineOptions').classList.add('hidden');$('matchModeChoice').classList.remove('hidden');});
 $('cpuEnemyCount').addEventListener('input',()=>{$('cpuEnemyOut').textContent=$('cpuEnemyCount').value;});
 $('cpuAllyCount').addEventListener('input',()=>{$('cpuAllyOut').textContent=$('cpuAllyCount').value;});
-$('onlineCpuCount').addEventListener('input',()=>{$('onlineCpuOut').textContent=$('onlineCpuCount').value;});
+$('onlineCpuCount').addEventListener('input',()=>{$('onlineCpuOut').textContent=$('onlineCpuCount').value;syncOnlineCpuTeams(Number($('onlineCpuCount').value)||0);renderOnlineRoster();updateOnlinePresence();});
 $('startCpuMatch').addEventListener('click',()=>{requestGamePointerLock();leaveOnlineRoom();matchConfig={kind:'cpu',network:false,rule:'teams',playerTeam:$('cpuPlayerTeam').value,enemyCpu:Number($('cpuEnemyCount').value),allyCpu:Number($('cpuAllyCount').value),cpuCount:0,cpuRed:0,cpuBlue:0,isHost:false,stageId:Number($('stageSelect').value)||0};startConfiguredMatch();});
 $('createOnlineRoom').addEventListener('click',async()=>{const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];$('onlinePlayerName').value=localStorage.getItem('ironVeilPlayerName')||'PLAYER';const isPublic=$('roomVisibility').value==='public';try{if(isPublic)await ensurePublicRoomDirectory();await connectOnlineRoom(code,true,isPublic);}catch(err){$('onlineStatus').textContent=err.message;leaveOnlineRoom();}});
 $('joinOnlineRoom').addEventListener('click',async()=>{$('onlinePlayerName').value=localStorage.getItem('ironVeilPlayerName')||'PLAYER';const code=$('joinRoomCode').value.trim().toUpperCase();try{await connectOnlineRoom(code,false,false);}catch(err){$('onlineStatus').textContent=err.message;leaveOnlineRoom();}});
@@ -3170,7 +3199,7 @@ async function copyOnlineRoomCode(){
 $('copyOnlineCode').addEventListener('click',copyOnlineRoomCode);
 $('leaveOnlineRoom').addEventListener('click',leaveOnlineRoom);$('waitEnterTraining').addEventListener('click',()=>{requestGamePointerLock();});$('waitStartMatch').addEventListener('click',startOnlineMatch);$('waitLeaveRoom').addEventListener('click',()=>onlineIsHost?disbandOnlineRoom():leaveOnlineRoom());
 
-$('resume').addEventListener('click',()=>{paused=false;$('pause').classList.add('hidden');requestGamePointerLock();});$('endMission').addEventListener('click',()=>{if(!gameOver)finishGame(false);$('pause').classList.add('hidden');});$('again').addEventListener('click',()=>{if(matchConfig.network&&!onlineIsHost){toast('ホストの再戦開始を待っています');return;}if(matchConfig.network){const matchId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);resetOnlineIntroSync();onlineActiveMatch={...(onlineActiveMatch||{}),matchId,config:{rule:matchConfig.rule,cpuCount:matchConfig.cpuCount||0,cpuRed:matchConfig.cpuRed||0,cpuBlue:matchConfig.cpuBlue||0,stageId:matchConfig.stageId||1},players:onlineActiveMatch?.players||[]};onlineActiveMatchId=matchId;matchConfig.matchId=matchId;networkSend('start_match',{activeMatch:onlineActiveMatch});}deployBusy=false;$('results').classList.add('hidden');requestGamePointerLock();startConfiguredMatch();});$('backMenu').addEventListener('click',()=>{leaveOnlineRoom();$('matchSetup').classList.add('hidden');deployBusy=false;$('deploy').disabled=false;$('deploy').textContent='この装備で出陣';if(armoryRenderer)armoryRenderer.setSize(innerWidth,innerHeight,false);$('results').classList.add('hidden');$('hud').style.display='none';aiming=false;mouseDown=false;$('scopeOverlay').classList.remove('active');camera.fov=settings.fov;camera.updateProjectionMatrix();$('menu').classList.remove('hidden');$('game').classList.add('armory-hidden');});
+$('resume').addEventListener('click',()=>{paused=false;$('pause').classList.add('hidden');requestGamePointerLock();});$('endMission').addEventListener('click',()=>{if(!gameOver)finishGame(false);$('pause').classList.add('hidden');});$('again').addEventListener('click',()=>{if(matchConfig.network&&!onlineIsHost){toast('ホストの再戦開始を待っています');return;}if(matchConfig.network){const matchId=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);resetOnlineIntroSync();onlineActiveMatch={...(onlineActiveMatch||{}),matchId,config:{rule:matchConfig.rule,cpuCount:matchConfig.cpuCount||0,cpuRed:matchConfig.cpuRed||0,cpuBlue:matchConfig.cpuBlue||0,cpuTeams:onlineActiveMatch?.config?.cpuTeams||[],stageId:matchConfig.stageId||1},players:onlineActiveMatch?.players||[]};onlineActiveMatchId=matchId;matchConfig.matchId=matchId;networkSend('start_match',{activeMatch:onlineActiveMatch});}deployBusy=false;$('results').classList.add('hidden');requestGamePointerLock();startConfiguredMatch();});$('backMenu').addEventListener('click',()=>{leaveOnlineRoom();$('matchSetup').classList.add('hidden');deployBusy=false;$('deploy').disabled=false;$('deploy').textContent='この装備で出陣';if(armoryRenderer)armoryRenderer.setSize(innerWidth,innerHeight,false);$('results').classList.add('hidden');$('hud').style.display='none';aiming=false;mouseDown=false;$('scopeOverlay').classList.remove('active');camera.fov=settings.fov;camera.updateProjectionMatrix();$('menu').classList.remove('hidden');$('game').classList.add('armory-hidden');});
 // Weapon selection is handled by the armory loadout controls.
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;if(!locked)clearMovementInput();if(waitingTraining){$('waitPointerHint').classList.toggle('hidden',locked);$('waitEnterTraining').classList.toggle('hidden',locked);}if(!locked&&playing&&!gameOver&&!waitingTraining){paused=true;$('pause').classList.remove('hidden');}if(locked){paused=false;$('pause').classList.add('hidden');}});
 renderer.domElement.addEventListener('click',()=>{if(!playing||locked||matchIntroActive)return;if(paused){paused=false;$('pause').classList.add('hidden');}requestGamePointerLock();});
