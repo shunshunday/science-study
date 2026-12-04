@@ -246,13 +246,13 @@
    <div><div class="eyebrow">DEPLOYMENT / MATCH TYPE</div><h2>対戦方式を選択</h2><p>装備はそのまま。CPU戦かオンライン対戦を選んで出撃します。</p></div>
    <button class="match-back" id="matchSetupBack">装備に戻る</button>
   </header>
-  <div class="match-stage-picker"><div><label for="stageSelect">戦闘ステージ / SELECT MAP</label><select id="stageSelect"><option value="0">RANDOM — ランダム</option><option value="1">STAGE 1 — トレーニング・アリーナ</option><option value="2">STAGE 2 — コンテナ・ヤード</option><option value="3">STAGE 3 — デザート・アウトポスト</option><option value="4">STAGE 4 — ネオン・ダウンタウン</option><option value="5">STAGE 5 — サイバー・リアクター</option></select></div><p id="stageDescription">昼間の3レーン演習場。中央バリケードと左右の側面ルートを使った標準マップ。</p></div>
+  
   <div id="matchModeChoice" class="match-mode-grid">
    <button class="match-mode-card" id="chooseCpuMode"><span>SOLO / BOT MATCH</span><strong>CPU戦</strong><small>自分を含めて赤・青6人ずつ。CPU人数は自動調整</small></button>
    <button class="match-mode-card" id="chooseOnlineMode"><span>REALTIME / ONLINE</span><strong>オンライン対戦</strong><small>ルームコードで参加。全員敵、または赤・青チーム戦を選べる</small></button>
   </div>
   <section id="cpuOptions" class="match-subpanel hidden">
-   <h3>CPU戦の設定</h3><div class="match-fields">
+   <h3>CPU戦の設定</h3><div class="match-stage-picker"><div><label for="stageSelect">戦闘ステージ / SELECT MAP</label><select id="stageSelect"><option value="0">RANDOM — ランダム</option><option value="1">STAGE 1 — トレーニング・アリーナ</option><option value="2">STAGE 2 — コンテナ・ヤード</option><option value="3">STAGE 3 — デザート・アウトポスト</option><option value="4">STAGE 4 — ネオン・ダウンタウン</option><option value="5">STAGE 5 — サイバー・リアクター</option></select></div><p id="stageDescription">昼間の3レーン演習場。中央バリケードと左右の側面ルートを使った標準マップ。</p></div><div class="match-fields">
     <div class="match-field"><label for="cpuEnemyCount">敵CPU <output id="cpuEnemyOut">0</output>人</label><input id="cpuEnemyCount" type="range" min="0" max="16" value="0"></div>
     <div class="match-field"><label for="cpuAllyCount">味方CPU <output id="cpuAllyOut">0</output>人</label><input id="cpuAllyCount" type="range" min="0" max="16" value="0"></div>
     <div class="match-field"><label for="cpuPlayerTeam">自分のチーム</label><select id="cpuPlayerTeam"><option value="blue">青チーム</option><option value="red">赤チーム</option></select></div>
@@ -3232,7 +3232,7 @@ $('stageSelect').addEventListener('change',()=>{$('stageDescription').textConten
 $('deploy').addEventListener('click',()=>{$('menu').classList.add('hidden');$('matchSetup').classList.remove('hidden');$('matchModeChoice').classList.remove('hidden');$('cpuOptions').classList.add('hidden');$('onlineOptions').classList.add('hidden');$('stageDescription').textContent=Number($('stageSelect').value)===0?'全5ステージからランダムに選択します。':stageDescriptions[Number($('stageSelect').value)-1];if(armoryRenderer)armoryRenderer.setSize(innerWidth,innerHeight,false);});
 
 $('matchSetupBack').addEventListener('click',()=>{$('matchSetup').classList.add('hidden');$('menu').classList.remove('hidden');});
-$('chooseCpuMode').addEventListener('click',()=>{leaveOnlineRoom();matchConfig={kind:'cpu',network:false,rule:'teams',playerTeam:$('cpuPlayerTeam').value,enemyCpu:0,allyCpu:0,cpuCount:0,cpuRed:0,cpuBlue:0,isHost:false,stageId:Number($('stageSelect').value)||0};startConfiguredMatch();});
+$('chooseCpuMode').addEventListener('click',()=>{$('matchModeChoice').classList.add('hidden');$('onlineOptions').classList.add('hidden');$('cpuOptions').classList.remove('hidden');$('stageDescription').textContent=Number($('stageSelect').value)===0?'全5ステージからランダムに選択します。':stageDescriptions[Number($('stageSelect').value)-1];});
 $('chooseOnlineMode').addEventListener('click',beginOnlineSetup);
 $('cpuBackChoice').addEventListener('click',()=>{$('cpuOptions').classList.add('hidden');$('matchModeChoice').classList.remove('hidden');});
 $('onlineBackChoice').addEventListener('click',()=>{$('onlineOptions').classList.add('hidden');$('matchModeChoice').classList.remove('hidden');});
