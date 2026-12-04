@@ -1650,7 +1650,7 @@ function createArmory3D(){
  const wKey=new THREE.DirectionalLight(0xffedcf,4.2);wKey.position.set(-2,4,4);weaponScene.add(wKey);const wRim=new THREE.DirectionalLight(0x9cbdc4,2.8);wRim.position.set(3,2,-3);weaponScene.add(wRim);
  weaponPreviewRoot=new THREE.Group();weaponScene.add(weaponPreviewRoot);
  weaponCamera=new THREE.PerspectiveCamera(35,1,.1,30);weaponCamera.position.set(0,.62,1.9);weaponCamera.lookAt(0,.02,0);
- refreshArmoryWeapon3D();applyCharacterBuild();
+ refreshArmoryWeapon3D();
  $('game').classList.add('armory-hidden');
 }
 function refreshArmoryWeapon3D(){
