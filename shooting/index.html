@@ -146,6 +146,8 @@
 .intro-count{font-size:clamp(72px,15vw,180px)!important;line-height:.8!important;font-weight:1000!important;color:#fff!important;letter-spacing:3px!important}
 .intro-count.go{color:var(--acid)!important;font-size:clamp(66px,13vw,150px)!important}
 @media(max-width:680px){#waitTrainingHud{left:8px;right:8px;top:8px;flex-direction:column}.wait-info{min-width:0}.wait-actions{width:100%}.wait-actions button{flex:1}.intro-bottom{font-size:8px}}
+#rangeDamagePopup{position:fixed;z-index:40;left:50%;top:calc(50% + 38px);transform:translateX(-50%);padding:5px 12px;color:var(--acid);font-size:15px;font-weight:900;letter-spacing:2px;text-shadow:0 2px 7px #000,0 0 12px #000;background:rgba(5,10,10,.68);border:1px solid rgba(213,255,66,.65);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .06s ease;white-space:nowrap}
+#rangeDamagePopup.visible{opacity:1;visibility:visible}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 </head>
@@ -253,10 +255,11 @@
  </div>
 </div>
 <div id="waitTrainingHud" class="hidden">
- <div class="wait-info"><small>ONLINE PRACTICE / WAITING AREA</small><strong>SHOOTING RANGE</strong><span id="waitPlayerCount">接続を待っています...</span><span>固定的と左右に動く的を狙い、右側のスロープから高台にも上がれます。</span></div>
+ <div class="wait-info"><small>ONLINE PRACTICE / WAITING AREA</small><strong>SHOOTING RANGE</strong><span id="waitPlayerCount">接続を待っています...</span><span>固定の的と左右に動く的を狙って射撃練習できます。</span></div>
  <div class="wait-actions"><button id="waitEnterTraining" class="primary">クリックして視点操作</button><button id="waitStartMatch" class="primary" disabled>対戦開始（ホスト）</button><button id="waitLeaveRoom">退出</button></div>
 </div>
 <div id="waitPointerHint" class="wait-hint hidden">クリックして視点操作を再開</div>
+<div id="rangeDamagePopup" aria-live="polite"></div>
 <div id="preMatchLoading" class="hidden" aria-live="polite"><span>ロード中</span></div>
 <div id="matchIntro" class="hidden" aria-live="polite">
  <div class="intro-top"><div class="intro-kicker" id="introKicker">科学バトル</div><div class="intro-kicker" id="introPhase">OPERATION BRIEFING</div></div>
@@ -1657,6 +1660,15 @@ function updateAmmo(){if(waitingTraining){weapon.reserve=Infinity;$('ammo').inne
 function toast(txt){$('toast').textContent=txt;$('toast').style.opacity='1';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.opacity='0',850);}
 function addFeed(text){const f=document.createElement('div');f.className='feed';f.innerHTML=`<strong>YOU</strong>　${text}`;$('killfeed').prepend(f);while($('killfeed').children.length>4)$('killfeed').lastChild.remove();setTimeout(()=>f.remove(),4500);}
 function showHit(head=false,damageText=null){const h=$('hitmarker');h.classList.toggle('head',head);h.style.opacity='1';clearTimeout(showHit.t);showHit.t=setTimeout(()=>h.style.opacity='0',115);if(damageText!==null){const label=$('hitText');label.textContent=damageText;label.style.opacity='1';clearTimeout(showHit.ht);showHit.ht=setTimeout(()=>label.style.opacity='0',650);}else if(head){$('hitText').style.opacity='1';clearTimeout(showHit.ht);showHit.ht=setTimeout(()=>$('hitText').style.opacity='0',450);}}
+let rangeDamagePopupTimer=0;
+function showRangeDamagePopup(damage,isHead){
+ const el=$('rangeDamagePopup');
+ if(!el)return;
+ el.textContent='-'+Math.round(damage)+(isHead?' HEADSHOT':' DAMAGE');
+ el.classList.add('visible');
+ clearTimeout(rangeDamagePopupTimer);
+ rangeDamagePopupTimer=setTimeout(()=>el.classList.remove('visible'),850);
+}
 function updateMatchTimer(){const el=$('matchTimer');if(!el)return;const seconds=Math.max(0,Math.ceil(modeState.roundTime));el.textContent=matchOvertime?'OT':String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');el.style.color=matchOvertime?'#ffd36a':'#fff';}
 function updateHUD(){if($('objective')){$('objective').querySelector('b').textContent=matchConfig.rule==='ffa'?'FREE FOR ALL':modeDefs[gameMode].name;$('objective').querySelector('div').textContent=matchConfig.rule==='ffa'?'参加者全員が敵。最後まで生き残れ':modeHudText();}$('health').textContent=Math.ceil(player.hp/2);$('healthFill').style.width=`${player.hp/player.maxHp*100}%`;$('healthState').textContent=player.hp>130?'STABLE':player.hp>60?'WOUNDED':'CRITICAL';$('score').textContent=String(score).padStart(5,'0');$('streak').textContent=matchConfig.rule==='teams'?((matchConfig.playerTeam==='red'?'RED ':'BLUE ')+modeState.teamScore+'　—　'+(matchConfig.playerTeam==='red'?'BLUE ':'RED ')+modeState.enemyScore):('連続キル　× '+streak);const blueCount=matchConfig.playerTeam==='blue'?modeState.teamScore:modeState.enemyScore;const redCount=matchConfig.playerTeam==='red'?modeState.teamScore:modeState.enemyScore;if($('blueKills'))$('blueKills').textContent=String(blueCount);if($('redKills'))$('redKills').textContent=String(redCount);updateMatchTimer();if($('objective'))$('objective').querySelector('div').textContent=matchOvertime?'延長戦：先に1キル':(matchConfig.rule==='ffa'?'個人戦':'チームデスマッチ');updateAmmo();$('crosshair').classList.toggle('ads',aiming);}
 function hitPlayer(dmg,attackerId=null,attackerTeam=null){if(!playing||elapsed<playerInvulnerableUntil||playerDeadUntil>0)return;player.hp=Math.max(0,player.hp-dmg);player.lastDamage=elapsed;player.healWait=4;$('damage').style.opacity='.8';setTimeout(()=>$('damage').style.opacity='0',170);sound('hurt');updateHUD();if(player.hp<=0){if(attackerId){matchStats[attackerId]??={team:attackerTeam,kills:0,deaths:0};matchStats[attackerId].kills++;}if(matchConfig.rule==='teams'&&attackerTeam&&attackerTeam!==matchConfig.playerTeam)modeState.enemyScore++;if(matchConfig.network)networkSend('player_eliminated',{targetId:onlinePlayerId,shooterId:attackerId||null,shooterTeam:attackerTeam||null,victimTeam:matchConfig.playerTeam});const statKey=onlineName()||'YOU';matchStats[statKey]??={team:matchConfig.playerTeam,kills:0,deaths:0};matchStats[statKey].deaths++;const target=enemies.find(e=>(e.isCPU&&e.botId===attackerId)||(e.isRemote&&e.networkId===attackerId));spectateTarget=target&&target.alive?target:null;const killerLabel=target?(target.displayName||target.nameTag?.userData?.label||'CPU'):(attackerId?'CPU':'不明');$('killerName').textContent=killerLabel;$('killerNotice').classList.add('active');playerDeadUntil=elapsed+5;player.hp=0;mouseDown=false;aiming=false;toast('ELIMINATED — 5秒間キルした相手を観戦');}}
@@ -1679,7 +1691,7 @@ if(rangeHit&&(!target||rangeHit.distance<target.hit.distance))target=null;if(tar
   rt.hp=Math.max(0,rt.hp-dmg);
   if(rt.hp<=0){rt.hp=0;rt.active=false;rt.falling=true;rt.fallTime=0;toast('TARGET DOWN');}
  }
- hits++;point=rangeHit.point;showHit(isHead,'-'+Math.round(dmg)+(isHead?' HEADSHOT':' DAMAGE'));
+ hits++;point=rangeHit.point;showHit(isHead);showRangeDamagePopup(dmg,isHead);
  sound(isHead?'head':'hit');spawnParticles(point,isHead?0xeaff78:0xffc36b,isHead?13:9,isHead?7:4);
 }else if(target){const e=target.enemy;hits++;const isHead=target.hit.object===e.head||target.hit.object.parent===e.head;const dmg=isHead?weapon.head:weapon.damage;if(e.isTrainingDummy){e.body.rotation.x=-.045;setTimeout(()=>{if(e.body)e.body.rotation.x=0;},90);}else if(matchConfig.network&&e.isRemote)networkSend('player_hit',{targetId:e.networkId,shooterId:onlinePlayerId,shooterTeam:matchConfig.playerTeam,damage:dmg,head:isHead});else if(matchConfig.network&&e.isCPU&&!matchConfig.isHost)networkSend('cpu_hit',{botId:e.botId,damage:dmg,attackerTeam:matchConfig.playerTeam,head:isHead,shooterId:onlinePlayerId});else{e.hpValue=Math.max(0,e.hpValue-dmg);e.lastDamage=elapsed;e.lastAttackerId=onlinePlayerId||'player';e.lastAttackerTeam=matchConfig.playerTeam;e.bar.scale.x=Math.max(.001,e.hpValue/e.maxHp);e.bar.position.x=-.29*(1-e.hpValue/e.maxHp);e.hp.quaternion.copy(camera.quaternion);if(e.hpValue<=0)killEnemy(e,isHead);}showHit(isHead);sound(isHead?'head':'hit');spawnParticles(point,isHead?0xeaff78:0xffc36b,isHead?13:8,isHead?7:4);}
 else{const hit=wallHit;if(hit){point=hit.point;spawnParticles(point,0xffad5d,6,2.5);spawnDecal(point,hit.face?hit.face.normal.clone().transformDirection(hit.object.matrixWorld):V(0,1,0));}}
