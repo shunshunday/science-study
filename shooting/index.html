@@ -1872,9 +1872,9 @@ function onlineSpawnForCurrentPlayer(){
  const side=matchConfig.playerTeam==='red'?'red':'blue';
  // CPU戦ではプレイヤーを味方AIの隊列の次の空きスロットへ配置する。
  const slot=Math.max(0,Math.floor(Number(matchConfig.allyCpu)||0));
- const x=clamp(-30+(slot%8)*8,-34,34),row=Math.floor(slot/8),zBase=side==='red'?-48:48;
- const z=zBase+(side==='red'?1:-1)*row*5;
- return {x,z,yaw:side==='red'?Math.PI:0};
+ const spawnX=clamp(-30+(slot%8)*8,-34,34),row=Math.floor(slot/8),zBase=side==='red'?-48:48;
+ const spawnZ=zBase+(side==='red'?1:-1)*row*5;
+ return {x:spawnX,z:spawnZ,yaw:side==='red'?Math.PI:0};
 }
 function resetMatch(){
  if(!matchConfig.stageId||matchConfig.stageId===0)matchConfig.stageId=1+Math.floor(Math.random()*5);gameMode='tdm';buildStage(matchConfig.stageId);rebuildStagePickups(matchConfig.stageId);
