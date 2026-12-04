@@ -532,12 +532,6 @@ function addRamp(x,z,w,length,rise,direction=1,material=stageMaterials.sand){
  ramp.userData.noRaycast=true; // The walkable slope is handled by stageGroundHeight; it is not a blocking wall.
 }
 function stageGroundHeight(x,z){
- if(currentStageId===6){
-  if(Math.abs(z)>8)return 0;
-  if(x>=18&&x<=33)return 3.2;
-  if(x>8&&x<18)return (x-8)/10*3.2;
-  return 0;
- }
  if(currentStageId!==3||Math.abs(x)>11.2)return 0;
  if(z>=-12&&z<=12)return 1.45;
  if(z>12&&z<24)return clamp((24-z)/12*1.45,0,1.45);
@@ -1676,7 +1670,23 @@ function spawnExplosion(pos,ownerTeam=null,ownerId=null){emitAISound(pos,112,'ex
 function updateGrenades(dt){for(let i=grenades.length-1;i>=0;i--){const g=grenades[i];g.fuse-=dt;g.life-=dt;g.vel.y-=9.8*dt;g.obj.position.addScaledVector(g.vel,dt);const wall=colliders.find(b=>b.containsPoint(g.obj.position));if(wall){g.vel.x*=-.36;g.vel.z*=-.36;g.vel.y=Math.abs(g.vel.y)*.42;}if(g.obj.position.y<.14){g.obj.position.y=.14;g.vel.y=Math.abs(g.vel.y)*.43;g.vel.x*=.78;g.vel.z*=.78;}g.obj.rotation.x+=dt*8;g.obj.rotation.z+=dt*5;if(g.fuse<=0){const p=g.obj.position.clone();scene.remove(g.obj);g.obj.geometry.dispose();g.obj.material.dispose();grenades.splice(i,1);spawnExplosion(p,g.ownerTeam,g.ownerId);}}for(let i=explosionRings.length-1;i>=0;i--){const r=explosionRings[i];r.life-=dt;const p=1-r.life/r.max;r.obj.scale.setScalar(1+p*5);r.obj.material.opacity=Math.max(0,r.life/r.max);if(r.life<=0){scene.remove(r.obj);r.obj.geometry.dispose();r.obj.material.dispose();explosionRings.splice(i,1);}}}
 function fire(){if(!playing||reloading)return;if(weapon.mag<=0){sound('empty');reload();return;}weapon.mag=Math.max(0,weapon.mag-1);shots++;updateAmmo();fireClock=1/weapon.rate;if(weapon.id===0&&m4Mixer){const clip=m4Actions.Fire?.getClip();playM4Animation('Fire',1/weapon.rate);}recoil=Math.min(recoil+(aiming?.017:.027)*(weaponBuild.recoil||1),.12);cameraRecoil=Math.min(cameraRecoil+(aiming?.022:.04)*(weaponBuild.recoil||1),.14);weaponRoot.rotation.x-=.045;weaponRoot.position.z+=.055;weaponRoot.rotation.z+=rand(-.008,.008);muzzleFlash.visible=true;if(gameAvatar){gameAvatar.weaponKick=.105;gameAvatar.muzzleFlashTime=.065;}muzzleLight.intensity=19*(weaponBuild.flash||1);setTimeout(()=>{muzzleFlash.visible=false;muzzleLight.intensity=0;},47);sound('gun');emitAISound(player.pos,weaponBuild.muzzle==='suppressor'?34:96,'gun',onlinePlayerId||'player',matchConfig.playerTeam);ejectCasing();
 const spread=weapon.spread*(weaponBuild.spread||1)*(aiming?.28:1)*(player.crouch?.7:1)*(down('sprint')?1.8:1);const cameraOrigin=camera.position.clone();const aimDirection=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);const aimPoint=cameraOrigin.clone().addScaledVector(aimDirection,weapon.range);weaponRoot.updateWorldMatrix(true,false);const origin=muzzleFlash.getWorldPosition(new THREE.Vector3());const weaponRight=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);const weaponForward=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);origin.addScaledVector(weaponRight,.045).addScaledVector(weaponForward,.07);const dir=aimPoint.sub(origin).normalize();dir.x+=rand(-spread,spread);dir.y+=rand(-spread,spread);dir.z+=rand(-spread,spread);dir.normalize();const ray=new THREE.Raycaster(origin,dir,0,weapon.range);ray.camera=camera;let target=null,point=origin.clone().addScaledVector(dir,weapon.range);let wallHit=ray.intersectObjects(staticObjects,true).find(h=>h.distance>.025);const rangeHit=waitingTraining?(ray.intersectObjects(trainingRangeTargetMeshes,false).find(h=>h.distance>.025&&(!wallHit||h.distance<wallHit.distance))||null):null;const ints=ray.intersectObjects(enemyMeshes.filter(e=>e.visible),true);if(ints.length&&(!wallHit||ints[0].distance<wallHit.distance)){for(const h of ints){if(wallHit&&h.distance>wallHit.distance)break;let o=h.object;let e=null;while(o&&o.parent){e=enemies.find(x=>x.root===o||x.body===o);if(e)break;o=o.parent;}if(!e){let par=h.object;while(par&&!par.userData.enemyRoot)par=par.parent;e=par?.userData.enemyRoot;}if(!e)e=enemies.find(x=>h.object===x.head||h.object.parent===x.body);if(e&&e.alive&&!e.disabled&&(waitingTraining?!!e.isTrainingDummy:(matchConfig.rule==='ffa'||e.team!==matchConfig.playerTeam))){target={enemy:e,hit:h};point=h.point;break;}}}
-if(rangeHit&&(!target||rangeHit.distance<target.hit.distance))target=null;if(target&&wallHit&&wallHit.distance<target.hit.distance){target=null;point=wallHit.point;}if(rangeHit&&(!target||rangeHit.distance<target.hit.distance)){const rt=rangeHit.object.userData.rangeTarget;if(rt)rt.hits++;hits++;point=rangeHit.point;showHit(false);sound('hit');spawnParticles(point,0xffc36b,9,4);}else if(target){const e=target.enemy;hits++;const isHead=target.hit.object===e.head||target.hit.object.parent===e.head;const dmg=isHead?weapon.head:weapon.damage;if(e.isTrainingDummy){e.body.rotation.x=-.045;setTimeout(()=>{if(e.body)e.body.rotation.x=0;},90);}else if(matchConfig.network&&e.isRemote)networkSend('player_hit',{targetId:e.networkId,shooterId:onlinePlayerId,shooterTeam:matchConfig.playerTeam,damage:dmg,head:isHead});else if(matchConfig.network&&e.isCPU&&!matchConfig.isHost)networkSend('cpu_hit',{botId:e.botId,damage:dmg,attackerTeam:matchConfig.playerTeam,head:isHead,shooterId:onlinePlayerId});else{e.hpValue=Math.max(0,e.hpValue-dmg);e.lastDamage=elapsed;e.lastAttackerId=onlinePlayerId||'player';e.lastAttackerTeam=matchConfig.playerTeam;e.bar.scale.x=Math.max(.001,e.hpValue/e.maxHp);e.bar.position.x=-.29*(1-e.hpValue/e.maxHp);e.hp.quaternion.copy(camera.quaternion);if(e.hpValue<=0)killEnemy(e,isHead);}showHit(isHead);sound(isHead?'head':'hit');spawnParticles(point,isHead?0xeaff78:0xffc36b,isHead?13:8,isHead?7:4);}
+if(rangeHit&&(!target||rangeHit.distance<target.hit.distance))target=null;if(target&&wallHit&&wallHit.distance<target.hit.distance){target=null;point=wallHit.point;}if(rangeHit&&(!target||rangeHit.distance<target.hit.distance)){
+ const rt=rangeHit.object.userData.rangeTarget;
+ const isHead=!!rangeHit.object.userData.rangeHead;
+ const dmg=isHead?weapon.head:weapon.damage;
+ if(rt){
+  rt.hits++;
+  rt.hp=Math.max(0,rt.hp-dmg);
+  const ratio=rt.hp/rt.maxHp;
+  rt.healthFill.scale.x=Math.max(.001,ratio);
+  rt.healthFill.position.x=-.69*(1-ratio);
+  if(rt.hp<=0){rt.hp=rt.maxHp;rt.healthFill.scale.x=1;rt.healthFill.position.x=0;toast('TARGET RESET');}
+ }
+ hits++;point=rangeHit.point;showHit(isHead);
+ $('hitText').textContent='-'+Math.round(dmg)+(isHead?' HEADSHOT':' DAMAGE');
+ $('hitText').style.opacity='1';clearTimeout(showHit.ht);showHit.ht=setTimeout(()=>$('hitText').style.opacity='0',450);
+ sound(isHead?'head':'hit');spawnParticles(point,isHead?0xeaff78:0xffc36b,isHead?13:9,isHead?7:4);
+}else if(target){const e=target.enemy;hits++;const isHead=target.hit.object===e.head||target.hit.object.parent===e.head;const dmg=isHead?weapon.head:weapon.damage;if(e.isTrainingDummy){e.body.rotation.x=-.045;setTimeout(()=>{if(e.body)e.body.rotation.x=0;},90);}else if(matchConfig.network&&e.isRemote)networkSend('player_hit',{targetId:e.networkId,shooterId:onlinePlayerId,shooterTeam:matchConfig.playerTeam,damage:dmg,head:isHead});else if(matchConfig.network&&e.isCPU&&!matchConfig.isHost)networkSend('cpu_hit',{botId:e.botId,damage:dmg,attackerTeam:matchConfig.playerTeam,head:isHead,shooterId:onlinePlayerId});else{e.hpValue=Math.max(0,e.hpValue-dmg);e.lastDamage=elapsed;e.lastAttackerId=onlinePlayerId||'player';e.lastAttackerTeam=matchConfig.playerTeam;e.bar.scale.x=Math.max(.001,e.hpValue/e.maxHp);e.bar.position.x=-.29*(1-e.hpValue/e.maxHp);e.hp.quaternion.copy(camera.quaternion);if(e.hpValue<=0)killEnemy(e,isHead);}showHit(isHead);sound(isHead?'head':'hit');spawnParticles(point,isHead?0xeaff78:0xffc36b,isHead?13:8,isHead?7:4);}
 else{const hit=wallHit;if(hit){point=hit.point;spawnParticles(point,0xffad5d,6,2.5);spawnDecal(point,hit.face?hit.face.normal.clone().transformDirection(hit.object.matrixWorld):V(0,1,0));}}
 const muzzle=origin.clone();const visualEnd=point.distanceTo(muzzle)<.45?muzzle.clone().addScaledVector(dir,1.8):point;spawnTracer(muzzle,visualEnd,0xffb13b,.34);updateAmmo();if(weapon.mag===0&&weapon.reserve>0){toast('弾切れ — 自動リロード');reload();}}
 function killEnemy(e,head){if(e.botId&&matchStats[e.botId])matchStats[e.botId].deaths++;if(matchConfig.network&&e.isCPU)networkSend('cpu_eliminated',{botId:e.botId,shooterId:onlinePlayerId,shooterTeam:matchConfig.playerTeam,head});e.alive=false;e.dying=true;e.deathAt=elapsed;e.root.visible=true;e.hp.visible=false;e.root.position.y=.02;e.respawn=elapsed+rand(5.5,7.5);kills++;const statKey=onlineName()||'YOU';matchStats[statKey]??={team:matchConfig.playerTeam,kills:0,deaths:0};matchStats[statKey].kills++;if(gameMode==='tdm'&&matchConfig.rule==='teams')modeState.teamScore++;if(head)headshots++;streak++;score+=head?150:100;sound('kill');addFeed(head?'HEADSHOT CONFIRMED':'HOSTILE ELIMINATED');$('hitText').textContent=head?'+150　HEADSHOT':'+100　ELIMINATION';$('hitText').style.opacity='1';setTimeout(()=>$('hitText').style.opacity='0',500);if(streak>=3&&uavTimer<=elapsed){uavTimer=elapsed+13;$('uav').style.opacity='1';$('uav').style.animation='none';sound('uav');toast('UAV DEPLOYED');}if(gameMode==='snd'&&enemies.filter(x=>x.alive).length===0)finishGame(true);else if(matchConfig.rule==='ffa'&&kills>=20)finishGame(true,onlinePlayerId);updateHUD();}
@@ -2337,9 +2347,10 @@ function setRemoteGhostAppearance(e,ghost){
  }
  e.remoteGhost=!!ghost;
 }
+const trainingRangeHealthMaterial=new THREE.MeshBasicMaterial({color:0x73ad70,side:THREE.DoubleSide});
 function addLobbyRangeTarget(x,y,z,options={}){
  const root=new THREE.Group();root.position.set(x,y,z);mapRoot.add(root);
- const target={root,baseX:x,travel:options.travel||0,speed:options.speed||0,phase:options.phase||0,moving:!!options.moving,hits:0};
+ const target={root,baseX:x,travel:options.travel||0,speed:options.speed||0,phase:options.phase||0,moving:!!options.moving,hits:0,maxHp:500,hp:500,healthFill:null};
  const meshes=[
   mesh(new THREE.CircleGeometry(.98,36),mat.darkMetal,root,[0,0,0],[0,0,0],false),
   mesh(new THREE.CircleGeometry(.82,36),mat.white,root,[0,0,.018],[0,0,0],false),
@@ -2347,7 +2358,10 @@ function addLobbyRangeTarget(x,y,z,options={}){
   mesh(new THREE.TorusGeometry(.36,.06,9,40),mat.white,root,[0,0,.045],[0,0,0],false),
   mesh(new THREE.CircleGeometry(.17,28),mat.red,root,[0,0,.055],[0,0,0],false)
  ];
- for(const m of meshes){m.userData.rangeTarget=target;trainingRangeTargetMeshes.push(m);}
+ meshes.forEach((m,i)=>{m.userData.rangeTarget=target;if(i===4)m.userData.rangeHead=true;trainingRangeTargetMeshes.push(m);});
+ // Small health strip above each target makes applied damage visible.
+ mesh(new THREE.PlaneGeometry(1.5,.12),mat.darkMetal,root,[0,1.2,.07],[0,0,0],false);
+ target.healthFill=mesh(new THREE.PlaneGeometry(1.38,.065),trainingRangeHealthMaterial,root,[0,1.2,.085],[0,0,0],false);
  if(!options.moving){
   addVisualBox(x,y*.5,z-.24,.13,Math.max(.2,y),.16,mat.darkMetal);
   addVisualBox(x,.12,z-.24,.78,.24,.72,mat.darkMetal);
@@ -2373,32 +2387,34 @@ function buildOnlineLobbyStage(){
  scene.background.set(0x9eabb0);scene.fog.color.set(0x9eabb0);scene.fog.density=.0008;
  sun.color.set(0xfff1d9);sun.intensity=2.15;sun.position.set(-42,92,34);
  fillLight.color.set(0xdce3e3);fillLight.intensity=.38;
- // A simple, open shooting range: one flat floor, a backstop, targets and one ramp.
+ // Flat, fully enclosed shooting range. No ramps or raised platforms.
  addFloor(108,132,stageMaterials.asphalt);
- addVisualBox(0,.025,0,100,.045,124,stageMaterials.asphalt);
- for(const x of [-52,52])addSolidBox(x,1.15,0,.55,2.3,126,stageMaterials.facilityPanel,0,{cover:false});
- addSolidBox(0,1.15,63,104,2.3,.55,stageMaterials.facilityPanel,0,{cover:false});
- addSolidBox(0,3.4,-57,58,6.8,1.2,stageMaterials.facilityPanel,0,{cover:false});
- addVisualBox(0,.055,15,44,.035,.12,stageMaterials.desertMetal);
- addVisualBox(0,.055,-4,44,.035,.12,stageMaterials.desertMetal);
- addVisualBox(0,.055,-23,44,.035,.12,stageMaterials.desertMetal);
- // Fixed targets at different heights and distances.
+ addVisualBox(0,.025,0,106,.045,130,stageMaterials.asphalt);
+ const wallH=6.2,wallY=wallH/2,wallT=1.15;
+ addSolidBox(-53.2,wallY,0,wallT,wallH,132,stageMaterials.facilityPanel,0,{cover:false});
+ addSolidBox(53.2,wallY,0,wallT,wallH,132,stageMaterials.facilityPanel,0,{cover:false});
+ addSolidBox(0,wallY,-65.2,108,wallH,wallT,stageMaterials.facilityPanel,0,{cover:false});
+ addSolidBox(0,wallY,65.2,108,wallH,wallT,stageMaterials.facilityPanel,0,{cover:false});
+ // Heavy top caps and regular vertical wall ribs make the perimeter read as one continuous range wall.
+ for(const x of [-53.2,53.2]){
+  addVisualBox(x,wallH+.06,0,1.35,.22,132,stageMaterials.desertMetal);
+  for(let z=-60;z<=60;z+=12)addVisualBox(x+(x<0?.61:-.61),3.05,z,.16,6.05,.42,mat.darkMetal);
+ }
+ for(const z of [-65.2,65.2]){
+  addVisualBox(0,wallH+.06,z,108,.22,1.35,stageMaterials.desertMetal);
+  for(let x=-48;x<=48;x+=12)addVisualBox(x,3.05,z+(z<0?.61:-.61),.16,6.05,.42,mat.darkMetal);
+ }
+ // Simple floor lane marks; no glowing trim or unnecessary structures.
+ for(const z of [15,-4,-23])addVisualBox(0,.055,z,44,.035,.12,stageMaterials.desertMetal);
+ // Fixed targets at several distances and heights.
  const fixedTargets=[[-14,1.55,-21],[-5,2.55,-28],[5,1.65,-22],[14,2.9,-30],[-12,3.45,-36],[12,1.55,-36],[0,2.05,-33]];
  for(const p of fixedTargets)addLobbyRangeTarget(p[0],p[1],p[2]);
- // Two long horizontal rails with targets that travel left and right at a steady rhythm.
+ // Two targets move left and right at a regular, predictable speed.
  for(const [y,z,speed,phase] of [[2.35,-43,.92,0],[3.75,-50,.68,Math.PI]]){
   addVisualBox(0,y,z-.22,31,.16,.24,mat.darkMetal);
-  for(const x of [-15.2,15.2])addVisualBox(x,y*.5,z-.22,.22,y, .28,mat.darkMetal);
+  for(const x of [-15.2,15.2])addVisualBox(x,y*.5,z-.22,.22,y,.28,mat.darkMetal);
   addLobbyRangeTarget(0,y,z,{moving:true,travel:13.1,speed,phase});
  }
- // A single broad ramp rises to a compact upper deck on the right side.
- const rampAngle=Math.atan2(3.2,10);
- mesh(new THREE.BoxGeometry(10,.22,16),stageMaterials.concrete,mapRoot,[13,1.6,0],[0,0,-rampAngle],true);
- addVisualBox(25.5,3.0,0,15,.4,16,stageMaterials.facilityDesk);
- for(const x of [19,32])for(const z of [-6.5,6.5])addVisualBox(x,1.58,z,.42,3.16,.42,mat.darkMetal);
- for(const z of [-7.7,7.7])addVisualBox(25.5,3.45,z,14.5,.5,.18,stageMaterials.desertMetal);
- for(const x of [18.5,32.5])addVisualBox(x,3.45,0,.18,.5,15.3,stageMaterials.desertMetal);
- addVisualBox(13, .045,0,10,.06,8,stageMaterials.concrete);
  rebuildMapCache();
  $('mapCaption').innerHTML='SHOOTING RANGE <span>M : MAP</span>';
 }
