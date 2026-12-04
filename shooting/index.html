@@ -43,7 +43,12 @@
 /* Keep the armory overlay hidden after Deploy; its display:block!important must not cover gameplay. */
 .armory-overlay.hidden{display:none!important;}
 #game.armory-hidden{opacity:0}
-#armoryPreviewCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;display:block}
+#armoryPreviewCanvas{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+.armory-layout{z-index:1}
+.armory-console{z-index:4}
+#deploy{position:relative;z-index:10;pointer-events:auto;cursor:pointer;touch-action:manipulation}
+#armoryWeaponCatalog{min-height:150px;max-height:40vh;flex:1 1 auto;overflow-y:auto;overflow-x:hidden}
+@media(max-width:800px){#armoryWeaponCatalog{min-height:190px;max-height:38vh;flex:0 0 auto}}
 .armory-layout{position:relative;z-index:auto;width:100%;height:calc(100vh - 36px);display:grid;grid-template-columns:minmax(300px,.78fr) minmax(570px,1.22fr);gap:14px;min-width:0}
 .operator-column{display:flex;flex-direction:column;min-width:0;min-height:0;border:1px solid #c6d7d01c;background:transparent;position:relative;z-index:3;overflow:hidden}
 .operator-viewport{position:relative;flex:1;min-height:0;overflow:hidden;background:transparent}
@@ -275,6 +280,40 @@
 <div id="pause" class="overlay hidden"><div class="pause-card"><div class="eyebrow">FIELD OPERATIONS / PAUSED</div><h2>MISSION HOLD</h2><p>戦闘を一時停止しています。再開するか、戦闘結果を確認して任務を終了できます。</p><button class="deploy" id="resume">戦闘に復帰　↗</button><button class="deploy" id="endMission" style="background:#29343a;color:#e8efea">任務を終了</button></div></div>
 <div id="results" class="overlay hidden"><div class="pause-card"><div class="eyebrow">戦闘レポート</div><h2>作戦結果</h2><p>戦闘データを記録しました。</p><div class="result-grid"><div><b id="rKills">0</b><span>撃破数</span></div><div><b id="rHeads">0</b><span>ヘッドショット</span></div><div><b id="rAcc">0%</b><span>命中率</span></div></div><div id="resultWinner" style="font-size:20px;font-weight:900;color:var(--acid);margin:12px 0">勝利チーム —</div><div id="resultTime" style="font-size:11px;color:#a8b5b1;letter-spacing:2px;margin-bottom:8px"></div><div id="resultStats" style="max-height:220px;overflow:auto;font-size:11px;line-height:1.8;color:#e8eee9"></div><button class="deploy" id="again">もう一度出撃　↗</button><button class="deploy" id="backMenu" style="background:#29343a;color:#e8efea">LOADOUT</button></div></div>
 <div id="hud"><div class="topline"><span class="live-dot"></span><span>科学バトル</span><span style="color:#6b787c">—</span><span style="color:#a2adae">LIVE</span></div><div class="objective" id="objective"><b>敵部隊</b><div>敵部隊を制圧せよ</div></div><div class="team-kills blue-kills"><span>BLUE TEAM</span><b id="blueKills">0</b><small>KILLS</small></div><div class="team-kills red-kills"><span>RED TEAM</span><b id="redKills">0</b><small>KILLS</small></div><div class="match-timer" id="matchTimer">03:00</div><div class="topright"><div class="mode">SCORE</div><div class="score" id="score">00000</div><div class="streak" id="streak">STREAK　× 0</div></div><div class="crosshair" id="crosshair"></div><div class="hitmarker" id="hitmarker"><i></i><i></i><i></i><i></i></div><div class="hit-text" id="hitText">+100　ELIMINATION</div><div class="uav" id="uav">UAV展開中 / 敵位置を捕捉</div><div class="killfeed" id="killfeed"></div><div class="map-caption" id="mapCaption">TACTICAL MAP <span>M : EXPAND</span></div><canvas id="minimap" width="300" height="300"></canvas><div id="tacticalMapPanel" class="hidden"><div class="tactical-map-shell"><div class="tactical-map-head"><div><strong>TACTICAL MAP</strong> / 科学バトル</div><span>M KEY : CLOSE</span></div><canvas id="tacticalMapCanvas" width="760" height="760"></canvas><div class="tactical-map-legend"><span><i class="blue"></i>ALPHA / PLAYER TEAM</span><span><i class="red"></i>BRAVO / HOSTILE</span><span><i class="green"></i>HEALTH</span><span><i class="amber"></i>AMMO</span></div></div></div><div id="pickupFlash"></div><div class="bottom-left><div class="health-wrap"><div class="small-label">VITALS / <span id="healthState">STABLE</span></div><div class="health-row"><div class="health-num" id="health">100</div><div class="health-unit">HP</div></div><div class="health-track"><div class="health-fill" id="healthFill"></div></div></div><div style="padding-bottom:2px"><div class="small-label">アーマー</div><div style="font-size:22px;font-weight:800">075</div></div></div><div class="bottom-right"><div class="reload-msg" id="reloadMsg"></div><div class="ammo" id="ammo">30<span> / 180</span></div><div class="weapon-name" id="weaponName">VX-7 RANGER</div><div class="weapon-sub" id="weaponSub">5.56 NATO　•　FULL AUTO</div></div><div class="interact" id="interact">[ E ]　PICK UP AMMUNITION</div><div class="center-note" id="centerNote"> </div></div><div id="toast"></div>
+<script>
+/* Independent armory navigation: these controls must remain usable even if the 3D module fails to initialize. */
+(()=>{
+ const $=id=>document.getElementById(id);
+ const stageText=[
+  '昼間の3レーン演習場。中央バリケードと左右の側面ルートを使った標準マップ。',
+  '夕暮れの港湾コンテナ迷路。金属コンテナの反射と狭い近距離通路が交差する。',
+  '砂漠前線基地。中央の高台へスロープで登り、外周から狙撃できる。',
+  'ネオンが濡れた路面に映る市街地。4棟の建物へ入り、家具を遮蔽物にできる。',
+  '天井と厚い外壁で閉じた研究施設。中央リアクターとガラス隔壁、実験設備が待ち受ける。'
+ ];
+ function openMatchChoices(){
+  const menu=$('menu'),setup=$('matchSetup');
+  if(!menu||!setup)return;
+  menu.classList.add('hidden');setup.classList.remove('hidden');
+  $('matchModeChoice')?.classList.remove('hidden');
+  $('cpuOptions')?.classList.add('hidden');$('onlineOptions')?.classList.add('hidden');
+  const stage=Number($('stageSelect')?.value||0);
+  const desc=$('stageDescription');
+  if(desc)desc.textContent=stage===0?'全5ステージからランダムに選択します。':(stageText[stage-1]||stageText[0]);
+ }
+ $('deploy')?.addEventListener('click',openMatchChoices);
+ $('matchSetupBack')?.addEventListener('click',()=>{
+  $('matchSetup')?.classList.add('hidden');$('menu')?.classList.remove('hidden');
+ });
+ function showBootError(message){
+  let box=$('armoryBootError');
+  if(!box){box=document.createElement('div');box.id='armoryBootError';box.style.cssText='position:fixed;z-index:100000;left:12px;right:12px;bottom:12px;padding:10px 14px;background:#381b1b;border:1px solid #ff8175;color:#fff;font:12px/1.5 system-ui;white-space:pre-wrap;overflow-wrap:anywhere';document.body.appendChild(box);}
+  box.textContent='ゲームの初期化エラー: '+message;
+ }
+ window.addEventListener('error',e=>{if(e.message)showBootError(e.message);});
+ window.addEventListener('unhandledrejection',e=>{const r=e.reason;showBootError(r&&r.message?r.message:String(r||'Promise rejected'));});
+})();
+</script>
 <script type="module">
 import * as THREE from 'three';
 import { createClient as createSupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2.107.0?bundle';
@@ -2783,5 +2822,6 @@ $('hubReset').addEventListener('click',()=>{settings={sensitivity:1,fov:80,volum
 document.addEventListener('keydown',e=>{if(waitingTraining&&locked&&e.code==='Enter'&&!e.repeat){e.preventDefault();if(onlineIsHost)startOnlineMatch();return;}if(captureAction){if(e.code==='Escape'){captureAction=null;renderHub('controls');return;}bindings[captureAction]=e.code;captureAction=null;saveConfig();renderHub('controls');e.preventDefault();return;}if(e.code==='KeyM'&&playing&&!e.repeat){$('tacticalMapPanel').classList.toggle('hidden');e.preventDefault();return;}keys[e.code]=true;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(!playing||e.repeat)return;if(e.code===bindings.aim)aiming=true;if(e.code===bindings.reload)reload();if(e.code===bindings.weapon1)switchWeapon(0);if(e.code===bindings.weapon2)switchWeapon(1);if(e.code===bindings.weapon3&&loadout.length>2)switchWeapon(2);if(e.code===bindings.interact)objectiveInteraction();if(e.code===bindings.thirdPerson){thirdPersonView=!thirdPersonView;weaponRoot.visible=!thirdPersonView;viewArms.visible=!thirdPersonView;toast(thirdPersonView?'三人称視点':'一人称視点');}if(e.code===bindings.grenade)throwGrenade();if(e.code===bindings.crouch){if(down('sprint')&&Math.hypot(player.vel.x,player.vel.z)>4){player.slide=.7;player.slideDir.set(player.vel.x,0,player.vel.z).normalize();player.crouch=true;}else player.crouch=!player.crouch;}if(e.code==='Space'||e.code===bindings.jump){player.jumpQueued=true;}if(e.code==='Escape'){mouseDown=false;aiming=false;}});document.addEventListener('keyup',e=>{keys[e.code]=false;if(e.code===bindings.aim)aiming=false;if(e.code===bindings.sprint&&player.slide<=0)player.crouch=false;});window.addEventListener('wheel',e=>{if(playing&&locked&&loadout.length>1)switchWeapon((currentWeapon+(e.deltaY>0?1:loadout.length-1))%loadout.length);},{passive:true});window.addEventListener('blur',()=>{mouseDown=false;aiming=false;});
 window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setPixelRatio(renderer.getPixelRatio());composer.setSize(innerWidth,innerHeight);if(armoryRenderer)armoryRenderer.setSize(innerWidth,innerHeight,false);});
 applySettings();updateHUD();
+window.__scienceGameBooted=true;
 </script>
 </body></html>
