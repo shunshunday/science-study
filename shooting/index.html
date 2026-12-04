@@ -1675,13 +1675,13 @@ function showRangeDamagePopup(damage,isCenter){
  el.style.setProperty('display','block','important');
  el.style.setProperty('visibility','visible','important');
  el.style.setProperty('opacity','1','important');
- el.style.setProperty('padding','7px 13px','important');
- el.style.setProperty('background','rgba(8,12,12,.94)','important');
- el.style.setProperty('border','1px solid #c5df75','important');
+ el.style.setProperty('padding','0','important');
+ el.style.setProperty('background','transparent','important');
+ el.style.setProperty('border','0','important');
  el.style.setProperty('color','#ffffff','important');
- el.style.setProperty('font','900 16px/1.2 system-ui,sans-serif','important');
- el.style.setProperty('letter-spacing','1.4px','important');
- el.style.setProperty('text-shadow','0 2px 5px #000','important');
+ el.style.setProperty('font','800 13px/1.2 system-ui,sans-serif','important');
+ el.style.setProperty('letter-spacing','1px','important');
+ el.style.setProperty('text-shadow','none','important');
  el.style.setProperty('pointer-events','none','important');
  el.style.setProperty('white-space','nowrap','important');
  clearTimeout(rangeDamagePopupTimer);
@@ -2382,7 +2382,7 @@ const rangeTargetMaterials={
 };
 function addLobbyRangeTarget(x,y,z,options={}){
  const root=new THREE.Group();root.position.set(x,0,z);mapRoot.add(root);
- const target={root,baseX:x,targetY:y,travel:options.travel||0,speed:options.speed||0,phase:options.phase||0,moving:!!options.moving,hits:0,maxHp:200,hp:200,active:true,falling:false,down:false,fallTime:0,respawnAt:0};
+ const target={root,baseX:x,targetY:y,travel:options.travel||0,speed:options.speed||0,phase:options.phase||0,moving:!!options.moving,hits:0,maxHp:200,hp:200,active:true,falling:false,down:false,rising:false,fallTime:0,riseTime:0,respawnAt:0};
  const meshes=[
   mesh(new THREE.CircleGeometry(.98,36),rangeTargetMaterials.outer,root,[0,y,0],[0,0,0],false),
   mesh(new THREE.CircleGeometry(.82,36),rangeTargetMaterials.face,root,[0,y,.018],[0,0,0],false),
@@ -2405,13 +2405,16 @@ function updateLobbyRangeTargets(dt){
  for(const target of trainingRangeTargets){
   if(target.falling){
    target.fallTime+=dt;
-   const p=clamp(target.fallTime/.24,0,1);
-   target.root.rotation.x=-Math.PI*.5*p;
+   const p=clamp(target.fallTime/.24,0,1),ease=p*p*(3-2*p);
+   target.root.rotation.x=-Math.PI*.5*ease;
    if(p>=1){target.falling=false;target.down=true;target.respawnAt=trainingRangeClock+3;}
   }else if(target.down){
-   if(trainingRangeClock>=target.respawnAt){
-    target.down=false;target.active=true;target.hp=target.maxHp;target.root.rotation.x=0;target.root.position.y=0;
-   }
+   if(trainingRangeClock>=target.respawnAt){target.down=false;target.rising=true;target.riseTime=0;target.root.rotation.x=-Math.PI*.5;}
+  }else if(target.rising){
+   target.riseTime+=dt;
+   const p=clamp(target.riseTime/.42,0,1),ease=p*p*(3-2*p);
+   target.root.rotation.x=-Math.PI*.5*(1-ease);
+   if(p>=1){target.rising=false;target.active=true;target.hp=target.maxHp;target.root.rotation.x=0;}
   }else if(target.moving){
    target.root.position.x=target.baseX+Math.sin(trainingRangeClock*target.speed+target.phase)*target.travel;
   }
