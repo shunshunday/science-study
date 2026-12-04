@@ -253,8 +253,8 @@
  </div>
 </div>
 <div id="waitTrainingHud" class="hidden">
- <div class="wait-info"><small>ONLINE MATCH / WAITING AREA</small><strong>TRAINING RANGE</strong><span id="waitPlayerCount">接続を待っています...</span><span>移動・射撃・リロード練習中。他プレイヤーは半透明で表示。ホストは Enter キーでも開始できます。</span></div>
- <div class="wait-actions"><button id="waitEnterTraining" class="primary">クリックして操作</button><button id="waitStartMatch" class="primary" disabled>対戦開始（ホスト）</button><button id="waitLeaveRoom">退出</button></div>
+ <div class="wait-info"><small>SCIENCE BATTLE / ONLINE HUB</small><strong>HANGAR PLAZA</strong><span id="waitPlayerCount">接続を待っています...</span><span>自由に移動・射撃・武器切替が可能。待機中は弾薬∞。他プレイヤーは3D表示されます。</span></div>
+ <div class="wait-actions"><button id="waitEnterTraining" class="primary">クリックして視点操作</button><button id="waitStartMatch" class="primary" disabled>対戦開始（ホスト）</button><button id="waitLeaveRoom">退出</button></div>
 </div>
 <div id="waitPointerHint" class="wait-hint hidden">クリックして視点操作を再開</div>
 <div id="preMatchLoading" class="hidden" aria-live="polite"><span>ロード中</span></div>
@@ -1653,7 +1653,7 @@ function updateMode(dt){
 let audioCtx=null,master=null;function audioInit(){if(audioCtx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audioCtx=new AC();master=audioCtx.createGain();master.gain.value=.65;master.connect(audioCtx.destination);}function noise(duration=.13,volume=.16,filter=1300){if(!audioCtx)return;const n=Math.floor(audioCtx.sampleRate*duration),buf=audioCtx.createBuffer(1,n,audioCtx.sampleRate),d=buf.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2);const src=audioCtx.createBufferSource();src.buffer=buf;const f=audioCtx.createBiquadFilter();f.type='lowpass';f.frequency.value=filter;const g=audioCtx.createGain();g.gain.setValueAtTime(volume,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+duration);src.connect(f).connect(g).connect(master);src.start();src.stop(audioCtx.currentTime+duration);}function tone(freq,dur=.08,type='triangle',vol=.05,end=freq*.45){if(!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,audioCtx.currentTime);o.frequency.exponentialRampToValueAtTime(Math.max(20,end),audioCtx.currentTime+dur);g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g).connect(master);o.start();o.stop(audioCtx.currentTime+dur);}function sound(type){switch(type){case'gun':noise(.16,weaponBuild.muzzle==='suppressor'?.14:.26,2100);tone(weaponBuild.muzzle==='suppressor'?70:94,.12,'sawtooth',weaponBuild.muzzle==='suppressor'?.075:.12,36);break;case'reload':tone(520,.045,'square',.035,400);setTimeout(()=>noise(.08,.08,2500),240);setTimeout(()=>tone(290,.06,'triangle',.04,200),570);break;case'hit':tone(980,.055,'square',.07,720);break;case'head':tone(1380,.08,'square',.11,820);break;case'kill':tone(670,.09,'triangle',.06,990);break;case'hurt':noise(.18,.23,520);tone(82,.17,'sawtooth',.09,42);break;case'empty':noise(.045,.22,3600);tone(285,.065,'square',.16,220);setTimeout(()=>tone(185,.09,'square',.13,125),85);setTimeout(()=>noise(.055,.09,2900),175);break;case'step':noise(.055,.045,380);break;case'jump':noise(.07,.035,900);tone(115,.09,'triangle',.045,75);break;case'grenade':noise(.11,.16,2100);tone(180,.12,'square',.07,95);break;case'explosion':noise(.65,.86,560);tone(46,.62,'sawtooth',.32,18);break;case'uav':tone(490,.12,'sine',.09,750);setTimeout(()=>tone(750,.15,'sine',.08,550),130);break;case'pickupHealth':tone(880,.09,'triangle',.10,1320);setTimeout(()=>tone(1180,.11,'sine',.08,1560),70);break;case'pickupAmmo':tone(560,.07,'square',.08,820);setTimeout(()=>noise(.06,.07,2100),75);break;}}
 
 function setWeapon(idx){if(!loadout.length)return;currentWeapon=((idx%loadout.length)+loadout.length)%loadout.length;weapon=weapons[loadout[currentWeapon]];if(weaponModel)weaponModel.removeFromParent();clearM4Animation();if(weapon.id===0&&m4AssetScene){weaponModel=createM4ViewModel();}else{weaponModel=createGun(weapon.id);weaponRoot.add(weaponModel);attachMuzzle(weaponModel,weaponModel.userData.muzzlePosition);viewArms.visible=true;}if(weapon.id===0&&!m4AssetScene&&!m4LoadStarted)loadM4AssetPack();applyBuild();weaponRoot.position.set(.34,-.3,-.55);weapon.mag=weapon.mag??weapon.capacity;updateAmmo();}
-function updateAmmo(){$('ammo').innerHTML=`${weapon.mag}<span> / ${weapon.reserve}</span>`;$('weaponName').textContent=weapon.name;$('weaponSub').textContent=weapon.sub;}
+function updateAmmo(){if(waitingTraining)$('ammo').innerHTML='∞<span> / ∞</span>';else $('ammo').innerHTML=`${weapon.mag}<span> / ${weapon.reserve}</span>`;$('weaponName').textContent=weapon.name;$('weaponSub').textContent=weapon.sub;}
 function toast(txt){$('toast').textContent=txt;$('toast').style.opacity='1';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.opacity='0',850);}
 function addFeed(text){const f=document.createElement('div');f.className='feed';f.innerHTML=`<strong>YOU</strong>　${text}`;$('killfeed').prepend(f);while($('killfeed').children.length>4)$('killfeed').lastChild.remove();setTimeout(()=>f.remove(),4500);}
 function showHit(head=false){const h=$('hitmarker');h.classList.toggle('head',head);h.style.opacity='1';clearTimeout(showHit.t);showHit.t=setTimeout(()=>h.style.opacity='0',115);if(head){$('hitText').style.opacity='1';clearTimeout(showHit.ht);showHit.ht=setTimeout(()=>$('hitText').style.opacity='0',450);}}
@@ -1668,13 +1668,13 @@ function ejectCasing(){const eject=weaponModel?.userData?.ejectPoint||V(.16,.08,
 function throwGrenade(){if(!playing||waitingTraining||!locked||performance.now()<(throwGrenade.readyAt||0))return;throwGrenade.readyAt=performance.now()+5200;const dir=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);const obj=mesh(new THREE.SphereGeometry(.13,12,10),new THREE.MeshStandardMaterial({color:0x36433a,metalness:.55,roughness:.48}),scene,camera.position.clone().addScaledVector(dir,.55).toArray(),undefined,true);obj.castShadow=true;grenades.push({obj,vel:dir.multiplyScalar(12).add(V(0,4.6,0)),fuse:2.15,life:3,ownerTeam:matchConfig.playerTeam,ownerId:onlineName()||'YOU'});emitAISound(camera.position,72,'grenade',onlinePlayerId||'player',matchConfig.playerTeam);sound('grenade');toast('フラグ投擲');}
 function spawnExplosion(pos,ownerTeam=null,ownerId=null){emitAISound(pos,112,'explosion',ownerId,ownerTeam);spawnParticles(pos,0xff9a3c,64,15);spawnParticles(pos,0xffdf9b,24,8);const light=new THREE.PointLight(0xff8b3b,24,18,2);light.position.copy(pos);scene.add(light);setTimeout(()=>{scene.remove(light);light.dispose?.();},220);const ring=mesh(new THREE.TorusGeometry(.9,.11,8,48),new THREE.MeshBasicMaterial({color:0xffb25f,transparent:true,opacity:.9}),scene,[pos.x,.18,pos.z],[Math.PI/2,0,0],false);explosionRings.push({obj:ring,life:.55,max:.55});for(const e of enemies){if(!e.alive||(ownerTeam&&matchConfig.rule!=='ffa'&&e.team===ownerTeam))continue;const d=e.root.position.distanceTo(pos);if(d<9&&!rayOccluded(pos,e.root.position.clone().add(V(0,1,0))))damageBot(e,Math.round(145*(1-d/9)),ownerTeam||'neutral',ownerId||'explosion');}const pd=player.pos.distanceTo(pos);if(pd<6&&!(ownerTeam&&matchConfig.rule!=='ffa'&&ownerTeam===matchConfig.playerTeam))hitPlayer(Math.round(38*(1-pd/6)),ownerId,ownerTeam);sound('explosion');}
 function updateGrenades(dt){for(let i=grenades.length-1;i>=0;i--){const g=grenades[i];g.fuse-=dt;g.life-=dt;g.vel.y-=9.8*dt;g.obj.position.addScaledVector(g.vel,dt);const wall=colliders.find(b=>b.containsPoint(g.obj.position));if(wall){g.vel.x*=-.36;g.vel.z*=-.36;g.vel.y=Math.abs(g.vel.y)*.42;}if(g.obj.position.y<.14){g.obj.position.y=.14;g.vel.y=Math.abs(g.vel.y)*.43;g.vel.x*=.78;g.vel.z*=.78;}g.obj.rotation.x+=dt*8;g.obj.rotation.z+=dt*5;if(g.fuse<=0){const p=g.obj.position.clone();scene.remove(g.obj);g.obj.geometry.dispose();g.obj.material.dispose();grenades.splice(i,1);spawnExplosion(p,g.ownerTeam,g.ownerId);}}for(let i=explosionRings.length-1;i>=0;i--){const r=explosionRings[i];r.life-=dt;const p=1-r.life/r.max;r.obj.scale.setScalar(1+p*5);r.obj.material.opacity=Math.max(0,r.life/r.max);if(r.life<=0){scene.remove(r.obj);r.obj.geometry.dispose();r.obj.material.dispose();explosionRings.splice(i,1);}}}
-function fire(){if(!playing||reloading)return;if(weapon.mag<=0){sound('empty');reload();return;}weapon.mag=Math.max(0,weapon.mag-1);shots++;updateAmmo();fireClock=1/weapon.rate;if(weapon.id===0&&m4Mixer){const clip=m4Actions.Fire?.getClip();playM4Animation('Fire',1/weapon.rate);}recoil=Math.min(recoil+(aiming?.017:.027)*(weaponBuild.recoil||1),.12);cameraRecoil=Math.min(cameraRecoil+(aiming?.022:.04)*(weaponBuild.recoil||1),.14);weaponRoot.rotation.x-=.045;weaponRoot.position.z+=.055;weaponRoot.rotation.z+=rand(-.008,.008);muzzleFlash.visible=true;if(gameAvatar){gameAvatar.weaponKick=.105;gameAvatar.muzzleFlashTime=.065;}muzzleLight.intensity=19*(weaponBuild.flash||1);setTimeout(()=>{muzzleFlash.visible=false;muzzleLight.intensity=0;},47);sound('gun');emitAISound(player.pos,weaponBuild.muzzle==='suppressor'?34:96,'gun',onlinePlayerId||'player',matchConfig.playerTeam);ejectCasing();
+function fire(){if(!playing||reloading)return;if(!waitingTraining&&weapon.mag<=0){sound('empty');reload();return;}if(!waitingTraining)weapon.mag=Math.max(0,weapon.mag-1);shots++;updateAmmo();fireClock=1/weapon.rate;if(weapon.id===0&&m4Mixer){const clip=m4Actions.Fire?.getClip();playM4Animation('Fire',1/weapon.rate);}recoil=Math.min(recoil+(aiming?.017:.027)*(weaponBuild.recoil||1),.12);cameraRecoil=Math.min(cameraRecoil+(aiming?.022:.04)*(weaponBuild.recoil||1),.14);weaponRoot.rotation.x-=.045;weaponRoot.position.z+=.055;weaponRoot.rotation.z+=rand(-.008,.008);muzzleFlash.visible=true;if(gameAvatar){gameAvatar.weaponKick=.105;gameAvatar.muzzleFlashTime=.065;}muzzleLight.intensity=19*(weaponBuild.flash||1);setTimeout(()=>{muzzleFlash.visible=false;muzzleLight.intensity=0;},47);sound('gun');emitAISound(player.pos,weaponBuild.muzzle==='suppressor'?34:96,'gun',onlinePlayerId||'player',matchConfig.playerTeam);ejectCasing();
 const spread=weapon.spread*(weaponBuild.spread||1)*(aiming?.28:1)*(player.crouch?.7:1)*(down('sprint')?1.8:1);const cameraOrigin=camera.position.clone();const aimDirection=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);const aimPoint=cameraOrigin.clone().addScaledVector(aimDirection,weapon.range);weaponRoot.updateWorldMatrix(true,false);const origin=muzzleFlash.getWorldPosition(new THREE.Vector3());const weaponRight=new THREE.Vector3(1,0,0).applyQuaternion(camera.quaternion);const weaponForward=new THREE.Vector3(0,0,-1).applyQuaternion(camera.quaternion);origin.addScaledVector(weaponRight,.045).addScaledVector(weaponForward,.07);const dir=aimPoint.sub(origin).normalize();dir.x+=rand(-spread,spread);dir.y+=rand(-spread,spread);dir.z+=rand(-spread,spread);dir.normalize();const ray=new THREE.Raycaster(origin,dir,0,weapon.range);ray.camera=camera;let target=null,point=origin.clone().addScaledVector(dir,weapon.range);let wallHit=ray.intersectObjects(staticObjects,true).find(h=>h.distance>.025);const ints=ray.intersectObjects(enemyMeshes.filter(e=>e.visible),true);if(ints.length&&(!wallHit||ints[0].distance<wallHit.distance)){for(const h of ints){if(wallHit&&h.distance>wallHit.distance)break;let o=h.object;let e=null;while(o&&o.parent){e=enemies.find(x=>x.root===o||x.body===o);if(e)break;o=o.parent;}if(!e){let par=h.object;while(par&&!par.userData.enemyRoot)par=par.parent;e=par?.userData.enemyRoot;}if(!e)e=enemies.find(x=>h.object===x.head||h.object.parent===x.body);if(e&&e.alive&&!e.disabled&&(waitingTraining?!!e.isTrainingDummy:(matchConfig.rule==='ffa'||e.team!==matchConfig.playerTeam))){target={enemy:e,hit:h};point=h.point;break;}}}
 if(target&&wallHit&&wallHit.distance<target.hit.distance){target=null;point=wallHit.point;}if(target){const e=target.enemy;hits++;const isHead=target.hit.object===e.head||target.hit.object.parent===e.head;const dmg=isHead?weapon.head:weapon.damage;if(e.isTrainingDummy){e.body.rotation.x=-.045;setTimeout(()=>{if(e.body)e.body.rotation.x=0;},90);}else if(matchConfig.network&&e.isRemote)networkSend('player_hit',{targetId:e.networkId,shooterId:onlinePlayerId,shooterTeam:matchConfig.playerTeam,damage:dmg,head:isHead});else if(matchConfig.network&&e.isCPU&&!matchConfig.isHost)networkSend('cpu_hit',{botId:e.botId,damage:dmg,attackerTeam:matchConfig.playerTeam,head:isHead,shooterId:onlinePlayerId});else{e.hpValue=Math.max(0,e.hpValue-dmg);e.lastDamage=elapsed;e.lastAttackerId=onlinePlayerId||'player';e.lastAttackerTeam=matchConfig.playerTeam;e.bar.scale.x=Math.max(.001,e.hpValue/e.maxHp);e.bar.position.x=-.29*(1-e.hpValue/e.maxHp);e.hp.quaternion.copy(camera.quaternion);if(e.hpValue<=0)killEnemy(e,isHead);}showHit(isHead);sound(isHead?'head':'hit');spawnParticles(point,isHead?0xeaff78:0xffc36b,isHead?13:8,isHead?7:4);}
 else{const hit=wallHit;if(hit){point=hit.point;spawnParticles(point,0xffad5d,6,2.5);spawnDecal(point,hit.face?hit.face.normal.clone().transformDirection(hit.object.matrixWorld):V(0,1,0));}}
 const muzzle=origin.clone();const visualEnd=point.distanceTo(muzzle)<.45?muzzle.clone().addScaledVector(dir,1.8):point;spawnTracer(muzzle,visualEnd,0xffb13b,.34);updateAmmo();if(weapon.mag===0&&weapon.reserve>0){toast('弾切れ — 自動リロード');reload();}}
 function killEnemy(e,head){if(e.botId&&matchStats[e.botId])matchStats[e.botId].deaths++;if(matchConfig.network&&e.isCPU)networkSend('cpu_eliminated',{botId:e.botId,shooterId:onlinePlayerId,shooterTeam:matchConfig.playerTeam,head});e.alive=false;e.dying=true;e.deathAt=elapsed;e.root.visible=true;e.hp.visible=false;e.root.position.y=.02;e.respawn=elapsed+rand(5.5,7.5);kills++;const statKey=onlineName()||'YOU';matchStats[statKey]??={team:matchConfig.playerTeam,kills:0,deaths:0};matchStats[statKey].kills++;if(gameMode==='tdm'&&matchConfig.rule==='teams')modeState.teamScore++;if(head)headshots++;streak++;score+=head?150:100;sound('kill');addFeed(head?'HEADSHOT CONFIRMED':'HOSTILE ELIMINATED');$('hitText').textContent=head?'+150　HEADSHOT':'+100　ELIMINATION';$('hitText').style.opacity='1';setTimeout(()=>$('hitText').style.opacity='0',500);if(streak>=3&&uavTimer<=elapsed){uavTimer=elapsed+13;$('uav').style.opacity='1';$('uav').style.animation='none';sound('uav');toast('UAV DEPLOYED');}if(gameMode==='snd'&&enemies.filter(x=>x.alive).length===0)finishGame(true);else if(matchConfig.rule==='ffa'&&kills>=20)finishGame(true,onlinePlayerId);updateHUD();}
-function reload(){if(!playing||reloading||weapon.mag===weapon.capacity||weapon.reserve<=0)return;reloading=true;reloadTime=weapon.reload;$('reloadMsg').textContent='RELOADING';sound('reload');if(weapon.id===0&&m4Mixer){const clip=m4Actions[weapon.mag===0?'Reload_Empty':'Reload']?.getClip();if(clip)playM4Animation(weapon.mag===0?'Reload_Empty':'Reload',weapon.mag===0?2.15:1.7);}if(!(weapon.id===0&&m4Mixer)&&weaponModel?.userData?.magGroup){const spare=weaponModel.userData.reloadMagGroup;if(spare){spare.visible=false;spare.position.set(-.28,-.48,-.32);spare.rotation.set(.2,0,.2);}reloadHand.visible=true;reloadHand.position.set(-.34,-.38,-.36);reloadHand.rotation.set(0,0,.3);}weaponRoot.rotation.x=-.18;weaponRoot.position.y-=.06;}
+function reload(){if(!playing||waitingTraining||reloading||weapon.mag===weapon.capacity||weapon.reserve<=0)return;reloading=true;reloadTime=weapon.reload;$('reloadMsg').textContent='RELOADING';sound('reload');if(weapon.id===0&&m4Mixer){const clip=m4Actions[weapon.mag===0?'Reload_Empty':'Reload']?.getClip();if(clip)playM4Animation(weapon.mag===0?'Reload_Empty':'Reload',weapon.mag===0?2.15:1.7);}if(!(weapon.id===0&&m4Mixer)&&weaponModel?.userData?.magGroup){const spare=weaponModel.userData.reloadMagGroup;if(spare){spare.visible=false;spare.position.set(-.28,-.48,-.32);spare.rotation.set(.2,0,.2);}reloadHand.visible=true;reloadHand.position.set(-.34,-.38,-.36);reloadHand.rotation.set(0,0,.3);}weaponRoot.rotation.x=-.18;weaponRoot.position.y-=.06;}
 function switchWeapon(idx){
  if(idx===currentWeapon||reloading||m4SwitchPending)return;
  if(weapon.id===0&&m4Mixer&&m4Actions.Holster){
@@ -2331,22 +2331,144 @@ function setRemoteGhostAppearance(e,ghost){
  }
  e.remoteGhost=!!ghost;
 }
+function buildOnlineLobbyStage(){
+ currentStageId=6;
+ mapRoot.traverse(o=>{if(o.isMesh&&o.geometry)o.geometry.dispose();if(o.isReflector){o.getRenderTarget?.()?.dispose?.();o.material?.dispose?.();}});
+ mapRoot.clear();
+ staticObjects.length=0;collisionMeshes.length=0;colliders.length=0;coverObjects.length=0;mapBuildingBoxes.length=0;movementSolids.length=0;
+ scene.background.set(0x9bc8d1);scene.fog.color.set(0x9bc8d1);scene.fog.density=.0022;
+ sun.color.set(0xfff3d6);sun.intensity=1.85;sun.position.set(-36,82,22);
+ fillLight.color.set(0xc8e9f2);fillLight.intensity=.28;
+ addFloor(144,108,stageMaterials.facilityFloor);
+ // A bright, open training campus with clear sightlines and a compact social plaza.
+ addSolidBox(-72,5.5,0,1.8,11,108,stageMaterials.ceiling,0,{cover:false});
+ addSolidBox(72,5.5,0,1.8,11,108,stageMaterials.ceiling,0,{cover:false});
+ addSolidBox(0,5.5,-54,144,11,1.8,stageMaterials.ceiling,0,{cover:false});
+ addSolidBox(0,5.5,54,144,11,1.8,stageMaterials.ceiling,0,{cover:false});
+ // Glass frontage and roof beams make the space feel like a real multiplayer hub.
+ for(const x of [-61,-41,41,61]){
+  addSolidBox(x,5.2,-52.7,.18,8,.12,stageMaterials.labGlass,0,{cover:false});
+  addSolidBox(x,5.2,52.7,.18,8,.12,stageMaterials.labGlass,0,{cover:false});
+  addVisualBox(x,9.35,0,.34,.34,105,stageMaterials.polished);
+ }
+ for(const z of [-36,0,36]){
+  addVisualBox(0,12.1,z,138,.32,.42,stageMaterials.polished);
+  addVisualBox(-68,11.95,z,.42,.32,34,stageMaterials.polished);
+  addVisualBox(68,11.95,z,.42,.32,34,stageMaterials.polished);
+ }
+ for(const x of [-68,68])for(const z of [-50,50]){
+  addVisualBox(x,5.5,z,2.4,11,2.4,stageMaterials.facilityPanel);
+  addVisualBox(x,11.2,z,3.2,.3,3.2,stageMaterials.neonCyan);
+ }
+ // Main plaza floor graphic and a central holographic beacon.
+ const plazaRing=mesh(new THREE.TorusGeometry(15,.12,8,72),stageMaterials.neonCyan,mapRoot,[0,.09,7],[-Math.PI/2,0,0],false);
+ plazaRing.userData.noRaycast=true;
+ const innerRing=mesh(new THREE.TorusGeometry(9,.075,8,64),stageMaterials.neonPink,mapRoot,[0,.1,7],[-Math.PI/2,0,0],false);
+ innerRing.userData.noRaycast=true;
+ cylinder(mapRoot,0,.72,7,1.2,1.2,1.35,stageMaterials.polished,28);
+ cylinder(mapRoot,0,1.55,7,.64,.88,.34,stageMaterials.neonCyan,28);
+ addPoint(0,3.1,7,0x4cecff,28,30);
+ addPaintedSign(0,5.6,7,9,1.7,'SCIENCE BATTLE','ONLINE SOCIAL PLAZA','#d5ff42','#18282d');
+ // Seating pods around the plaza invite players to gather while they wait.
+ for(const a of [0,Math.PI/2,Math.PI,Math.PI*1.5]){
+  const x=Math.sin(a)*12,z=7+Math.cos(a)*12;
+  addVisualBox(x,.48,z,4.4,.72,1.55,stageMaterials.sofa,a);
+  addVisualBox(x,.95,z,4.4,.22,1.55,stageMaterials.facilityPanel,a);
+  addVisualBox(x,.08,z,5,.1,2.1,stageMaterials.polished,a);
+ }
+ for(const x of [-27,27]){
+  addVisualBox(x,.06,7,18,.08,.16,stageMaterials.neonCyan);
+  addVisualBox(x,.06,15,18,.08,.16,stageMaterials.neonPink);
+ }
+ // ARMORY: equipment counters, weapon display racks and a luminous sign.
+ addSolidBox(-47,.72,9,23,1.44,5.2,stageMaterials.facilityDesk,0,{cover:false});
+ addVisualBox(-47,1.53,6.45,22,.1,.28,stageMaterials.neonCyan);
+ addPaintedSign(-47,5.2,5.9,22,2.2,'ARMORY','LOADOUT / WEAPON SYSTEMS','#d5ff42','#17252a');
+ for(const x of [-55,-47,-39]){
+  addVisualBox(x,2.8,3.2,3.2,2.5,.22,stageMaterials.facilityPanel);
+  addVisualBox(x,2.9,3.05,2.5,1.75,.08,stageMaterials.labGlass);
+  addVisualBox(x,4.25,3.02,.12,.12,.12,stageMaterials.neonPink);
+  addVisualBox(x,1.85,3.45,2.8,.12,.55,stageMaterials.polished);
+ }
+ // SOCIAL DECK: benches, low tables and a public holographic information wall.
+ addSolidBox(45,.62,8,19,1.24,4.2,stageMaterials.facilityDesk,0,{cover:false});
+ addVisualBox(45,1.34,5.9,18,.1,.25,stageMaterials.neonPink);
+ addPaintedSign(45,5.1,5.8,19,2,'SQUAD DECK','MEET YOUR TEAM / ONLINE','#65eaff','#17252a');
+ for(const x of [37,45,53]){
+  addVisualBox(x,.52,1.6,4.2,.72,1.5,stageMaterials.sofa);
+  addVisualBox(x,.91,1.6,4.2,.18,1.5,stageMaterials.facilityPanel);
+ }
+ addVisualBox(45,2.9,-.8,12,3.2,.18,stageMaterials.facilityPanel);
+ addVisualBox(45,2.9,-.67,11.3,2.45,.08,stageMaterials.labGlass);
+ for(let i=0;i<5;i++)addVisualBox(40+i*2.5,2.9,-.58,.07,2.15,.05,stageMaterials.neonCyan);
+ // DEPLOYMENT TERMINAL: decorative landmark beside the central spawn.
+ addSolidBox(25,.85,31,8,1.7,3.2,stageMaterials.facilityDesk,0,{cover:false});
+ addVisualBox(25,2.18,29.35,7.2,1.05,.14,stageMaterials.labGlass);
+ addVisualBox(25,2.75,29.25,6.2,.09,.12,stageMaterials.neonCyan);
+ addPaintedSign(25,5.3,29.2,11,1.7,'DEPLOYMENT','HOST STARTS THE MATCH','#d5ff42','#17252a');
+ for(const x of [21.8,28.2])addVisualBox(x,3.25,29.2,.12,.12,.12,stageMaterials.neonPink);
+ // TRAINING RANGE: four clear lanes with illuminated distance markers and backboards.
+ addSolidBox(0,5.4,-50.8,135,10.8,1.2,stageMaterials.facilityPanel,0,{cover:false});
+ addPaintedSign(0,9.1,-50.05,31,1.75,'TRAINING DECK','LIVE FIRE / PRACTICE RANGE','#d5ff42','#17252a');
+ for(const x of [-24,-12,0,12,24]){
+  addVisualBox(x,.045,-31, .07,.025,34,stageMaterials.neonCyan);
+  addVisualBox(x,.052,-13,.22,.035,.22,stageMaterials.neonPink);
+ }
+ for(let z of [-44,-36,-28,-20]){
+  addVisualBox(0,.045,z,118,.025,.08,stageMaterials.polished);
+  addVisualBox(-58,.08,z,.2,.12,.8,stageMaterials.neonCyan);
+  addVisualBox(58,.08,z,.2,.12,.8,stageMaterials.neonPink);
+ }
+ const boardXs=[-18,-6,6,18];
+ boardXs.forEach((x,i)=>{
+  addVisualBox(x,2.65,-39.3,5.2,5.25,.28,stageMaterials.facilityDesk);
+  addVisualBox(x,2.65,-39.1,4.65,4.65,.08,stageMaterials.labGlass);
+  addVisualBox(x,5.35,-39.05,4.7,.1,.12,i%2?stageMaterials.neonPink:stageMaterials.neonCyan);
+  addVisualBox(x,1.2,-39.05,4.7,.1,.12,stageMaterials.neonCyan);
+  addVisualBox(x,5.75,-39.05,.14,.6,.16,stageMaterials.neonPink);
+  addVisualBox(x,.45,-39.05,.3,.9,.35,stageMaterials.polished);
+ });
+ // Colored lane lights and ceiling trusses keep the range readable at a glance.
+ for(const x of [-48,-24,0,24,48]){
+  addVisualBox(x,8.9,-30,.18,.18,34,stageMaterials.neonCyan);
+  addPoint(x,8.6,-30,0x58dfff,8,20);
+ }
+ for(const x of [-62,62]){
+  addVisualBox(x,6,-25,1.2,12,40,stageMaterials.facilityPanel);
+  addVisualBox(x,12,-25,1.5,.22,40,stageMaterials.polished);
+ }
+ // A few planters soften the industrial campus without blocking movement.
+ for(const [x,z] of [[-61,25],[61,25],[-61,-8],[61,-8]]){
+  addSolidBox(x,.42,z,4.8,.84,3.2,stageMaterials.facilityDesk,0,{cover:false});
+  cylinder(mapRoot,x,1.5,z,.9,.9,1.9,stageMaterials.sofa,10);
+  for(const a of [0,2.1,4.2]){
+   const px=x+Math.cos(a)*.48,pz=z+Math.sin(a)*.48;
+   addVisualBox(px,2.35,pz,.22,1.5,.22,stageMaterials.neonCyan,a);
+  }
+ }
+ addSpot(-38,10,-16,-38,0,-25,0x8eeeff,22,.72);
+ addSpot(38,10,-16,38,0,-25,0x8eeeff,22,.72);
+ addPoint(-47,5,8,0x4cecff,22,24);addPoint(45,5,8,0xff56c9,22,24);
+ rebuildMapCache();
+ $('mapCaption').innerHTML='ONLINE HUB / SCIENCE BATTLE <span>M : MAP</span>';
+}
+
 function prepareOnlineTraining(){
  matchConfig={kind:'online',network:true,rule:$('onlineRule').value||'teams',playerTeam:$('onlineRule').value==='ffa'?'ffa-'+onlinePlayerId:$('onlineTeam').value||'blue',cpuCount:Number($('onlineCpuCount').value)||0,cpuRed:0,cpuBlue:0,isHost:onlineIsHost,stageId:1};
- buildStage(1);rebuildStagePickups(1);
+ buildOnlineLobbyStage();rebuildStagePickups(1);
  for(const e of enemies){
   if(!e.isCPU)continue;
   e.isTrainingDummy=false;e.disabled=true;e.alive=false;e.dying=false;e.root.visible=false;e.hp.visible=false;
  }
  trainingDummies=enemies.filter(e=>e.isCPU).slice(0,4);
  const dummyTeam=matchConfig.playerTeam==='red'?'blue':'red';
- const dummySpots=[[-18,36],[-6,36],[6,36],[18,36]];
+ const dummySpots=[[-18,-32],[-6,-32],[6,-32],[18,-32]];
  trainingDummies.forEach((e,i)=>{
   e.disabled=false;e.isTrainingDummy=true;e.isRemote=false;e.isCPU=true;e.team=dummyTeam;e.alive=true;e.dying=false;e.hpValue=e.maxHp;e.root.visible=true;e.hp.visible=false;e.nameTag.visible=false;e.teamBadge.visible=false;e.teamMarker.visible=false;
   const [x,z]=dummySpots[i];e.root.position.set(x,stageGroundHeight(x,z),z);e.root.rotation.y=0;e.body.rotation.set(0,0,0);if(e.bar)e.bar.visible=false;e.body.position.set(0,0,0);
  });
  for(const p of pickups){if(p.root)p.root.visible=false;}
- player.hp=player.maxHp;player.pos.set(0,1.72+stageGroundHeight(0,49),49);player.vel.set(0,0,0);player.yaw=0;player.pitch=0;player.grounded=true;player.air=0;player.crouch=false;player.slide=0;player.jumpQueued=false;
+ player.hp=player.maxHp;player.pos.set(0,1.72+stageGroundHeight(0,34),34);player.vel.set(0,0,0);player.yaw=0;player.pitch=0;player.grounded=true;player.air=0;player.crouch=false;player.slide=0;player.jumpQueued=false;
  weapons.forEach(w=>{w.mag=w.capacity;w.reserve=w.capacity*6;});
  weapon=weapons[loadout[currentWeapon]];
  if(!weaponModel||weaponModel.userData.weaponId!==weapon.id)setWeapon(currentWeapon);
@@ -2546,7 +2668,7 @@ function handleOnlineBroadcast(event,payload){if(!payload)return;if(waitingTrain
 async function connectOnlineRoom(code,isHost,isPublic=false){ensureOnlineId();if(!navigator.onLine)throw new Error('インターネットに接続されていません。');if(!supabaseClient)supabaseClient=createSupabaseClient('https://tmgfcmzufamxuzsuedza.supabase.co','sb_publishable_2hmdBWipev_2go57lH7wdA_fpHAP-Ng',{realtime:{params:{eventsPerSecond:30}}});if(networkChannel){try{await supabaseClient.removeChannel(networkChannel);}catch(e){}networkChannel=null;}onlineRoomCode=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,6);if(onlineRoomCode.length!==6)throw new Error('部屋コードは6桁で入力してください。');onlineIsHost=!!isHost;onlineKillCounts={};onlinePresenceReady=false;currentRoomPublic=!!isPublic;publicRoomCreatedAt=isHost?Date.now():0;$('publicRoomDirectoryPanel').classList.add('hidden');$('onlineRoomCode').textContent=onlineRoomCode;$('onlineCodeBox').classList.toggle('hidden',currentRoomPublic);$('onlineVisibilityStatus').textContent=currentRoomPublic?'公開ルーム：一覧から誰でも参加できます。':'非公開ルーム：部屋コードを知っている人だけ参加できます。';$('onlineJoinControls').classList.add('hidden');$('onlineLobby').classList.remove('hidden');$('onlineStatus').textContent='Supabase Realtimeに接続中...';const ch=supabaseClient.channel('iron-veil-room-'+onlineRoomCode,{config:{broadcast:{self:false},presence:{key:onlinePlayerId}}});networkChannel=ch;ch.on('presence',{event:'sync'},()=>renderOnlineRoster());for(const ev of ['player_state','player_hit','player_eliminated','cpu_hit','cpu_state','cpu_eliminated','match_claim_victory','match_finished','start_match'])ch.on('broadcast',{event:ev},({payload})=>handleOnlineBroadcast(ev,payload));await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('接続がタイムアウトしました。Supabaseの状態を確認してください。')),15000);ch.subscribe(async status=>{if(status==='SUBSCRIBED'){clearTimeout(timer);onlinePresenceReady=true;try{const hostState=Object.values(ch.presenceState()).flat().find(p=>p&&p.isHost);if(hostState&&!onlineIsHost){$('onlineRule').value=hostState.rule||'teams';$('onlineCpuCount').value=String(hostState.cpuCount??6);$('onlineCpuOut').textContent=$('onlineCpuCount').value;}prepareOnlineTraining();await ch.track(onlinePresencePayload());const joined=getRoomParticipants();if(joined.length>11){await ch.untrack();reject(new Error('対人プレイヤーは自分を含めて最大11人です。部屋が満員です。'));return;}resolve();}catch(err){reject(err);}}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){clearTimeout(timer);reject(new Error('オンラインルームに接続できません: '+status));}});});renderOnlineRoster();if(currentRoomPublic&&onlineIsHost)await updatePublicRoomPresence();}
 async function updateOnlinePresence(){if(!networkChannel||!onlinePresenceReady)return;try{await networkChannel.track(onlinePresencePayload());renderOnlineRoster();}catch(e){console.warn(e);}}
 function leaveOnlineRoom(){exitOnlineTraining();for(const e of enemies)if(e.isRemote){e.root.visible=false;e.hp.visible=false;}onlinePresenceReady=false;if(currentRoomPublic&&publicRoomDirectoryChannel)publicRoomDirectoryChannel.untrack().catch(()=>{});currentRoomPublic=false;publicRoomCreatedAt=0;onlineIsHost=false;onlineRoomCode='';if(networkChannel&&supabaseClient){const ch=networkChannel;networkChannel=null;supabaseClient.removeChannel(ch).catch(()=>{});}if($('onlineLobby'))$('onlineLobby').classList.add('hidden');if($('onlineJoinControls'))$('onlineJoinControls').classList.remove('hidden');if($('publicRoomDirectoryPanel'))$('publicRoomDirectoryPanel').classList.remove('hidden');}
-function networkTick(dt){if(!matchConfig.network||!networkChannel||!playing)return;networkStateClock+=dt;networkBotClock+=dt;if(networkStateClock>=.075){networkStateClock=0;networkSend('player_state',{id:onlinePlayerId,name:onlineName(),x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.yaw,pitch:player.pitch,hp:player.hp,alive:player.hp>0,team:matchConfig.rule==='ffa'?'ffa-'+onlinePlayerId:matchConfig.playerTeam});}if(matchConfig.isHost&&networkBotClock>=.12){networkBotClock=0;const bots=enemies.filter(e=>e.isCPU&&!e.disabled).map(e=>({id:e.botId,team:e.team,x:e.root.position.x,y:e.root.position.y,z:e.root.position.z,yaw:e.root.rotation.y,hp:e.hpValue,alive:e.alive,dying:e.dying}));networkSend('cpu_state',{bots,scores:{redScore:matchConfig.playerTeam==='red'?modeState.teamScore:modeState.enemyScore,blueScore:matchConfig.playerTeam==='blue'?modeState.teamScore:modeState.enemyScore}});}}
+function networkTick(dt){if(!matchConfig.network||!networkChannel||!playing)return;networkStateClock+=dt;networkBotClock+=dt;if(networkStateClock>=.075){networkStateClock=0;networkSend('player_state',{id:onlinePlayerId,name:onlineName(),x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.yaw,pitch:player.pitch,hp:player.hp,alive:player.hp>0,team:matchConfig.rule==='ffa'?'ffa-'+onlinePlayerId:matchConfig.playerTeam});}if(matchConfig.isHost&&!waitingTraining&&networkBotClock>=.12){networkBotClock=0;const bots=enemies.filter(e=>e.isCPU&&!e.disabled).map(e=>({id:e.botId,team:e.team,x:e.root.position.x,y:e.root.position.y,z:e.root.position.z,yaw:e.root.rotation.y,hp:e.hpValue,alive:e.alive,dying:e.dying}));networkSend('cpu_state',{bots,scores:{redScore:matchConfig.playerTeam==='red'?modeState.teamScore:modeState.enemyScore,blueScore:matchConfig.playerTeam==='blue'?modeState.teamScore:modeState.enemyScore}});}}
 async function beginOnlineSetup(){$('matchModeChoice').classList.add('hidden');$('onlineOptions').classList.remove('hidden');$('cpuOptions').classList.add('hidden');$('onlineJoinControls').classList.remove('hidden');$('onlineLobby').classList.add('hidden');$('publicRoomList').innerHTML='<div class="public-room-empty">公開中の部屋を読み込んでいます...</div>';try{await ensurePublicRoomDirectory();}catch(err){$('publicRoomList').textContent='公開ルーム一覧を取得できません: '+err.message;$('publicRoomCount').textContent='接続エラー';}}
 async function startOnlineMatch(){if(!onlineIsHost||!networkChannel)return;renderer.domElement.requestPointerLock?.();const people=getRoomParticipants();if(people.length<2){$('onlineStatus').textContent='対戦開始には2人以上の参加が必要です。';return;}if(people.length>11){$('onlineStatus').textContent='対人プレイヤーは自分を含めて最大11人です。';return;}const rule=$('onlineRule').value,cpuCount=Number($('onlineCpuCount').value)||0;let cpuRed=0,cpuBlue=0;if(rule==='ffa'){cpuRed=cpuCount;}else{const redPlayers=people.filter(p=>p.team==='red').length,bluePlayers=people.length-redPlayers;cpuRed=clamp(Math.round((bluePlayers+cpuCount-redPlayers)/2),0,cpuCount);cpuBlue=cpuCount-cpuRed;}const config={rule,cpuCount,cpuRed,cpuBlue,stageId:Number($('stageSelect').value)||0};await networkSend('start_match',{config});matchConfig={kind:'online',network:true,rule,playerTeam:rule==='ffa'?'ffa-'+onlinePlayerId:$('onlineTeam').value,cpuCount,cpuRed:config.cpuRed,cpuBlue:config.cpuBlue,isHost:true,stageId:config.stageId};await startConfiguredMatch();}
 
