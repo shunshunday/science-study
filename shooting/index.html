@@ -867,14 +867,15 @@ function playerBlockedAt(x,z,groundY=stageGroundHeight(x,z),radius=.38){
   const q=p.clone().applyMatrix4(o.inverse),b=o.box,rx=radius*o.unitRx,rz=radius*o.unitRz;
   if(q.x+rx>b.min.x&&q.x-rx<b.max.x&&q.y+.53>b.min.y&&q.y-.53<b.max.y&&q.z+rz>b.min.z&&q.z-rz<b.max.z)return true;
  }
- // Upright practice targets are solid to the player's body, including while moving.
+ // Practice target collision spans from its floor-mounted support to the board top.
+ // Read root.position.x every check so horizontally moving targets stay solid as they travel.
  const playerBottom=groundY+.09,playerTop=groundY+1.15;
  for(const target of trainingRangeTargets){
   if(!target.active||target.falling||target.down||target.rising)continue;
   const tx=target.root.position.x,tz=target.root.position.z;
   const targetGround=stageGroundHeight(tx,tz);
   const boardY=target.root.position.y+target.targetY+targetGround;
-  if(playerTop<=boardY-.98||playerBottom>=boardY+.98)continue;
+  if(playerTop<=targetGround||playerBottom>=boardY+.98)continue;
   if(Math.abs(x-tx)<.98+radius&&Math.abs(z-(tz+.07))<.16+radius)return true;
  }
  return false;
