@@ -1672,9 +1672,10 @@ function updateWeaponStage(){
  $('weaponDamageBar').style.width=Math.min(100,w.damage)+'%';$('weaponControlBar').style.width=w.control+'%';$('weaponRateBar').style.width=Math.min(100,w.rate/16*100)+'%';
 }
 function renderArmoryUI(){
- renderArmorySlots();renderArmoryCatalog();renderOperatorOptions();updateWeaponStage();
- document.querySelectorAll('[data-armory-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.armoryTab===armoryTab);});
- $('armoryWeaponPanel').classList.toggle('hidden',armoryTab!=='weapons');$('armoryCharacterPanel').classList.toggle('hidden',armoryTab!=='character');
+ renderArmorySlots();renderArmoryCatalog();updateWeaponStage();
+ document.querySelectorAll('[data-armory-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.armoryTab==='weapons');});
+ const weaponPanel=$('armoryWeaponPanel');
+ if(weaponPanel)weaponPanel.classList.remove('hidden');
 }
 function selectArmoryWeapon(id){
  let slot=loadout.indexOf(id);
