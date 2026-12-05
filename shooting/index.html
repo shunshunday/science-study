@@ -919,7 +919,10 @@ function findStandingSurfaceAt(x,z,feetY,radius=.32){
 }
 function findLandingSurfaceAt(x,z,previousFeet,nextFeet,radius=.32){
  const ground=stageGroundHeight(x,z);let landed=null;
- if(nextFeet<=ground+.035&&previousFeet>=ground-.035)landed=ground;
+ // This helper is only called while descending: the base floor is always a landing
+ // surface, including the recovery case where a frame already stepped slightly below it.
+ if(nextFeet<=ground+.035)landed=ground;
+ // Raised solid tops are valid only when the player's feet cross their top while descending.
  for(const o of movementSolids){
   const top=o.topY;
   if(top<=ground+.02||top>previousFeet+.035||top<nextFeet-.035)continue;
@@ -2098,34 +2101,42 @@ function movePlayer(dt){
  }
  player.pos.x=clamp(player.pos.x,-78,78);player.pos.z=clamp(player.pos.z,-62,62);
  const stanceHeight=player.crouch?1.15:1.72;
- const heightAboveGround=player.pos.y-stageGroundHeight(player.pos.x,player.pos.z);
- const footOffset=heightAboveGround-stanceHeight;
- moveActorWithCollision(player.pos,player.vel.x*dt,player.vel.z*dt,.32,stanceHeight,footOffset);
- player.pos.y=stageGroundHeight(player.pos.x,player.pos.z)+heightAboveGround;
+ const startGround=stageGroundHeight(player.pos.x,player.pos.z);
+ const feetAboveGround=player.pos.y-stanceHeight-startGround;
+ // Keep the player's vertical offset stable while the horizontal collision solver moves X/Z.
+ moveActorWithCollision(player.pos,player.vel.x*dt,player.vel.z*dt,.32,stanceHeight,feetAboveGround);
+ const groundY=stageGroundHeight(player.pos.x,player.pos.z);
+ player.pos.y=groundY+feetAboveGround+stanceHeight;
+ let feetY=player.pos.y-stanceHeight;
  if(!player.grounded){
-  const previousFeet=player.pos.y-stanceHeight;
-  player.air-=26*dt;player.pos.y+=player.air*dt;
-  const nextFeet=player.pos.y-stanceHeight;
-  const landingY=findLandingSurfaceAt(player.pos.x,player.pos.z,previousFeet,nextFeet,.32);
-  if(landingY!==null){player.pos.y=landingY+stanceHeight;player.air=0;player.grounded=true;}
+  const previousFeet=feetY;
+  player.air-=26*dt;
+  player.pos.y+=player.air*dt;
+  feetY=player.pos.y-stanceHeight;
+  if(player.air<=0){
+   const landingY=findLandingSurfaceAt(player.pos.x,player.pos.z,previousFeet,feetY,.32);
+   if(landingY!==null){
+    player.pos.y=landingY+stanceHeight;
+    player.air=0;
+    player.grounded=true;
+   }
+  }
  }else{
-  const feet=player.pos.y-stanceHeight;
-  const supportY=findStandingSurfaceAt(player.pos.x,player.pos.z,feet,.32);
-  if(Math.abs(supportY-feet)<=.18){player.pos.y=supportY+stanceHeight;player.air=0;}
-  else{
-   player.grounded=false;player.air=0;
-   const previousFeet=player.pos.y-stanceHeight;
-   player.air-=26*dt;player.pos.y+=player.air*dt;
-   const nextFeet=player.pos.y-stanceHeight;
-   const landingY=findLandingSurfaceAt(player.pos.x,player.pos.z,previousFeet,nextFeet,.32);
-   if(landingY!==null){player.pos.y=landingY+stanceHeight;player.air=0;player.grounded=true;}
+  const supportY=findStandingSurfaceAt(player.pos.x,player.pos.z,feetY,.32);
+  if(Math.abs(supportY-feetY)<=.22){
+   // Stay attached to the floor or to the top of a solid obstacle.
+   player.pos.y=supportY+stanceHeight;
+   player.air=0;
+  }else{
+   // Walking off a ledge starts a real fall; landing is handled by the same sweep above.
+   player.grounded=false;
+   player.air=0;
   }
  }
- // Hard floor safety: even if a large frame step skips a landing threshold,
- // the player's feet can never remain below the active stage floor.
- const safeGroundY=stageGroundHeight(player.pos.x,player.pos.z);
- if(!Number.isFinite(player.pos.y)||player.pos.y-stanceHeight<safeGroundY){
-  player.pos.y=safeGroundY+stanceHeight;
+ // Final penetration guard is a last resort only; normal landing is handled above.
+ const finalGroundY=stageGroundHeight(player.pos.x,player.pos.z);
+ if(!Number.isFinite(player.pos.y)||player.pos.y-stanceHeight<finalGroundY){
+  player.pos.y=finalGroundY+stanceHeight;
   player.air=0;
   player.grounded=true;
  }
