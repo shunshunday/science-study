@@ -1380,9 +1380,9 @@ function updateActorInvulnerabilityFlash(actor){
  actor.invulnerabilityFlashOn=flash;
  for(const m of actor.invulnerabilityMaterials||[]){
   if(flash){
-   if(m.color)m.color.setRGB(1,1,1);
+   if(m.color)m.color.setRGB(.5,.5,.5);
    if(m.map){m.map=null;m.needsUpdate=true;}
-   if(m.emissive){m.emissive.setRGB(1,1,1);m.emissiveIntensity=1.35;}
+   if(m.emissive){m.emissive.setRGB(1,1,1);m.emissiveIntensity=.675;}
   }else{
    const baseColor=m.userData.invulnBaseColor;
    if(baseColor&&m.color)m.color.copy(baseColor);
@@ -2113,7 +2113,7 @@ function movePlayer(dt){
   if(gameAvatar.muzzleFlashTime>0)gameAvatar.muzzleFlashTime-=dt;
   gameAvatar.muzzleFlash.visible=(gameAvatar.muzzleFlashTime||0)>0;
   const invuln=elapsed<playerInvulnerableUntil,flash=invuln&&Math.floor(elapsed*12)%2===0;
-  for(const m of gameAvatarMaterials){if(flash){m.color.setRGB(1,1,1);if(m.map){m.map=null;m.needsUpdate=true;}if(m.emissive){m.emissive.setRGB(1,1,1);m.emissiveIntensity=1.35;}}else{m.color.copy(m.userData.baseColor);if(m.map!==m.userData.baseMap){m.map=m.userData.baseMap;m.needsUpdate=true;}if(m.emissive&&m.userData.baseEmissive){m.emissive.copy(m.userData.baseEmissive);m.emissiveIntensity=m.userData.baseEmissiveIntensity;}}}
+  for(const m of gameAvatarMaterials){if(flash){m.color.setRGB(.5,.5,.5);if(m.map){m.map=null;m.needsUpdate=true;}if(m.emissive){m.emissive.setRGB(1,1,1);m.emissiveIntensity=.675;}}else{m.color.copy(m.userData.baseColor);if(m.map!==m.userData.baseMap){m.map=m.userData.baseMap;m.needsUpdate=true;}if(m.emissive&&m.userData.baseEmissive){m.emissive.copy(m.userData.baseEmissive);m.emissiveIntensity=m.userData.baseEmissiveIntensity;}}}
  }
  if(thirdPersonView){const back=4.2,camX=player.pos.x+Math.sin(player.yaw)*back,camZ=player.pos.z+Math.cos(player.yaw)*back;camera.position.set(camX,player.pos.y+1.25,camZ);const viewDir=V(-Math.sin(player.yaw)*Math.cos(player.pitch),Math.sin(player.pitch),-Math.cos(player.yaw)*Math.cos(player.pitch));camera.lookAt(camera.position.clone().addScaledVector(viewDir,10));weaponRoot.visible=false;viewArms.visible=false;$('crosshair').style.opacity='.72';}
  else{camera.position.set(player.pos.x,player.pos.y+cameraOffset+Math.sin(bob)*bobAmt,player.pos.z);camera.rotation.set(player.pitch+cameraRecoil,player.yaw,0,'YXZ');weaponRoot.visible=true;viewArms.visible=true;$('crosshair').style.opacity='1';}
