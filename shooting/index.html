@@ -3155,7 +3155,11 @@ function handleOnlineBroadcast(event,payload){
  }
  send(packet){
   if(this.status!=='SUBSCRIBED'||!this.channel)return Promise.reject(new Error('Supabase Realtimeに接続されていません。'));
-  return this.channel.send({type:'broadcast',event:packet.event,payload:packet.payload||{}});
+  return this.channel.send({type:'broadcast',event:packet.event,payload:packet.payload||{}}).then(result=>{
+   const status=typeof result==='string'?result:result?.status;
+   if(status==='error'||status==='timed out')throw new Error('Broadcast送信結果: '+status);
+   return result;
+  });
  }
  track(payload){
   if(this.status!=='SUBSCRIBED'||!this.channel)return Promise.reject(new Error('Supabase Realtimeに接続されていません。'));
