@@ -201,7 +201,55 @@
  #ffaOwnKillCount{font-size:25px}
  .ffa-rank-row{grid-template-columns:18px minmax(0,1fr) 24px;font-size:9px;gap:4px}
 }
-.armor-block{margin-bottom:9px}.armor-heading{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px}.armor-value{color:#52c8ff;font-size:19px;font-weight:900;font-variant-numeric:tabular-nums}.armor-value small{font-size:10px;color:#8baebd;font-weight:600}.armor-track{height:5px;background:rgba(82,200,255,.2);margin-top:0}.armor-fill{background:#36bfff;box-shadow:0 0 8px #36bfff66}.hp-heading{margin-top:2px}</style>
+.armor-block{margin-bottom:9px}.armor-heading{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:2px}.armor-value{color:#52c8ff;font-size:19px;font-weight:900;font-variant-numeric:tabular-nums}.armor-value small{font-size:10px;color:#8baebd;font-weight:600}.armor-track{height:5px;background:rgba(82,200,255,.2);margin-top:0}.armor-fill{background:#36bfff;box-shadow:0 0 8px #36bfff66}.hp-heading{margin-top:2px}
+/* TEAM-BASED MATCH REPORT */
+#results{padding:16px}
+#results .results-card{width:min(1120px,96vw);max-height:94vh;overflow:auto;padding:clamp(18px,2.4vw,30px);border-color:#ffffff2b;background:linear-gradient(145deg,rgba(18,27,32,.99),rgba(5,10,14,.99))}
+.results-card>h2{font-size:clamp(30px,4vw,44px);margin:5px 0 3px}
+.results-card>p{margin:0 0 13px}
+.result-winner-banner{margin:10px 0 14px;padding:12px 16px;text-align:center;font-size:clamp(20px,3vw,30px);font-weight:950;letter-spacing:2px;border:1px solid #ffffff25;background:#ffffff08}
+.result-winner-banner.blue{color:#63caff;border-color:#42bfff80;background:linear-gradient(90deg,#1c6f9a30,#ffffff05)}
+.result-winner-banner.red{color:#ff7770;border-color:#ff625880;background:linear-gradient(90deg,#a52c2830,#ffffff05)}
+.result-winner-banner.neutral{color:#eaf0ec}
+.result-mvp{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap;margin:0 0 14px;padding:11px 15px;border:1px solid #d5ff4270;background:linear-gradient(90deg,#d5ff4218,#ffffff05)}
+.result-mvp .mvp-label{font-size:10px;font-weight:900;letter-spacing:3px;color:var(--acid)}
+.result-mvp .mvp-name{font-size:18px;font-weight:900;color:#fff}
+.result-mvp .mvp-team{font-size:10px;letter-spacing:2px;font-weight:900}
+.result-mvp .mvp-stats{font-size:12px;color:#c8d2ce;font-variant-numeric:tabular-nums}
+.result-mvp .mvp-team.blue{color:#63caff}.result-mvp .mvp-team.red{color:#ff7770}
+.result-personal{margin:0 0 10px;gap:7px}
+.result-personal>div{padding:9px 10px;background:#ffffff07;border:1px solid #ffffff18}
+.result-personal b{font-size:22px}
+.result-personal span{font-size:9px}
+.result-time{text-align:center;font-size:10px;color:#91a09f;letter-spacing:2px;margin:4px 0 12px}
+.result-team-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.result-team-panel{min-width:0;border:1px solid #ffffff27;background:rgba(255,255,255,.025);padding:12px}
+.result-team-panel.blue{border-top:3px solid #42bfff}
+.result-team-panel.red{border-top:3px solid #ff6258}
+.result-team-panel.winner{background:linear-gradient(160deg,#ffffff0d,#ffffff02);box-shadow:inset 0 0 0 1px #ffffff14}
+.result-team-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px}
+.result-team-name{font-size:18px;font-weight:950;letter-spacing:2px}
+.result-team-panel.blue .result-team-name{color:#63caff}
+.result-team-panel.red .result-team-name{color:#ff7770}
+.result-team-head small{font-size:9px;color:#aab7b4;letter-spacing:1px}
+.result-win-tag{font-size:9px;font-weight:900;letter-spacing:1px;padding:4px 7px;border:1px solid currentColor}
+.result-team-panel.blue .result-win-tag{color:#63caff}
+.result-team-panel.red .result-win-tag{color:#ff7770}
+.result-team-top{padding:7px 9px;margin-bottom:8px;background:#ffffff09;border:1px solid #ffffff15;font-size:10px;color:#b6c3bf}
+.result-team-top b{display:block;font-size:13px;color:#fff;margin-top:3px}
+.result-player-list{display:flex;flex-direction:column;gap:5px;max-height:30vh;overflow:auto}
+.result-player-row{display:grid;grid-template-columns:24px minmax(0,1fr) 54px 54px;align-items:center;gap:7px;padding:7px 8px;background:#050a0d78;border:1px solid #ffffff10;min-width:0}
+.result-player-row.you{border-color:#d5ff4270;background:#d5ff420c}
+.result-player-rank{font-size:11px;color:#78898e;text-align:center;font-weight:900}
+.result-player-name{font-size:12px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#eef3ef}
+.result-player-name small{font-size:8px;color:var(--acid);margin-left:5px;letter-spacing:1px}
+.result-player-stat{text-align:right;font-size:11px;font-weight:900;font-variant-numeric:tabular-nums;color:#e8efeb}
+.result-player-stat small{display:block;font-size:8px;letter-spacing:1px;color:#7e9093}
+.result-empty{font-size:11px;color:#78898e;padding:16px;text-align:center}
+.results-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.results-actions .deploy{margin:0}
+@media(max-width:680px){#results{padding:7px}.result-team-grid{grid-template-columns:1fr}.result-player-list{max-height:25vh}.results-actions{grid-template-columns:1fr}.result-personal b{font-size:20px}.result-team-panel{padding:10px}}
+</style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -317,7 +365,7 @@
 </div>
 <div id="hubPanel" class="overlay hidden"><div class="hub-card"><div class="hub-head"><div><div class="eyebrow" id="hubEyebrow">OPERATOR CONFIGURATION</div><h2 id="hubTitle">ゲーム設定</h2><p id="hubDescription">感度・視野角・音量・描画品質を調整します。</p></div><button class="hub-close" id="hubClose">閉じる ✕</button></div><div class="hub-nav" id="hubTabs"><button data-hub="loadout">ロードアウト</button><button data-hub="settings">設定</button><button data-hub="controls">操作方法</button></div><div id="hubContent"></div><div class="hub-footer"><button class="hub-action" id="hubReset">初期設定に戻す</button><button class="hub-primary" id="hubSave">保存する</button></div></div></div>
 <div id="pause" class="overlay hidden"><div class="pause-card"><div class="eyebrow">FIELD OPERATIONS / PAUSED</div><h2>MISSION HOLD</h2><p>戦闘を一時停止しています。再開するか、戦闘結果を確認して任務を終了できます。</p><button class="deploy" id="resume">戦闘に復帰　↗</button><button class="deploy" id="endMission" style="background:#29343a;color:#e8efea">任務を終了</button></div></div>
-<div id="results" class="overlay hidden"><div class="pause-card"><div class="eyebrow">戦闘レポート</div><h2>作戦結果</h2><p>戦闘データを記録しました。</p><div class="result-grid"><div><b id="rKills">0</b><span>撃破数</span></div><div><b id="rHeads">0</b><span>ヘッドショット</span></div><div><b id="rAcc">0%</b><span>命中率</span></div></div><div id="resultWinner" style="font-size:20px;font-weight:900;color:var(--acid);margin:12px 0">勝利チーム —</div><div id="resultTime" style="font-size:11px;color:#a8b5b1;letter-spacing:2px;margin-bottom:8px"></div><div id="resultStats" style="max-height:220px;overflow:auto;font-size:11px;line-height:1.8;color:#e8eee9"></div><button class="deploy" id="again">もう一度出撃　↗</button><button class="deploy" id="backMenu" style="background:#29343a;color:#e8efea">LOADOUT</button></div></div>
+<div id="results" class="overlay hidden"><div class="pause-card results-card"><div class="eyebrow" id="resultEyebrow">試合終了 / MATCH REPORT</div><h2 id="resultOutcome">試合結果</h2><p id="resultSummary">両チームの戦績</p><div id="resultWinner" class="result-winner-banner">勝利チーム —</div><div id="resultMvp" class="result-mvp"></div><div class="result-grid result-personal"><div><b id="rKills">0</b><span>自分の撃破数</span></div><div><b id="rHeads">0</b><span>ヘッドショット</span></div><div><b id="rAcc">0%</b><span>命中率</span></div></div><div id="resultTime" class="result-time"></div><div id="resultStats" class="result-team-grid"></div><div class="results-actions"><button class="deploy" id="again">もう一度出撃　↗</button><button class="deploy" id="backMenu" style="background:#29343a;color:#e8efea">LOADOUT</button></div></div></div>
 <div id="hud"><div class="objective" id="objective"><b>敵部隊</b><div>敵部隊を制圧せよ</div></div><div class="team-kills blue-kills"><span>BLUE TEAM</span><b id="blueKills">0</b><small>KILLS</small></div><div class="team-kills red-kills"><span>RED TEAM</span><b id="redKills">0</b><small>KILLS</small></div><div id="ffaLeaderboard" class="ffa-hud-panel hidden"><div class="ffa-panel-title">撃破ランキング</div><div id="ffaLeaderboardRows"></div></div><div id="ffaOwnKills" class="ffa-hud-panel hidden"><div class="ffa-panel-title">自分の撃破数</div><b id="ffaOwnKillCount">0</b></div><div class="match-timer" id="matchTimer">03:00</div><div class="topright"><div class="streak" id="streak">連続キル　× 0</div></div><div class="crosshair" id="crosshair"></div><div class="hitmarker" id="hitmarker"><i></i><i></i><i></i><i></i></div><div class="hit-text" id="hitText">HEADSHOT</div><div class="uav" id="uav">UAV展開中 / 敵位置を捕捉</div><div class="killfeed" id="killfeed"></div><div class="map-caption" id="mapCaption">TACTICAL MAP <span>M : EXPAND</span></div><canvas id="minimap" width="300" height="300"></canvas><div id="tacticalMapPanel" class="hidden"><div class="tactical-map-shell"><div class="tactical-map-head"><div><strong>TACTICAL MAP</strong> / 科学バトル</div><span>M KEY : CLOSE</span></div><canvas id="tacticalMapCanvas" width="760" height="760"></canvas><div class="tactical-map-legend"><span><i class="blue"></i>ALPHA / PLAYER TEAM</span><span><i class="red"></i>BRAVO / HOSTILE</span><span><i class="green"></i>HEALTH</span><span><i class="amber"></i>AMMO</span></div></div></div><div id="pickupFlash"></div><div class="bottom-left"><div class="health-wrap"><div class="armor-block"><div class="armor-heading"><span class="small-label">SHIELD</span><span class="armor-value"><b id="armor">100</b><small> / 100</small></span></div><div class="health-track armor-track"><div class="health-fill armor-fill" id="armorFill"></div></div></div><div class="small-label hp-heading">VITALS / <span id="healthState">STABLE</span></div><div class="health-row"><div class="health-num" id="health">100</div><div class="health-unit">HP</div></div><div class="health-track"><div class="health-fill" id="healthFill"></div></div></div></div><div class="bottom-right"><div class="reload-msg" id="reloadMsg"></div><div class="ammo" id="ammo">30<span> / 180</span></div><div class="weapon-name" id="weaponName">VX-7 RANGER</div><div class="weapon-sub" id="weaponSub">5.56 NATO　•　FULL AUTO</div></div><div class="interact" id="interact">[ E ]　PICK UP AMMUNITION</div><div class="center-note" id="centerNote"> </div></div><div id="toast"></div>
 <script>
 /* Independent armory navigation: these controls must remain usable even if the 3D module fails to initialize. */
@@ -2046,7 +2094,90 @@ function switchWeapon(idx){
  }
  setWeapon(idx);toast(weapon.name);sound('reload');
 }
-function finishGame(won=false,winnerId=null){if(gameOver)return;if(matchConfig.network&&won){if(onlineIsHost)networkSend('match_finished',{winnerId:winnerId||onlinePlayerId,winnerTeam:matchConfig.rule==='teams'?matchConfig.playerTeam:null,rule:matchConfig.rule});else if(matchConfig.rule==='ffa')networkSend('match_claim_victory',{winnerId:winnerId||onlinePlayerId});}modeState.won=won;gameOver=true;playing=false;const timerEl=$('matchTimer');if(timerEl){timerEl.textContent='試合終了';timerEl.style.color='#ff4545';timerEl.classList.remove('last-five-pulse');}const resultEyebrow=$('results').querySelector('.eyebrow');if(resultEyebrow)resultEyebrow.textContent='試合終了';$('killerNotice').classList.remove('active');if(matchConfig.network)updateOnlinePresence();mouseDown=false;aiming=false;$('scopeOverlay').classList.remove('active');camera.fov=settings.fov;camera.updateProjectionMatrix();document.exitPointerLock?.();$('results').querySelector('h2').textContent=won?'勝利':'敗北';$('results').querySelector('p').textContent=won?'作戦目標を達成しました。戦闘データを記録しました。':'作戦失敗。戦闘データを記録しました。';$('rKills').textContent=kills;$('rHeads').textContent=headshots;$('rAcc').textContent=shots?`${Math.round(hits/shots*100)}%`:'0%';$('resultWinner').textContent=matchConfig.rule==='teams'?('勝利チーム：'+(modeState.teamScore===modeState.enemyScore?'引き分け':(won?(matchConfig.playerTeam==='red'?'RED TEAM':'BLUE TEAM'):(matchConfig.playerTeam==='red'?'BLUE TEAM':'RED TEAM')))):(won?'勝利':'敗北');$('resultTime').textContent=matchOvertime?'延長戦で決着':'試合時間：3分';const rows=Object.entries(matchStats).sort((a,b)=>b[1].kills-a[1].kills).map(([n,v])=>`<div style="display:flex;justify-content:space-between;border-bottom:1px solid #ffffff20;padding:4px"><b>${n.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</b><span>${v.team==='red'?'RED':'BLUE'}　${v.kills} K / ${v.deaths} D</span></div>`).join('');$('resultStats').innerHTML=rows||'個人成績はありません';$('results').classList.remove('hidden');$('hud').style.display='none';}
+
+function renderTeamResults(won){
+ const escapeHTML=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const isTeams=matchConfig.rule==='teams';
+ const localTeam=isTeams?(matchConfig.playerTeam==='red'?'red':'blue'):'ffa';
+ const localName=onlineName()||'YOU';
+ const people=new Map();
+ const add=(name,team,stats={},local=false)=>{
+  const normalized=isTeams?(team==='red'?'red':'blue'):'ffa';
+  const safeName=String(name||'PLAYER').slice(0,24);
+  const key=normalized+'|'+safeName;
+  const old=people.get(key)||{name:safeName,team:normalized,kills:0,deaths:0,local:false};
+  old.kills=Math.max(old.kills,Number(stats?.kills)||0);
+  old.deaths=Math.max(old.deaths,Number(stats?.deaths)||0);
+  old.local=old.local||local;
+  people.set(key,old);
+ };
+ const bots=enemies.filter(e=>e.isCPU&&!e.disabled);
+ for(const [key,stats] of Object.entries(matchStats||{})){
+  const bot=bots.find(e=>e.botId===key);
+  const name=bot?(bot.nameTag?.userData?.label||('CPU '+(bot.index+1))):key;
+  add(name,stats.team||bot?.team||localTeam,stats,false);
+ }
+ if(matchConfig.network){
+  for(const p of getRoomParticipants()){
+   add(p.name,p.team||'blue',matchStats[p.name]||{},p.userId===onlinePlayerId);
+  }
+ }
+ for(const e of enemies){
+  if(e.disabled||e.isTrainingDummy)continue;
+  const statsKey=e.isCPU?e.botId:(e.isRemote?e.displayName:null);
+  const stats=statsKey?matchStats[statsKey]||matchStats[e.displayName]||{}:{};
+  const name=e.isCPU?(e.nameTag?.userData?.label||('CPU '+(e.index+1))):(e.displayName||'PLAYER');
+  add(name,e.team||localTeam,stats,false);
+ }
+ const ownStats=matchStats[localName]||{};
+ add(localName,localTeam,{kills:Math.max(Number(ownStats.kills)||0,Number(kills)||0),deaths:ownStats.deaths||0},true);
+ const all=[...people.values()];
+ const rank=(a,b)=>b.kills-a.kills||a.deaths-b.deaths||a.name.localeCompare(b.name,'ja');
+ all.sort(rank);
+ const mvp=all.find(p=>p.kills>0||p.deaths>0);
+ $('resultMvp').innerHTML=mvp?'<span class="mvp-label">MATCH MVP</span><span class="mvp-name">'+escapeHTML(mvp.name)+'</span><span class="mvp-team '+mvp.team+'">'+(mvp.team==='red'?'RED TEAM':mvp.team==='blue'?'BLUE TEAM':'SOLO')+'</span><span class="mvp-stats">'+mvp.kills+' K　/　'+mvp.deaths+' D</span>':'<span class="mvp-label">MATCH MVP</span><span class="mvp-name">まだ記録はありません</span>';
+ const winnerTeam=isTeams?(won?localTeam:(localTeam==='red'?'blue':'red')):null;
+ $('resultWinner').className='result-winner-banner '+(winnerTeam||'neutral');
+ $('resultWinner').textContent=isTeams?(winnerTeam==='blue'?'BLUE TEAM　勝利':'RED TEAM　勝利'):(won?'VICTORY':'DEFEAT');
+ $('resultOutcome').textContent=isTeams?(won?'勝利':'敗北'):(won?'勝利':'試合終了');
+ $('resultSummary').textContent=isTeams?'青チームと赤チームの戦績を比較できます。':'参加者ごとの戦績です。';
+ const playerRow=(p,index)=>'<div class="result-player-row'+(p.local?' you':'')+'"><span class="result-player-rank">'+(index+1)+'</span><span class="result-player-name">'+escapeHTML(p.name)+(p.local?'<small>YOU</small>':'')+'</span><span class="result-player-stat">'+p.kills+'<small>KILLS</small></span><span class="result-player-stat">'+p.deaths+'<small>DEATHS</small></span></div>';
+ if(isTeams){
+  const teamPanel=team=>{
+   const list=all.filter(p=>p.team===team).sort(rank),isWinner=winnerTeam===team;
+   const best=list.find(p=>p.kills>0||p.deaths>0);
+   const totalKills=list.reduce((sum,p)=>sum+p.kills,0);
+   return '<section class="result-team-panel '+team+(isWinner?' winner':'')+'"><div class="result-team-head"><div><div class="result-team-name">'+(team==='blue'?'BLUE TEAM':'RED TEAM')+'</div><small>'+list.length+' PLAYERS　/　'+totalKills+' TOTAL KILLS</small></div>'+(isWinner?'<span class="result-win-tag">WINNER</span>':'<span class="result-win-tag">DEFEATED</span>')+'</div>'+(best?'<div class="result-team-top">TOP PLAYER<b>'+escapeHTML(best.name)+'　·　'+best.kills+' K / '+best.deaths+' D</b></div>':'<div class="result-team-top">TOP PLAYER<b>記録なし</b></div>')+'<div class="result-player-list">'+(list.length?list.map(playerRow).join(''):'<div class="result-empty">選手データがありません</div>')+'</div></section>';
+  };
+  $('resultStats').className='result-team-grid';
+  $('resultStats').innerHTML=teamPanel('blue')+teamPanel('red');
+ }else{
+  $('resultStats').className='result-team-grid';
+  $('resultStats').innerHTML='<section class="result-team-panel"><div class="result-team-head"><div class="result-team-name">PLAYER RESULTS</div><small>'+all.length+' PLAYERS</small></div><div class="result-player-list">'+(all.length?all.map(playerRow).join(''):'<div class="result-empty">選手データがありません</div>')+'</div></section>';
+ }
+}
+
+function finishGame(won=false,winnerId=null){
+ if(gameOver)return;
+ if(matchConfig.network&&won){
+  if(onlineIsHost)networkSend('match_finished',{winnerId:winnerId||onlinePlayerId,winnerTeam:matchConfig.rule==='teams'?matchConfig.playerTeam:null,rule:matchConfig.rule});
+  else if(matchConfig.rule==='ffa')networkSend('match_claim_victory',{winnerId:winnerId||onlinePlayerId});
+ }
+ modeState.won=won;gameOver=true;playing=false;
+ const timerEl=$('matchTimer');
+ if(timerEl){timerEl.textContent='試合終了';timerEl.style.color='#ff4545';timerEl.classList.remove('last-five-pulse');}
+ const resultEyebrow=$('resultEyebrow');if(resultEyebrow)resultEyebrow.textContent='試合終了 / MATCH REPORT';
+ if($('killerNotice'))$('killerNotice').classList.remove('active');
+ if(matchConfig.network)updateOnlinePresence();
+ mouseDown=false;aiming=false;$('scopeOverlay').classList.remove('active');camera.fov=settings.fov;camera.updateProjectionMatrix();document.exitPointerLock?.();
+ $('resultOutcome').textContent=won?'勝利':'敗北';
+ $('resultSummary').textContent=won?'試合に勝利しました。チーム全員の戦績を確認しましょう。':'試合に敗北しました。チーム全員の戦績を確認しましょう。';
+ $('rKills').textContent=kills;$('rHeads').textContent=headshots;$('rAcc').textContent=shots?`${Math.round(hits/shots*100)}%`:'0%';
+ $('resultTime').textContent=matchOvertime?'延長戦で決着':'試合時間：3分';
+ renderTeamResults(won);
+ $('results').classList.remove('hidden');$('hud').style.display='none';
+}
+
 
 function resetMatch(){
  if(!matchConfig.stageId||matchConfig.stageId===0)matchConfig.stageId=1+Math.floor(Math.random()*5);gameMode='tdm';buildStage(matchConfig.stageId);rebuildStagePickups(matchConfig.stageId);
