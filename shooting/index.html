@@ -3350,8 +3350,10 @@ function renderOnlineRoster(){
  const teamMode=$('onlineRule').value==='teams';
  const roomCapacity=Math.max(0,11-people.length);
  const cpuCount=clamp(Number($('onlineCpuCount').value)||0,0,roomCapacity);
- if(onlineIsHost){$('onlineCpuCount').max=String(roomCapacity);if(Number($('onlineCpuCount').value)!==cpuCount){$('onlineCpuCount').value=String(cpuCount);$('onlineCpuOut').textContent=String(cpuCount);}}
+ let cpuCountAdjusted=false;
+ if(onlineIsHost){$('onlineCpuCount').max=String(roomCapacity);if(Number($('onlineCpuCount').value)!==cpuCount){$('onlineCpuCount').value=String(cpuCount);$('onlineCpuOut').textContent=String(cpuCount);cpuCountAdjusted=true;}}
  const cpuTeams=ensureOnlineCpuTeams(cpuCount,people);
+ if(cpuCountAdjusted&&networkChannel)updateOnlinePresence();
  roster.textContent='';
  for(const p of people){
   const row=document.createElement('div');row.className='match-player';
