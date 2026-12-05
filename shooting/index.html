@@ -3057,31 +3057,121 @@ function handleOnlineBroadcast(event,payload){
  }else if(event==='cpu_state'){
   if(!isOnlineAiController()&&playing)applyCpuStates(payload);
  }
-}const FPS_SERVER_URL='wss://rika-kids-fps-server.shunshunday.workers.dev';
-class CloudflareRoomChannel{
- constructor(roomCode){this.roomCode=roomCode;this.socket=null;this.members=new Map();this.handlers=[];this.status='CLOSED';this.pending=[];}
- on(kind,filter,callback){this.handlers.push({kind,filter:filter||{},callback});return this;}
- presenceState(){return Object.fromEntries([...this.members.entries()].map(([id,p])=>[id,[p]]));}
+}const FPS_SUPABASE_URL='https://tmgfcmzufamxuzsuedza.supabase.co';
+const FPS_SUPABASE_KEY='sb_publishable_2hmdBWipev_2go57lH7wdA_fpHAP-Ng';
+function ensureSupabaseClient(){
+ if(!supabaseClient)supabaseClient=createSupabaseClient(FPS_SUPABASE_URL,FPS_SUPABASE_KEY,{realtime:{params:{eventsPerSecond:30}}});
+ return supabaseClient;
+}
+let supabasePresenceLastTrackAt=0,supabasePresenceTrackTimer=null;
+const supabasePresenceTrackQueue=new Map();
+function scheduleSupabasePresenceTrack(channel,payload){
+ if(!channel)return Promise.reject(new Error('Supabase Realtime channelがありません。'));
+ if(Date.now()-supabasePresenceLastTrackAt>=6500&&!supabasePresenceTrackTimer&&!supabasePresenceTrackQueue.size){
+  supabasePresenceLastTrackAt=Date.now();
+  return channel.track(payload);
+ }
+ const queued=supabasePresenceTrackQueue.get(channel);
+ if(queued)queued.payload=payload;
+ else supabasePresenceTrackQueue.set(channel,{payload});
+ if(!supabasePresenceTrackTimer){
+  const delay=Math.max(0,6500-(Date.now()-supabasePresenceLastTrackAt));
+  supabasePresenceTrackTimer=setTimeout(flushSupabasePresenceTrack,delay);
+ }
+ return Promise.resolve('queued');
+}
+async function flushSupabasePresenceTrack(){
+ supabasePresenceTrackTimer=null;
+ const first=supabasePresenceTrackQueue.entries().next().value;
+ if(!first)return;
+ const [channel,entry]=first;
+ supabasePresenceTrackQueue.delete(channel);
+ supabasePresenceLastTrackAt=Date.now();
+ try{
+  const result=await channel.track(entry.payload);
+  void result;
+ }catch(err){
+  console.warn('Supabase Realtime Presenceの同期に失敗:',err);
+
+ }
+ if(supabasePresenceTrackQueue.size&&!supabasePresenceTrackTimer){
+  const delay=Math.max(0,6500-(Date.now()-supabasePresenceLastTrackAt));
+  supabasePresenceTrackTimer=setTimeout(flushSupabasePresenceTrack,delay);
+ }
+}
+function cancelSupabasePresenceTrack(channel){
+ const queued=supabasePresenceTrackQueue.get(channel);
+ if(queued)supabasePresenceTrackQueue.delete(channel);
+ if(!supabasePresenceTrackQueue.size&&supabasePresenceTrackTimer){clearTimeout(supabasePresenceTrackTimer);supabasePresenceTrackTimer=null;}
+}
+class SupabaseRoomChannel{
+ constructor(roomCode){
+  this.roomCode=roomCode;
+  this.channel=ensureSupabaseClient().channel('iron-veil-room-'+roomCode,{config:{broadcast:{ack:false,self:false},presence:{key:onlinePlayerId}}});
+  this.status='CLOSED';
+  this.initialFailed=false;
+ }
+ on(kind,filter,callback){this.channel.on(kind,filter||{},callback);return this;}
+ presenceState(){return this.channel?.presenceState?.()||{};}
  async subscribe(callback){
   this.status='CONNECTING';
   return new Promise((resolve,reject)=>{
-   const timer=setTimeout(()=>{this.status='CLOSED';reject(new Error('サーバー接続がタイムアウトしました。'));},15000);
-   const ws=new WebSocket(FPS_SERVER_URL+'/room/'+encodeURIComponent(this.roomCode)+'?clientId='+encodeURIComponent(onlinePlayerId));
-   this.socket=ws;
-   ws.onopen=()=>{this.status='SUBSCRIBED';clearTimeout(timer);callback?.('SUBSCRIBED');resolve(this);};
-   ws.onerror=()=>{clearTimeout(timer);this.status='CLOSED';reject(new Error('ゲームサーバーに接続できません。Workerのデプロイ状態を確認してください。'));};
-   ws.onclose=()=>{const was=this.status;this.status='CLOSED';if(was==='SUBSCRIBED'&&networkChannel===this){onlinePresenceReady=false;if(playing||waitingTraining)toast('ゲームサーバーとの接続が切れました');}};
-   ws.onmessage=e=>{let msg;try{msg=JSON.parse(e.data);}catch{return;}
-    if(msg.type==='server_ready'){for(const p of msg.presence||[])if(p?.userId)this.members.set(p.userId,p);return;}
-    if(msg.type==='presence_sync'){this.members=new Map((msg.members||[]).filter(p=>p?.userId).map(p=>[p.userId,p]));for(const h of this.handlers)if(h.kind==='presence'&&h.filter.event==='sync')h.callback?.();return;}
-    if(msg.type==='broadcast'){for(const h of this.handlers)if(h.kind==='broadcast'&&h.filter.event===msg.event)h.callback?.({payload:msg.payload||{}});return;}
-   };
+   let settled=false;
+   const failTimer=setTimeout(()=>{
+    if(settled)return;
+    settled=true;this.initialFailed=true;this.status='CLOSED';
+    reject(new Error('Supabase Realtimeへの接続がタイムアウトしました。'));
+    this.close();
+   },15000);
+   this.channel.subscribe((status,error)=>{
+    if(status==='SUBSCRIBED'){
+     const wasConnected=this.status==='SUBSCRIBED';
+     this.status='SUBSCRIBED';
+     if(!settled){
+      settled=true;clearTimeout(failTimer);callback?.(status);resolve(this);
+     }else if(!wasConnected&&!this.initialFailed&&networkChannel===this){
+      onlinePresenceReady=true;
+      this.track(onlinePresencePayload()).catch(err=>console.warn('再接続後のPresence同期に失敗:',err));
+     }
+    }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
+     const wasConnected=this.status==='SUBSCRIBED';
+     this.status=status;
+     const detail=error?.message?'：'+error.message:'';
+     if(!settled){
+      settled=true;this.initialFailed=true;clearTimeout(failTimer);
+      reject(new Error('Supabase Realtimeへの接続に失敗しました（'+status+'）'+detail));
+     }else if(wasConnected&&networkChannel===this){
+      onlinePresenceReady=false;
+      toast('Supabase Realtimeとの接続が切れました。再接続を試しています。');
+     }
+    }
+   });
   });
  }
- send(packet){if(!this.socket||this.socket.readyState!==WebSocket.OPEN)return Promise.reject(new Error('WebSocket is not connected'));this.socket.send(JSON.stringify({event:packet.event,payload:packet.payload||{}}));return Promise.resolve('ok');}
- track(payload){if(!this.socket||this.socket.readyState!==WebSocket.OPEN)return Promise.reject(new Error('WebSocket is not connected'));this.socket.send(JSON.stringify({type:'presence_update',payload}));return Promise.resolve('ok');}
- untrack(){if(this.socket?.readyState===WebSocket.OPEN)this.socket.send(JSON.stringify({type:'presence_remove'}));return Promise.resolve('ok');}
- close(){try{this.untrack();this.socket?.close(1000,'left room');}catch{}this.status='CLOSED';}
+ send(packet){
+  if(this.status!=='SUBSCRIBED'||!this.channel)return Promise.reject(new Error('Supabase Realtimeに接続されていません。'));
+  return this.channel.send({type:'broadcast',event:packet.event,payload:packet.payload||{}}).then(result=>{
+   const status=typeof result==='string'?result:result?.status;
+   if(status==='error'||status==='timed out')throw new Error('Broadcast送信結果: '+status);
+   return result;
+  });
+ }
+ track(payload){
+  if(this.status!=='SUBSCRIBED'||!this.channel)return Promise.reject(new Error('Supabase Realtimeに接続されていません。'));
+  return scheduleSupabasePresenceTrack(this.channel,payload);
+ }
+ untrack(){
+  cancelSupabasePresenceTrack(this.channel);
+  return this.channel?this.channel.untrack():Promise.resolve('ok');
+ }
+ close(){
+  const channel=this.channel;
+  if(!channel)return;
+  this.status='CLOSED';
+  cancelSupabasePresenceTrack(channel);
+  this.channel=null;
+  try{Promise.resolve(channel.unsubscribe()).catch(()=>{});}catch{}
+ }
 }
 async function connectOnlineRoom(code,isHost,isPublic=false){
  ensureOnlineId();if(!navigator.onLine)throw new Error('インターネットに接続されていません。');
@@ -3091,8 +3181,8 @@ async function connectOnlineRoom(code,isHost,isPublic=false){
  onlineIsHost=!!isHost;onlineHostSeen=!!isHost;onlineAiControllerId=isHost?onlinePlayerId:'';onlineKillCounts={};onlinePresenceReady=false;currentRoomPublic=!!isPublic;publicRoomCreatedAt=isHost?Date.now():0;
  $('publicRoomDirectoryPanel').classList.add('hidden');$('onlineRoomCode').textContent=onlineRoomCode;$('onlineCodeBox').classList.toggle('hidden',currentRoomPublic);
  $('onlineVisibilityStatus').textContent=currentRoomPublic?'公開ルーム：一覧から誰でも参加できます。':'非公開ルーム：部屋コードを知っている人だけ参加できます。';
- $('onlineJoinControls').classList.add('hidden');$('onlineLobby').classList.remove('hidden');$('onlineStatus').textContent='Cloudflareゲームサーバーに接続中...';
- const ch=new CloudflareRoomChannel(onlineRoomCode);networkChannel=ch;
+ $('onlineJoinControls').classList.add('hidden');$('onlineLobby').classList.remove('hidden');$('onlineStatus').textContent='Supabase Realtimeに接続中...';
+ const ch=new SupabaseRoomChannel(onlineRoomCode);networkChannel=ch;
  ch.on('presence',{event:'sync'},()=>{
   const people=getRoomParticipants();
   const currentHost=people.find(p=>p.isHost);
@@ -3126,7 +3216,7 @@ async function connectOnlineRoom(code,isHost,isPublic=false){
  const joined=getRoomParticipants();
  if(joined.length>11){await ch.untrack();throw new Error('対人プレイヤーは自分を含めて最大11人です。部屋が満員です。');}
  renderOnlineRoster();if(currentRoomPublic&&onlineIsHost)await updatePublicRoomPresence();
- $('onlineStatus').textContent='Cloudflareサーバーに接続しました。';
+ $('onlineStatus').textContent='Supabase Realtimeに接続しました。';
 }
 async function updateOnlinePresence(){if(!networkChannel||!onlinePresenceReady)return;try{await networkChannel.track(onlinePresencePayload());renderOnlineRoster();}catch(e){console.warn(e);}}
 function handoffOnlineAiControl(){
