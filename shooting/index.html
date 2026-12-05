@@ -3014,6 +3014,13 @@ function updateMatchIntro(dt){
   $('introCount').textContent='';
  }else{
   restoreIntroProps();$('matchIntro').classList.remove('team-shot');restoreReactorCeiling();
+  if(thirdPersonView){
+   weaponRoot.visible=false;viewArms.visible=false;
+   if(gameAvatar){gameAvatar.root.visible=true;if(gameAvatar.rifle)gameAvatar.rifle.visible=true;}
+  }else{
+   weaponRoot.visible=true;viewArms.visible=true;
+   if(gameAvatar)gameAvatar.root.visible=false;
+  }
   if(!introReadySent)markLocalIntroReady();
   if(matchConfig.network&&onlineIsHost)tryStartSynchronizedCountdown();
   const startAt=syncedCountdownStartAt||(matchConfig.network?0:Date.now()+100);
