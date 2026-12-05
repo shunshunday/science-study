@@ -3065,13 +3065,15 @@ function findFFAFallbackPoint(target,occupied){
 function applyFFAFormation(){
  const entries=getFFAActorEntries();const count=entries.length;
  if(!count)return entries;
- const radii=count===2?[54,50,46,42,38,34,30,26,22,18]:[40,37,34,31,28,25,22,19,16,13,10];
+ // Arrange everyone in a broad, curved line near the arena perimeter (wall side),
+ // rather than forming a tight circle in the middle of the map.
  let points=null;
- for(const radius of radii){
-  for(let rotation=0;rotation<Math.PI*2;rotation+=Math.PI/12){
+ const perimeterScales=[1,.96,.92,.88,.84,.80,.76,.72,.68];
+ for(const scale of perimeterScales){
+  for(let rotation=0;rotation<Math.PI*2;rotation+=Math.PI/24){
    const candidate=entries.map((entry,i)=>{
     const angle=-Math.PI/2+rotation+i*Math.PI*2/count;
-    return {x:Math.cos(angle)*radius,z:Math.sin(angle)*radius};
+    return {x:Math.cos(angle)*70*scale,z:Math.sin(angle)*53*scale};
    });
    if(candidate.every((p,i)=>ffaPointIsSafe(p.x,p.z,candidate.slice(0,i)))){points=candidate;break;}
   }
@@ -3081,7 +3083,7 @@ function applyFFAFormation(){
   points=[];const occupied=[];
   for(let i=0;i<count;i++){
    const angle=-Math.PI/2+i*Math.PI*2/count;
-   const target={x:Math.cos(angle)*(count===2?46:34),z:Math.sin(angle)*(count===2?46:34)};
+   const target={x:Math.cos(angle)*61,z:Math.sin(angle)*46};
    const p=findFFAFallbackPoint(target,occupied);if(!p)throw new Error('このマップに全員分の安全な出現場所を確保できませんでした。別のステージを選んでください。');points.push(p);occupied.push(p);
   }
  }
@@ -3118,14 +3120,17 @@ function getFFAIntroName(entry){
  if(actor===gameAvatar)return onlineName()||"YOU";
  return String(actor?.displayName||actor?.nameTag?.userData?.label||entry?.name||"PLAYER").slice(0,20);
 }
-function updateFFAIntroCamera(entry,p){
- const actor=entry?.actor;if(!actor?.root)return;
- const yaw=actor.root.rotation.y;
- const front=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
- const side=new THREE.Vector3(front.z,0,-front.x);
- const amount=lerp(-1.3,1.3,clamp(p,0,1));
- const target=actor.root.position.clone().add(V(0,1.52,0));
- camera.position.copy(actor.root.position).addScaledVector(front,6.6).addScaledVector(side,amount).add(V(0,2.0,0));
+function updateFFAIntroCamera(entries,p){
+ const actors=entries.map(e=>e.actor).filter(a=>a?.root);
+ if(!actors.length)return;
+ const xs=actors.map(a=>a.root.position.x),zs=actors.map(a=>a.root.position.z);
+ const minX=Math.min(...xs),maxX=Math.max(...xs),minZ=Math.min(...zs),maxZ=Math.max(...zs);
+ const centerX=(minX+maxX)/2,centerZ=(minZ+maxZ)/2;
+ const spanX=maxX-minX,spanZ=maxZ-minZ;
+ const distance=Math.max(112,spanX/1.25,spanZ/0.82);
+ const sweep=lerp(-5,5,clamp(p,0,1));
+ const target=new THREE.Vector3(centerX,1.4,centerZ);
+ camera.position.set(centerX+sweep,distance*.48,centerZ+distance*.82);
  camera.lookAt(target);
 }
 function makeIntroActors(){
@@ -3244,7 +3249,7 @@ function runMatchIntro(){
  introAmmoDisplay=$('ammo').style.display;$('ammo').style.display='none';
  if(isReactor)hideReactorCeiling();
  camera.fov=68;camera.updateProjectionMatrix();
- const ffaIntroEnd=3.8+(isFFA?introGroups.ffa.length*3:0);
+ const ffaIntroEnd=3.8+(isFFA?3:0);
  matchIntroState={time:0,stageId,blueCount:introGroups.blue.length,redCount:introGroups.red.length,groups:introGroups,blueCam:null,redCam:null,teamShotsPrepared:false,isFFA,ffaActors:introGroups.ffa||[],ffaIntroEnd,from:isReactor?new THREE.Vector3(30,13,34):new THREE.Vector3(0,34,76),to:isReactor?new THREE.Vector3(17,10,20):new THREE.Vector3(34,20,42),lookFrom:isReactor?new THREE.Vector3(0,3.2,0):new THREE.Vector3(0,0,0),lookTo:isReactor?new THREE.Vector3(0,3.2,0):new THREE.Vector3(0,1.2,0)};
  camera.position.copy(matchIntroState.from);camera.lookAt(matchIntroState.lookFrom);
  return new Promise(resolve=>{matchIntroResolve=resolve;});
@@ -3281,19 +3286,14 @@ function updateMatchIntro(dt){
   $('introPhase').textContent='STAGE REVEAL';$('introEyebrow').textContent='STAGE '+String(st.stageId).padStart(2,'0')+' / OPERATION AREA';$('introRight').textContent='SCANNING BATTLEFIELD';$('introCount').textContent='';
  }else if(st.isFFA&&t<st.ffaIntroEnd){
   restoreReactorCeiling();
-  const lineup=st.ffaActors;
-  const index=Math.min(Math.max(0,lineup.length-1),Math.floor((t-3.8)/3));
-  const localTime=(t-3.8)-index*3;
-  const actorEntry=lineup[index];
-  updateFFAIntroCamera(actorEntry,ease(localTime/3));
+  updateFFAIntroCamera(st.ffaActors,ease((t-3.8)/3));
   camera.fov=58;camera.updateProjectionMatrix();
-  const playerName=getFFAIntroName(actorEntry);
-  $('introPhase').textContent='PLAYER INTRODUCTION';
-  $('introEyebrow').textContent='PLAYER '+String(index+1).padStart(2,'0')+' / '+lineup.length;
-  $('introTitle').textContent=playerName;
-  $('introSub').textContent='FREE-FOR-ALL OPERATOR';
-  $('introLeft').textContent=String(index+1)+' / '+lineup.length;
-  $('introRight').textContent='INDIVIDUAL PLAYER REVEAL';
+  $('introPhase').textContent='ALL PLAYERS';
+  $('introEyebrow').textContent='FREE-FOR-ALL / '+st.ffaActors.length+' OPERATORS';
+  $('introTitle').textContent='EVERYONE, DEPLOYED';
+  $('introSub').textContent='全員同時紹介';
+  $('introLeft').textContent='ALL';
+  $('introRight').textContent='FREE-FOR-ALL';
   $('introCount').textContent='';
  }else if(!st.isFFA&&t<visualEnd){
   const p=t<6.8?(t-3.8)/3:(t-6.8)/3;
