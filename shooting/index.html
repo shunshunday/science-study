@@ -3161,9 +3161,9 @@ function renderOnlineRoster(){
  }
  for(let i=0;i<cpuCount;i++){
   const row=document.createElement('div');row.className='match-player';
-  const name=document.createElement('b');name.textContent='AI '+String(i+1).padStart(2,'0');row.appendChild(name);
+  const name=document.createElement('b');name.textContent='CPU '+String(i+1).padStart(2,'0');row.appendChild(name);
   if(onlineIsHost&&teamMode){
-   const select=document.createElement('select');select.className='wait-team-select';select.setAttribute('aria-label','AI '+(i+1)+'のチーム');
+   const select=document.createElement('select');select.className='wait-team-select';select.setAttribute('aria-label','CPU '+String(i+1).padStart(2,'0')+'のチーム');
    select.innerHTML='<option value="blue">青</option><option value="red">赤</option>';select.value=cpuTeams[i];
    select.addEventListener('change',()=>{onlineCpuTeams[i]=select.value==='red'?'red':'blue';updateOnlinePresence();});
    row.appendChild(select);
