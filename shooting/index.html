@@ -157,8 +157,9 @@
 .wait-room-code b{font-size:19px;letter-spacing:3px;color:var(--acid)}
 .wait-room-code button{padding:5px 9px;border:1px solid #ffffff40;background:#ffffff10;color:#fff;font:inherit;font-size:10px;cursor:pointer}
 .wait-room-visibility{font-size:10px;color:#b5c1bd;margin-top:5px}
-.wait-roster{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px;max-height:82px;overflow:auto}
-.wait-roster .match-player{min-width:100px;padding:5px 7px;background:#ffffff0b;border:1px solid #ffffff20;font-size:10px}
+.wait-roster{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:8px;max-height:164px;overflow:auto}
+.wait-roster .match-player{min-width:0;width:100%;box-sizing:border-box;padding:5px 7px;background:#ffffff0b;border:1px solid #ffffff20;font-size:10px;overflow:hidden}
+.wait-roster .match-player b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wait-roster .match-player{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .wait-team-select{min-width:74px;padding:4px 6px;background:#172226;color:#fff;border:1px solid #ffffff40;font:inherit;font-size:10px;pointer-events:auto}
 .wait-player-team{font-size:10px;color:#c9d4ce;white-space:nowrap}
@@ -295,7 +296,7 @@
  </div>
  <div class="wait-setup">
   <section id="waitHostSettings" class="wait-settings hidden">
-   <div class="wait-settings-title">ホスト専用・対戦 / AI設定</div>
+   <div class="wait-settings-title">対戦設定・AI設定 <span class="wait-player-team">（ホストが操作）</span></div>
    <div class="wait-setting-grid">
     <div class="wait-setting-field"><label for="onlineRule">対戦形式</label><select id="onlineRule"><option value="ffa">全員が敵（FFA）</option><option value="teams">チーム戦（赤・青）</option></select></div>
     <div class="wait-setting-field"><label for="onlineCpuCount">追加するAI：<output id="onlineCpuOut">0</output>人</label><input id="onlineCpuCount" type="range" min="0" max="10" step="1" value="0"></div>
@@ -3172,7 +3173,7 @@ function renderOnlineRoster(){
   roster.appendChild(row);
  }
  $('onlineRule').disabled=!onlineIsHost;$('onlineCpuCount').disabled=!onlineIsHost;$('onlineStageSelect').disabled=!onlineIsHost;
- $('waitHostSettings').classList.toggle('hidden',!onlineIsHost);
+ $('waitHostSettings').classList.remove('hidden');
  $('waitStartMatch').style.display=onlineIsHost?'':'none';
  $('waitLeaveRoom').textContent=onlineIsHost?'解散':'退出';
  $('onlineStatus').textContent='参加者 '+people.length+'人 / AI '+cpuCount+'人'+(onlineIsHost?' ・ ホスト':' ・ ホストが設定中');
