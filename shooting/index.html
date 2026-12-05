@@ -2339,11 +2339,11 @@ function movePlayer(dt){
  sleeveR.rotation.z=lerp(sleeveR.rotation.z,lerp(.35,.22,aimBlend),Math.min(1,dt*12));
  viewArms.rotation.x=lerp(viewArms.rotation.x,aiming?-.035:0,Math.min(1,dt*12));
  weaponRoot.position.x=lerp(weaponRoot.position.x,target.x+lateralSway,Math.min(1,dt*13));weaponRoot.position.y=lerp(weaponRoot.position.y,target.y+(aiming?0:(running?-.09+Math.sin(bob*1.8)*.026:Math.abs(Math.cos(bob))*bobAmt)),Math.min(1,dt*13));
- weaponRoot.position.z=lerp(weaponRoot.position.z,target.z,Math.min(1,dt*13));
- // Keep the first-person weapon in front of nearby walls and floors.
+ const previousClipOffset=weaponRoot.userData.clipOffset||0;const smoothedWeaponZ=lerp(weaponRoot.position.z-previousClipOffset,target.z,Math.min(1,dt*13));weaponRoot.userData.clipOffset=0;weaponRoot.position.z=smoothedWeaponZ;
+ // Recalculate wall clearance from the uncorrected weapon position each frame.
  camera.updateMatrixWorld(true);weaponRoot.updateMatrixWorld(true);
  const clipOrigin=camera.getWorldPosition(new THREE.Vector3()),clipEnd=weaponRoot.getWorldPosition(new THREE.Vector3()),clipDelta=clipEnd.clone().sub(clipOrigin),clipDistance=clipDelta.length();
- if(clipDistance>.05){weaponClipRaycaster.set(clipOrigin,clipDelta.normalize());weaponClipRaycaster.far=clipDistance+.02;const clipHits=weaponClipRaycaster.intersectObjects(scene.children,true);const clipHit=clipHits.find(h=>{let o=h.object;while(o){if(o===camera)return false;o=o.parent;}return h.distance>0.08;});if(clipHit&&clipHit.distance<clipDistance-.12){weaponRoot.position.z+=Math.min(.55,clipDistance-clipHit.distance+.14);}}
+ if(clipDistance>.05){weaponClipRaycaster.set(clipOrigin,clipDelta.normalize());weaponClipRaycaster.far=clipDistance+.02;const clipHits=weaponClipRaycaster.intersectObjects(scene.children,true);const clipHit=clipHits.find(h=>{let o=h.object;while(o){if(o===camera)return false;o=o.parent;}return h.distance>0.08;});if(clipHit&&clipHit.distance<clipDistance-.12){const clipOffset=Math.min(.55,clipDistance-clipHit.distance+.14);weaponRoot.userData.clipOffset=clipOffset;weaponRoot.position.z=smoothedWeaponZ+clipOffset;}}
  weaponRoot.rotation.x=lerp(weaponRoot.rotation.x,reloading?-.38:aiming?0:running?-.13:0,Math.min(1,dt*9));weaponRoot.rotation.z=lerp(weaponRoot.rotation.z,reloading?-.13:aiming?0:running?.08:Math.sin(bob*.5)*.012,Math.min(1,dt*7));
  if(recoil>0)recoil=lerp(recoil,0,Math.min(1,dt*7));cameraRecoil=lerp(cameraRecoil,0,Math.min(1,dt*8));
 }
@@ -3323,7 +3323,7 @@ function updateMatchIntro(dt){
    const now=Date.now(),elapsedMs=now-startAt;
    const dir=new THREE.Vector3(-Math.sin(player.yaw)*Math.cos(player.pitch),Math.sin(player.pitch),-Math.cos(player.yaw)*Math.cos(player.pitch));
    if(thirdPersonView){camera.position.set(player.pos.x+Math.sin(player.yaw)*4.2,player.pos.y+1.25,player.pos.z+Math.cos(player.yaw)*4.2);camera.lookAt(camera.position.clone().addScaledVector(dir,10));}
-   else{camera.position.set(player.pos.x,player.pos.y,player.pos.z);camera.lookAt(camera.position.clone().addScaledVector(dir,10));}
+   else{camera.position.set(player.pos.x,player.pos.y+cameraOffset,player.pos.z);camera.lookAt(camera.position.clone().addScaledVector(dir,10));}
    camera.fov=settings.fov;camera.updateProjectionMatrix();
    $('introPhase').textContent='DEPLOYMENT';$('introEyebrow').textContent='ALL UNITS';$('introTitle').textContent='';$('introSub').textContent='';$('introRight').textContent=elapsedMs<0?'ALL PLAYERS READY':'MISSION START';
    if(elapsedMs<0){$('introCount').textContent='';$('introCount').classList.remove('go');}
