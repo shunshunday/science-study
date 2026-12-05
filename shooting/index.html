@@ -2540,8 +2540,8 @@ if(uavTimer<=elapsed&&$('uav').style.opacity==='1')$('uav').style.opacity='0';fo
 let frameFatalError=null;
 function frame(now){
  requestAnimationFrame(frame);
- // Cap rendering at about 60 FPS; reduced resolution and effects keep the frame cost lower.
- if(now-lastFrame<16)return;
+ // Hard cap rendering at 60 FPS; reduced resolution and effects keep the frame cost lower.
+ if(now-lastFrame<1000/60)return;
  const dt=Math.min(.05,(now-lastFrame)/1000);
  lastFrame=now;
  if(frameFatalError)return;
