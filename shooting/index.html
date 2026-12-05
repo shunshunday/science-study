@@ -2575,56 +2575,9 @@ function getIntroCountdownProgress(st,localElapsed){
 }
 function getWaitingRoomParticipants(){return getRoomParticipants().filter(p=>p.userId!==onlinePlayerId);}
 function getPublicRooms(){if(!publicRoomDirectoryChannel)return [];const seen=new Map();for(const p of Object.values(publicRoomDirectoryChannel.presenceState()).flat()){if(p&&p.roomCode&&p.isPublic&&p.hostId&&Number(p.playerCount)>0)seen.set(p.roomCode,p);}return [...seen.values()].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));}
-const FPS_SUPABASE_URL='https://tmgfcmzufamxuzsuedza.supabase.co';
-const FPS_SUPABASE_KEY='sb_publishable_2hmdBWipev_2go57lH7wdA_fpHAP-Ng';
-function ensureSupabaseClient(){
- if(!supabaseClient)supabaseClient=createSupabaseClient(FPS_SUPABASE_URL,FPS_SUPABASE_KEY,{realtime:{params:{eventsPerSecond:30}}});
- return supabaseClient;
-}
-let supabasePresenceLastTrackAt=0,supabasePresenceTrackTimer=null;
-const supabasePresenceTrackQueue=new Map();
-function scheduleSupabasePresenceTrack(channel,payload){
- if(!channel)return Promise.reject(new Error('Supabase Realtime channelがありません。'));
- if(Date.now()-supabasePresenceLastTrackAt>=6500&&!supabasePresenceTrackTimer&&!supabasePresenceTrackQueue.size){
-  supabasePresenceLastTrackAt=Date.now();
-  return channel.track(payload);
- }
- const queued=supabasePresenceTrackQueue.get(channel);
- if(queued)queued.payload=payload;
- else supabasePresenceTrackQueue.set(channel,{payload});
- if(!supabasePresenceTrackTimer){
-  const delay=Math.max(0,6500-(Date.now()-supabasePresenceLastTrackAt));
-  supabasePresenceTrackTimer=setTimeout(flushSupabasePresenceTrack,delay);
- }
- return Promise.resolve('queued');
-}
-async function flushSupabasePresenceTrack(){
- supabasePresenceTrackTimer=null;
- const first=supabasePresenceTrackQueue.entries().next().value;
- if(!first)return;
- const [channel,entry]=first;
- supabasePresenceTrackQueue.delete(channel);
- supabasePresenceLastTrackAt=Date.now();
- try{
-  const result=await channel.track(entry.payload);
-  void result;
- }catch(err){
-  console.warn('Supabase Realtime Presenceの同期に失敗:',err);
-
- }
- if(supabasePresenceTrackQueue.size&&!supabasePresenceTrackTimer){
-  const delay=Math.max(0,6500-(Date.now()-supabasePresenceLastTrackAt));
-  supabasePresenceTrackTimer=setTimeout(flushSupabasePresenceTrack,delay);
- }
-}
-function cancelSupabasePresenceTrack(channel){
- const queued=supabasePresenceTrackQueue.get(channel);
- if(queued)supabasePresenceTrackQueue.delete(channel);
- if(!supabasePresenceTrackQueue.size&&supabasePresenceTrackTimer){clearTimeout(supabasePresenceTrackTimer);supabasePresenceTrackTimer=null;}
-}
 function renderPublicRooms(){const root=$('publicRoomList');if(!root)return;const rooms=getPublicRooms();$('publicRoomCount').textContent=rooms.length+' 件';root.textContent='';if(!rooms.length){const empty=document.createElement('div');empty.className='public-room-empty';empty.textContent='現在、公開中の部屋はありません。';root.appendChild(empty);return;}for(const room of rooms){const row=document.createElement('div');row.className='public-room-row';const info=document.createElement('div');info.className='public-room-info';const name=document.createElement('b');name.textContent=(room.hostName||'PLAYER')+' の部屋';const detail=document.createElement('small');detail.textContent=(room.rule==='ffa'?'全員敵':'チーム戦')+' ・ '+(room.playerCount||1)+'人参加中'+(room.cpuCount?' ・ CPU '+room.cpuCount+'人':'');info.append(name,detail);const join=document.createElement('button');join.className='public-room-join';join.textContent='参加する';join.addEventListener('click',async()=>{join.disabled=true;join.textContent='接続中...';try{await connectOnlineRoom(room.roomCode,false,true);}catch(err){$('onlineStatus').textContent=err.message;join.disabled=false;join.textContent='再試行';}});row.append(info,join);root.appendChild(row);}}
-async function ensurePublicRoomDirectory(){if(!navigator.onLine)throw new Error('インターネットに接続されていません。');const client=ensureSupabaseClient();if(publicRoomDirectoryReady&&publicRoomDirectoryChannel)return;const ch=client.channel('iron-veil-public-room-directory',{config:{presence:{key:ensureOnlineId()}}});publicRoomDirectoryChannel=ch;ch.on('presence',{event:'sync'},renderPublicRooms);await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('公開ルーム一覧の接続がタイムアウトしました。')),12000);ch.subscribe((status,error)=>{if(status==='SUBSCRIBED'){clearTimeout(timer);publicRoomDirectoryReady=true;renderPublicRooms();resolve();}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){clearTimeout(timer);reject(new Error('公開ルーム一覧に接続できません: '+status+(error?.message?'：'+error.message:'')));}});});}
-async function updatePublicRoomPresence(){if(!currentRoomPublic||!onlineIsHost||!publicRoomDirectoryChannel||!publicRoomDirectoryReady)return;const people=getRoomParticipants();if(!people.length){try{await publicRoomDirectoryChannel.untrack();}catch(err){console.warn('空室の公開一覧削除に失敗',err);}return;}if(Date.now()-(updatePublicRoomPresence.lastAt||0)<12000)return;updatePublicRoomPresence.lastAt=Date.now();try{await scheduleSupabasePresenceTrack(publicRoomDirectoryChannel,{roomCode:onlineRoomCode,hostId:onlinePlayerId,hostName:onlineName(),isPublic:true,rule:$('onlineRule').value,cpuCount:Number($('onlineCpuCount').value)||0,playerCount:people.length,createdAt:publicRoomCreatedAt});}catch(err){console.warn('公開ルーム一覧の更新に失敗',err);}}
+async function ensurePublicRoomDirectory(){if(!navigator.onLine)throw new Error('インターネットに接続されていません。');if(!supabaseClient)supabaseClient=createSupabaseClient('https://tmgfcmzufamxuzsuedza.supabase.co','sb_publishable_2hmdBWipev_2go57lH7wdA_fpHAP-Ng',{realtime:{params:{eventsPerSecond:30}}});if(publicRoomDirectoryReady&&publicRoomDirectoryChannel)return;const ch=supabaseClient.channel('iron-veil-public-room-directory',{config:{presence:{key:ensureOnlineId()}}});publicRoomDirectoryChannel=ch;ch.on('presence',{event:'sync'},renderPublicRooms);await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('公開ルーム一覧の接続がタイムアウトしました。')),12000);ch.subscribe(status=>{if(status==='SUBSCRIBED'){clearTimeout(timer);publicRoomDirectoryReady=true;renderPublicRooms();resolve();}else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){clearTimeout(timer);reject(new Error('公開ルーム一覧に接続できません: '+status));}});});}
+async function updatePublicRoomPresence(){if(!currentRoomPublic||!onlineIsHost||!publicRoomDirectoryChannel||!publicRoomDirectoryReady)return;const people=getRoomParticipants();if(!people.length){try{await publicRoomDirectoryChannel.untrack();}catch(err){console.warn('空室の公開一覧削除に失敗',err);}return;}if(Date.now()-(updatePublicRoomPresence.lastAt||0)<12000)return;updatePublicRoomPresence.lastAt=Date.now();try{await publicRoomDirectoryChannel.track({roomCode:onlineRoomCode,hostId:onlinePlayerId,hostName:onlineName(),isPublic:true,rule:$('onlineRule').value,cpuCount:Number($('onlineCpuCount').value)||0,playerCount:people.length,createdAt:publicRoomCreatedAt});}catch(err){console.warn('公開ルーム一覧の更新に失敗',err);}}
 
 setInterval(()=>{if(onlineIsHost&&currentRoomPublic)updatePublicRoomPresence();},5000);
 function setRemoteGhostAppearance(e,ghost){
@@ -3028,7 +2981,7 @@ function updateInvulnerabilityFlash(actor,flashing){
 }
 function updateRemotePlayerPoses(dt){for(const e of enemies){const invulnerable=isActorInvulnerable(e),flashAllowed=playing&&!waitingTraining&&!matchIntroActive;const flash=flashAllowed&&invulnerable&&Math.floor((elapsed-((e.isRemote||(e.isCPU&&matchConfig.network&&!isOnlineAiController()))?(e.remoteInvulnerableStartedAt??elapsed):(e.invulnerableUntil-3)))*3)%2===0;updateInvulnerabilityFlash(e,flash);if(!e.isRemote||e.disabled)continue;const vx=e.remoteVx||0,vz=e.remoteVz||0,speed=Math.hypot(vx,vz),run=Math.min(1,speed/6.1),sprinting=!!e.remoteSprint,yaw=e.root.rotation.y-Math.PI,forward=-vx*Math.sin(yaw)-vz*Math.cos(yaw),strafe=vx*Math.cos(yaw)-vz*Math.sin(yaw),forwardRun=Math.min(1,Math.abs(forward)/6.1),sideRun=Math.min(1,Math.abs(strafe)/6.1),crouch=lerp(e.crouchBlend||0,e.remoteCrouchTarget||0,Math.min(1,dt*9));e.crouchBlend=crouch;e.remoteWalk=(e.remoteWalk||0)+dt*(sprinting?4.1:2.55);const stride=e.remoteWalk*(sprinting?3.15:2.15),step=Math.sin(stride),sideSign=Math.sign(strafe),airborne=clamp(Math.max(e.remoteGrounded?0:1,(e.remoteJumpHeight||0)/.42),0,1),aim=e.remoteAim?1:.58,bob=Math.abs(step)*run*(sprinting?.075:.04);e.body.position.y=-crouch*.48+bob;e.body.scale.y=1-crouch*.28;e.body.rotation.z=clamp(-strafe*(sprinting?.026:.018),-.11,.11);e.body.rotation.x=clamp(-forward*.012,-.065,.065)-(sprinting?.055:0)+crouch*.10-airborne*.12;e.head.rotation.x=-crouch*.10-airborne*.04;e.legs[0].rotation.x=step*forwardRun*(sprinting?.9:.7)+crouch*.92-airborne*.58;e.legs[1].rotation.x=-step*forwardRun*(sprinting?.9:.7)+crouch*.92-airborne*.58;e.legs[0].rotation.z=sideSign*.10*sideRun+step*sideRun*.045;e.legs[1].rotation.z=-sideSign*.10*sideRun-step*sideRun*.045;e.legs[0].rotation.y=sideSign*sideRun*(.16+.09*step);e.legs[1].rotation.y=-sideSign*sideRun*(.16-.09*step);const armSwing=sprinting?step*.16:step*run*.045;e.arms[0].rotation.x=-.16-.08*aim+armSwing*.35+crouch*.08;e.arms[1].rotation.x=-.16-.08*aim-armSwing*.35+crouch*.08;e.arms[0].rotation.z=lerp(.34,.20,aim);e.arms[1].rotation.z=lerp(-.34,-.20,aim);e.rifle.rotation.x=lerp(.02,-.045,aim);e.rifle.position.x=Math.sin(stride*2)*run*.008;e.rifle.position.y=1.38+lerp(0,.16,aim)+Math.sin(stride*2)*run*.018;}}
  function syncRemotePlayersFromPresence(){if(!playing&&!waitingTraining&&!matchIntroActive)return;const people=getRoomParticipants(),active=new Set();for(const p of people){if(p.userId!==onlinePlayerId){active.add(p.userId);let state=p;if(matchIntroActive&&matchConfig.matchId){const assigned=matchConfig.players?.find(a=>a.userId===p.userId);if(assigned){const idx=Math.max(0,matchConfig.players?.findIndex(a=>a.userId===p.userId)??0),safe=matchConfig.rule==='ffa'?resolveSafeFfaSpawn(assigned.spawnX,assigned.spawnZ,idx):{x:assigned.spawnX,z:assigned.spawnZ};state={...p,x:safe.x,z:safe.z,yaw:matchConfig.rule==='ffa'?Math.atan2(safe.x,safe.z):assigned.spawnYaw,team:assigned.team};}}upsertRemotePlayer(state);}}for(const e of enemies){if(e.isRemote&&!active.has(e.networkId)){e.disabled=true;e.alive=false;e.root.visible=false;e.hp.visible=false;}}}
-function networkSend(event,payload){if(!networkChannel)return Promise.resolve(false);return networkChannel.send({type:'broadcast',event,payload}).then(()=>true).catch(err=>{console.warn('Supabase Realtime送信失敗',err);return false;});}
+function networkSend(event,payload){if(!networkChannel)return Promise.resolve(false);return networkChannel.send({type:'broadcast',event,payload}).then(()=>true).catch(err=>{console.warn('Cloudflare送信失敗',err);return false;});}
 function applyCpuStates(packet){if(packet?.matchId&&packet.matchId!==matchConfig.matchId)return;const bots=Array.isArray(packet)?packet:packet?.bots;if(!Array.isArray(bots))return;for(const st of bots){const e=enemies.find(x=>x.isCPU&&x.botId===st.id);if(!e)continue;e.team=st.team;e.root.position.set(st.x,Number(st.y)||0,st.z);e.root.rotation.y=st.yaw||0;e.hpValue=st.hp;const wasRemoteInvulnerable=!!e.remoteInvulnerable;e.remoteInvulnerable=!!st.invulnerable;if(e.remoteInvulnerable&&!wasRemoteInvulnerable)e.remoteInvulnerableStartedAt=elapsed;e.alive=!!st.alive;e.dying=!!st.dying;e.root.visible=e.alive||e.dying;e.hp.visible=e.alive;e.bar.scale.x=Math.max(.001,e.hpValue/e.maxHp);e.bar.position.x=-.29*(1-e.hpValue/e.maxHp);const tint=e.team==='blue'?0x28c8ff:e.team==='red'?0xff574d:0xd5ff42;e.nameTag?.userData.setColor(matchConfig.rule==='ffa'?0xd9e4d9:(e.team==='blue'?0x67cfff:0xff8279));e.teamMarker.material.color.set(tint);e.teamBadge.material.color.set(tint);e.teamArmband.material.color.set(tint);}if(packet?.scores&&matchConfig.rule==='teams'){const red=Number(packet.scores.redScore)||0,blue=Number(packet.scores.blueScore)||0;teamKillTotals.red=red;teamKillTotals.blue=blue;syncTeamScorePerspective();updateHUD();if(modeState.teamScore>=30)finishGame(true);else if(modeState.enemyScore>=30)finishGame(false);}}
 function applyOnlineMatchPacket(packet){
  const active=packet?.activeMatch||packet,config=active?.config||active,players=Array.isArray(active?.players)?active.players:[];
@@ -3104,74 +3057,31 @@ function handleOnlineBroadcast(event,payload){
  }else if(event==='cpu_state'){
   if(!isOnlineAiController()&&playing)applyCpuStates(payload);
  }
-}class SupabaseRoomChannel{
- constructor(roomCode){
-  this.roomCode=roomCode;
-  this.channel=ensureSupabaseClient().channel('iron-veil-room-'+roomCode,{config:{broadcast:{ack:false,self:false},presence:{key:onlinePlayerId}}});
-  this.status='CLOSED';
-  this.initialFailed=false;
- }
- on(kind,filter,callback){this.channel.on(kind,filter||{},callback);return this;}
- presenceState(){return this.channel?.presenceState?.()||{};}
+}const FPS_SERVER_URL='wss://rika-kids-fps-server.shunshunday.workers.dev';
+class CloudflareRoomChannel{
+ constructor(roomCode){this.roomCode=roomCode;this.socket=null;this.members=new Map();this.handlers=[];this.status='CLOSED';this.pending=[];}
+ on(kind,filter,callback){this.handlers.push({kind,filter:filter||{},callback});return this;}
+ presenceState(){return Object.fromEntries([...this.members.entries()].map(([id,p])=>[id,[p]]));}
  async subscribe(callback){
   this.status='CONNECTING';
   return new Promise((resolve,reject)=>{
-   let settled=false;
-   const failTimer=setTimeout(()=>{
-    if(settled)return;
-    settled=true;this.initialFailed=true;this.status='CLOSED';
-    reject(new Error('Supabase Realtimeへの接続がタイムアウトしました。'));
-    this.close();
-   },15000);
-   this.channel.subscribe((status,error)=>{
-    if(status==='SUBSCRIBED'){
-     const wasConnected=this.status==='SUBSCRIBED';
-     this.status='SUBSCRIBED';
-     if(!settled){
-      settled=true;clearTimeout(failTimer);callback?.(status);resolve(this);
-     }else if(!wasConnected&&!this.initialFailed&&networkChannel===this){
-      onlinePresenceReady=true;
-      this.track(onlinePresencePayload()).catch(err=>console.warn('再接続後のPresence同期に失敗:',err));
-     }
-    }else if(status==='CHANNEL_ERROR'||status==='TIMED_OUT'||status==='CLOSED'){
-     const wasConnected=this.status==='SUBSCRIBED';
-     this.status=status;
-     const detail=error?.message?'：'+error.message:'';
-     if(!settled){
-      settled=true;this.initialFailed=true;clearTimeout(failTimer);
-      reject(new Error('Supabase Realtimeへの接続に失敗しました（'+status+'）'+detail));
-     }else if(wasConnected&&networkChannel===this){
-      onlinePresenceReady=false;
-      toast('Supabase Realtimeとの接続が切れました。再接続を試しています。');
-     }
-    }
-   });
+   const timer=setTimeout(()=>{this.status='CLOSED';reject(new Error('サーバー接続がタイムアウトしました。'));},15000);
+   const ws=new WebSocket(FPS_SERVER_URL+'/room/'+encodeURIComponent(this.roomCode)+'?clientId='+encodeURIComponent(onlinePlayerId));
+   this.socket=ws;
+   ws.onopen=()=>{this.status='SUBSCRIBED';clearTimeout(timer);callback?.('SUBSCRIBED');resolve(this);};
+   ws.onerror=()=>{clearTimeout(timer);this.status='CLOSED';reject(new Error('ゲームサーバーに接続できません。Workerのデプロイ状態を確認してください。'));};
+   ws.onclose=()=>{const was=this.status;this.status='CLOSED';if(was==='SUBSCRIBED'&&networkChannel===this){onlinePresenceReady=false;if(playing||waitingTraining)toast('ゲームサーバーとの接続が切れました');}};
+   ws.onmessage=e=>{let msg;try{msg=JSON.parse(e.data);}catch{return;}
+    if(msg.type==='server_ready'){for(const p of msg.presence||[])if(p?.userId)this.members.set(p.userId,p);return;}
+    if(msg.type==='presence_sync'){this.members=new Map((msg.members||[]).filter(p=>p?.userId).map(p=>[p.userId,p]));for(const h of this.handlers)if(h.kind==='presence'&&h.filter.event==='sync')h.callback?.();return;}
+    if(msg.type==='broadcast'){for(const h of this.handlers)if(h.kind==='broadcast'&&h.filter.event===msg.event)h.callback?.({payload:msg.payload||{}});return;}
+   };
   });
  }
- send(packet){
-  if(this.status!=='SUBSCRIBED'||!this.channel)return Promise.reject(new Error('Supabase Realtimeに接続されていません。'));
-  return this.channel.send({type:'broadcast',event:packet.event,payload:packet.payload||{}}).then(result=>{
-   const status=typeof result==='string'?result:result?.status;
-   if(status==='error'||status==='timed out')throw new Error('Broadcast送信結果: '+status);
-   return result;
-  });
- }
- track(payload){
-  if(this.status!=='SUBSCRIBED'||!this.channel)return Promise.reject(new Error('Supabase Realtimeに接続されていません。'));
-  return scheduleSupabasePresenceTrack(this.channel,payload);
- }
- untrack(){
-  cancelSupabasePresenceTrack(this.channel);
-  return this.channel?this.channel.untrack():Promise.resolve('ok');
- }
- close(){
-  const channel=this.channel;
-  if(!channel)return;
-  this.status='CLOSED';
-  cancelSupabasePresenceTrack(channel);
-  this.channel=null;
-  try{Promise.resolve(channel.unsubscribe()).catch(()=>{});}catch{}
- }
+ send(packet){if(!this.socket||this.socket.readyState!==WebSocket.OPEN)return Promise.reject(new Error('WebSocket is not connected'));this.socket.send(JSON.stringify({event:packet.event,payload:packet.payload||{}}));return Promise.resolve('ok');}
+ track(payload){if(!this.socket||this.socket.readyState!==WebSocket.OPEN)return Promise.reject(new Error('WebSocket is not connected'));this.socket.send(JSON.stringify({type:'presence_update',payload}));return Promise.resolve('ok');}
+ untrack(){if(this.socket?.readyState===WebSocket.OPEN)this.socket.send(JSON.stringify({type:'presence_remove'}));return Promise.resolve('ok');}
+ close(){try{this.untrack();this.socket?.close(1000,'left room');}catch{}this.status='CLOSED';}
 }
 async function connectOnlineRoom(code,isHost,isPublic=false){
  ensureOnlineId();if(!navigator.onLine)throw new Error('インターネットに接続されていません。');
@@ -3181,8 +3091,8 @@ async function connectOnlineRoom(code,isHost,isPublic=false){
  onlineIsHost=!!isHost;onlineHostSeen=!!isHost;onlineAiControllerId=isHost?onlinePlayerId:'';onlineKillCounts={};onlinePresenceReady=false;currentRoomPublic=!!isPublic;publicRoomCreatedAt=isHost?Date.now():0;
  $('publicRoomDirectoryPanel').classList.add('hidden');$('onlineRoomCode').textContent=onlineRoomCode;$('onlineCodeBox').classList.toggle('hidden',currentRoomPublic);
  $('onlineVisibilityStatus').textContent=currentRoomPublic?'公開ルーム：一覧から誰でも参加できます。':'非公開ルーム：部屋コードを知っている人だけ参加できます。';
- $('onlineJoinControls').classList.add('hidden');$('onlineLobby').classList.remove('hidden');$('onlineStatus').textContent='Supabase Realtimeに接続中...';
- const ch=new SupabaseRoomChannel(onlineRoomCode);networkChannel=ch;
+ $('onlineJoinControls').classList.add('hidden');$('onlineLobby').classList.remove('hidden');$('onlineStatus').textContent='Cloudflareゲームサーバーに接続中...';
+ const ch=new CloudflareRoomChannel(onlineRoomCode);networkChannel=ch;
  ch.on('presence',{event:'sync'},()=>{
   const people=getRoomParticipants();
   const currentHost=people.find(p=>p.isHost);
@@ -3216,7 +3126,7 @@ async function connectOnlineRoom(code,isHost,isPublic=false){
  const joined=getRoomParticipants();
  if(joined.length>11){await ch.untrack();throw new Error('対人プレイヤーは自分を含めて最大11人です。部屋が満員です。');}
  renderOnlineRoster();if(currentRoomPublic&&onlineIsHost)await updatePublicRoomPresence();
- $('onlineStatus').textContent='Supabase Realtimeに接続しました。';
+ $('onlineStatus').textContent='Cloudflareサーバーに接続しました。';
 }
 async function updateOnlinePresence(){if(!networkChannel||!onlinePresenceReady)return;try{await networkChannel.track(onlinePresencePayload());renderOnlineRoster();}catch(e){console.warn(e);}}
 function handoffOnlineAiControl(){
@@ -3338,7 +3248,7 @@ $('cpuEnemyCount').addEventListener('input',()=>{$('cpuEnemyOut').textContent=$(
 $('cpuAllyCount').addEventListener('input',()=>{$('cpuAllyOut').textContent=$('cpuAllyCount').value;});
 $('onlineCpuCount').addEventListener('input',()=>{$('onlineCpuOut').textContent=$('onlineCpuCount').value;syncOnlineCpuTeams(Number($('onlineCpuCount').value)||0);renderOnlineRoster();updateOnlinePresence();});
 $('startCpuMatch').addEventListener('click',()=>{requestGamePointerLock();leaveOnlineRoom();matchConfig={kind:'cpu',network:false,rule:'teams',playerTeam:$('cpuPlayerTeam').value,enemyCpu:Number($('cpuEnemyCount').value),allyCpu:Number($('cpuAllyCount').value),cpuCount:0,cpuRed:0,cpuBlue:0,isHost:false,stageId:Number($('stageSelect').value)||0};startConfiguredMatch();});
-$('createOnlineRoom').addEventListener('click',async()=>{const button=$('createOnlineRoom');if(button.disabled)return;button.disabled=true;const oldText=button.textContent;button.textContent='部屋を作成中...';const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];$('onlinePlayerName').value=localStorage.getItem('ironVeilPlayerName')||'PLAYER';const isPublic=$('roomVisibility').value==='public';$('publicRoomDirectoryPanel').classList.add('hidden');$('onlineJoinControls').classList.add('hidden');$('onlineLobby').classList.remove('hidden');$('onlineStatus').textContent='部屋を作成しています。Supabase Realtimeへの接続を確認中...';$('onlineRoomCode').textContent=code;$('onlineCodeBox').classList.toggle('hidden',isPublic);$('onlineVisibilityStatus').textContent=isPublic?'公開ルーム':'非公開ルーム';try{await connectOnlineRoom(code,true,isPublic);if(isPublic){try{await ensurePublicRoomDirectory();await updatePublicRoomPresence();}catch(directoryError){console.warn('公開ルーム一覧への登録に失敗:',directoryError);$('onlineStatus').textContent='部屋は作成しました。部屋コードで参加できます（公開一覧への表示は利用できません）。';}}}catch(err){console.error('オンライン部屋作成エラー:',err);if(networkChannel){try{networkChannel.close();}catch{}networkChannel=null;}onlinePresenceReady=false;onlineHostSeen=false;onlineAiControllerId='';onlineIsHost=false;currentRoomPublic=false;onlineRoomCode='';$('onlineLobby').classList.remove('hidden');$('onlineJoinControls').classList.add('hidden');$('publicRoomDirectoryPanel').classList.add('hidden');$('onlineStatus').textContent='部屋を作成できませんでした：'+(err?.message||String(err))+' 「退出する」で戻って、もう一度試せます。';toast('部屋を作成できませんでした');}finally{button.disabled=false;button.textContent=oldText;}});
+$('createOnlineRoom').addEventListener('click',async()=>{const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];$('onlinePlayerName').value=localStorage.getItem('ironVeilPlayerName')||'PLAYER';const isPublic=$('roomVisibility').value==='public';try{if(isPublic)await ensurePublicRoomDirectory();await connectOnlineRoom(code,true,isPublic);}catch(err){$('onlineStatus').textContent=err.message;leaveOnlineRoom();}});
 $('joinOnlineRoom').addEventListener('click',async()=>{$('onlinePlayerName').value=localStorage.getItem('ironVeilPlayerName')||'PLAYER';const code=$('joinRoomCode').value.trim().toUpperCase();$('joinRoomCode').value='';try{await connectOnlineRoom(code,false,false);}catch(err){$('onlineStatus').textContent=err.message;leaveOnlineRoom();}});
 $('onlineRule').addEventListener('change',()=>{updateOnlinePresence();renderOnlineRoster();});$('onlineCpuCount').addEventListener('input',()=>{$('onlineCpuOut').textContent=$('onlineCpuCount').value;});$('onlineCpuCount').addEventListener('change',updateOnlinePresence);
 $('onlinePlayerName').addEventListener('change',()=>{try{localStorage.setItem('ironVeilPlayerName',onlineName());}catch(e){}updateOnlinePresence();});
