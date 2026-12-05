@@ -727,7 +727,8 @@ function stageThree(){
  // A real walkable 1.45m central overlook with sloped approaches from both spawn directions.
  addVisualBox(0,1.18,0,22,.34,24,stageMaterials.desertMetal);
  addRamp(0,18,22,12,1.45,1,stageMaterials.sand);addRamp(0,-18,22,12,1.45,-1,stageMaterials.sand);
- for(const x of [-11.4,11.4])addSolidBox(x,.78,0,.55,1.56,23,stageMaterials.desertMetal,0,{cover:true});
+ // Keep a slim visual edge trim, but do not build a waist-high collision wall: players can step off either side.
+ for(const x of [-10.92,10.92])addVisualBox(x,1.39,0,.12,.08,23,stageMaterials.desertMetal);
  for(const z of [-10,10]){addSandbag(0,z,9,.05);addSolidBox(-5,.75,z,2,1.5,2,stageMaterials.desertMetal);addSolidBox(5,.75,z,2,1.5,2,stageMaterials.desertMetal);}
  // Perimeter rock lines and low defensive emplacements.
  for(const [x,z,w,h,d] of [[-55,-38,12,3.2,8],[55,-35,14,4,9],[-56,35,14,3.5,9],[55,38,13,3.2,8],[-31,-47,8,2.8,5],[32,47,9,3.2,6],[-68,0,8,4.2,12],[68,0,8,4.2,12]])addRock(x,z,w,h,d,rand(-.2,.2));
@@ -897,15 +898,21 @@ function rebuildMapCache(){
   m.updateWorldMatrix(true,false);if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();
   const inverse=m.matrixWorld.clone().invert(),rotation=new THREE.Matrix4().extractRotation(m.matrixWorld);
   const right=new THREE.Vector3(1,0,0).applyMatrix4(rotation),forward=new THREE.Vector3(0,0,1).applyMatrix4(rotation);
-  movementSolids.push({box:m.geometry.boundingBox,inverse,unitRx:Math.abs(right.x)+Math.abs(forward.x),unitRz:Math.abs(right.z)+Math.abs(forward.z)});
+  movementSolids.push({box:m.geometry.boundingBox,inverse});
  }
  buildNavigationGrid();
 }
-function playerBlockedAt(x,z,groundY=stageGroundHeight(x,z),radius=.38){
+function playerBlockedAt(x,z,groundY=stageGroundHeight(x,z),radius=.32){
  const p=new THREE.Vector3(x,groundY+.62,z);
  for(const o of movementSolids){
-  const q=p.clone().applyMatrix4(o.inverse),b=o.box,rx=radius*o.unitRx,rz=radius*o.unitRz;
-  if(q.x+rx>b.min.x&&q.x-rx<b.max.x&&q.y+.53>b.min.y&&q.y-.53<b.max.y&&q.z+rz>b.min.z&&q.z-rz<b.max.z)return true;
+  const q=p.clone().applyMatrix4(o.inverse),b=o.box;
+  if(q.y+.53>b.min.y&&q.y-.53<b.max.y){
+   // Test the player's circular footprint against the closest point on the obstacle rectangle.
+   // Rotation is already removed by the inverse matrix, so the radius must not be scaled.
+   const closestX=clamp(q.x,b.min.x,b.max.x),closestZ=clamp(q.z,b.min.z,b.max.z);
+   const dx=q.x-closestX,dz=q.z-closestZ;
+   if(dx*dx+dz*dz<radius*radius)return true;
+  }
  }
  // Practice target collision spans from its floor-mounted support to the board top.
  // Read root.position.x every check so horizontally moving targets stay solid as they travel.
@@ -916,11 +923,12 @@ function playerBlockedAt(x,z,groundY=stageGroundHeight(x,z),radius=.38){
   const targetGround=stageGroundHeight(tx,tz);
   const boardY=target.root.position.y+target.targetY+targetGround;
   if(playerTop<=targetGround||playerBottom>=boardY+.98)continue;
-  if(Math.abs(x-tx)<.98+radius&&Math.abs(z-(tz+.07))<.16+radius)return true;
+  const dx=Math.max(0,Math.abs(x-tx)-.98),dz=Math.max(0,Math.abs(z-(tz+.07))-.16);
+  if(dx*dx+dz*dz<radius*radius)return true;
  }
  return false;
 }
-function moveActorWithCollision(position,dx,dz,radius=.38){
+function moveActorWithCollision(position,dx,dz,radius=.32){
  const total=Math.hypot(dx,dz);if(total<1e-5)return false;
  const steps=Math.max(1,Math.ceil(total/.22)),sx=dx/steps,sz=dz/steps;let moved=false;
  for(let i=0;i<steps;i++){
@@ -940,7 +948,7 @@ function buildNavigationGrid(){
  navBlocked=new Uint8Array(navWidth*navHeight);
  for(let iz=0;iz<navHeight;iz++)for(let ix=0;ix<navWidth;ix++){
   const x=NAV_X0+(ix+.5)*NAV_CELL,z=NAV_Z0+(iz+.5)*NAV_CELL;
-  navBlocked[iz*navWidth+ix]=playerBlockedAt(x,z,stageGroundHeight(x,z),.62)?1:0;
+  navBlocked[iz*navWidth+ix]=playerBlockedAt(x,z,stageGroundHeight(x,z),.48)?1:0;
  }
 }
 function heapPush(heap,id,f){
@@ -2066,7 +2074,7 @@ function movePlayer(dt){
  }
  player.pos.x=clamp(player.pos.x,-78,78);player.pos.z=clamp(player.pos.z,-62,62);
  const heightAboveGround=player.pos.y-stageGroundHeight(player.pos.x,player.pos.z);
- moveActorWithCollision(player.pos,player.vel.x*dt,player.vel.z*dt,.38);
+ moveActorWithCollision(player.pos,player.vel.x*dt,player.vel.z*dt,.32);
  player.pos.y=stageGroundHeight(player.pos.x,player.pos.z)+heightAboveGround;
  const floorY=stageGroundHeight(player.pos.x,player.pos.z)+(player.crouch?1.15:1.72);
  if(!player.grounded){player.air-=26*dt;player.pos.y+=player.air*dt;if(player.pos.y<=floorY){player.pos.y=floorY;player.air=0;player.grounded=true;}}
