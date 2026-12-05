@@ -1762,7 +1762,7 @@ function showRangeDamagePopup(damage,isCenter){
  if(!el){
   el=document.createElement('div');el.id='rangeDamagePopup';document.body.appendChild(el);
  }
- el.textContent='-'+Math.round(damage)+(isCenter?' CENTER HIT':' DAMAGE');
+ el.textContent='-'+Math.round(damage/2)+(isCenter?' CENTER HIT':' DAMAGE');
  el.style.setProperty('position','fixed','important');
  el.style.setProperty('left','calc(50% + 11px)','important');
  el.style.setProperty('top','calc(50% + 28px)','important');
