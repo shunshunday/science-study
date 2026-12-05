@@ -183,7 +183,7 @@
 
 /* FREE-FOR-ALL HUD */
 .ffa-hud-panel{position:fixed;top:72px;z-index:6;padding:9px 12px;background:rgba(5,12,17,.78);border:1px solid #ffffff38;color:#fff;text-shadow:0 2px 5px #000;pointer-events:none}
-#ffaLeaderboard{left:30px;width:230px;max-height:42vh;overflow:hidden;border-left:3px solid #fff}
+#ffaLeaderboard{left:30px;width:230px;max-height:42vh;overflow-y:auto;overflow-x:hidden;border-left:3px solid #fff}
 #ffaOwnKills{right:28px;min-width:165px;text-align:right;border-right:3px solid #fff}
 .ffa-panel-title{font-size:10px;letter-spacing:2px;color:#dce4e1;font-weight:800;margin-bottom:5px}
 #ffaOwnKillCount{font-size:31px;line-height:1;font-weight:950;font-variant-numeric:tabular-nums}
@@ -1836,7 +1836,7 @@ function renderFFAKillBoard(){
  rows.sort((a,b)=>b.kills-a.kills||a.label.localeCompare(b.label,'ja'));
  const ownEl=$('ffaOwnKillCount');if(ownEl)ownEl.textContent=String(ownKills);
  const root=$('ffaLeaderboardRows');if(!root)return;root.textContent='';
- rows.slice(0,10).forEach((entry,index)=>{
+ rows.forEach((entry,index)=>{
   const row=document.createElement('div');row.className='ffa-rank-row';
   const rank=document.createElement('span');rank.className='ffa-rank-no';rank.textContent=String(index+1)+'.';
   const name=document.createElement('span');name.className='ffa-rank-name';name.textContent=entry.label;
@@ -2717,7 +2717,7 @@ function findFFAFallbackPoint(target,occupied){
   const cost=(x-target.x)**2+(z-target.z)**2;
   if(cost<bestCost){bestCost=cost;best={x,z};}
  }
- return best||{x:target.x,z:target.z};
+ return best;
 }
 function applyFFAFormation(){
  const entries=getFFAActorEntries();const count=entries.length;
@@ -2730,7 +2730,7 @@ function applyFFAFormation(){
     const angle=-Math.PI/2+rotation+i*Math.PI*2/count;
     return {x:Math.cos(angle)*radius,z:Math.sin(angle)*radius};
    });
-   if(candidate.every(p=>ffaPointIsSafe(p.x,p.z,[]))){points=candidate;break;}
+   if(candidate.every((p,i)=>ffaPointIsSafe(p.x,p.z,candidate.slice(0,i)))){points=candidate;break;}
   }
   if(points)break;
  }
@@ -2739,7 +2739,7 @@ function applyFFAFormation(){
   for(let i=0;i<count;i++){
    const angle=-Math.PI/2+i*Math.PI*2/count;
    const target={x:Math.cos(angle)*(count===2?46:34),z:Math.sin(angle)*(count===2?46:34)};
-   const p=findFFAFallbackPoint(target,occupied);points.push(p);occupied.push(p);
+   const p=findFFAFallbackPoint(target,occupied);if(!p)throw new Error('このマップに全員分の安全な出現場所を確保できませんでした。別のステージを選んでください。');points.push(p);occupied.push(p);
   }
  }
  entries.forEach((entry,i)=>{
