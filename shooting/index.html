@@ -2214,7 +2214,7 @@ class AICombat{
   const safeWindow=!visible||distance>23||bot.state==='cover';
   return safeWindow&&bot.magAmmo<=Math.max(3,Math.ceil(bot.magCapacity*.14));
  }
- static canFire(bot,visible,distance,cfg,aim){return visible&&distance<cfg.spotRange*.98&&aim&&!bot.reloading;}
+ static canFire(bot,visible,distance,cfg,aim){return visible&&distance<Math.min(cfg.spotRange,botWeaponData(bot).range)*.98&&aim&&!bot.reloading;}
  static preferredWeapon(distance){if(distance<14)return 1;if(distance>40)return 2;return 0;}
  static tryGrenade(bot,targetPos,visible,distance){
   if(!visible||!targetPos||elapsed<(bot.grenadeCooldownAt||0)||distance<9||distance>24||bot.state==='pickup')return false;
@@ -2264,7 +2264,7 @@ function enemyUpdateCore(e,dt){
  if(e.hpValue<e.maxHp&&elapsed-e.lastDamage>4){e.hpValue=Math.min(e.maxHp,e.hpValue+10*dt);e.bar.scale.x=e.hpValue/e.maxHp;e.bar.position.x=-.29*(1-e.hpValue/e.maxHp);}
  const pos=e.root.position,eye=pos.clone().add(V(0,1.55,0));
  const baseCombat=matchConfig.rule==='ffa'||e.team!==matchConfig.playerTeam?BOT_COMBAT_CONFIG.enemy:BOT_COMBAT_CONFIG.ally,tuning=botTune();
- const combat={...baseCombat,spotRange:tuning.senseRange,losRefresh:tuning.senseInterval,moveSpeed:baseCombat.moveSpeed*tuning.movementScale,hitChance:baseCombat.hitChance*tuning.accuracyScale};
+ const maxLoadoutRange=Math.max(...loadout.map(id=>weapons[id]?.range||0)),combat={...baseCombat,spotRange:Math.max(tuning.senseRange,maxLoadoutRange),losRefresh:tuning.senseInterval,moveSpeed:baseCombat.moveSpeed*tuning.movementScale,hitChance:baseCombat.hitChance*tuning.accuracyScale};
  e.losTimer-=dt;if(e.losTimer<=0){e.losTimer=rand(combat.losRefresh*.78,combat.losRefresh*1.28);AISense.scan(e,combat,pos,eye);}
  const targetPos=e.targetPlayer?player.pos:(e.targetBot&&e.targetBot.alive?e.targetBot.root.position:null);
  const toTarget=targetPos?targetPos.clone().sub(pos):V();toTarget.y=0;
