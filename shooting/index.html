@@ -2121,6 +2121,14 @@ function movePlayer(dt){
    if(landingY!==null){player.pos.y=landingY+stanceHeight;player.air=0;player.grounded=true;}
   }
  }
+ // Hard floor safety: even if a large frame step skips a landing threshold,
+ // the player's feet can never remain below the active stage floor.
+ const safeGroundY=stageGroundHeight(player.pos.x,player.pos.z);
+ if(!Number.isFinite(player.pos.y)||player.pos.y-stanceHeight<safeGroundY){
+  player.pos.y=safeGroundY+stanceHeight;
+  player.air=0;
+  player.grounded=true;
+ }
  const moving=Math.hypot(player.vel.x,player.vel.z);
  if(moving>2&&player.slide<=0){stepClock-=dt;if(stepClock<=0){sound('step');stepClock=sprint?.3:.43;}}else stepClock=0;
  bob+=dt*(moving>1?(sprint?15:10):3);const bobAmt=moving>1?Math.min(.028,moving*.0028):.004,cameraOffset=player.crouch?-.54:0;
