@@ -63,7 +63,6 @@
 .armory-tabs{display:flex;gap:7px;padding:11px 0 10px;flex:0 0 auto}
 .armory-tab{flex:1;border:1px solid #ffffff26;background:#ffffff06;color:#aebbb6;padding:11px 12px;text-align:left;font:inherit;font-size:12px;letter-spacing:1px;cursor:pointer;transition:.15s}.armory-tab span{font-size:9px;color:#71817b;margin-right:8px}.armory-tab.active{border-color:#d5ff42aa;background:#d5ff4215;color:#eff7e8;box-shadow:inset 0 -2px 0 var(--acid)}.armory-tab.active span{color:var(--acid)}
 .armory-panel{display:flex;flex:1;min-height:0;flex-direction:column;overflow:hidden}.armory-panel.hidden{display:none!important}
-#armoryCharacterPanel{overflow-y:auto;overflow-x:hidden;padding-right:8px;scrollbar-width:thin;scrollbar-color:#71807855 transparent}#armoryCharacterPanel::-webkit-scrollbar{width:6px}#armoryCharacterPanel::-webkit-scrollbar-thumb{background:#71807866;border-radius:8px}
 .weapon-stage{height:clamp(190px,24vh,255px);flex:0 0 auto;position:relative;overflow:hidden;border:1px solid #dce8dd23;background:transparent;box-shadow:none}
 
 .weapon-stage-top{position:absolute;z-index:2;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;font-size:8px;letter-spacing:3px;color:#9baaa4;pointer-events:none}.weapon-stage-top span:last-child{color:var(--acid)}
@@ -223,10 +222,6 @@
    <div><div class="armory-eyebrow">FIELD EQUIPMENT / CUSTOMIZATION</div><h1>装備カスタマイズ</h1></div>
    <div class="armory-ready"><i></i><span>出撃準備完了</span></div>
   </header>
-  <nav class="armory-tabs">
-   <button class="armory-tab active" data-armory-tab="weapons"><span>01</span> 武器選択</button>
-   <button class="armory-tab" data-armory-tab="character"><span>02</span> キャラクター</button>
-  </nav>
   <section id="armoryWeaponPanel" class="armory-panel">
    <div id="weaponStage" class="weapon-stage">
     <div class="weapon-stage-top"><span>3D WEAPON PREVIEW</span><span id="weaponStageBadge">01 / PRIMARY</span></div>
@@ -241,19 +236,6 @@
    <div id="armorySlots" class="armory-slots"><button class="armory-slot active" data-armory-slot="0"><small>WEAPON SLOT 01</small><strong>VX-7 RANGER</strong><em>●</em></button><button class="armory-slot" data-armory-slot="1"><small>WEAPON SLOT 02</small><strong>MPX-9 COMPACT</strong><em>●</em></button><button class="armory-slot" data-armory-slot="2"><small>WEAPON SLOT 03</small><strong>P226 SIDEWINDER</strong><em>●</em></button></div>
    <div class="armory-section-head catalog-head"><b>武器一覧</b><span>選択すると3Dプレビューに反映</span></div>
    <div id="armoryWeaponCatalog" class="armory-weapon-catalog"><button class="armory-weapon-card equipped selected" data-armory-weapon="0"><span class="armory-thumb"><svg class="weapon-art" viewBox="0 0 250 78" aria-hidden="true"><path d="M18 36 L48 36 L58 29 L132 29 L144 35 L193 35 L210 30 L231 30 L231 45 L202 45 L192 41 L143 41 L132 49 L58 49 L47 43 L18 43 Z" fill="#354248" stroke="#aab6ae" stroke-width="1.6"/><path d="M105 43 L128 43 L134 67 L101 67 Z" fill="#202a2d" stroke="#84918c"/><path d="M36 28 L36 23 L72 23 L72 28 M111 26 L111 20 L155 20 L155 26" fill="none" stroke="#a7b2a8" stroke-width="2"/><path d="M18 39 L64 39 M170 39 L231 39" stroke="#d5ff42" stroke-width="1.5"/></svg></span><span class="armory-weapon-name"><strong>VX-7 RANGER</strong><small>アサルトライフル　/　45発</small></span><span class="armory-check">装備中</span></button><button class="armory-weapon-card equipped " data-armory-weapon="1"><span class="armory-thumb"><svg class="weapon-art" viewBox="0 0 250 78" aria-hidden="true"><path d="M18 36 L48 36 L58 29 L132 29 L144 35 L193 35 L210 30 L231 30 L231 45 L202 45 L192 41 L143 41 L132 49 L58 49 L47 43 L18 43 Z" fill="#354248" stroke="#aab6ae" stroke-width="1.6"/><path d="M105 43 L128 43 L134 67 L101 67 Z" fill="#202a2d" stroke="#84918c"/><path d="M36 28 L36 23 L72 23 L72 28 M111 26 L111 20 L155 20 L155 26" fill="none" stroke="#a7b2a8" stroke-width="2"/><path d="M18 39 L64 39 M170 39 L231 39" stroke="#d5ff42" stroke-width="1.5"/></svg></span><span class="armory-weapon-name"><strong>MPX-9 COMPACT</strong><small>サブマシンガン　/　48発</small></span><span class="armory-check">装備中</span></button><button class="armory-weapon-card " data-armory-weapon="2"><span class="armory-thumb"><svg class="weapon-art" viewBox="0 0 250 78" aria-hidden="true"><path d="M18 36 L48 36 L58 29 L132 29 L144 35 L193 35 L210 30 L231 30 L231 45 L202 45 L192 41 L143 41 L132 49 L58 49 L47 43 L18 43 Z" fill="#354248" stroke="#aab6ae" stroke-width="1.6"/><path d="M105 43 L128 43 L134 67 L101 67 Z" fill="#202a2d" stroke="#84918c"/><path d="M36 28 L36 23 L72 23 L72 28 M111 26 L111 20 L155 20 L155 26" fill="none" stroke="#a7b2a8" stroke-width="2"/><path d="M18 39 L64 39 M170 39 L231 39" stroke="#d5ff42" stroke-width="1.5"/></svg></span><span class="armory-weapon-name"><strong>AK-12 IRONCLAD</strong><small>アサルトライフル　/　45発</small></span><span class="armory-check">選択</span></button><button class="armory-weapon-card " data-armory-weapon="3"><span class="armory-thumb"><svg class="weapon-art" viewBox="0 0 250 78" aria-hidden="true"><path d="M18 36 L48 36 L58 29 L132 29 L144 35 L193 35 L210 30 L231 30 L231 45 L202 45 L192 41 L143 41 L132 49 L58 49 L47 43 L18 43 Z" fill="#354248" stroke="#aab6ae" stroke-width="1.6"/><path d="M105 43 L128 43 L134 67 L101 67 Z" fill="#202a2d" stroke="#84918c"/><path d="M36 28 L36 23 L72 23 L72 28 M111 26 L111 20 L155 20 L155 26" fill="none" stroke="#a7b2a8" stroke-width="2"/><path d="M18 39 L64 39 M170 39 L231 39" stroke="#d5ff42" stroke-width="1.5"/></svg></span><span class="armory-weapon-name"><strong>SCAR-H SENTINEL</strong><small>バトルライフル　/　30発</small></span><span class="armory-check">選択</span></button><button class="armory-weapon-card " data-armory-weapon="4"><span class="armory-thumb"><svg class="weapon-art" viewBox="0 0 250 78" aria-hidden="true"><path d="M18 36 L48 36 L58 29 L132 29 L144 35 L193 35 L210 30 L231 30 L231 45 L202 45 L192 41 L143 41 L132 49 L58 49 L47 43 L18 43 Z" fill="#354248" stroke="#aab6ae" stroke-width="1.6"/><path d="M105 43 L128 43 L134 67 L101 67 Z" fill="#202a2d" stroke="#84918c"/><path d="M36 28 L36 23 L72 23 L72 28 M111 26 L111 20 L155 20 L155 26" fill="none" stroke="#a7b2a8" stroke-width="2"/><path d="M18 39 L64 39 M170 39 L231 39" stroke="#d5ff42" stroke-width="1.5"/></svg></span><span class="armory-weapon-name"><strong>VECTOR-45 KRAIT</strong><small>サブマシンガン　/　38発</small></span><span class="armory-check">選択</span></button><button class="armory-weapon-card " data-armory-weapon="5"><span class="armory-thumb"><svg class="weapon-art" viewBox="0 0 250 78" aria-hidden="true"><path d="M18 36 L48 36 L58 29 L132 29 L144 35 L193 35 L210 30 L231 30 L231 45 L202 45 L192 41 L143 41 L132 49 L58 49 L47 43 L18 43 Z" fill="#354248" stroke="#aab6ae" stroke-width="1.6"/><path d="M105 43 L128 43 L134 67 L101 67 Z" fill="#202a2d" stroke="#84918c"/><path d="M36 28 L36 23 L72 23 L72 28 M111 26 L111 20 L155 20 L155 26" fill="none" stroke="#a7b2a8" stroke-width="2"/><path d="M18 39 L64 39 M170 39 L231 39" stroke="#d5ff42" stroke-width="1.5"/></svg></span><span class="armory-weapon-name"><strong>M249 BASTION</strong><small>ライトマシンガン　/　113発</small></span><span class="armory-check">選択</span></button><button class="armory-weapon-card " data-armory-weapon="6"><span class="armory-thumb"><svg class="weapon-art" viewBox="0 0 250 78" aria-hidden="true"><path d="M18 36 L48 36 L58 29 L132 29 L144 35 L193 35 L210 30 L231 30 L231 45 L202 45 L192 41 L143 41 L132 49 L58 49 L47 43 L18 43 Z" fill="#354248" stroke="#aab6ae" stroke-width="1.6"/><path d="M105 43 L128 43 L134 67 L101 67 Z" fill="#202a2d" stroke="#84918c"/><path d="M36 28 L36 23 L72 23 L72 28 M111 26 L111 20 L155 20 L155 26" fill="none" stroke="#a7b2a8" stroke-width="2"/><path d="M18 39 L64 39 M170 39 L231 39" stroke="#d5ff42" stroke-width="1.5"/></svg></span><span class="armory-weapon-name"><strong>DMR-14 LONGSIGHT</strong><small>マークスマンライフル　/　30発</small></span><span class="armory-check">選択</span></button><button class="armory-weapon-card " data-armory-weapon="7"><span class="armory-thumb"><svg class="weapon-art" viewBox="0 0 250 78" aria-hidden="true"><path d="M18 36 L48 36 L58 29 L132 29 L144 35 L193 35 L210 30 L231 30 L231 45 L202 45 L192 41 L143 41 L132 49 L58 49 L47 43 L18 43 Z" fill="#354248" stroke="#aab6ae" stroke-width="1.6"/><path d="M105 43 L128 43 L134 67 L101 67 Z" fill="#202a2d" stroke="#84918c"/><path d="M36 28 L36 23 L72 23 L72 28 M111 26 L111 20 L155 20 L155 26" fill="none" stroke="#a7b2a8" stroke-width="2"/><path d="M18 39 L64 39 M170 39 L231 39" stroke="#d5ff42" stroke-width="1.5"/></svg></span><span class="armory-weapon-name"><strong>M870 BREACHER</strong><small>ショットガン　/　12発</small></span><span class="armory-check">選択</span></button><button class="armory-weapon-card equipped " data-armory-weapon="8"><span class="armory-thumb"><svg class="weapon-art" viewBox="0 0 250 78" aria-hidden="true"><path d="M18 36 L48 36 L58 29 L132 29 L144 35 L193 35 L210 30 L231 30 L231 45 L202 45 L192 41 L143 41 L132 49 L58 49 L47 43 L18 43 Z" fill="#354248" stroke="#aab6ae" stroke-width="1.6"/><path d="M105 43 L128 43 L134 67 L101 67 Z" fill="#202a2d" stroke="#84918c"/><path d="M36 28 L36 23 L72 23 L72 28 M111 26 L111 20 L155 20 L155 26" fill="none" stroke="#a7b2a8" stroke-width="2"/><path d="M18 39 L64 39 M170 39 L231 39" stroke="#d5ff42" stroke-width="1.5"/></svg></span><span class="armory-weapon-name"><strong>P226 SIDEWINDER</strong><small>ハンドガン　/　23発</small></span><span class="armory-check">装備中</span></button><button class="armory-weapon-card " data-armory-weapon="9"><span class="armory-thumb"><svg class="weapon-art" viewBox="0 0 250 78" aria-hidden="true"><path d="M18 36 L48 36 L58 29 L132 29 L144 35 L193 35 L210 30 L231 30 L231 45 L202 45 L192 41 L143 41 L132 49 L58 49 L47 43 L18 43 Z" fill="#354248" stroke="#aab6ae" stroke-width="1.6"/><path d="M105 43 L128 43 L134 67 L101 67 Z" fill="#202a2d" stroke="#84918c"/><path d="M36 28 L36 23 L72 23 L72 28 M111 26 L111 20 L155 20 L155 26" fill="none" stroke="#a7b2a8" stroke-width="2"/><path d="M18 39 L64 39 M170 39 L231 39" stroke="#d5ff42" stroke-width="1.5"/></svg></span><span class="armory-weapon-name"><strong>SVD NIGHTFALL</strong><small>スナイパーライフル　/　15発</small></span><span class="armory-check">選択</span></button></div>
-  </section>
-  <section id="armoryCharacterPanel" class="armory-panel hidden">
-   <div class="character-intro"><small>OPERATOR CUSTOMIZATION</small><h2>キャラクター変更</h2><p>装備スタイルと頭部装備を選択できます。</p></div>
-   <div class="armory-section-head"><b>装備スタイル</b><span>UNIFORM SET</span></div>
-   <div id="armoryStyleGrid" class="armory-style-grid"></div>
-   <div class="armory-section-head"><b>肌の色</b><span>SKIN TONE</span></div>
-   <div id="armorySkinGrid" class="armory-skin-grid"></div>
-   <div class="armory-section-head gear-head"><b>頭部装備</b><span>HEADGEAR</span></div>
-   <div class="armory-gear-options">
-    <button data-operator-gear="helmet" class="armory-gear active"><span class="gear-symbol">▰</span><b>コンバットヘルメット</b><small>防護バイザー付き</small></button>
-    <button data-operator-gear="light" class="armory-gear"><span class="gear-symbol">◒</span><b>軽装ヘッドギア</b><small>ゴーグル・ヘッドセット</small></button>
-   </div>
-   <div class="character-note">軽装スタイル・肌の色は保存され、次回起動時にも反映されます。</div>
   </section>
   <footer class="armory-footer">
    <div class="armory-utility">
@@ -1563,7 +1545,7 @@ function renderLoadoutMarkup(){return '<div class="loadout-editor"><div class="l
 function bindLoadoutUI(el){el.querySelectorAll('[data-pick]').forEach(b=>b.addEventListener('click',()=>{const id=Number(b.dataset.pick),at=loadout.indexOf(id);if(at>=0){if(loadout.length===1){toast('最低1丁は必要です');return;}loadout.splice(at,1);currentWeapon=Math.min(currentWeapon,loadout.length-1);}else if(loadout.length<3)loadout.push(id);else{toast('所持できる武器は3丁まで');return;}weapon=weapons[loadout[currentWeapon]];saveConfig(true);renderMainLoadout();const hub=$('hubContent');if(hub&&$('hubTitle').textContent==='ロードアウト'){hub.innerHTML=renderLoadoutMarkup();bindLoadoutUI(hub);}updateAmmo();}));}
 function renderMainLoadout(){const el=$('weaponSelect');if(el){el.innerHTML=renderLoadoutMarkup();bindLoadoutUI(el);}}
 
-let selectedArmoryWeapon=0,armoryTab='weapons';
+let selectedArmoryWeapon=0;
 let armoryRenderer=null,operatorScene=null,weaponScene=null,operatorCamera=null,weaponCamera=null;
 let operatorPreview=null,weaponPreviewRoot=null,weaponPreviewModel=null,operatorMaterials=null,operatorHeadgear=null;
 const operatorStyles=[
@@ -1652,15 +1634,6 @@ function applyCharacterBuild(){
  $('armoryStyleGrid')?.querySelectorAll('[data-operator-style]').forEach(b=>b.classList.toggle('active',b.dataset.operatorStyle===characterBuild.style));
  document.querySelectorAll('[data-operator-gear]').forEach(b=>b.classList.toggle('active',b.dataset.operatorGear===characterBuild.gear));
 }
-function renderOperatorOptions(){
- const skinTones=[{id:'light',name:'明るめ',color:0xf0c7a2},{id:'medium',name:'標準',color:0xc99570},{id:'tan',name:'小麦色',color:0xa96f4e},{id:'brown',name:'褐色',color:0x805039},{id:'deep',name:'濃い褐色',color:0x503326},{id:'warm',name:'ウォーム',color:0xb87955},{id:'umber',name:'アンバー',color:0x70452f},{id:'ebony',name:'エボニー',color:0x39251e}];
- $('armorySkinGrid').innerHTML=skinTones.map(t=>'<button class="skin-tone '+((characterBuild.skin||'medium')===t.id?'active':'')+'" data-operator-skin="'+t.id+'"><i style="--skin:#'+t.color.toString(16).padStart(6,'0')+'"></i><span>'+t.name+'</span></button>').join('');
- $('armorySkinGrid').querySelectorAll('[data-operator-skin]').forEach(b=>b.addEventListener('click',()=>{characterBuild.skin=b.dataset.operatorSkin;applyCharacterBuild();saveConfig(true);}));
- $('armoryStyleGrid').innerHTML=operatorStyles.map(s=>'<button class="armory-style-card '+(characterBuild.style===s.id?'active':'')+'" data-operator-style="'+s.id+'"><span class="style-swatch" style="--swatch-a:#'+s.cloth.toString(16).padStart(6,'0')+';--swatch-b:#'+s.vest.toString(16).padStart(6,'0')+'"></span><span><strong>'+s.name+'</strong><small>'+s.sub+'</small></span></button>').join('');
- $('armoryStyleGrid').querySelectorAll('[data-operator-style]').forEach(b=>b.addEventListener('click',()=>{characterBuild.style=b.dataset.operatorStyle;applyCharacterBuild();saveConfig(true);}));
- $('armoryCharacterPanel').querySelectorAll('[data-operator-gear]').forEach(b=>b.addEventListener('click',()=>{characterBuild.gear=b.dataset.operatorGear;applyCharacterBuild();saveConfig(true);}));
- applyCharacterBuild();
-}
 function createArmory3D(){
  armoryRenderer=new THREE.WebGLRenderer({canvas:$('armoryPreviewCanvas'),alpha:true,antialias:true,powerPreference:'high-performance',precision:'highp'});
  armoryRenderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.0));armoryRenderer.setSize(innerWidth,innerHeight,false);armoryRenderer.outputColorSpace=THREE.SRGBColorSpace;armoryRenderer.toneMapping=THREE.ACESFilmicToneMapping;armoryRenderer.toneMappingExposure=1.06;armoryRenderer.autoClear=false;armoryRenderer.shadowMap.enabled=true;armoryRenderer.shadowMap.type=THREE.PCFSoftShadowMap;
@@ -1695,9 +1668,7 @@ function updateWeaponStage(){
  $('weaponDamageBar').style.width=Math.min(100,w.damage)+'%';$('weaponControlBar').style.width=w.control+'%';$('weaponRateBar').style.width=Math.min(100,w.rate/16*100)+'%';
 }
 function renderArmoryUI(){
- renderArmorySlots();renderArmoryCatalog();renderOperatorOptions();updateWeaponStage();
- document.querySelectorAll('[data-armory-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.armoryTab===armoryTab);});
- $('armoryWeaponPanel').classList.toggle('hidden',armoryTab!=='weapons');$('armoryCharacterPanel').classList.toggle('hidden',armoryTab!=='character');
+ renderArmorySlots();renderArmoryCatalog();updateWeaponStage();
 }
 function selectArmoryWeapon(id){
  let slot=loadout.indexOf(id);
@@ -1708,9 +1679,6 @@ function selectArmoryWeapon(id){
 }
 function selectArmorySlot(slot){
  if(slot<0||slot>=loadout.length)return;currentWeapon=slot;selectedArmoryWeapon=loadout[slot];weapon=weapons[selectedArmoryWeapon];setWeapon(currentWeapon);renderArmoryUI();refreshArmoryWeapon3D();
-}
-function setArmoryTab(tab){
- armoryTab=tab;renderArmoryUI();
 }
 function updateArmoryMotion(t){
  if(operatorPreview?.root){operatorPreview.root.rotation.y=Math.sin(t*.35)*.09;operatorPreview.root.position.y=Math.sin(t*1.1)*.012;}
@@ -1728,11 +1696,10 @@ function renderArmoryPreviews(){
   camera.aspect=r.width/r.height;camera.updateProjectionMatrix();armoryRenderer.render(scene,camera);
  };
  draw($('operatorViewport'),operatorScene,operatorCamera,0x172225);
- if(armoryTab==='weapons')draw($('weaponStage'),weaponScene,weaponCamera,0x182327);
+ draw($('weaponStage'),weaponScene,weaponCamera,0x182327);
  armoryRenderer.setScissorTest(false);
 }
 function initArmoryUI(){
- document.querySelectorAll('[data-armory-tab]').forEach(b=>b.addEventListener('click',()=>setArmoryTab(b.dataset.armoryTab)));
  renderArmoryUI();
 }
 
