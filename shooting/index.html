@@ -1986,7 +1986,7 @@ const spread=weapon.spread*(weaponBuild.spread||1)*(aiming?.28:1)*(player.crouch
 if(rangeHit&&(!target||rangeHit.distance<target.hit.distance))target=null;if(target&&wallHit&&wallHit.distance<target.hit.distance){target=null;point=wallHit.point;}if(rangeHit&&(!target||rangeHit.distance<target.hit.distance)){
  const rt=rangeHit.object.userData.rangeTarget;
  const isCenter=rangeHit.object.userData.rangeHitbox?!!rangeHit.uv&&Math.hypot(rangeHit.uv.x-.5,rangeHit.uv.y-.5)<=.085:!!rangeHit.object.userData.rangeCenter;
- const dmg=Math.ceil(isCenter?weapon.head:weapon.damage);
+ const dmg=Math.ceil(weapon.damage);
  if(rt){
   rt.hits++;
   rt.hp=Math.max(0,rt.hp-dmg);
