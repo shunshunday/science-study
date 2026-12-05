@@ -1029,7 +1029,7 @@ function buildStage(stageId=1){
 }
 buildStage(1);
 
-const AITuningConfig={preset:'standard',standard:{senseRange:108,senseInterval:.11,reactionScale:.78,aimScale:1.16,accuracyScale:1.12,movementScale:1.08,pathClearance:.66,stuckSeconds:1.25},elite:{senseRange:116,senseInterval:.085,reactionScale:.62,aimScale:1.28,accuracyScale:1.2,movementScale:1.12,pathClearance:.7,stuckSeconds:1.0},veteran:{senseRange:124,senseInterval:.065,reactionScale:.48,aimScale:1.4,accuracyScale:1.3,movementScale:1.16,pathClearance:.74,stuckSeconds:.82}};
+const AITuningConfig={preset:'standard',standard:{senseRange:108,senseInterval:.11,reactionScale:.78,aimScale:1.05,accuracyScale:1.00,movementScale:1.08,pathClearance:.66,stuckSeconds:1.25},elite:{senseRange:116,senseInterval:.085,reactionScale:.62,aimScale:1.05,accuracyScale:1.00,movementScale:1.12,pathClearance:.7,stuckSeconds:1.0},veteran:{senseRange:124,senseInterval:.065,reactionScale:.48,aimScale:1.05,accuracyScale:1.00,movementScale:1.16,pathClearance:.74,stuckSeconds:.82}};
 const botTune=()=>AITuningConfig[AITuningConfig.preset]||AITuningConfig.standard;
 const BOT_COMBAT_CONFIG={
  enemy:{spotRange:AITuningConfig.standard.senseRange,losRefresh:AITuningConfig.standard.senseInterval,thinkMin:.22,thinkMax:.36,fireMin:.28,fireMax:.42,hitChance:.4,moveSpeed:5.8,strafeSpeed:3.05},
