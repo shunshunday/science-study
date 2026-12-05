@@ -1541,23 +1541,27 @@ const weapons=[
 {id:8,name:'P226 SIDEWINDER',sub:'9 × 19 • SEMI-AUTO PISTOL',type:'ハンドガン',mag:23,reserve:135,capacity:23,rate:5.5,damage:31,head:93,spread:.012,reload:1.55,range:58,control:86},
 {id:9,name:'SVD NIGHTFALL',sub:'7.62 × 54R • PRECISION RIFLE',type:'スナイパーライフル',mag:15,reserve:90,capacity:15,rate:1.8,damage:120,head:160,spread:.0018,reload:2.9,range:220,control:72}
 ];
-const BOT_WEAPON_IDS=[0,1,9]; // VX-7, MPX-9, SVD
-function botWeaponData(bot){return weapons[BOT_WEAPON_IDS[bot?.weaponSlot??0]??0]||weapons[0];}
+function botWeaponId(slot=0){
+ const selected=Array.isArray(loadout)&&loadout.length?loadout:[0,1,8];
+ const index=Math.max(0,Math.min(2,Math.trunc(Number(slot)||0)));
+ return Number(selected[Math.min(index,selected.length-1)])||0;
+}
+function botWeaponData(bot){return weapons[botWeaponId(bot?.weaponSlot??0)]||weapons[0];}
 function saveBotAmmo(bot){
  if(!bot?.botAmmo)return;
- const id=BOT_WEAPON_IDS[bot.weaponSlot??0]??0;
+ const id=botWeaponId(bot.weaponSlot??0);
  bot.botAmmo[id]={mag:Math.max(0,bot.magAmmo||0),reserve:Math.max(0,bot.reserveAmmo||0)};
 }
 function resetBotLoadout(bot){
  bot.botAmmo={};
- for(const id of BOT_WEAPON_IDS){const w=weapons[id];bot.botAmmo[id]={mag:w.capacity,reserve:w.capacity*6};}
- bot.weaponSlot=Math.max(0,Math.min(BOT_WEAPON_IDS.length-1,Math.trunc(Number(bot.weaponSlot)||0)));
+ for(const id of new Set([0,1,2].map(botWeaponId))){const w=weapons[id];bot.botAmmo[id]={mag:w.capacity,reserve:w.capacity*6};}
+ bot.weaponSlot=Math.max(0,Math.min(2,Math.trunc(Number(bot.weaponSlot)||0)));
  const w=botWeaponData(bot);bot.magCapacity=w.capacity;bot.magAmmo=w.capacity;bot.reserveAmmo=w.capacity*6;bot.shot=1/w.rate;
 }
 function equipBotWeapon(bot,slot){
  if(!bot.botAmmo)resetBotLoadout(bot);else saveBotAmmo(bot);
- bot.weaponSlot=Math.max(0,Math.min(BOT_WEAPON_IDS.length-1,Math.trunc(Number(slot)||0)));
- const w=botWeaponData(bot),ammo=bot.botAmmo[BOT_WEAPON_IDS[bot.weaponSlot]]||(bot.botAmmo[BOT_WEAPON_IDS[bot.weaponSlot]]={mag:w.capacity,reserve:w.capacity*6});
+ bot.weaponSlot=Math.max(0,Math.min(2,Math.trunc(Number(slot)||0)));
+ const id=botWeaponId(bot.weaponSlot),w=botWeaponData(bot),ammo=bot.botAmmo[id]||(bot.botAmmo[id]={mag:w.capacity,reserve:w.capacity*6});
  bot.magCapacity=w.capacity;bot.magAmmo=Math.min(w.capacity,Math.max(0,ammo.mag));bot.reserveAmmo=Math.max(0,ammo.reserve);bot.shot=1/w.rate;
 }
 let loadout=[0,1,8],weapon=weapons[0],kills=0,headshots=0,shots=0,hits=0,streak=0,uavTimer=0,ammoPickups=0;
