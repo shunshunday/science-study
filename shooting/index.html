@@ -610,7 +610,7 @@ function addGlassPartition(x,z,length=16,height=4.8,axis='x',doorGap=4.8){
  }
 }
 function addStrip(x,y,z,w,d,color=0x45e8ff){
- const material=new THREE.MeshBasicMaterial({color,toneMapped:false});addVisualBox(x,y,z,w,.045,d,material);
+ const material=new THREE.MeshBasicMaterial({color:new THREE.Color(color).multiplyScalar(.75),toneMapped:false});addVisualBox(x,y,z,w,.045,d,material);
 }
 function addRamp(x,z,w,length,rise,direction=1,material=stageMaterials.sand){
  const angle=Math.atan2(rise,length)*direction;
