@@ -180,6 +180,27 @@
 @media(max-width:680px){#waitTrainingHud{left:8px;right:8px;top:8px;flex-direction:column}.wait-info{min-width:0}.wait-actions{width:100%}.wait-actions button{flex:1}.intro-bottom{font-size:8px}}
 #rangeDamagePopup{position:fixed;z-index:40;left:50%;top:calc(50% + 38px);transform:translateX(-50%);padding:5px 12px;color:var(--acid);font-size:15px;font-weight:900;letter-spacing:2px;text-shadow:0 2px 7px #000,0 0 12px #000;background:rgba(5,10,10,.68);border:1px solid rgba(213,255,66,.65);pointer-events:none;opacity:0;visibility:hidden;transition:opacity .06s ease;white-space:nowrap}
 #rangeDamagePopup.visible{opacity:1;visibility:visible}
+
+/* FREE-FOR-ALL HUD */
+.ffa-hud-panel{position:fixed;top:72px;z-index:6;padding:9px 12px;background:rgba(5,12,17,.78);border:1px solid #ffffff38;color:#fff;text-shadow:0 2px 5px #000;pointer-events:none}
+#ffaLeaderboard{left:30px;width:230px;max-height:42vh;overflow:hidden;border-left:3px solid #fff}
+#ffaOwnKills{right:28px;min-width:165px;text-align:right;border-right:3px solid #fff}
+.ffa-panel-title{font-size:10px;letter-spacing:2px;color:#dce4e1;font-weight:800;margin-bottom:5px}
+#ffaOwnKillCount{font-size:31px;line-height:1;font-weight:950;font-variant-numeric:tabular-nums}
+.ffa-rank-row{display:grid;grid-template-columns:23px minmax(0,1fr) 34px;gap:6px;align-items:center;padding:3px 0;border-top:1px solid #ffffff18;font-size:11px;letter-spacing:.3px}
+.ffa-rank-row:first-child{border-top:0}
+.ffa-rank-no{color:#b6c1c0;font-weight:800}
+.ffa-rank-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff}
+.ffa-rank-kills{text-align:right;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}
+#hud.ffa-hud-active .team-kills,#hud.ffa-hud-active .topright{display:none!important}
+#matchIntro.ffa-player-intro #introTitle{color:#fff}
+@media(max-width:820px){
+ #ffaLeaderboard{left:12px;top:68px;width:165px;padding:7px 8px;max-height:38vh}
+ #ffaOwnKills{right:12px;top:68px;min-width:112px;padding:7px 8px}
+ .ffa-panel-title{font-size:8px;letter-spacing:1px}
+ #ffaOwnKillCount{font-size:25px}
+ .ffa-rank-row{grid-template-columns:18px minmax(0,1fr) 24px;font-size:9px;gap:4px}
+}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
 </head>
@@ -313,7 +334,7 @@
 <div id="hubPanel" class="overlay hidden"><div class="hub-card"><div class="hub-head"><div><div class="eyebrow" id="hubEyebrow">OPERATOR CONFIGURATION</div><h2 id="hubTitle">ゲーム設定</h2><p id="hubDescription">感度・視野角・音量・描画品質を調整します。</p></div><button class="hub-close" id="hubClose">閉じる ✕</button></div><div class="hub-nav" id="hubTabs"><button data-hub="loadout">ロードアウト</button><button data-hub="settings">設定</button><button data-hub="controls">操作方法</button></div><div id="hubContent"></div><div class="hub-footer"><button class="hub-action" id="hubReset">初期設定に戻す</button><button class="hub-primary" id="hubSave">保存する</button></div></div></div>
 <div id="pause" class="overlay hidden"><div class="pause-card"><div class="eyebrow">FIELD OPERATIONS / PAUSED</div><h2>MISSION HOLD</h2><p>戦闘を一時停止しています。再開するか、戦闘結果を確認して任務を終了できます。</p><button class="deploy" id="resume">戦闘に復帰　↗</button><button class="deploy" id="endMission" style="background:#29343a;color:#e8efea">任務を終了</button></div></div>
 <div id="results" class="overlay hidden"><div class="pause-card"><div class="eyebrow">戦闘レポート</div><h2>作戦結果</h2><p>戦闘データを記録しました。</p><div class="result-grid"><div><b id="rKills">0</b><span>撃破数</span></div><div><b id="rHeads">0</b><span>ヘッドショット</span></div><div><b id="rAcc">0%</b><span>命中率</span></div></div><div id="resultWinner" style="font-size:20px;font-weight:900;color:var(--acid);margin:12px 0">勝利チーム —</div><div id="resultTime" style="font-size:11px;color:#a8b5b1;letter-spacing:2px;margin-bottom:8px"></div><div id="resultStats" style="max-height:220px;overflow:auto;font-size:11px;line-height:1.8;color:#e8eee9"></div><button class="deploy" id="again">もう一度出撃　↗</button><button class="deploy" id="backMenu" style="background:#29343a;color:#e8efea">LOADOUT</button></div></div>
-<div id="hud"><div class="topline"><span class="live-dot"></span><span>科学バトル</span><span style="color:#6b787c">—</span><span style="color:#a2adae">LIVE</span></div><div class="objective" id="objective"><b>敵部隊</b><div>敵部隊を制圧せよ</div></div><div class="team-kills blue-kills"><span>BLUE TEAM</span><b id="blueKills">0</b><small>KILLS</small></div><div class="team-kills red-kills"><span>RED TEAM</span><b id="redKills">0</b><small>KILLS</small></div><div class="match-timer" id="matchTimer">03:00</div><div class="topright"><div class="mode">SCORE</div><div class="score" id="score">00000</div><div class="streak" id="streak">STREAK　× 0</div></div><div class="crosshair" id="crosshair"></div><div class="hitmarker" id="hitmarker"><i></i><i></i><i></i><i></i></div><div class="hit-text" id="hitText">+100　ELIMINATION</div><div class="uav" id="uav">UAV展開中 / 敵位置を捕捉</div><div class="killfeed" id="killfeed"></div><div class="map-caption" id="mapCaption">TACTICAL MAP <span>M : EXPAND</span></div><canvas id="minimap" width="300" height="300"></canvas><div id="tacticalMapPanel" class="hidden"><div class="tactical-map-shell"><div class="tactical-map-head"><div><strong>TACTICAL MAP</strong> / 科学バトル</div><span>M KEY : CLOSE</span></div><canvas id="tacticalMapCanvas" width="760" height="760"></canvas><div class="tactical-map-legend"><span><i class="blue"></i>ALPHA / PLAYER TEAM</span><span><i class="red"></i>BRAVO / HOSTILE</span><span><i class="green"></i>HEALTH</span><span><i class="amber"></i>AMMO</span></div></div></div><div id="pickupFlash"></div><div class="bottom-left><div class="health-wrap"><div class="small-label">VITALS / <span id="healthState">STABLE</span></div><div class="health-row"><div class="health-num" id="health">100</div><div class="health-unit">HP</div></div><div class="health-track"><div class="health-fill" id="healthFill"></div></div></div><div style="padding-bottom:2px"><div class="small-label">アーマー</div><div style="font-size:22px;font-weight:800">075</div></div></div><div class="bottom-right"><div class="reload-msg" id="reloadMsg"></div><div class="ammo" id="ammo">30<span> / 180</span></div><div class="weapon-name" id="weaponName">VX-7 RANGER</div><div class="weapon-sub" id="weaponSub">5.56 NATO　•　FULL AUTO</div></div><div class="interact" id="interact">[ E ]　PICK UP AMMUNITION</div><div class="center-note" id="centerNote"> </div></div><div id="toast"></div>
+<div id="hud"><div class="topline"><span class="live-dot"></span><span>科学バトル</span><span style="color:#6b787c">—</span><span style="color:#a2adae">LIVE</span></div><div class="objective" id="objective"><b>敵部隊</b><div>敵部隊を制圧せよ</div></div><div class="team-kills blue-kills"><span>BLUE TEAM</span><b id="blueKills">0</b><small>KILLS</small></div><div class="team-kills red-kills"><span>RED TEAM</span><b id="redKills">0</b><small>KILLS</small></div><div id="ffaLeaderboard" class="ffa-hud-panel hidden"><div class="ffa-panel-title">撃破ランキング</div><div id="ffaLeaderboardRows"></div></div><div id="ffaOwnKills" class="ffa-hud-panel hidden"><div class="ffa-panel-title">自分の撃破数</div><b id="ffaOwnKillCount">0</b></div><div class="match-timer" id="matchTimer">03:00</div><div class="topright"><div class="mode">SCORE</div><div class="score" id="score">00000</div><div class="streak" id="streak">STREAK　× 0</div></div><div class="crosshair" id="crosshair"></div><div class="hitmarker" id="hitmarker"><i></i><i></i><i></i><i></i></div><div class="hit-text" id="hitText">+100　ELIMINATION</div><div class="uav" id="uav">UAV展開中 / 敵位置を捕捉</div><div class="killfeed" id="killfeed"></div><div class="map-caption" id="mapCaption">TACTICAL MAP <span>M : EXPAND</span></div><canvas id="minimap" width="300" height="300"></canvas><div id="tacticalMapPanel" class="hidden"><div class="tactical-map-shell"><div class="tactical-map-head"><div><strong>TACTICAL MAP</strong> / 科学バトル</div><span>M KEY : CLOSE</span></div><canvas id="tacticalMapCanvas" width="760" height="760"></canvas><div class="tactical-map-legend"><span><i class="blue"></i>ALPHA / PLAYER TEAM</span><span><i class="red"></i>BRAVO / HOSTILE</span><span><i class="green"></i>HEALTH</span><span><i class="amber"></i>AMMO</span></div></div></div><div id="pickupFlash"></div><div class="bottom-left><div class="health-wrap"><div class="small-label">VITALS / <span id="healthState">STABLE</span></div><div class="health-row"><div class="health-num" id="health">100</div><div class="health-unit">HP</div></div><div class="health-track"><div class="health-fill" id="healthFill"></div></div></div><div style="padding-bottom:2px"><div class="small-label">アーマー</div><div style="font-size:22px;font-weight:800">075</div></div></div><div class="bottom-right"><div class="reload-msg" id="reloadMsg"></div><div class="ammo" id="ammo">30<span> / 180</span></div><div class="weapon-name" id="weaponName">VX-7 RANGER</div><div class="weapon-sub" id="weaponSub">5.56 NATO　•　FULL AUTO</div></div><div class="interact" id="interact">[ E ]　PICK UP AMMUNITION</div><div class="center-note" id="centerNote"> </div></div><div id="toast"></div>
 <script>
 /* Independent armory navigation: these controls must remain usable even if the 3D module fails to initialize. */
 (()=>{
@@ -1340,7 +1361,20 @@ function gearBox(parent,material,pos,size,rot=[0,0,0]){return mesh(new THREE.Box
 function strapBand(parent,x,y,z,radius,length,material,axis='y'){
  const m=cylinder(parent,x,y,z,radius,radius,length,material,16,axis==='x'?[0,0,Math.PI/2]:axis==='z'?[Math.PI/2,0,0]:[0,0,0]);return m;
 }
-function makeNameTag(label,color=0xffffff){const c=document.createElement('canvas');c.width=512;c.height=144;const ctx=c.getContext('2d');ctx.font='bold 69px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=15;ctx.strokeStyle='rgba(0,0,0,.88)';ctx.strokeText(label,256,72);ctx.fillStyle='#'+color.toString(16).padStart(6,'0');ctx.fillText(label,256,72);const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:true,depthWrite:false}));sprite.raycast=()=>{};sprite.scale.set(3.75,.705,1);sprite.position.set(0,2.48,0);sprite.renderOrder=20;sprite.userData.label=label;sprite.userData.setLabel=next=>{if(sprite.userData.label===next)return;sprite.userData.label=next;ctx.clearRect(0,0,512,144);ctx.strokeText(next,256,72);ctx.fillText(next,256,72);tex.needsUpdate=true;};return sprite;}
+function makeNameTag(label,color=0xffffff){
+ const c=document.createElement('canvas');c.width=512;c.height=144;const ctx=c.getContext('2d');
+ ctx.font='bold 69px Arial';ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineWidth=15;ctx.strokeStyle='rgba(0,0,0,.88)';
+ let textColor=color;
+ const redraw=next=>{ctx.clearRect(0,0,512,144);ctx.strokeText(next,256,72);ctx.fillStyle='#'+textColor.toString(16).padStart(6,'0');ctx.fillText(next,256,72);};
+ redraw(label);
+ const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;
+ const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:true,depthWrite:false}));
+ sprite.raycast=()=>{};sprite.scale.set(3.75,.705,1);sprite.position.set(0,2.48,0);sprite.renderOrder=20;
+ sprite.userData.label=label;
+ sprite.userData.setLabel=next=>{if(sprite.userData.label===next)return;sprite.userData.label=next;redraw(next);tex.needsUpdate=true;};
+ sprite.userData.setColor=next=>{textColor=Number(next)>>>0;redraw(sprite.userData.label||'');tex.needsUpdate=true;};
+ return sprite;
+}
 function createEnemy(x,z,index,team='red'){const root=new THREE.Group();root.position.set(x,0,z);scene.add(root);const body=new THREE.Group();root.add(body);const torso=mesh(new THREE.CapsuleGeometry(.34,.62,5,9),enemyMats.cloth,body,[0,1.12,0]);torso.castShadow=true;mesh(new THREE.BoxGeometry(.62,.45,.38),enemyMats.armor,body,[0,1.28,.015]);mesh(new THREE.BoxGeometry(.56,.12,.39),enemyMats.armor,body,[0,1.02,.01]);
 const head=mesh(new THREE.SphereGeometry(.205,14,12),enemyMats.skin,body,[0,1.83,0]);
 // Human facial features are part of the shared operator model used in the menu and in combat.
@@ -1452,7 +1486,7 @@ const EXTRA_RED_SPAWNS=[...RED_SPAWNS,[-72,-32],[72,-32],[-72,18],[72,18],[-48,-
 const spawnPoints=[...RED_SPAWNS,...BLUE_SPAWNS];
 for(let i=0;i<RED_SPAWNS.length;i++)createEnemy(RED_SPAWNS[i][0],RED_SPAWNS[i][1],i,'red');
 for(let i=0;i<BLUE_SPAWNS.length;i++)createEnemy(BLUE_SPAWNS[i][0],BLUE_SPAWNS[i][1],i+RED_SPAWNS.length,'blue');
-function botSpawnPosition(e){let list;if(matchConfig.rule==='ffa')list=RED_SPAWNS;else list=e.team==='blue'?BLUE_SPAWNS:RED_SPAWNS;let slot=Math.max(0,e.teamSlot??e.index??0);if(matchConfig.rule!=='ffa'&&e.team===matchConfig.playerTeam&&slot>=3)slot++;const base=list[slot%list.length];return [base[0],base[1]];}
+function botSpawnPosition(e){if(matchConfig.rule==='ffa'&&Array.isArray(e.ffaSpawn))return [e.ffaSpawn[0],e.ffaSpawn[1]];let list;if(matchConfig.rule==='ffa')list=RED_SPAWNS;else list=e.team==='blue'?BLUE_SPAWNS:RED_SPAWNS;let slot=Math.max(0,e.teamSlot??e.index??0);if(matchConfig.rule!=='ffa'&&e.team===matchConfig.playerTeam&&slot>=3)slot++;const base=list[slot%list.length];return [base[0],base[1]];}
 function botOpeningPosition(e){const slot=Math.max(0,e.teamSlot??e.index??0),lane=(slot-2.5)*6.2+(e.openingLaneOffset||0);if(matchConfig.rule==='ffa'){const angle=(slot*2.399)+(e.index*.31),radius=10+(slot%3)*3;return V(Math.cos(angle)*radius,0,Math.sin(angle)*radius);}const side=e.team==='red'?-1:1;return V(clamp(lane,-19,19),0,side*(6+(slot%2)*3+(e.openingDepthOffset||0)));}
 
 const player={pos:V(0,1.72,46),vel:V(),yaw:0,pitch:0,hp:200,maxHp:200,grounded:true,air:0,jumpQueued:false,jumpBuffer:0,coyoteTime:.2,crouch:false,slide:0,slideDir:V(),lastDamage:0,healWait:0};camera.position.copy(player.pos);const keys={};
@@ -1781,7 +1815,46 @@ function showRangeDamagePopup(damage,isCenter){
  rangeDamagePopupTimer=setTimeout(()=>{if(el&&el.isConnected)el.style.setProperty('opacity','0','important');},900);
 }
 function updateMatchTimer(){const el=$('matchTimer');if(!el)return;const seconds=Math.max(0,Math.ceil(modeState.roundTime));el.textContent=matchOvertime?'OT':String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0');el.style.color=matchOvertime?'#ffd36a':'#fff';}
-function syncTeamScorePerspective(){const own=matchConfig.playerTeam==='red'?'red':'blue';modeState.teamScore=teamKillTotals[own]||0;modeState.enemyScore=teamKillTotals[own==='red'?'blue':'red']||0;}function addTeamKill(team){if(matchConfig.rule!=='teams'||(team!=='red'&&team!=='blue'))return;teamKillTotals[team]=(teamKillTotals[team]||0)+1;syncTeamScorePerspective();updateHUD();}function updateHUD(){if($('objective')){$('objective').querySelector('b').textContent=matchConfig.rule==='ffa'?'FREE FOR ALL':modeDefs[gameMode].name;$('objective').querySelector('div').textContent=matchConfig.rule==='ffa'?'参加者全員が敵。最後まで生き残れ':modeHudText();}$('health').textContent=Math.ceil(player.hp/2);$('healthFill').style.width=`${player.hp/player.maxHp*100}%`;$('healthState').textContent=player.hp>130?'STABLE':player.hp>60?'WOUNDED':'CRITICAL';$('score').textContent=String(score).padStart(5,'0');$('streak').textContent=matchConfig.rule==='teams'?((matchConfig.playerTeam==='red'?'RED ':'BLUE ')+modeState.teamScore+'　—　'+(matchConfig.playerTeam==='red'?'BLUE ':'RED ')+modeState.enemyScore):('連続キル　× '+streak);const blueCount=teamKillTotals.blue||0;const redCount=teamKillTotals.red||0;if($('blueKills'))$('blueKills').textContent=String(blueCount);if($('redKills'))$('redKills').textContent=String(redCount);updateMatchTimer();if($('objective'))$('objective').querySelector('div').textContent=matchOvertime?'延長戦：先に1キル':(matchConfig.rule==='ffa'?'個人戦':'チームデスマッチ');updateAmmo();$('crosshair').classList.toggle('ads',aiming);}
+function syncTeamScorePerspective(){const own=matchConfig.playerTeam==='red'?'red':'blue';modeState.teamScore=teamKillTotals[own]||0;modeState.enemyScore=teamKillTotals[own==='red'?'blue':'red']||0;}
+function addTeamKill(team){if(matchConfig.rule!=='teams'||(team!=='red'&&team!=='blue'))return;teamKillTotals[team]=(teamKillTotals[team]||0)+1;syncTeamScorePerspective();updateHUD();}
+function renderFFAKillBoard(){
+ const rows=[];const localName=onlineName()||'YOU';const ownKey=onlineName()||'YOU';
+ const ownKills=Math.max(Number(kills)||0,Number(matchStats[ownKey]?.kills)||0,Number(onlineKillCounts[onlinePlayerId])||0);
+ if(gameAvatar)rows.push({id:'local:'+onlinePlayerId,label:localName,kills:ownKills});
+ for(const e of enemies){
+  if(e.disabled||e.isTrainingDummy)continue;
+  if(e.isCPU){
+   const id=e.botId||('cpu-'+e.index),label=e.nameTag?.userData?.label||('CPU '+(e.index+1));
+   const count=Math.max(Number(matchStats[id]?.kills)||0,Number(onlineKillCounts[id])||0);
+   rows.push({id,label,kills:count});
+  }else if(e.isRemote&&e.networkId){
+   const id=e.networkId,label=e.displayName||'PLAYER';
+   const count=Math.max(Number(onlineKillCounts[id])||0,Number(matchStats[label]?.kills)||0);
+   rows.push({id,label,kills:count});
+  }
+ }
+ rows.sort((a,b)=>b.kills-a.kills||a.label.localeCompare(b.label,'ja'));
+ const ownEl=$('ffaOwnKillCount');if(ownEl)ownEl.textContent=String(ownKills);
+ const root=$('ffaLeaderboardRows');if(!root)return;root.textContent='';
+ rows.slice(0,10).forEach((entry,index)=>{
+  const row=document.createElement('div');row.className='ffa-rank-row';
+  const rank=document.createElement('span');rank.className='ffa-rank-no';rank.textContent=String(index+1)+'.';
+  const name=document.createElement('span');name.className='ffa-rank-name';name.textContent=entry.label;
+  const count=document.createElement('span');count.className='ffa-rank-kills';count.textContent=String(entry.kills);
+  row.append(rank,name,count);root.appendChild(row);
+ });
+}
+function updateHUD(){
+ const ffa=matchConfig.rule==='ffa';$('hud').classList.toggle('ffa-hud-active',ffa);
+ $('ffaLeaderboard')?.classList.toggle('hidden',!ffa);$('ffaOwnKills')?.classList.toggle('hidden',!ffa);
+ if($('objective')){$('objective').querySelector('b').textContent=ffa?'FREE FOR ALL':modeDefs[gameMode].name;$('objective').querySelector('div').textContent=ffa?'参加者全員が敵。最後まで生き残れ':modeHudText();}
+ $('health').textContent=Math.ceil(player.hp/2);$('healthFill').style.width=`${player.hp/player.maxHp*100}%`;$('healthState').textContent=player.hp>130?'STABLE':player.hp>60?'WOUNDED':'CRITICAL';
+ $('score').textContent=String(score).padStart(5,'0');$('streak').textContent=ffa?('連続キル　× '+streak):((matchConfig.playerTeam==='red'?'RED ':'BLUE ')+modeState.teamScore+'　—　'+(matchConfig.playerTeam==='red'?'BLUE ':'RED ')+modeState.enemyScore);
+ const blueCount=teamKillTotals.blue||0,redCount=teamKillTotals.red||0;if($('blueKills'))$('blueKills').textContent=String(blueCount);if($('redKills'))$('redKills').textContent=String(redCount);
+ if(ffa)renderFFAKillBoard();
+ updateMatchTimer();if($('objective'))$('objective').querySelector('div').textContent=matchOvertime?'延長戦：先に1キル':(ffa?'個人戦':'チームデスマッチ');
+ updateAmmo();$('crosshair').classList.toggle('ads',aiming);
+}
 function hitPlayer(dmg,attackerId=null,attackerTeam=null){if(!playing||elapsed<playerInvulnerableUntil||playerDeadUntil>0)return;player.hp=Math.max(0,player.hp-dmg);player.lastDamage=elapsed;player.healWait=4;$('damage').style.opacity='.8';setTimeout(()=>$('damage').style.opacity='0',170);sound('hurt');updateHUD();if(player.hp<=0){if(attackerId){matchStats[attackerId]??={team:attackerTeam,kills:0,deaths:0};matchStats[attackerId].kills++;}if(matchConfig.rule==='teams'&&attackerTeam)addTeamKill(attackerTeam);if(matchConfig.network)networkSend('player_eliminated',{targetId:onlinePlayerId,shooterId:attackerId||null,shooterTeam:attackerTeam||null,victimTeam:matchConfig.playerTeam});const statKey=onlineName()||'YOU';matchStats[statKey]??={team:matchConfig.playerTeam,kills:0,deaths:0};matchStats[statKey].deaths++;const target=enemies.find(e=>(e.isCPU&&e.botId===attackerId)||(e.isRemote&&e.networkId===attackerId));spectateTarget=target&&target.alive?target:null;const killerLabel=target?(target.displayName||target.nameTag?.userData?.label||'CPU'):(attackerId?'CPU':'不明');$('killerName').textContent=killerLabel;$('killerNotice').classList.add('active');playerDeadUntil=elapsed+5;player.hp=0;mouseDown=false;aiming=false;toast('ELIMINATED — 5秒間キルした相手を観戦');}}
 function rayOccluded(from,to){const delta=to.clone().sub(from),distance=delta.length();if(distance<.02)return false;const ray=new THREE.Raycaster(from,delta.normalize(),.015,Math.max(.015,distance-.06));return ray.intersectObjects(staticObjects,true).length>0;}
 function spawnTracer(a,b,color=0xffd477,life=.34){const start=a.clone(),end=b.clone();const geo=new THREE.BufferGeometry().setFromPoints([start,start]);const line=new THREE.Line(geo,new THREE.LineBasicMaterial({color,transparent:true,opacity:1,toneMapped:false,depthTest:false,depthWrite:false}));line.renderOrder=999;scene.add(line);const bullet=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),new THREE.MeshBasicMaterial({color:0xfff2a6,toneMapped:false,depthTest:false,depthWrite:false}));bullet.position.copy(start);bullet.renderOrder=1000;scene.add(bullet);tracers.push({obj:line,bullet,start,end,life,max:life});}
@@ -1828,7 +1901,7 @@ function resetMatch(){
  if(!matchConfig.stageId||matchConfig.stageId===0)matchConfig.stageId=1+Math.floor(Math.random()*5);gameMode='tdm';buildStage(matchConfig.stageId);rebuildStagePickups(matchConfig.stageId);
  for(const g of grenades){scene.remove(g.obj);g.obj.geometry.dispose();g.obj.material.dispose();}grenades.length=0;
  for(const r of explosionRings){scene.remove(r.obj);r.obj.geometry.dispose();r.obj.material.dispose();}explosionRings.length=0;
- cameraRecoil=0;matchOvertime=false;playerDeadUntil=0;playerInvulnerableUntil=0;spectateTarget=null;$('killerNotice').classList.remove('active');matchStats={};modeState={teamScore:0,enemyScore:0,damagePool:0,capture:0,planted:false,bombTimer:0,roundTime:180,hardpoint:0,hardpointTimer:45,won:false};teamKillTotals={red:0,blue:0};
+ cameraRecoil=0;matchOvertime=false;playerDeadUntil=0;playerInvulnerableUntil=0;spectateTarget=null;$('killerNotice').classList.remove('active');matchStats={};onlineKillCounts={};modeState={teamScore:0,enemyScore:0,damagePool:0,capture:0,planted:false,bombTimer:0,roundTime:180,hardpoint:0,hardpointTimer:45,won:false};teamKillTotals={red:0,blue:0};
  kills=0;headshots=0;shots=0;hits=0;score=0;streak=0;stepClock=0;
  player.hp=player.maxHp;const playerSpawnZ=matchConfig.playerTeam==='red'?-59:59;player.pos.set(5,1.72+stageGroundHeight(5,playerSpawnZ),playerSpawnZ);player.vel.set(0,0,0);player.yaw=matchConfig.playerTeam==='red'?Math.PI:0;player.pitch=0;player.grounded=true;player.air=0;player.coyoteTime=.2;player.jumpBuffer=0;player.crouch=false;player.slide=0;player.jumpQueued=false;player.jumpBuffer=0;player.coyoteTime=.12;player.lastDamage=0;player.healWait=0;
  weapons.forEach(w=>{w.mag=w.capacity;w.reserve=w.capacity*6;});
@@ -2606,18 +2679,124 @@ function updateWaitingTraining(dt){
  waitingNetworkClock+=dt;
  if(waitingNetworkClock>=.12){waitingNetworkClock=0;if(networkChannel&&onlinePresenceReady)networkSend('player_state',{id:onlinePlayerId,name:onlineName(),x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.yaw,pitch:player.pitch,hp:player.hp,alive:true,team:$('onlineRule').value==='ffa'?'ffa-'+onlinePlayerId:$('onlineTeam').value});}
 }
+function getFFAActorEntries(){
+ const entries=[];
+ if(matchConfig.network){
+  let people=getRoomParticipants().slice();
+  if(onlinePlayerId&&!people.some(p=>p.userId===onlinePlayerId))people.push({userId:onlinePlayerId,name:onlineName(),isHost:onlineIsHost,joinedAt:onlineJoinedAt||0});
+  people.sort((a,b)=>(Number(a.joinedAt)||0)-(Number(b.joinedAt)||0)||String(a.userId).localeCompare(String(b.userId)));
+  for(const p of people){
+   if(!p.userId)continue;
+   let actor=p.userId===onlinePlayerId?gameAvatar:enemies.find(e=>e.isRemote&&e.networkId===p.userId);
+   if(!actor&&p.userId!==onlinePlayerId){upsertRemotePlayer(p);actor=enemies.find(e=>e.isRemote&&e.networkId===p.userId);}
+   if(actor?.root)entries.push({id:"player:"+p.userId,actor,kind:"player",name:p.name||actor.displayName||"PLAYER"});
+  }
+ }else if(gameAvatar?.root)entries.push({id:"player:local",actor:gameAvatar,kind:"player",name:onlineName()||"YOU"});
+ const bots=enemies.filter(e=>e.isCPU&&!e.disabled&&!e.isTrainingDummy&&e.alive).sort((a,b)=>String(a.botId).localeCompare(String(b.botId)));
+ for(const e of bots)entries.push({id:"bot:"+(e.botId||e.index),actor:e,kind:"cpu",name:e.nameTag?.userData?.label||("CPU "+(e.index+1))});
+ return entries;
+}
+function ffaPointIsSafe(x,z,occupied=[]){
+ if(x<-76||x>76||z<-59||z>59)return false;
+ const ground=stageGroundHeight(x,z);
+ if(playerBlockedAt(x,z,ground,.58))return false;
+ return occupied.every(p=>Math.hypot(p.x-x,p.z-z)>=4.25);
+}
+function findFFAFallbackPoint(target,occupied){
+ for(let r=0;r<=12;r+=1.25){
+  const steps=r===0?1:24;
+  for(let i=0;i<steps;i++){
+   const a=i/steps*Math.PI*2;
+   const x=target.x+Math.cos(a)*r,z=target.z+Math.sin(a)*r;
+   if(ffaPointIsSafe(x,z,occupied))return {x,z};
+  }
+ }
+ let best=null,bestCost=Infinity;
+ for(let z=-57;z<=57;z+=2.5)for(let x=-74;x<=74;x+=2.5){
+  if(!ffaPointIsSafe(x,z,occupied))continue;
+  const cost=(x-target.x)**2+(z-target.z)**2;
+  if(cost<bestCost){bestCost=cost;best={x,z};}
+ }
+ return best||{x:target.x,z:target.z};
+}
+function applyFFAFormation(){
+ const entries=getFFAActorEntries();const count=entries.length;
+ if(!count)return entries;
+ const radii=count===2?[54,50,46,42,38,34,30,26,22,18]:[40,37,34,31,28,25,22,19,16,13,10];
+ let points=null;
+ for(const radius of radii){
+  for(let rotation=0;rotation<Math.PI*2;rotation+=Math.PI/12){
+   const candidate=entries.map((entry,i)=>{
+    const angle=-Math.PI/2+rotation+i*Math.PI*2/count;
+    return {x:Math.cos(angle)*radius,z:Math.sin(angle)*radius};
+   });
+   if(candidate.every(p=>ffaPointIsSafe(p.x,p.z,[]))){points=candidate;break;}
+  }
+  if(points)break;
+ }
+ if(!points){
+  points=[];const occupied=[];
+  for(let i=0;i<count;i++){
+   const angle=-Math.PI/2+i*Math.PI*2/count;
+   const target={x:Math.cos(angle)*(count===2?46:34),z:Math.sin(angle)*(count===2?46:34)};
+   const p=findFFAFallbackPoint(target,occupied);points.push(p);occupied.push(p);
+  }
+ }
+ entries.forEach((entry,i)=>{
+  const p=points[i],ground=stageGroundHeight(p.x,p.z),actor=entry.actor;
+  actor.root.position.set(p.x,ground,p.z);actor.root.visible=true;
+  const facing=Math.atan2(-p.x,-p.z);
+  actor.root.rotation.y=facing;
+  if(actor===gameAvatar){
+   player.pos.set(p.x,ground+1.72,p.z);player.vel.set(0,0,0);player.yaw=facing+Math.PI;player.pitch=0;player.grounded=true;player.air=0;
+  }else{
+   actor.ffaSpawn=[p.x,p.z];
+   if(actor.isCPU){
+    actor.target.copy(botOpeningPosition(actor));
+    actor.moveVelocity.set(actor.target.x-p.x,0,actor.target.z-p.z).normalize().multiplyScalar(4.8);
+    actor.navPath=null;actor.navGoalId=null;
+   }
+  }
+  if(actor.nameTag){actor.nameTag.userData.setColor?.(0xffffff);actor.nameTag.visible=true;}
+  if(actor.teamMarker)actor.teamMarker.visible=false;
+  if(actor.teamBadge)actor.teamBadge.visible=false;
+  if(actor.teamArmband?.material?.color)actor.teamArmband.material.color.setHex(0x87918c);
+ });
+ if(gameAvatar){gameAvatar.root.position.set(player.pos.x,stageGroundHeight(player.pos.x,player.pos.z),player.pos.z);gameAvatar.root.rotation.y=player.yaw+Math.PI;}
+ if(matchConfig.network&&onlinePlayerId){
+  const payload={id:onlinePlayerId,name:onlineName(),x:player.pos.x,y:player.pos.y,z:player.pos.z,yaw:player.yaw,pitch:player.pitch,hp:player.hp,alive:true,team:"ffa-"+onlinePlayerId};
+  networkSend("player_state",payload);
+  if(networkChannel)networkChannel.track(onlinePresencePayload()).catch(err=>console.warn("FFA出現位置の同期に失敗:",err));
+ }
+ return entries;
+}
+function getFFAIntroName(entry){
+ const actor=entry?.actor;
+ if(actor===gameAvatar)return onlineName()||"YOU";
+ return String(actor?.displayName||actor?.nameTag?.userData?.label||entry?.name||"PLAYER").slice(0,20);
+}
+function updateFFAIntroCamera(entry,p){
+ const actor=entry?.actor;if(!actor?.root)return;
+ const yaw=actor.root.rotation.y;
+ const front=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
+ const side=new THREE.Vector3(front.z,0,-front.x);
+ const amount=lerp(-1.3,1.3,clamp(p,0,1));
+ const target=actor.root.position.clone().add(V(0,1.52,0));
+ camera.position.copy(actor.root.position).addScaledVector(front,6.6).addScaledVector(side,amount).add(V(0,2.0,0));
+ camera.lookAt(target);
+}
 function makeIntroActors(){
  const all=[];
  if(gameAvatar)all.push({root:gameAvatar.root,team:gameAvatar.team||matchConfig.playerTeam,local:true,actor:gameAvatar});
  for(const e of enemies)if(e.alive&&!e.disabled&&!e.isTrainingDummy&&(e.isCPU||e.isRemote))all.push({root:e.root,team:e.team,local:false,actor:e});
- let blue=[],red=[];
- if(matchConfig.rule==='ffa'){
-  all.forEach((a,i)=>(i%2===0?blue:red).push(a));
- }else{
-  blue=all.filter(a=>a.team==='blue'||(a.team===matchConfig.playerTeam&&matchConfig.playerTeam==='blue'));
-  red=all.filter(a=>a.team==='red'||(a.team===matchConfig.playerTeam&&matchConfig.playerTeam==='red'));
+ if(matchConfig.rule==="ffa"){
+  const ordered=getFFAActorEntries().map(entry=>({root:entry.actor.root,team:entry.actor.team||"ffa",local:entry.actor===gameAvatar,actor:entry.actor,entry}));
+  return {blue:[],red:[],ffa:ordered};
  }
- return {blue:red.length===0&&blue.length===0?all.slice(0,6):blue.slice(0,6),red:red.length===0&&blue.length===0?all.slice(6,12):red.slice(0,6)};
+ let blue=[],red=[];
+ blue=all.filter(a=>a.team==="blue"||(a.team===matchConfig.playerTeam&&matchConfig.playerTeam==="blue"));
+ red=all.filter(a=>a.team==="red"||(a.team===matchConfig.playerTeam&&matchConfig.playerTeam==="red"));
+ return {blue:red.length===0&&blue.length===0?all.slice(0,6):blue.slice(0,6),red:red.length===0&&blue.length===0?all.slice(6,12):red.slice(0,6),ffa:[]};
 }
 let introSavedActors=[];
 let introHiddenProps=[];
@@ -2648,7 +2827,7 @@ function restoreIntroProps(){for(const [o,v] of introHiddenProps)o.visible=v;int
 function captureIntroActors(actors){
  for(const a of actors){
   const root=a.root,actor=a.actor;
-  const saved={root,actor,position:root.position.clone(),visible:root.visible,labels:[],nameTag:actor.nameTag?.visible??false};
+  const saved={root,actor,position:root.position.clone(),rotation:root.rotation.clone(),visible:root.visible,labels:[],nameTag:actor.nameTag?.visible??false};
   for(const key of ['nameTag','hp','teamBadge','teamMarker','bar'])if(actor[key]){
    saved.labels.push([actor[key],actor[key].visible]);
    if(key==='nameTag')actor[key].visible=true;
@@ -2673,7 +2852,7 @@ function restoreIntroLineup(){
  if(introHudDisplay!==null){$('hud').style.display=introHudDisplay;introHudDisplay=null;}
  if(introAmmoDisplay!==null){$('ammo').style.display=introAmmoDisplay;introAmmoDisplay=null;}
 
- for(const a of introSavedActors){a.root.visible=a.visible;for(const [o,v] of a.labels)o.visible=v;if(a.actor?.isRemote){if(a.actor.nameTag)a.actor.nameTag.visible=true;if(a.actor.teamMarker)a.actor.teamMarker.visible=true;if(a.actor.teamBadge)a.actor.teamBadge.visible=true;if(a.actor.rifle)a.actor.rifle.visible=true;if(a.actor.muzzleFlash)a.actor.muzzleFlash.visible=false;if(a.actor.hp)a.actor.hp.visible=a.actor.alive;if(a.actor.bar)a.actor.bar.visible=true;}}
+ for(const a of introSavedActors){a.root.visible=a.visible;if(a.rotation)a.root.rotation.copy(a.rotation);for(const [o,v] of a.labels)o.visible=matchConfig.rule==='ffa'&&(o===a.actor?.teamMarker||o===a.actor?.teamBadge)?false:v;if(a.actor?.isRemote){if(a.actor.nameTag){a.actor.nameTag.visible=true;a.actor.nameTag.userData.setColor?.(matchConfig.rule==='ffa'?0xffffff:0x67cfff);}if(a.actor.teamMarker)a.actor.teamMarker.visible=matchConfig.rule!=='ffa';if(a.actor.teamBadge)a.actor.teamBadge.visible=matchConfig.rule!=='ffa';if(a.actor.teamArmband?.material?.color&&matchConfig.rule==='ffa')a.actor.teamArmband.material.color.setHex(0x87918c);if(a.actor.rifle)a.actor.rifle.visible=true;if(a.actor.muzzleFlash)a.actor.muzzleFlash.visible=false;if(a.actor.hp)a.actor.hp.visible=a.actor.alive;if(a.actor.bar)a.actor.bar.visible=true;}else if(a.actor&&matchConfig.rule==='ffa'){if(a.actor.nameTag){a.actor.nameTag.visible=true;a.actor.nameTag.userData.setColor?.(0xffffff);}if(a.actor.teamMarker)a.actor.teamMarker.visible=false;if(a.actor.teamBadge)a.actor.teamBadge.visible=false;}}
  const localIntroActor=introSavedActors.find(a=>a.actor===gameAvatar);
  if(localIntroActor){player.pos.x=localIntroActor.root.position.x;player.pos.z=localIntroActor.root.position.z;player.pos.y=stageGroundHeight(player.pos.x,player.pos.z);}
  introSavedActors=[];
@@ -2692,6 +2871,8 @@ function restoreIntroLineup(){
 }
 function runMatchIntro(){
  matchIntroActive=true;introAllowRemoteSync=true;syncRemotePlayersFromPresence();introAllowRemoteSync=false;
+ const isFFA=matchConfig.rule==="ffa";
+ const ffaEntries=isFFA?applyFFAFormation():[];
  if(gameAvatar){
   gameAvatar.root.position.set(player.pos.x,stageGroundHeight(player.pos.x,player.pos.z),player.pos.z);
   gameAvatar.root.rotation.y=player.yaw+Math.PI;
@@ -2699,25 +2880,31 @@ function runMatchIntro(){
  }
  introWeaponState={weapon:weaponRoot.visible,arms:viewArms.visible,avatarRifle:gameAvatar?.rifle?.visible??true,fov:camera.fov};
  weaponRoot.visible=false;viewArms.visible=false;
- // Keep the local operator's world-model rifle visible during stage and team introductions.
  if(gameAvatar?.rifle)gameAvatar.rifle.visible=true;
  introSavedActors=[];
- const introGroups=makeIntroActors();const introLineup=introGroups.blue.concat(introGroups.red);captureIntroActors(introLineup);tightenIntroTeam(introGroups.blue);tightenIntroTeam(introGroups.red);
+ const introGroups=makeIntroActors();
+ const introLineup=isFFA?introGroups.ffa:introGroups.blue.concat(introGroups.red);
+ if(isFFA){
+  for(const a of introLineup){const actor=a.actor;if(actor.nameTag){actor.nameTag.userData.setColor?.(0xffffff);actor.nameTag.visible=true;}if(actor.teamBadge)actor.teamBadge.visible=false;if(actor.teamMarker)actor.teamMarker.visible=false;if(actor.teamArmband?.material?.color)actor.teamArmband.material.color.setHex(0x87918c);}
+ }
+ captureIntroActors(introLineup);
+ if(!isFFA){tightenIntroTeam(introGroups.blue);tightenIntroTeam(introGroups.red);}
  const stageNames=['TRAINING ARENA','CONTAINER YARD','DESERT OUTPOST','NEON DOWNTOWN','CYBER REACTOR'];
  const stageId=clamp(Number(matchConfig.stageId)||1,1,5);
  $('introEyebrow').textContent='STAGE '+String(stageId).padStart(2,'0')+' / OPERATION AREA';
  $('introTitle').textContent=stageNames[stageId-1];$('introSub').textContent='TACTICAL OPERATIONS AREA';
  $('introPhase').textContent='STAGE REVEAL';$('introLeft').textContent='科学バトル';$('introRight').textContent='SCANNING BATTLEFIELD';
  $('introCount').textContent='';$('introCount').classList.remove('go');
- $('matchIntro').classList.remove('hidden');$('matchIntro').classList.remove('team-shot');
+ $('matchIntro').classList.remove('hidden');$('matchIntro').classList.remove('team-shot');$('matchIntro').classList.toggle('ffa-player-intro',isFFA);
  const isReactor=stageId===5;
  introHudDisplay=$('hud').style.display;$('hud').style.display='none';
  introAmmoDisplay=$('ammo').style.display;$('ammo').style.display='none';
  if(isReactor)hideReactorCeiling();
  camera.fov=68;camera.updateProjectionMatrix();
- matchIntroState={time:0,stageId,blueCount:introGroups.blue.length,redCount:introGroups.red.length,groups:introGroups,blueCam:null,redCam:null,teamShotsPrepared:false,from:isReactor?new THREE.Vector3(30,13,34):new THREE.Vector3(0,34,76),to:isReactor?new THREE.Vector3(17,10,20):new THREE.Vector3(34,20,42),lookFrom:isReactor?new THREE.Vector3(0,3.2,0):new THREE.Vector3(0,0,0),lookTo:isReactor?new THREE.Vector3(0,3.2,0):new THREE.Vector3(0,1.2,0)};
+ const ffaIntroEnd=3.8+(isFFA?introGroups.ffa.length*3:0);
+ matchIntroState={time:0,stageId,blueCount:introGroups.blue.length,redCount:introGroups.red.length,groups:introGroups,blueCam:null,redCam:null,teamShotsPrepared:false,isFFA,ffaActors:introGroups.ffa||[],ffaIntroEnd,finishAt:isFFA?ffaIntroEnd+3:12.8,from:isReactor?new THREE.Vector3(30,13,34):new THREE.Vector3(0,34,76),to:isReactor?new THREE.Vector3(17,10,20):new THREE.Vector3(34,20,42),lookFrom:isReactor?new THREE.Vector3(0,3.2,0):new THREE.Vector3(0,0,0),lookTo:isReactor?new THREE.Vector3(0,3.2,0):new THREE.Vector3(0,1.2,0)};
  camera.position.copy(matchIntroState.from);camera.lookAt(matchIntroState.lookFrom);
-  return new Promise(resolve=>{matchIntroResolve=resolve;});
+ return new Promise(resolve=>{matchIntroResolve=resolve;});
 }
 function updateIntroTeamCamera(data,p){
  // Sweep horizontally across the middle four players from a slightly lower, more front-facing angle.
@@ -2730,34 +2917,65 @@ function updateMatchIntro(dt){
  if(!matchIntroState)return;
  const st=matchIntroState;st.time+=dt;const t=st.time;
  const ease=x=>{x=clamp(x,0,1);return x*x*(3-2*x);};
- if(t>=3.8&&!st.teamShotsPrepared){introAllowRemoteSync=true;syncRemotePlayersFromPresence();introAllowRemoteSync=false;const groups=st.groups;for(const saved of introSavedActors)saved.root.position.copy(saved.position);tightenIntroTeam(groups.blue);tightenIntroTeam(groups.red);hideNearbyIntroProps(groups.blue.concat(groups.red));$('matchIntro').classList.add('team-shot');st.blueCam=introTeamCameraData(groups.blue,'blue');st.redCam=introTeamCameraData(groups.red,'red');st.teamShotsPrepared=true;}
+ if(t>=3.8&&!st.teamShotsPrepared){
+  introAllowRemoteSync=true;syncRemotePlayersFromPresence();introAllowRemoteSync=false;
+  for(const saved of introSavedActors){saved.root.position.copy(saved.position);if(saved.rotation)saved.root.rotation.copy(saved.rotation);}
+  if(st.isFFA){
+   if(gameAvatar){const local=introSavedActors.find(a=>a.actor===gameAvatar);if(local){player.pos.x=local.position.x;player.pos.z=local.position.z;player.pos.y=stageGroundHeight(player.pos.x,player.pos.z);}}
+   for(const entry of st.ffaActors){const actor=entry.actor;if(actor.nameTag){actor.nameTag.visible=true;actor.nameTag.userData.setColor?.(0xffffff);}if(actor.teamMarker)actor.teamMarker.visible=false;if(actor.teamBadge)actor.teamBadge.visible=false;}
+   hideNearbyIntroProps(st.ffaActors);
+  }else{
+   tightenIntroTeam(st.groups.blue);tightenIntroTeam(st.groups.red);
+   hideNearbyIntroProps(st.groups.blue.concat(st.groups.red));
+   st.blueCam=introTeamCameraData(st.groups.blue,'blue');st.redCam=introTeamCameraData(st.groups.red,'red');
+  }
+  $('matchIntro').classList.add('team-shot');st.teamShotsPrepared=true;
+ }
  if(t<3.8){
   const p=ease(t/3.8);camera.position.copy(st.from).lerp(st.to,p);const look=st.lookFrom.clone().lerp(st.lookTo,p);camera.lookAt(look);
   camera.fov=68;camera.updateProjectionMatrix();
   $('introPhase').textContent='STAGE REVEAL';$('introEyebrow').textContent='STAGE '+String(st.stageId).padStart(2,'0')+' / OPERATION AREA';$('introRight').textContent='SCANNING BATTLEFIELD';$('introCount').textContent='';
- }else if(t<6.8){
+ }else if(st.isFFA&&t<st.ffaIntroEnd){
   restoreReactorCeiling();
-  const p=(t-3.8)/3;updateIntroTeamCamera(st.blueCam,ease(p));camera.fov=58;camera.updateProjectionMatrix();
-  $('introPhase').textContent='FRIENDLY FORCES';$('introEyebrow').textContent='BLUE TEAM / '+st.blueCount+' OPERATORS';$('introTitle').textContent='BLUE TEAM';$('introSub').textContent='OPERATORS ON THE LINE';$('introRight').textContent='FRIENDLY FORCES';$('introCount').textContent='';
- }else if(t<9.8){
-  const p=(t-6.8)/3;updateIntroTeamCamera(st.redCam,ease(p));camera.fov=58;camera.updateProjectionMatrix();
-  $('introPhase').textContent='HOSTILE FORCES';$('introEyebrow').textContent='RED TEAM / '+st.redCount+' OPERATORS';$('introTitle').textContent='RED TEAM';$('introSub').textContent='HOSTILE OPERATORS';$('introRight').textContent='HOSTILE FORCES';$('introCount').textContent='';
+  const lineup=st.ffaActors;
+  const index=Math.min(Math.max(0,lineup.length-1),Math.floor((t-3.8)/3));
+  const localTime=(t-3.8)-index*3;
+  const actorEntry=lineup[index];
+  updateFFAIntroCamera(actorEntry,ease(localTime/3));
+  camera.fov=58;camera.updateProjectionMatrix();
+  const playerName=getFFAIntroName(actorEntry);
+  $('introPhase').textContent='PLAYER INTRODUCTION';
+  $('introEyebrow').textContent='PLAYER '+String(index+1).padStart(2,'0')+' / '+lineup.length;
+  $('introTitle').textContent=playerName;
+  $('introSub').textContent='FREE-FOR-ALL OPERATOR';
+  $('introLeft').textContent=String(index+1)+' / '+lineup.length;
+  $('introRight').textContent='INDIVIDUAL PLAYER REVEAL';
+  $('introCount').textContent='';
  }else{
-  $('matchIntro').classList.remove('team-shot');
-  restoreIntroProps();
-  if(introWeaponState){weaponRoot.visible=introWeaponState.weapon;viewArms.visible=introWeaponState.arms;if(gameAvatar?.rifle)gameAvatar.rifle.visible=introWeaponState.avatarRifle;introWeaponState=null;}
-  const ct=t-9.8;const dir=new THREE.Vector3(-Math.sin(player.yaw)*Math.cos(player.pitch),Math.sin(player.pitch),-Math.cos(player.yaw)*Math.cos(player.pitch));
-  if(thirdPersonView){camera.position.set(player.pos.x+Math.sin(player.yaw)*4.2,player.pos.y+1.25,player.pos.z+Math.cos(player.yaw)*4.2);camera.lookAt(camera.position.clone().addScaledVector(dir,10));}
-  else{camera.position.set(player.pos.x,player.pos.y,player.pos.z);camera.lookAt(camera.position.clone().addScaledVector(dir,10));}
-  camera.fov=settings.fov;camera.updateProjectionMatrix();
-  $('introPhase').textContent='DEPLOYMENT';$('introEyebrow').textContent='ALL UNITS';$('introTitle').textContent='';$('introSub').textContent='';$('introRight').textContent='AWAITING GO SIGNAL';
-  if(ct<.75){$('introCount').textContent='3';$('introCount').classList.remove('go');}
-  else if(ct<1.5){$('introCount').textContent='2';$('introCount').classList.remove('go');}
-  else if(ct<2.25){$('introCount').textContent='1';$('introCount').classList.remove('go');}
-  else{$('introCount').textContent='GO!';$('introCount').classList.add('go');$('introRight').textContent='MISSION LIVE';}
+  const countdownStart=st.isFFA?st.ffaIntroEnd:9.8;
+  if(t>=countdownStart){restoreIntroProps();$('matchIntro').classList.remove('team-shot');}
+  if(!st.isFFA&&t<6.8){
+   restoreReactorCeiling();
+   const p=(t-3.8)/3;updateIntroTeamCamera(st.blueCam,ease(p));camera.fov=58;camera.updateProjectionMatrix();
+   $('introPhase').textContent='FRIENDLY FORCES';$('introEyebrow').textContent='BLUE TEAM / '+st.blueCount+' OPERATORS';$('introTitle').textContent='BLUE TEAM';$('introSub').textContent='OPERATORS ON THE LINE';$('introRight').textContent='FRIENDLY FORCES';$('introCount').textContent='';
+  }else if(!st.isFFA&&t<9.8){
+   const p=(t-6.8)/3;updateIntroTeamCamera(st.redCam,ease(p));camera.fov=58;camera.updateProjectionMatrix();
+   $('introPhase').textContent='HOSTILE FORCES';$('introEyebrow').textContent='RED TEAM / '+st.redCount+' OPERATORS';$('introTitle').textContent='RED TEAM';$('introSub').textContent='HOSTILE OPERATORS';$('introRight').textContent='HOSTILE FORCES';$('introCount').textContent='';
+  }else{
+   const ct=t-countdownStart;
+   const dir=new THREE.Vector3(-Math.sin(player.yaw)*Math.cos(player.pitch),Math.sin(player.pitch),-Math.cos(player.yaw)*Math.cos(player.pitch));
+   if(thirdPersonView){camera.position.set(player.pos.x+Math.sin(player.yaw)*4.2,player.pos.y+1.25,player.pos.z+Math.cos(player.yaw)*4.2);camera.lookAt(camera.position.clone().addScaledVector(dir,10));}
+   else{camera.position.set(player.pos.x,player.pos.y,player.pos.z);camera.lookAt(camera.position.clone().addScaledVector(dir,10));}
+   camera.fov=settings.fov;camera.updateProjectionMatrix();
+   $('introPhase').textContent='DEPLOYMENT';$('introEyebrow').textContent='ALL UNITS';$('introTitle').textContent='';$('introSub').textContent='';$('introRight').textContent='AWAITING GO SIGNAL';
+   if(ct<.75){$('introCount').textContent='3';$('introCount').classList.remove('go');}
+   else if(ct<1.5){$('introCount').textContent='2';$('introCount').classList.remove('go');}
+   else if(ct<2.25){$('introCount').textContent='1';$('introCount').classList.remove('go');}
+   else{$('introCount').textContent='GO!';$('introCount').classList.add('go');$('introRight').textContent='MISSION LIVE';}
+  }
  }
- if(t>=12.8){
-  restoreIntroLineup();matchIntroActive=false;matchIntroState=null;$('matchIntro').classList.add('hidden');
+ if(t>=st.finishAt){
+  restoreIntroLineup();matchIntroActive=false;matchIntroState=null;$('matchIntro').classList.remove('hidden');$('matchIntro').classList.add('hidden');$('matchIntro').classList.remove('ffa-player-intro');
   const done=matchIntroResolve;matchIntroResolve=null;if(done)done();
  }
 }
@@ -2805,7 +3023,23 @@ function renderOnlineRoster(){
  }
  updatePublicRoomPresence();
 }
-function upsertRemotePlayer(p){if(!p||!p.userId||p.userId===onlinePlayerId||(!playing&&!waitingTraining&&!matchIntroActive)||!matchConfig.network)return;let e=enemies.find(x=>x.isRemote&&x.networkId===p.userId);const team=matchConfig.rule==='ffa'?'ffa-'+p.userId:(p.team==='red'?'red':'blue');if(!e){const sp=team==='blue'?BLUE_SPAWNS[0]:RED_SPAWNS[0];e=createEnemy(sp[0],sp[1],enemies.length,team);e.isCPU=false;e.isRemote=true;e.disabled=false;e.networkId=p.userId;e.botId=null;e.hpValue=300;}e.team=team;e.isRemote=true;e.isCPU=false;e.disabled=false;e.displayName=String(p.name||'PLAYER').slice(0,16);e.nameTag?.userData.setLabel(e.displayName);const color=team==='blue'?0x28c8ff:0xff574d;e.teamMarker.material.color.set(color);e.teamBadge.material.color.set(color);e.teamArmband.material.color.set(color);if((!matchIntroActive||introAllowRemoteSync||(matchIntroState&&matchIntroState.time<3.8))&&Number.isFinite(p.x)&&Number.isFinite(p.z))e.root.position.set(p.x,stageGroundHeight(p.x,p.z),p.z);if((!matchIntroActive||introAllowRemoteSync||(matchIntroState&&matchIntroState.time<3.8))&&Number.isFinite(p.yaw))e.root.rotation.y=p.yaw+Math.PI;if(Number.isFinite(p.pitch))e.body.rotation.x=clamp(p.pitch,-.8,.8);if(Number.isFinite(p.hp)){e.hpValue=clamp(p.hp,0,300);e.bar.scale.x=Math.max(.001,e.hpValue/e.maxHp);e.bar.position.x=-.29*(1-e.hpValue/e.maxHp);}e.alive=p.alive!==false&&e.hpValue>0;e.root.visible=e.alive;e.hp.visible=e.alive&&!waitingTraining;if(waitingTraining){e.nameTag.visible=false;e.teamMarker.visible=false;e.teamBadge.visible=false;e.hp.visible=false;if(e.bar)e.bar.visible=false;e.rifle.visible=false;e.muzzleFlash.visible=false;setRemoteGhostAppearance(e,true);}else if(matchIntroActive){if(e.remoteGhost)setRemoteGhostAppearance(e,false);e.rifle.visible=true;e.nameTag.visible=!!matchIntroState?.teamShotsPrepared;e.teamMarker.visible=false;e.teamBadge.visible=false;e.hp.visible=false;if(e.bar)e.bar.visible=false;}else{if(e.remoteGhost)setRemoteGhostAppearance(e,false);e.nameTag.visible=true;e.teamMarker.visible=true;e.teamBadge.visible=true;e.rifle.visible=true;if(e.bar)e.bar.visible=true;e.hp.visible=e.alive;}}
+function upsertRemotePlayer(p){
+ if(!p||!p.userId||p.userId===onlinePlayerId||(!playing&&!waitingTraining&&!matchIntroActive)||!matchConfig.network)return;
+ let e=enemies.find(x=>x.isRemote&&x.networkId===p.userId);
+ const team=matchConfig.rule==='ffa'?'ffa-'+p.userId:(p.team==='red'?'red':'blue');
+ if(!e){const sp=team==='blue'?BLUE_SPAWNS[0]:RED_SPAWNS[0];e=createEnemy(sp[0],sp[1],enemies.length,team);e.isCPU=false;e.isRemote=true;e.disabled=false;e.networkId=p.userId;e.botId=null;e.hpValue=300;}
+ e.team=team;e.isRemote=true;e.isCPU=false;e.disabled=false;e.displayName=String(p.name||'PLAYER').slice(0,16);e.nameTag?.userData.setLabel(e.displayName);
+ const color=team==='blue'?0x28c8ff:0xff574d;e.teamMarker.material.color.set(color);e.teamBadge.material.color.set(color);e.teamArmband.material.color.set(color);
+ if((!matchIntroActive||introAllowRemoteSync||(matchIntroState&&matchIntroState.time<3.8))&&Number.isFinite(p.x)&&Number.isFinite(p.z))e.root.position.set(p.x,stageGroundHeight(p.x,p.z),p.z);
+ if((!matchIntroActive||introAllowRemoteSync||(matchIntroState&&matchIntroState.time<3.8))&&Number.isFinite(p.yaw))e.root.rotation.y=p.yaw+Math.PI;
+ if(Number.isFinite(p.pitch))e.body.rotation.x=clamp(p.pitch,-.8,.8);
+ if(Number.isFinite(p.hp)){e.hpValue=clamp(p.hp,0,300);e.bar.scale.x=Math.max(.001,e.hpValue/e.maxHp);e.bar.position.x=-.29*(1-e.hpValue/e.maxHp);}
+ e.alive=p.alive!==false&&e.hpValue>0;e.root.visible=e.alive;e.hp.visible=e.alive&&!waitingTraining;
+ if(waitingTraining){e.nameTag.visible=false;e.teamMarker.visible=false;e.teamBadge.visible=false;e.hp.visible=false;if(e.bar)e.bar.visible=false;e.rifle.visible=false;e.muzzleFlash.visible=false;setRemoteGhostAppearance(e,true);}
+ else if(matchIntroActive){if(e.remoteGhost)setRemoteGhostAppearance(e,false);e.rifle.visible=true;e.nameTag.visible=!!matchIntroState?.teamShotsPrepared;e.teamMarker.visible=false;e.teamBadge.visible=false;e.hp.visible=false;if(e.bar)e.bar.visible=false;}
+ else{if(e.remoteGhost)setRemoteGhostAppearance(e,false);e.nameTag.visible=true;e.teamMarker.visible=true;e.teamBadge.visible=true;e.rifle.visible=true;if(e.bar)e.bar.visible=true;e.hp.visible=e.alive;}
+ if(matchConfig.rule==='ffa'){e.nameTag?.userData.setColor?.(0xffffff);e.teamMarker.visible=false;e.teamBadge.visible=false;if(e.teamArmband?.material?.color)e.teamArmband.material.color.setHex(0x87918c);}
+}
 function syncRemotePlayersFromPresence(){if(!playing&&!waitingTraining&&!matchIntroActive)return;const people=getRoomParticipants(),active=new Set();for(const p of people){if(p.userId!==onlinePlayerId){active.add(p.userId);upsertRemotePlayer(p);}}for(const e of enemies){if(e.isRemote&&!active.has(e.networkId)){e.disabled=true;e.alive=false;e.root.visible=false;e.hp.visible=false;}}}
 function networkSend(event,payload){if(!networkChannel)return Promise.resolve(false);return networkChannel.send({type:'broadcast',event,payload}).then(()=>true).catch(err=>{console.warn('Realtime送信失敗',err);return false;});}
 function applyCpuStates(packet){const bots=Array.isArray(packet)?packet:packet?.bots;if(!Array.isArray(bots))return;for(const st of bots){const e=enemies.find(x=>x.isCPU&&x.botId===st.id);if(!e)continue;e.team=st.team;e.root.position.set(st.x,Number(st.y)||0,st.z);e.root.rotation.y=st.yaw||0;e.hpValue=st.hp;e.alive=!!st.alive;e.dying=!!st.dying;e.root.visible=e.alive||e.dying;e.hp.visible=e.alive;e.bar.scale.x=Math.max(.001,e.hpValue/e.maxHp);e.bar.position.x=-.29*(1-e.hpValue/e.maxHp);e.teamMarker.material.color.set(e.team==='blue'?0x28c8ff:0xff574d);e.teamBadge.material.color.set(e.team==='blue'?0x28c8ff:0xff574d);e.teamArmband.material.color.set(e.team==='blue'?0x28c8ff:0xff574d);}if(packet?.scores&&matchConfig.rule==='teams'){const red=Number(packet.scores.redScore)||0,blue=Number(packet.scores.blueScore)||0;teamKillTotals.red=red;teamKillTotals.blue=blue;syncTeamScorePerspective();updateHUD();if(modeState.teamScore>=30)finishGame(true);else if(modeState.enemyScore>=30)finishGame(false);}}
