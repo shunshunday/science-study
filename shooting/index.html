@@ -2785,12 +2785,16 @@ function captureIntroActors(actors){
 function tightenIntroTeam(actors){if(actors.length<2)return;const center=actors.reduce((sum,a)=>sum+a.root.position.x,0)/actors.length;for(const a of actors)a.root.position.x=center+(a.root.position.x-center)*.25;}
 function introTeamCameraData(actors,team){
  const pts=actors.map(a=>a.root.position);
- if(!pts.length){const centerZ=team==='blue'?59:-59;return {minX:-25,maxX:25,centerZ,frontSide:centerZ>=0?-1:1,centerX:0};}
+ if(!pts.length){const centerZ=team==='blue'?59:-59;return {minX:0,maxX:0,centerZ,frontSide:centerZ>=0?-1:1,centerX:0,pan:false};}
  const xs=pts.map(p=>p.x).sort((a,b)=>a-b),zs=pts.map(p=>p.z);
- const centerZ=zs.reduce((a,b)=>a+b,0)/zs.length;
- // Six-player teams: pan across only the middle four operators, not the two outermost.
- const minX=xs.length>=6?xs[1]:xs[0],maxX=xs.length>=6?xs[xs.length-2]:xs[xs.length-1];
- return {minX,maxX,centerZ,frontSide:centerZ>=0?-1:1,centerX:(minX+maxX)/2};
+ const centerZ=zs.reduce((a,b)=>a+b,0)/zs.length,n=xs.length;
+ // 1人は本人、2人は2人の中間、3人は中央の1人を固定で撮影。
+ // 4〜6人は中央の2〜4人を対象に横移動する。
+ const focusCount=n<=3?1:n-2;
+ const start=Math.floor((n-focusCount)/2);
+ const focus= n===2 ? xs : xs.slice(start,start+focusCount);
+ const minX=focus[0],maxX=focus[focus.length-1];
+ return {minX,maxX,centerZ,frontSide:centerZ>=0?-1:1,centerX:(minX+maxX)/2,pan:n>=4};
 }
 function restoreIntroLineup(){
  restoreIntroProps();restoreReactorCeiling();
@@ -2844,8 +2848,8 @@ function runMatchIntro(){
   return new Promise(resolve=>{matchIntroResolve=resolve;});
 }
 function updateIntroTeamCamera(data,p){
- // Sweep horizontally across the middle four players from a slightly lower, more front-facing angle.
- const x=lerp(data.minX,data.maxX,clamp(p,0,1));
+ // 1〜3人は中央を固定撮影。4〜6人は中央メンバーに沿って横移動する。
+ const x=data.pan?lerp(data.minX,data.maxX,clamp(p,0,1)):data.centerX;
  const z=data.centerZ+data.frontSide*8.8;
  camera.position.set(x,6.6,z);
  camera.lookAt(x,2.0,data.centerZ);
