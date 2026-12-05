@@ -896,47 +896,70 @@ function rebuildMapCache(){
  });
  for(const m of collisionMeshes){
   m.updateWorldMatrix(true,false);if(!m.geometry.boundingBox)m.geometry.computeBoundingBox();
-  const inverse=m.matrixWorld.clone().invert(),rotation=new THREE.Matrix4().extractRotation(m.matrixWorld);
-  const right=new THREE.Vector3(1,0,0).applyMatrix4(rotation),forward=new THREE.Vector3(0,0,1).applyMatrix4(rotation);
-  movementSolids.push({box:m.geometry.boundingBox,inverse});
+  const inverse=m.matrixWorld.clone().invert(),b=m.geometry.boundingBox;
+  const topY=new THREE.Vector3(0,b.max.y,0).applyMatrix4(m.matrixWorld).y;
+  const bottomY=new THREE.Vector3(0,b.min.y,0).applyMatrix4(m.matrixWorld).y;
+  movementSolids.push({box:b,inverse,topY,bottomY});
  }
  buildNavigationGrid();
 }
-function playerBlockedAt(x,z,groundY=stageGroundHeight(x,z),radius=.32){
- const p=new THREE.Vector3(x,groundY+.62,z);
+function solidFootprintOverlaps(x,z,radius,o){
+ const q=new THREE.Vector3(x,o.topY,z).applyMatrix4(o.inverse),b=o.box;
+ const closestX=clamp(q.x,b.min.x,b.max.x),closestZ=clamp(q.z,b.min.z,b.max.z);
+ const dx=q.x-closestX,dz=q.z-closestZ;
+ return dx*dx+dz*dz<radius*radius;
+}
+function findStandingSurfaceAt(x,z,feetY,radius=.32){
+ const ground=stageGroundHeight(x,z);let best=ground;
+ for(const o of movementSolids){
+  if(o.topY<=ground+.02||o.topY<feetY-.16||o.topY>feetY+.12)continue;
+  if(solidFootprintOverlaps(x,z,radius,o))best=Math.max(best,o.topY);
+ }
+ return best;
+}
+function findLandingSurfaceAt(x,z,previousFeet,nextFeet,radius=.32){
+ const ground=stageGroundHeight(x,z);let landed=null;
+ if(nextFeet<=ground+.035&&previousFeet>=ground-.035)landed=ground;
+ for(const o of movementSolids){
+  const top=o.topY;
+  if(top<=ground+.02||top>previousFeet+.035||top<nextFeet-.035)continue;
+  if(solidFootprintOverlaps(x,z,radius,o)&&(landed===null||top>landed))landed=top;
+ }
+ return landed;
+}
+function playerBlockedAt(x,z,groundY=stageGroundHeight(x,z),radius=.32,actorBottom=groundY,actorHeight=1.65){
+ const p=new THREE.Vector3(x,actorBottom,z);
  for(const o of movementSolids){
   const q=p.clone().applyMatrix4(o.inverse),b=o.box;
-  if(q.y+.53>b.min.y&&q.y-.53<b.max.y){
-   // Test the player's circular footprint against the closest point on the obstacle rectangle.
-   // Rotation is already removed by the inverse matrix, so the radius must not be scaled.
-   const closestX=clamp(q.x,b.min.x,b.max.x),closestZ=clamp(q.z,b.min.z,b.max.z);
-   const dx=q.x-closestX,dz=q.z-closestZ;
-   if(dx*dx+dz*dz<radius*radius)return true;
+  if(q.y<b.max.y-.025&&q.y+actorHeight>b.min.y+.025){
+   // The player only collides with the part of an obstacle that overlaps their current height.
+   // This lets jumps clear low cover and land on its top instead of hitting an invisible wall.
+   if(solidFootprintOverlaps(x,z,radius,o))return true;
   }
  }
- // Practice target collision spans from its floor-mounted support to the board top.
- // Read root.position.x every check so horizontally moving targets stay solid as they travel.
- const playerBottom=groundY+.09,playerTop=groundY+1.15;
+ // Training targets also use the actor's real vertical span, so jumping can clear them.
+ const playerTop=actorBottom+actorHeight;
  for(const target of trainingRangeTargets){
   if(!target.active||target.falling||target.down||target.rising)continue;
   const tx=target.root.position.x,tz=target.root.position.z;
   const targetGround=stageGroundHeight(tx,tz);
   const boardY=target.root.position.y+target.targetY+targetGround;
-  if(playerTop<=targetGround||playerBottom>=boardY+.98)continue;
+  if(playerTop<=targetGround||actorBottom>=boardY+.98)continue;
   const dx=Math.max(0,Math.abs(x-tx)-.98),dz=Math.max(0,Math.abs(z-(tz+.07))-.16);
   if(dx*dx+dz*dz<radius*radius)return true;
  }
  return false;
 }
-function moveActorWithCollision(position,dx,dz,radius=.32){
+function moveActorWithCollision(position,dx,dz,radius=.32,actorHeight=1.65,footOffset=0){
  const total=Math.hypot(dx,dz);if(total<1e-5)return false;
  const steps=Math.max(1,Math.ceil(total/.22)),sx=dx/steps,sz=dz/steps;let moved=false;
+ const blocked=(x,z)=>{const ground=stageGroundHeight(x,z);return playerBlockedAt(x,z,ground,radius,ground+footOffset,actorHeight);};
  for(let i=0;i<steps;i++){
   const nx=position.x+sx,nz=position.z+sz;
-  if(!playerBlockedAt(nx,nz,stageGroundHeight(nx,nz),radius)){position.x=nx;position.z=nz;moved=true;continue;}
+  if(!blocked(nx,nz)){position.x=nx;position.z=nz;moved=true;continue;}
   let slid=false;
-  if(Math.abs(sx)>.0001){const x=position.x+sx;if(!playerBlockedAt(x,position.z,stageGroundHeight(x,position.z),radius)){position.x=x;slid=true;moved=true;}}
-  if(Math.abs(sz)>.0001){const z=position.z+sz;if(!playerBlockedAt(position.x,z,stageGroundHeight(position.x,z),radius)){position.z=z;slid=true;moved=true;}}
+  if(Math.abs(sx)>.0001){const x=position.x+sx;if(!blocked(x,position.z)){position.x=x;slid=true;moved=true;}}
+  if(Math.abs(sz)>.0001){const z=position.z+sz;if(!blocked(position.x,z)){position.z=z;slid=true;moved=true;}}
   if(!slid)break;
  }
  position.y=stageGroundHeight(position.x,position.z);return moved;
@@ -2059,9 +2082,10 @@ function movePlayer(dt){
  if(player.grounded)player.coyoteTime=.2;else player.coyoteTime=Math.max(0,player.coyoteTime-dt);
  if(player.jumpQueued){player.jumpBuffer=.28;player.jumpQueued=false;}
  if(player.jumpBuffer>0&&(player.grounded||player.coyoteTime>0)&&player.slide<=0){
+  const oldStance=player.crouch?1.15:1.72;
+  const supportY=findStandingSurfaceAt(player.pos.x,player.pos.z,player.pos.y-oldStance,.32);
   player.crouch=false;
-  const standingFloor=stageGroundHeight(player.pos.x,player.pos.z)+1.72;
-  player.pos.y=Math.max(player.pos.y,standingFloor);
+  player.pos.y=Math.max(player.pos.y+(1.72-oldStance),supportY+1.72);
   player.air=10.35;player.grounded=false;player.coyoteTime=0;player.jumpBuffer=0;sound('jump');
  }else player.jumpBuffer=Math.max(0,player.jumpBuffer-dt);
  const sprint=down('sprint')&&!aiming&&!player.crouch;let speed=player.crouch?1.9:sprint?9.3:5.5;
@@ -2073,19 +2097,37 @@ function movePlayer(dt){
   else{player.vel.x=lerp(player.vel.x,0,Math.min(1,dt*11));player.vel.z=lerp(player.vel.z,0,Math.min(1,dt*11));}
  }
  player.pos.x=clamp(player.pos.x,-78,78);player.pos.z=clamp(player.pos.z,-62,62);
+ const stanceHeight=player.crouch?1.15:1.72;
  const heightAboveGround=player.pos.y-stageGroundHeight(player.pos.x,player.pos.z);
- moveActorWithCollision(player.pos,player.vel.x*dt,player.vel.z*dt,.32);
+ const footOffset=heightAboveGround-stanceHeight;
+ moveActorWithCollision(player.pos,player.vel.x*dt,player.vel.z*dt,.32,stanceHeight,footOffset);
  player.pos.y=stageGroundHeight(player.pos.x,player.pos.z)+heightAboveGround;
- const floorY=stageGroundHeight(player.pos.x,player.pos.z)+(player.crouch?1.15:1.72);
- if(!player.grounded){player.air-=26*dt;player.pos.y+=player.air*dt;if(player.pos.y<=floorY){player.pos.y=floorY;player.air=0;player.grounded=true;}}
- else player.pos.y=floorY;
+ if(!player.grounded){
+  const previousFeet=player.pos.y-stanceHeight;
+  player.air-=26*dt;player.pos.y+=player.air*dt;
+  const nextFeet=player.pos.y-stanceHeight;
+  const landingY=findLandingSurfaceAt(player.pos.x,player.pos.z,previousFeet,nextFeet,.32);
+  if(landingY!==null){player.pos.y=landingY+stanceHeight;player.air=0;player.grounded=true;}
+ }else{
+  const feet=player.pos.y-stanceHeight;
+  const supportY=findStandingSurfaceAt(player.pos.x,player.pos.z,feet,.32);
+  if(Math.abs(supportY-feet)<=.18){player.pos.y=supportY+stanceHeight;player.air=0;}
+  else{
+   player.grounded=false;player.air=0;
+   const previousFeet=player.pos.y-stanceHeight;
+   player.air-=26*dt;player.pos.y+=player.air*dt;
+   const nextFeet=player.pos.y-stanceHeight;
+   const landingY=findLandingSurfaceAt(player.pos.x,player.pos.z,previousFeet,nextFeet,.32);
+   if(landingY!==null){player.pos.y=landingY+stanceHeight;player.air=0;player.grounded=true;}
+  }
+ }
  const moving=Math.hypot(player.vel.x,player.vel.z);
  if(moving>2&&player.slide<=0){stepClock-=dt;if(stepClock<=0){sound('step');stepClock=sprint?.3:.43;}}else stepClock=0;
  bob+=dt*(moving>1?(sprint?15:10):3);const bobAmt=moving>1?Math.min(.028,moving*.0028):.004,cameraOffset=player.crouch?-.54:0;
  if(gameAvatar){
   gameAvatar.nameTag?.userData.setLabel(onlineName());
   const playerGround=stageGroundHeight(player.pos.x,player.pos.z);
-  const playerJumpHeight=Math.max(0,player.pos.y-(playerGround+1.72));
+  const playerJumpHeight=Math.max(0,player.pos.y-(playerGround+(player.crouch?1.15:1.72)));
   gameAvatar.root.position.set(player.pos.x,playerGround+playerJumpHeight,player.pos.z);
   gameAvatar.root.rotation.y=player.yaw+Math.PI;
   gameAvatar.root.visible=thirdPersonView;
