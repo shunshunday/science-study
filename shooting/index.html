@@ -2589,15 +2589,14 @@ function scheduleSupabasePresenceTrack(channel,payload){
   supabasePresenceLastTrackAt=Date.now();
   return channel.track(payload);
  }
- return new Promise(resolve=>{
-  const queued=supabasePresenceTrackQueue.get(channel);
-  if(queued){queued.payload=payload;queued.waiters.push(resolve);}
-  else supabasePresenceTrackQueue.set(channel,{payload,waiters:[resolve]});
-  if(!supabasePresenceTrackTimer){
-   const delay=Math.max(0,6500-(Date.now()-supabasePresenceLastTrackAt));
-   supabasePresenceTrackTimer=setTimeout(flushSupabasePresenceTrack,delay);
-  }
- });
+ const queued=supabasePresenceTrackQueue.get(channel);
+ if(queued)queued.payload=payload;
+ else supabasePresenceTrackQueue.set(channel,{payload});
+ if(!supabasePresenceTrackTimer){
+  const delay=Math.max(0,6500-(Date.now()-supabasePresenceLastTrackAt));
+  supabasePresenceTrackTimer=setTimeout(flushSupabasePresenceTrack,delay);
+ }
+ return Promise.resolve('queued');
 }
 async function flushSupabasePresenceTrack(){
  supabasePresenceTrackTimer=null;
@@ -2608,10 +2607,10 @@ async function flushSupabasePresenceTrack(){
  supabasePresenceLastTrackAt=Date.now();
  try{
   const result=await channel.track(entry.payload);
-  for(const resolve of entry.waiters)resolve(result);
+  void result;
  }catch(err){
   console.warn('Supabase Realtime Presenceの同期に失敗:',err);
-  for(const resolve of entry.waiters)resolve('error');
+
  }
  if(supabasePresenceTrackQueue.size&&!supabasePresenceTrackTimer){
   const delay=Math.max(0,6500-(Date.now()-supabasePresenceLastTrackAt));
@@ -2620,7 +2619,7 @@ async function flushSupabasePresenceTrack(){
 }
 function cancelSupabasePresenceTrack(channel){
  const queued=supabasePresenceTrackQueue.get(channel);
- if(queued){supabasePresenceTrackQueue.delete(channel);for(const resolve of queued.waiters)resolve('closed');}
+ if(queued)supabasePresenceTrackQueue.delete(channel);
  if(!supabasePresenceTrackQueue.size&&supabasePresenceTrackTimer){clearTimeout(supabasePresenceTrackTimer);supabasePresenceTrackTimer=null;}
 }
 function renderPublicRooms(){const root=$('publicRoomList');if(!root)return;const rooms=getPublicRooms();$('publicRoomCount').textContent=rooms.length+' 件';root.textContent='';if(!rooms.length){const empty=document.createElement('div');empty.className='public-room-empty';empty.textContent='現在、公開中の部屋はありません。';root.appendChild(empty);return;}for(const room of rooms){const row=document.createElement('div');row.className='public-room-row';const info=document.createElement('div');info.className='public-room-info';const name=document.createElement('b');name.textContent=(room.hostName||'PLAYER')+' の部屋';const detail=document.createElement('small');detail.textContent=(room.rule==='ffa'?'全員敵':'チーム戦')+' ・ '+(room.playerCount||1)+'人参加中'+(room.cpuCount?' ・ CPU '+room.cpuCount+'人':'');info.append(name,detail);const join=document.createElement('button');join.className='public-room-join';join.textContent='参加する';join.addEventListener('click',async()=>{join.disabled=true;join.textContent='接続中...';try{await connectOnlineRoom(room.roomCode,false,true);}catch(err){$('onlineStatus').textContent=err.message;join.disabled=false;join.textContent='再試行';}});row.append(info,join);root.appendChild(row);}}
@@ -3343,7 +3342,7 @@ $('cpuEnemyCount').addEventListener('input',()=>{$('cpuEnemyOut').textContent=$(
 $('cpuAllyCount').addEventListener('input',()=>{$('cpuAllyOut').textContent=$('cpuAllyCount').value;});
 $('onlineCpuCount').addEventListener('input',()=>{$('onlineCpuOut').textContent=$('onlineCpuCount').value;syncOnlineCpuTeams(Number($('onlineCpuCount').value)||0);renderOnlineRoster();updateOnlinePresence();});
 $('startCpuMatch').addEventListener('click',()=>{requestGamePointerLock();leaveOnlineRoom();matchConfig={kind:'cpu',network:false,rule:'teams',playerTeam:$('cpuPlayerTeam').value,enemyCpu:Number($('cpuEnemyCount').value),allyCpu:Number($('cpuAllyCount').value),cpuCount:0,cpuRed:0,cpuBlue:0,isHost:false,stageId:Number($('stageSelect').value)||0};startConfiguredMatch();});
-$('createOnlineRoom').addEventListener('click',async()=>{const button=$('createOnlineRoom');if(button.disabled)return;button.disabled=true;const oldText=button.textContent;button.textContent='部屋を作成中...';const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];$('onlinePlayerName').value=localStorage.getItem('ironVeilPlayerName')||'PLAYER';const isPublic=$('roomVisibility').value==='public';$('publicRoomDirectoryPanel').classList.add('hidden');$('onlineJoinControls').classList.add('hidden');$('onlineLobby').classList.remove('hidden');$('onlineStatus').textContent='部屋を作成しています。ゲームサーバーへの接続を確認中...';$('onlineRoomCode').textContent=code;$('onlineCodeBox').classList.toggle('hidden',isPublic);$('onlineVisibilityStatus').textContent=isPublic?'公開ルーム':'非公開ルーム';try{await connectOnlineRoom(code,true,isPublic);if(isPublic){try{await ensurePublicRoomDirectory();await updatePublicRoomPresence();}catch(directoryError){console.warn('公開ルーム一覧への登録に失敗:',directoryError);$('onlineStatus').textContent='部屋は作成しました。部屋コードで参加できます（公開一覧への表示は利用できません）。';}}}catch(err){console.error('オンライン部屋作成エラー:',err);if(networkChannel){try{networkChannel.close();}catch{}networkChannel=null;}onlinePresenceReady=false;onlineHostSeen=false;onlineAiControllerId='';onlineIsHost=false;currentRoomPublic=false;onlineRoomCode='';$('onlineLobby').classList.remove('hidden');$('onlineJoinControls').classList.add('hidden');$('publicRoomDirectoryPanel').classList.add('hidden');$('onlineStatus').textContent='部屋を作成できませんでした：'+(err?.message||String(err))+' 「退出する」で戻って、もう一度試せます。';toast('部屋を作成できませんでした');}finally{button.disabled=false;button.textContent=oldText;}});
+$('createOnlineRoom').addEventListener('click',async()=>{const button=$('createOnlineRoom');if(button.disabled)return;button.disabled=true;const oldText=button.textContent;button.textContent='部屋を作成中...';const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let code='';for(let i=0;i<6;i++)code+=chars[Math.floor(Math.random()*chars.length)];$('onlinePlayerName').value=localStorage.getItem('ironVeilPlayerName')||'PLAYER';const isPublic=$('roomVisibility').value==='public';$('publicRoomDirectoryPanel').classList.add('hidden');$('onlineJoinControls').classList.add('hidden');$('onlineLobby').classList.remove('hidden');$('onlineStatus').textContent='部屋を作成しています。Supabase Realtimeへの接続を確認中...';$('onlineRoomCode').textContent=code;$('onlineCodeBox').classList.toggle('hidden',isPublic);$('onlineVisibilityStatus').textContent=isPublic?'公開ルーム':'非公開ルーム';try{await connectOnlineRoom(code,true,isPublic);if(isPublic){try{await ensurePublicRoomDirectory();await updatePublicRoomPresence();}catch(directoryError){console.warn('公開ルーム一覧への登録に失敗:',directoryError);$('onlineStatus').textContent='部屋は作成しました。部屋コードで参加できます（公開一覧への表示は利用できません）。';}}}catch(err){console.error('オンライン部屋作成エラー:',err);if(networkChannel){try{networkChannel.close();}catch{}networkChannel=null;}onlinePresenceReady=false;onlineHostSeen=false;onlineAiControllerId='';onlineIsHost=false;currentRoomPublic=false;onlineRoomCode='';$('onlineLobby').classList.remove('hidden');$('onlineJoinControls').classList.add('hidden');$('publicRoomDirectoryPanel').classList.add('hidden');$('onlineStatus').textContent='部屋を作成できませんでした：'+(err?.message||String(err))+' 「退出する」で戻って、もう一度試せます。';toast('部屋を作成できませんでした');}finally{button.disabled=false;button.textContent=oldText;}});
 $('joinOnlineRoom').addEventListener('click',async()=>{$('onlinePlayerName').value=localStorage.getItem('ironVeilPlayerName')||'PLAYER';const code=$('joinRoomCode').value.trim().toUpperCase();$('joinRoomCode').value='';try{await connectOnlineRoom(code,false,false);}catch(err){$('onlineStatus').textContent=err.message;leaveOnlineRoom();}});
 $('onlineRule').addEventListener('change',()=>{updateOnlinePresence();renderOnlineRoster();});$('onlineCpuCount').addEventListener('input',()=>{$('onlineCpuOut').textContent=$('onlineCpuCount').value;});$('onlineCpuCount').addEventListener('change',updateOnlinePresence);
 $('onlinePlayerName').addEventListener('change',()=>{try{localStorage.setItem('ironVeilPlayerName',onlineName());}catch(e){}updateOnlinePresence();});
