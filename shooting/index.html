@@ -3186,7 +3186,7 @@ function renderOnlineRoster(){
  }
  updatePublicRoomPresence();
 }
-function upsertRemotePlayer(p){function upsertRemotePlayer(p){
+function upsertRemotePlayer(p){
  if(!p||!p.userId||p.userId===onlinePlayerId||(!playing&&!waitingTraining&&!matchIntroActive)||!matchConfig.network)return;
  let e=enemies.find(x=>x.isRemote&&x.networkId===p.userId);
  const team=matchConfig.rule==='ffa'?'ffa-'+p.userId:(p.team==='red'?'red':'blue');
