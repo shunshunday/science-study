@@ -3323,7 +3323,7 @@ function updateMatchIntro(dt){
    const now=Date.now(),elapsedMs=now-startAt;
    const dir=new THREE.Vector3(-Math.sin(player.yaw)*Math.cos(player.pitch),Math.sin(player.pitch),-Math.cos(player.yaw)*Math.cos(player.pitch));
    if(thirdPersonView){camera.position.set(player.pos.x+Math.sin(player.yaw)*4.2,player.pos.y+1.25,player.pos.z+Math.cos(player.yaw)*4.2);camera.lookAt(camera.position.clone().addScaledVector(dir,10));}
-   else{camera.position.set(player.pos.x,player.pos.y+cameraOffset,player.pos.z);camera.lookAt(camera.position.clone().addScaledVector(dir,10));}
+   else{camera.position.set(player.pos.x,player.pos.y+1.4,player.pos.z);camera.lookAt(camera.position.clone().addScaledVector(dir,10));}
    camera.fov=settings.fov;camera.updateProjectionMatrix();
    $('introPhase').textContent='DEPLOYMENT';$('introEyebrow').textContent='ALL UNITS';$('introTitle').textContent='';$('introSub').textContent='';$('introRight').textContent=elapsedMs<0?'ALL PLAYERS READY':'MISSION START';
    if(elapsedMs<0){$('introCount').textContent='';$('introCount').classList.remove('go');}
