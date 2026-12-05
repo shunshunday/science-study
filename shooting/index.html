@@ -1875,15 +1875,15 @@ function disposeExplosionVisual(fx){scene.remove(fx.group);fx.group.traverse(o=>
 function spawnExplosion(pos,ownerTeam=null,ownerId=null){
  emitAISound(pos,112,'explosion',ownerId,ownerTeam);
  addExplosionVisual(pos);
+ const grenadeBlastRadius=8,grenadeMaxDamage=145;
  let totalGrenadeDamage=0;
  if(waitingTraining){
-  const targetBlastRadius=8;
   for(const target of trainingRangeTargets){
    if(!target.active||target.falling||target.down||target.rising)continue;
    const center=target.root.position.clone().add(V(0,target.targetY,0));
    const d=center.distanceTo(pos);
-   if(d<targetBlastRadius){
-    const damage=Math.round(200*(1-d/targetBlastRadius));
+   if(d<grenadeBlastRadius){
+    const damage=Math.round(grenadeMaxDamage*(1-d/grenadeBlastRadius));
     if(damage<=0)continue;
     target.hp=Math.max(0,target.hp-damage);
     target.hits++;
@@ -1895,19 +1895,18 @@ function spawnExplosion(pos,ownerTeam=null,ownerId=null){
   sound('explosion');
   return;
  }
- const botBlastRadius=8;
  for(const e of enemies){
   if(!e.alive||(ownerTeam&&matchConfig.rule!=='ffa'&&e.team===ownerTeam))continue;
   const d=e.root.position.distanceTo(pos);
-  if(d<botBlastRadius&&!rayOccluded(pos,e.root.position.clone().add(V(0,1,0)))){
-   const damage=Math.round(145*(1-d/botBlastRadius));
+  if(d<grenadeBlastRadius&&!rayOccluded(pos,e.root.position.clone().add(V(0,1,0)))){
+   const damage=Math.round(grenadeMaxDamage*(1-d/grenadeBlastRadius));
    if(damage>0){damageBot(e,damage,ownerTeam||'neutral',ownerId||'explosion','grenade');totalGrenadeDamage+=damage;}
   }
  }
- const playerBlastRadius=8,pd=player.pos.distanceTo(pos);
- if(pd<playerBlastRadius&&!(ownerTeam&&matchConfig.rule!=='ffa'&&ownerTeam===matchConfig.playerTeam)){
-  const playerDamage=Math.round(38*(1-pd/playerBlastRadius));
-  if(playerDamage>0)hitPlayer(playerDamage,ownerId,ownerTeam,'grenade');
+ const pd=player.pos.distanceTo(pos);
+ if(pd<grenadeBlastRadius&&!(ownerTeam&&matchConfig.rule!=='ffa'&&ownerTeam===matchConfig.playerTeam)){
+  const playerDamage=Math.round(grenadeMaxDamage*(1-pd/grenadeBlastRadius));
+  if(playerDamage>0){hitPlayer(playerDamage,ownerId,ownerTeam,'grenade');totalGrenadeDamage+=playerDamage;}
  }
  if(totalGrenadeDamage>0)showGrenadeDamagePopup(totalGrenadeDamage);
  sound('explosion');
