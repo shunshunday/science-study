@@ -1242,9 +1242,9 @@ function createGun(kind){const g=new THREE.Group();const smg=kind===1||kind===4,
 // compact iron sights: a small front post and a low rear U-notch
  const sightGroup=new THREE.Group();g.add(sightGroup);
  // rear U-shaped sight only, centered exactly on the weapon's centerline
- gunBox(sightGroup,-.024,.195,-.08,.009,.048,.028,gunMaterials.rail);
- gunBox(sightGroup,.024,.195,-.08,.009,.048,.028,gunMaterials.rail);
- gunBox(sightGroup,0,.171,-.08,.05,.009,.03,gunMaterials.rail);
+ gunBox(sightGroup,-.0295,.205,-.08,.012,.075,.035,gunMaterials.rail);
+ gunBox(sightGroup,.0145,.205,-.08,.012,.075,.035,gunMaterials.rail);
+ gunBox(sightGroup,-.0075,.17,-.08,.056,.014,.04,gunMaterials.rail);
  g.userData.sightGroup=sightGroup;
  // detachable magazine and magwell
  const magGroup=new THREE.Group();g.add(magGroup);if(kind===5){cylinder(magGroup,0,-.22,-.06,.15,.15,.24,gunMaterials.poly,20,[Math.PI/2,0,0]);gunBox(magGroup,0,-.34,-.06,.26,.045,.22,gunMaterials.rail);}else if(kind===7){cylinder(magGroup,0,-.15,-.36,.052,.052,.58,gunMaterials.receiver,14,[Math.PI/2,0,0]);}else if(pistol){gunBox(magGroup,0,-.22,-.06,.12,.25,.16,gunMaterials.poly,[.05,0,0]);gunBox(magGroup,0,-.36,-.1,.12,.035,.15,gunMaterials.rail);}else{gunBox(magGroup,0,-.22,-.06,.14,.31,.22,gunMaterials.poly,[ak?.28:.13,0,0]);gunBox(magGroup,0,-.38,-.1,.13,.05,.19,gunMaterials.rail,[.13,0,0]);for(let i=0;i<5;i++)gunBox(magGroup,0,-.23-i*.035,-.04,.145,.012,.18,gunMaterials.receiver,[.13,0,0]);}g.userData.magGroup=magGroup;
@@ -1268,7 +1268,7 @@ function createGun(kind){const g=new THREE.Group();const smg=kind===1||kind===4,
     gunBox(g,0,.255,-.49,.15,.045,.13,gunMaterials.rail);gunBox(g,0,.115,.46,.18,.07,.27,gunMaterials.poly);
    }
   if(lmg){gunBox(g,.15,.01,-.28,.07,.13,.3,gunMaterials.rail);gunBox(g,-.15,.01,-.28,.07,.13,.3,gunMaterials.rail);}
-  if(pistol){gunBox(g,0,.125,-.1,.095,.025,.14,gunMaterials.rail);gunBox(g,0,.15,-.1,.045,.018,.08,gunMaterials.mark);}if(kind===3){gunBox(g,.15,.035,-.22,.05,.075,.42,gunMaterials.rail);gunBox(g,-.15,.035,-.22,.05,.075,.42,gunMaterials.rail);/* Low-profile rear sight: keep the sight line open instead of a tall solid block. */gunBox(g,0,.158,.08,.072,.022,.12,gunMaterials.rail);gunBox(g,0,-.27,-.72,.07,.22,.08,gunMaterials.rail);gunBox(g,0,-.37,-.72,.16,.035,.12,gunMaterials.mark);}if(kind===4){gunBox(g,0,.16,-.12,.11,.035,.24,gunMaterials.receiver);gunBox(g,0,-.29,-.43,.12,.2,.15,gunMaterials.rail,[.2,0,0]);gunBox(g,0,.075,.55,.085,.03,.12,gunMaterials.rail);}if(kind===2){gunBox(g,0,.16,-.44,.10,.03,.30,gunMaterials.poly);gunBox(g,0,.135,.28,.095,.026,.15,gunMaterials.rail);}
+  if(pistol){gunBox(g,0,.13,-.1,.12,.045,.18,gunMaterials.rail);gunBox(g,0,.17,-.1,.07,.035,.11,gunMaterials.mark);}if(kind===3){gunBox(g,.15,.035,-.22,.05,.075,.42,gunMaterials.rail);gunBox(g,-.15,.035,-.22,.05,.075,.42,gunMaterials.rail);gunBox(g,0,.19,.08,.12,.07,.22,gunMaterials.mark);gunBox(g,0,-.27,-.72,.07,.22,.08,gunMaterials.rail);gunBox(g,0,-.37,-.72,.16,.035,.12,gunMaterials.mark);}if(kind===4){gunBox(g,0,.19,-.12,.16,.07,.32,gunMaterials.receiver);gunBox(g,0,-.29,-.43,.12,.2,.15,gunMaterials.rail,[.2,0,0]);gunBox(g,0,.06,.55,.14,.09,.2,gunMaterials.mark);}if(kind===2){gunBox(g,0,.19,-.44,.12,.055,.38,gunMaterials.poly);gunBox(g,0,.11,.28,.15,.07,.25,gunMaterials.mark);}
   for(let i=0;i<4;i++)gunBox(g,0,.145,-.34-i*.075,.14,.012,.012,gunMaterials.mark);
   const spare=g.userData.magGroup?.clone(true);if(spare){g.add(spare);spare.visible=false;g.userData.reloadMagGroup=spare;}
   g.userData.muzzlePosition=V(0,0,-(.7+barrelLength+.2));g.userData.weaponId=kind;g.position.set(0,0,0);return g;}
@@ -2332,7 +2332,7 @@ function movePlayer(dt){
  else{camera.position.set(player.pos.x,player.pos.y+cameraOffset+Math.sin(bob)*bobAmt-slideMotion*.42,player.pos.z);camera.rotation.set(player.pitch+cameraRecoil,player.yaw,0,'YXZ');weaponRoot.visible=true;viewArms.visible=true;$('crosshair').style.opacity='1';}
  const ads=aiming?1:0,precisionScope=aiming&&(weapon.id===6||weapon.id===9);$('scopeOverlay').classList.toggle('active',precisionScope);
  const adsFov=weapon.id===9?12:weapon.id===6?20:(weapon.id===0?58:61);camera.fov=lerp(camera.fov,ads?adsFov/(weaponBuild.zoom||1):settings.fov,Math.min(1,dt*12));camera.updateProjectionMatrix();
- const weaponBase=V(.34,-.3,-.55),adsPos=precisionScope?V(.015,-.58,-.86):V(0,-.205*(weaponModel?.scale?.y||1),-.68),running=sprint&&moving>2;
+ const weaponBase=V(.34,-.3,-.55),adsPos=precisionScope?V(.015,-.58,-.86):V(.015,-.205,-.48),running=sprint&&moving>2;
  if(weaponModel?.userData?.sightGroup)weaponModel.userData.sightGroup.visible=true;viewArms.position.y=(running?Math.sin(bob*1.8)*.025:0)+slideMotion*.10;viewArms.rotation.z=aiming?0:(running?Math.sin(bob*1.4)*.025:0)+slideMotion*.10*Math.sign(player.slideDir.x*Math.cos(player.yaw)-player.slideDir.z*Math.sin(player.yaw));
  const target=reloading?V(.39,-.43,-.52):(aiming?adsPos:weaponBase),lateralSway=aiming?0:(running?.045+Math.sin(bob*1.5)*.018:Math.sin(bob)*bobAmt);
  const weaponSmooth=1-Math.exp(-dt*13);
