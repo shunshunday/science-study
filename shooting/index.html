@@ -1855,7 +1855,7 @@ function updateWeaponHudSlots(){
   if(weaponHudScenes[i]&&weaponHudModelIds[i]!== (w?w.id:null)){
    if(weaponHudModels[i]){weaponHudScenes[i].remove(weaponHudModels[i]);weaponHudModels[i].traverse(o=>{if(o.geometry)o.geometry.dispose();});}
    weaponHudModels[i]=null;weaponHudModelIds[i]=w?w.id:null;
-   if(w){const model=createGun(w.id);const isLockedWeapon=w.name==='DMR-14 LONGSIGHT'||w.name==='SVD NIGHTFALL';model.scale.multiplyScalar(w.name==='DMR-14 LONGSIGHT'?.72:isLockedWeapon?.65:.72);model.rotation.set(-.055,Math.PI/2+Math.PI/6,0);model.position.set(isLockedWeapon?.35:.30,.01,0);weaponHudScenes[i].add(model);weaponHudModels[i]=model;}
+   if(w){const model=createGun(w.id);const isLockedWeapon=w.name==='DMR-14 LONGSIGHT'||w.name==='SVD NIGHTFALL';model.scale.multiplyScalar(isLockedWeapon?.65:.75);model.rotation.set(-.055,Math.PI/2+Math.PI/6,0);model.position.set(isLockedWeapon?.35:.25,.01,0);weaponHudScenes[i].add(model);weaponHudModels[i]=model;}
   }
  }
 }
