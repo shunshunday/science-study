@@ -2949,7 +2949,7 @@ const rangeTargetMaterials={
 };
 function addLobbyRangeTarget(x,y,z,options={}){
  const root=new THREE.Group();root.position.set(x,0,z);mapRoot.add(root);
- const target={root,baseX:x,targetY:y,travel:options.travel||0,speed:options.speed||0,phase:options.phase||0,moving:!!options.moving,infiniteHp:!!options.infiniteHp,hits:0,maxHp:100,hp:100,active:true,falling:false,down:false,rising:false,fallTime:0,riseTime:0,respawnAt:0};
+ const target={root,baseX:x,baseY:0,targetY:y,travel:options.travel||0,speed:options.speed||0,phase:options.phase||0,moving:!!options.moving,moveAxis:options.moveAxis||'x',infiniteHp:!!options.infiniteHp,hits:0,maxHp:100,hp:100,active:true,falling:false,down:false,rising:false,fallTime:0,riseTime:0,respawnAt:0};
  const hitbox=mesh(new THREE.PlaneGeometry(2.45,2.45),rangeTargetHitMaterial,root,[0,y,.07],[0,0,0],false);
  hitbox.userData.rangeTarget=target;hitbox.userData.rangeHitbox=true;trainingRangeTargetMeshes.push(hitbox);
  const meshes=[
@@ -2973,6 +2973,7 @@ function addLobbyRangeTarget(x,y,z,options={}){
  }else{
   mesh(new THREE.BoxGeometry(.58,.18,.34),rangeTargetMaterials.stand,root,[0,y,-.18],[0,0,0],false);
  }
+ if(options.infiniteHp&&options.moving){root.scale.setScalar(2);root.children.forEach(child=>child.position.multiplyScalar(.5));}
  trainingRangeTargets.push(target);
  return target;
 }
@@ -2992,7 +2993,9 @@ function updateLobbyRangeTargets(dt){
    target.root.rotation.x=-Math.PI*.5*(1-ease);
    if(p>=1){target.rising=false;target.active=true;target.hp=target.maxHp;target.root.rotation.x=0;}
   }else if(target.moving){
-   target.root.position.x=target.baseX+Math.sin(trainingRangeClock*target.speed+target.phase)*target.travel;
+   const offset=Math.sin(trainingRangeClock*target.speed+target.phase)*target.travel;
+   if(target.moveAxis==='y')target.root.position.y=target.baseY+offset;
+   else target.root.position.x=target.baseX+offset;
   }
  }
 }
@@ -3030,6 +3033,10 @@ function buildOnlineLobbyStage(){
  // Extra permanent targets in the open spaces to the left and right of the main target row.
  addLobbyRangeTarget(-35,2.55,-28,{infiniteHp:true});
  addLobbyRangeTarget(35,2.55,-28,{infiniteHp:true});
+ // A large, indestructible target moves vertically behind the other targets.
+ addVisualBox(0,3.1,-56.22,.18,4.6,.22,mat.darkMetal);
+ for(const y of [.8,5.4])addVisualBox(0,y,-56.22,.55,.2,.3,mat.darkMetal);
+ addLobbyRangeTarget(0,2.55,-56,{moving:true,moveAxis:'y',travel:1.05,speed:.82,infiniteHp:true});
  // Two targets move left and right at a regular, predictable speed.
  for(const [y,z,speed,phase] of [[2.35,-43,.92,0],[3.75,-50,.68,Math.PI]]){
   addVisualBox(0,y,z-.22,31,.16,.24,mat.darkMetal);
