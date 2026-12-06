@@ -131,6 +131,8 @@
 .match-player b{color:#eaf0e9}.match-player span{color:var(--acid)}
 .match-warning{font-size:10px;line-height:1.7;color:#81918f;margin-top:12px}
 @media(max-width:650px){.match-mode-grid,.match-fields{grid-template-columns:1fr}.match-setup-card{padding:17px}.match-mode-card{min-height:110px}.match-room-code{font-size:22px}}
+/* Hide the personal kill-streak counter while the online waiting room is open. */
+body:has(#waitTrainingHud:not(.hidden)) #hud .topright{display:none!important}
 /* ONLINE WAITING RANGE + MATCH INTRO */
 #hud.waiting-training-hud .topline,#hud.waiting-training-hud .objective,#hud.waiting-training-hud .team-kills,#hud.waiting-training-hud .match-timer,#hud.waiting-training-hud .topright,#hud.waiting-training-hud .killfeed,#hud.waiting-training-hud #minimap,#hud.waiting-training-hud .map-caption,#hud.waiting-training-hud .uav,#hud.waiting-training-hud .interact{display:none!important}
 #waitTrainingHud{position:fixed;z-index:14;left:18px;top:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;pointer-events:none;text-shadow:0 2px 12px #000}
