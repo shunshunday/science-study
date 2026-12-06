@@ -2961,8 +2961,13 @@ function addLobbyRangeTarget(x,y,z,options={}){
  ];
  meshes.forEach((m,i)=>{m.userData.rangeTarget=target;if(i===4)m.userData.rangeCenter=true;trainingRangeTargetMeshes.push(m);});
  if(!options.moving){
-  mesh(new THREE.BoxGeometry(.13,Math.max(.2,y),.16),rangeTargetMaterials.stand,root,[0,y*.5,-.24],[0,0,0],false);
+  const pole=mesh(new THREE.BoxGeometry(.13,Math.max(.2,y),.16),rangeTargetMaterials.stand,root,[0,y*.5,-.24],[0,0,0],false);
   mesh(new THREE.BoxGeometry(.78,.24,.72),rangeTargetMaterials.stand,root,[0,.12,-.24],[0,0,0],false);
+  if(options.infiniteHp){
+   root.scale.setScalar(2);
+   root.children.forEach(child=>child.position.multiplyScalar(.5));
+   pole.position.y=y*.5;
+  }
  }else{
   mesh(new THREE.BoxGeometry(.58,.18,.34),rangeTargetMaterials.stand,root,[0,y,-.18],[0,0,0],false);
  }
@@ -3021,8 +3026,8 @@ function buildOnlineLobbyStage(){
  const fixedTargets=[[-14,1.55,-21],[-5,2.55,-28],[5,1.65,-22],[14,2.9,-30],[-12,3.45,-36],[12,1.55,-36],[0,2.05,-33]];
  for(const p of fixedTargets)addLobbyRangeTarget(p[0],p[1],p[2]);
  // Extra permanent targets in the open spaces to the left and right of the main target row.
- addLobbyRangeTarget(-22,2.55,-28,{infiniteHp:true});
- addLobbyRangeTarget(22,2.55,-28,{infiniteHp:true});
+ addLobbyRangeTarget(-39,2.55,-28,{infiniteHp:true});
+ addLobbyRangeTarget(39,2.55,-28,{infiniteHp:true});
  // Two targets move left and right at a regular, predictable speed.
  for(const [y,z,speed,phase] of [[2.35,-43,.92,0],[3.75,-50,.68,Math.PI]]){
   addVisualBox(0,y,z-.22,31,.16,.24,mat.darkMetal);
