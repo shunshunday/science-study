@@ -3033,11 +3033,12 @@ function buildOnlineLobbyStage(){
  // Extra permanent targets in the open spaces to the left and right of the main target row.
  addLobbyRangeTarget(-35,2.55,-28,{infiniteHp:true});
  addLobbyRangeTarget(35,2.55,-28,{infiniteHp:true});
- // Large, indestructible targets move vertically directly behind the two outer targets.
+ // Large, indestructible targets move vertically behind the final row of the original targets.
+ // The guide post reaches the floor, and stays behind the target face.
  for(const x of [-35,35]){
-  addVisualBox(x,3.1,-36.22,.18,4.6,.22,mat.darkMetal);
-  for(const y of [.8,5.4])addVisualBox(x,y,-36.22,.55,.2,.3,mat.darkMetal);
-  addLobbyRangeTarget(x,2.55,-36,{moving:true,moveAxis:'y',travel:1.05,speed:.82,infiniteHp:true});
+  addVisualBox(x,3.1,-56.22,.18,6.2,.22,mat.darkMetal);
+  for(const y of [.1,6.1])addVisualBox(x,y,-56.22,.55,.2,.3,mat.darkMetal);
+  addLobbyRangeTarget(x,2.55,-56,{moving:true,moveAxis:'y',travel:1.05,speed:.82,infiniteHp:true});
  }
  // Two targets move left and right at a regular, predictable speed.
  for(const [y,z,speed,phase] of [[2.35,-43,.92,0],[3.75,-50,.68,Math.PI]]){
