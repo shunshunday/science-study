@@ -2331,6 +2331,7 @@ function movePlayer(dt){
  const weaponBase=V(.34,-.3,-.55),adsPos=precisionScope?V(.015,-.58,-.86):V(.015,-.205,-.48),running=sprint&&moving>2;
  if(weaponModel?.userData?.sightGroup)weaponModel.userData.sightGroup.visible=true;viewArms.position.y=running?Math.sin(bob*1.8)*.025:0;viewArms.rotation.z=aiming?0:(running?Math.sin(bob*1.4)*.025:0);
  const target=reloading?V(.39,-.43,-.52):(aiming?adsPos:weaponBase),lateralSway=aiming?0:(running?.045+Math.sin(bob*1.5)*.018:Math.sin(bob)*bobAmt);
+ const weaponSmooth=1-Math.exp(-dt*13);
  // Move the support hand onto the handguard for a shouldered ADS stance.
  const aimBlend=aiming?1:0;
  sleeveL.position.lerpVectors(V(-.235,-.22,-.25),V(-.205,-.135,-.31),Math.min(1,dt*14)*aimBlend);
@@ -2338,13 +2339,9 @@ function movePlayer(dt){
  sleeveL.rotation.z=lerp(sleeveL.rotation.z,lerp(-.35,-.22,aimBlend),Math.min(1,dt*12));
  sleeveR.rotation.z=lerp(sleeveR.rotation.z,lerp(.35,.22,aimBlend),Math.min(1,dt*12));
  viewArms.rotation.x=lerp(viewArms.rotation.x,aiming?-.035:0,Math.min(1,dt*12));
- weaponRoot.position.x=lerp(weaponRoot.position.x,target.x+lateralSway,Math.min(1,dt*13));weaponRoot.position.y=lerp(weaponRoot.position.y,target.y+(aiming?0:(running?-.09+Math.sin(bob*1.8)*.026:Math.abs(Math.cos(bob))*bobAmt)),Math.min(1,dt*13));
- const previousClipOffset=weaponRoot.userData.clipOffset||0;const smoothedWeaponZ=lerp(weaponRoot.position.z-previousClipOffset,target.z,Math.min(1,dt*13));weaponRoot.userData.clipOffset=0;weaponRoot.position.z=smoothedWeaponZ;
- // Recalculate wall clearance from the uncorrected weapon position each frame.
- camera.updateMatrixWorld(true);weaponRoot.updateMatrixWorld(true);
- const clipOrigin=camera.getWorldPosition(new THREE.Vector3()),clipEnd=weaponRoot.getWorldPosition(new THREE.Vector3()),clipDelta=clipEnd.clone().sub(clipOrigin),clipDistance=clipDelta.length();
- if(clipDistance>.05){weaponClipRaycaster.set(clipOrigin,clipDelta.normalize());weaponClipRaycaster.far=clipDistance+.02;const clipHits=weaponClipRaycaster.intersectObjects(scene.children,true);const clipHit=clipHits.find(h=>{let o=h.object;while(o){if(o===camera)return false;o=o.parent;}return h.distance>0.08;});if(clipHit&&clipHit.distance<clipDistance-.12){const clipOffset=Math.min(.55,clipDistance-clipHit.distance+.14);weaponRoot.userData.clipOffset=clipOffset;weaponRoot.position.z=smoothedWeaponZ+clipOffset;}}
- weaponRoot.rotation.x=lerp(weaponRoot.rotation.x,reloading?-.38:aiming?0:running?-.13:0,Math.min(1,dt*9));weaponRoot.rotation.z=lerp(weaponRoot.rotation.z,reloading?-.13:aiming?0:running?.08:Math.sin(bob*.5)*.012,Math.min(1,dt*7));
+ weaponRoot.position.x=lerp(weaponRoot.position.x,target.x+lateralSway,weaponSmooth);weaponRoot.position.y=lerp(weaponRoot.position.y,target.y+(aiming?0:(running?-.09+Math.sin(bob*1.8)*.026:Math.abs(Math.cos(bob))*bobAmt)),weaponSmooth);
+ weaponRoot.position.z=lerp(weaponRoot.position.z,target.z,weaponSmooth);
+ weaponRoot.rotation.x=lerp(weaponRoot.rotation.x,reloading?-.38:aiming?0:running?-.13:0,weaponSmooth);weaponRoot.rotation.z=lerp(weaponRoot.rotation.z,reloading?-.13:aiming?0:running?.08:Math.sin(bob*.5)*.012,weaponSmooth);
  if(recoil>0)recoil=lerp(recoil,0,Math.min(1,dt*7));cameraRecoil=lerp(cameraRecoil,0,Math.min(1,dt*8));
 }
 function botBlockedAt(x,z,r=.42){return playerBlockedAt(x,z,stageGroundHeight(x,z),r);}
