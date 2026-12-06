@@ -1855,7 +1855,7 @@ function updateWeaponHudSlots(){
   if(weaponHudScenes[i]&&weaponHudModelIds[i]!== (w?w.id:null)){
    if(weaponHudModels[i]){weaponHudScenes[i].remove(weaponHudModels[i]);weaponHudModels[i].traverse(o=>{if(o.geometry)o.geometry.dispose();});}
    weaponHudModels[i]=null;weaponHudModelIds[i]=w?w.id:null;
-   if(w){const model=createGun(w.id);model.scale.multiplyScalar(.78);model.rotation.set(-.055,Math.PI/2+Math.PI/6,0);model.position.set(.5,.01,0);weaponHudScenes[i].add(model);weaponHudModels[i]=model;}
+   if(w){const model=createGun(w.id);model.scale.multiplyScalar(.68);model.rotation.set(-.055,Math.PI/2+Math.PI/6,0);model.position.set(.5,.01,0);weaponHudScenes[i].add(model);weaponHudModels[i]=model;}
   }
  }
 }
