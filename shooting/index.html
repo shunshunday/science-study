@@ -1252,7 +1252,7 @@ function createGun(kind){const g=new THREE.Group();const smg=kind===1||kind===4,
  gunBox(g,0,-.22,.23,.13,.3,.17,gunMaterials.poly,[.32,0,0]);gunBox(g,0,-.1,.16,.12,.025,.2,gunMaterials.rail);if(!pistol){gunBox(g,0,-.05,.46,.18,.19,kind===9?.48:kind===5?.4:.36,gunMaterials.poly);gunBox(g,0,-.055,kind===9?.76:.66,.21,.23,.09,gunMaterials.rail);}gunBox(g,0,.08,.35,.06,.055,.24,gunMaterials.rail);
  // screws / engraved serial-like marks
  for(let z of [-.3,-.48,.1])for(let side of [-1,1])cylinder(g,side*.116,.05,z,.012,.012,.009,gunMaterials.mark,8,[0,0,Math.PI/2]);
- if(ak){gunBox(g,0,.15,-.42,.16,.06,.34,gunMaterials.poly,[.05,0,0]);gunBox(g,0,.16,.06,.12,.055,.22,gunMaterials.mark);}
+ if(ak){/* Remove oversized AK-12 raised top blocks; keep the standard centered iron sight and base rail. */}
   if(shotgun){cylinder(g,0,-.105,-.73,.055,.055,.55,gunMaterials.receiver,14,[Math.PI/2,0,0]);for(let i=0;i<4;i++)gunBox(g,0,-.14,-.48-i*.07,.12,.012,.018,gunMaterials.mark);}
   if(sniper||dmr){
     // Precision optic: open, glass-filled scope tube with metal objective/ocular rings.
