@@ -2971,7 +2971,7 @@ function addLobbyRangeTarget(x,y,z,options={}){
    pole.position.y=poleHeight/4;
   }
  }else{
-  mesh(new THREE.BoxGeometry(.58,.18,.34),rangeTargetMaterials.stand,root,[0,y,-.18],[0,0,0],false);
+  mesh(new THREE.BoxGeometry(.58,.18,.34),rangeTargetMaterials.stand,root,[0,y,-.55],[0,0,0],false);
  }
  if(options.infiniteHp&&options.moving){root.scale.setScalar(2);root.children.forEach(child=>child.position.multiplyScalar(.5));}
  trainingRangeTargets.push(target);
