@@ -1846,16 +1846,16 @@ function updateArmoryMotion(t){
  if(weaponPreviewModel){weaponPreviewModel.rotation.y=Math.PI/2+Math.sin(t*.48)*.12;weaponPreviewModel.rotation.x=-.055+Math.sin(t*.62)*.018;}
 }
 let lastArmoryPreviewAt=0;
-let weaponHudRenderer=null,weaponHudScene=null,weaponHudCamera=null,weaponHudModels=[null,null,null],weaponHudModelIds=[null,null,null],lastWeaponHudRenderAt=0;
+let weaponHudRenderer=null,weaponHudScenes=[null,null,null],weaponHudCamera=null,weaponHudModels=[null,null,null],weaponHudModelIds=[null,null,null],lastWeaponHudRenderAt=0;
 function updateWeaponHudSlots(){
  const host=$('weaponHudSlots');if(!host)return;const slots=[...host.querySelectorAll('.weapon-hud-slot')];
  for(let i=0;i<3;i++){
   const id=loadout[i],w=Number.isInteger(id)?weapons[id]:null,el=slots[i];if(!el)continue;el.classList.toggle('active',!!w&&i===currentWeapon);
   const name=el.querySelector('.slot-name'),key=el.querySelector('.slot-key');if(name){name.textContent=w?w.name:'空きスロット';name.classList.toggle('slot-empty',!w);}if(key)key.textContent=String(i+1);
-  if(weaponHudScene&&weaponHudModelIds[i]!== (w?w.id:null)){
-   if(weaponHudModels[i]){weaponHudScene.remove(weaponHudModels[i]);weaponHudModels[i].traverse(o=>{if(o.geometry)o.geometry.dispose();});}
+  if(weaponHudScenes[i]&&weaponHudModelIds[i]!== (w?w.id:null)){
+   if(weaponHudModels[i]){weaponHudScenes[i].remove(weaponHudModels[i]);weaponHudModels[i].traverse(o=>{if(o.geometry)o.geometry.dispose();});}
    weaponHudModels[i]=null;weaponHudModelIds[i]=w?w.id:null;
-   if(w){const model=createGun(w.id);model.scale.multiplyScalar(1.42);model.rotation.set(-.055,Math.PI/2,0);model.position.set(0,.01,0);weaponHudScene.add(model);weaponHudModels[i]=model;}
+   if(w){const model=createGun(w.id);model.scale.multiplyScalar(.78);model.rotation.set(-.055,Math.PI/2,0);model.position.set(0,.01,0);weaponHudScenes[i].add(model);weaponHudModels[i]=model;}
   }
  }
 }
@@ -1863,12 +1863,14 @@ function createWeaponHud3D(){
  const canvas=$('weaponHud3D');if(!canvas||weaponHudRenderer)return;
  weaponHudRenderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true,powerPreference:'low-power',precision:'highp'});
  weaponHudRenderer.setPixelRatio(1);weaponHudRenderer.setSize(330,86,false);weaponHudRenderer.outputColorSpace=THREE.SRGBColorSpace;weaponHudRenderer.toneMapping=THREE.ACESFilmicToneMapping;weaponHudRenderer.toneMappingExposure=1.04;weaponHudRenderer.autoClear=false;weaponHudRenderer.setClearColor(0x000000,0);
- weaponHudScene=new THREE.Scene();weaponHudScene.environment=studioEnvironment;weaponHudScene.environmentIntensity=.72;weaponHudScene.add(new THREE.HemisphereLight(0xe5eeee,0x202a2b,1.8));
- const key=new THREE.DirectionalLight(0xffe7c9,3.2);key.position.set(-2,3,4);weaponHudScene.add(key);const rim=new THREE.DirectionalLight(0x8eb8c0,2.2);rim.position.set(3,2,-3);weaponHudScene.add(rim);
+ for(let i=0;i<3;i++){
+  const slotScene=new THREE.Scene();slotScene.environment=studioEnvironment;slotScene.environmentIntensity=.72;slotScene.add(new THREE.HemisphereLight(0xe5eeee,0x202a2b,1.8));
+  const key=new THREE.DirectionalLight(0xffe7c9,3.2);key.position.set(-2,3,4);slotScene.add(key);const rim=new THREE.DirectionalLight(0x8eb8c0,2.2);rim.position.set(3,2,-3);slotScene.add(rim);weaponHudScenes[i]=slotScene;
+ }
  weaponHudCamera=new THREE.PerspectiveCamera(34,1,.1,20);weaponHudCamera.position.set(0,.58,2.15);weaponHudCamera.lookAt(0,.015,0);updateWeaponHudSlots();
 }
 function renderWeaponHud3D(){
- if(!weaponHudRenderer||!weaponHudScene||!weaponHudCamera||(!playing&&!waitingTraining))return;
+ if(!weaponHudRenderer||weaponHudScenes.some(s=>!s)||!weaponHudCamera||(!playing&&!waitingTraining))return;
  const hud=$('hud'),host=$('weaponHudSlots');if(!hud||hud.style.display==='none'||!host)return;
  const now=performance.now();if(now-lastWeaponHudRenderAt<33)return;lastWeaponHudRenderAt=now;
  const rect=host.getBoundingClientRect();if(rect.width<10||rect.height<10)return;const width=Math.max(1,Math.round(rect.width)),height=Math.max(1,Math.round(rect.height));
@@ -1878,7 +1880,7 @@ function renderWeaponHud3D(){
  for(let i=0;i<slots.length;i++){const model=weaponHudModels[i],r=slots[i].getBoundingClientRect();if(!model||r.width<5)continue;
   const x=Math.round(r.left-rect.left),y=Math.round(height-(r.bottom-rect.top)),w=Math.round(r.width),h=Math.round(r.height);
   weaponHudRenderer.setViewport(x,y,w,h);weaponHudRenderer.setScissor(x,y,w,h);weaponHudRenderer.clear(true,true,true);model.rotation.y=Math.PI/2+Math.sin(now*.00045+i*.7)*.035;
-  weaponHudCamera.aspect=w/h;weaponHudCamera.updateProjectionMatrix();weaponHudRenderer.render(weaponHudScene,weaponHudCamera);
+  weaponHudCamera.aspect=w/h;weaponHudCamera.updateProjectionMatrix();weaponHudRenderer.render(weaponHudScenes[i],weaponHudCamera);
  }
  weaponHudRenderer.setScissorTest(false);
 }
