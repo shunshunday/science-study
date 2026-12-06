@@ -2994,7 +2994,7 @@ function updateLobbyRangeTargets(dt){
    if(p>=1){target.rising=false;target.active=true;target.hp=target.maxHp;target.root.rotation.x=0;}
   }else if(target.moving){
    const offset=Math.sin(trainingRangeClock*target.speed+target.phase)*target.travel;
-   if(target.moveAxis==='y')target.root.position.y=target.baseY+offset;
+   if(target.moveAxis==='y')target.root.position.y=Math.max(0,target.baseY+offset);
    else target.root.position.x=target.baseX+offset;
   }
  }
@@ -3036,9 +3036,9 @@ function buildOnlineLobbyStage(){
  // Tall vertical rails for the faster, four-times-longer target travel.
  // Keep the lowest target position just above the floor.
  for(const x of [-35,35]){
-  addVisualBox(x,3.75,-56.22,.18,7.5,.22,mat.darkMetal);
-  for(const y of [.1,7.4])addVisualBox(x,y,-56.22,.55,.2,.3,mat.darkMetal);
-  addLobbyRangeTarget(x,2.55,-56,{moving:true,moveAxis:'y',baseY:1.05,travel:1.6,speed:1.64,infiniteHp:true});
+  addVisualBox(x,5.75,-56.22,.18,11.5,.22,mat.darkMetal);
+  for(const y of [.1,11.4])addVisualBox(x,y,-56.22,.55,.2,.3,mat.darkMetal);
+  addLobbyRangeTarget(x,2.55,-56,{moving:true,moveAxis:'y',baseY:1.05,travel:6.4,speed:1.64,infiniteHp:true});
  }
  // Two targets move left and right at a regular, predictable speed.
  for(const [y,z,speed,phase] of [[2.35,-43,.92,0],[3.75,-50,.68,Math.PI]]){
