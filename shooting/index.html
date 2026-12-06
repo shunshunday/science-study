@@ -2277,7 +2277,7 @@ function movePlayer(dt){
  }
  const moving=Math.hypot(player.vel.x,player.vel.z);
  if(moving>2&&player.slide<=0){stepClock-=dt;if(stepClock<=0){sound('step');stepClock=sprint?.3:.43;}}else stepClock=0;
- bob+=dt*(moving>1?(sprint?15:10):3);const bobAmt=moving>1?Math.min(.028,moving*.0028):.004,cameraOffset=player.crouch?-.54:0;
+ bob+=dt*(moving>1?(sprint?15:10):3);const bobAmt=moving>1?Math.min(.028,moving*.0028):.004,cameraOffset=player.crouch?-.54:0;const slideProgress=clamp((.7-player.slide)/.7,0,1),slideMotion=player.slide>0?Math.sin(slideProgress*Math.PI):0;
  if(gameAvatar){
   gameAvatar.nameTag?.userData.setLabel(onlineName());
   const playerGround=stageGroundHeight(player.pos.x,player.pos.z);
@@ -2292,7 +2292,6 @@ function movePlayer(dt){
   const playerSprinting=down('sprint')&&!aiming&&!player.crouch;
   gameAvatar.walk=(gameAvatar.walk||0)+dt*(playerSprinting?4.1:2.55);
   const playerStride=gameAvatar.walk*(playerSprinting?3.15:2.15);
-  const slideProgress=clamp((.7-player.slide)/.7,0,1),slideMotion=player.slide>0?Math.sin(slideProgress*Math.PI):0;
   const playerCrouchBlend=lerp(gameAvatar.crouchBlend||0,player.slide>0?1:player.crouch?1:0,Math.min(1,dt*(player.slide>0?18:7)));
   gameAvatar.crouchBlend=playerCrouchBlend;
   const playerAimBlend=aiming?1:.58;
