@@ -3277,7 +3277,7 @@ function updateMatchIntro(dt){
  if(t<3.8){
   const p=ease(t/3.8);camera.position.copy(st.from).lerp(st.to,p);const look=st.lookFrom.clone().lerp(st.lookTo,p);camera.lookAt(look);
   camera.fov=68;camera.updateProjectionMatrix();
-  $('introPhase').textContent='STAGE REVEAL';$('introEyebrow').textContent='STAGE '+String(st.stageId).padStart(2,'0')+' / OPERATION AREA';$('introRight').textContent='SCANNING BATTLEFIELD';$('introCount').textContent='';
+  $('introPhase').textContent='';$('introEyebrow').textContent='STAGE '+String(st.stageId).padStart(2,'0')+' / OPERATION AREA';$('introRight').textContent='SCANNING BATTLEFIELD';$('introCount').textContent='';
  }else if(st.isFFA&&t<st.ffaIntroEnd){
   restoreReactorCeiling();
   const lineup=st.ffaActors;
