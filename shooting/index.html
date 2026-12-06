@@ -3038,7 +3038,7 @@ function buildOnlineLobbyStage(){
  for(const x of [-35,35]){
   addVisualBox(x,3.1,-56.22,.18,6.2,.22,mat.darkMetal);
   for(const y of [.1,6.1])addVisualBox(x,y,-56.22,.55,.2,.3,mat.darkMetal);
-  addLobbyRangeTarget(x,2.55,-56,{moving:true,moveAxis:'y',travel:1.05,speed:.82,infiniteHp:true});
+  addLobbyRangeTarget(x,2.55,-56,{moving:true,moveAxis:'y',travel:.4,speed:.82,infiniteHp:true});
  }
  // Two targets move left and right at a regular, predictable speed.
  for(const [y,z,speed,phase] of [[2.35,-43,.92,0],[3.75,-50,.68,Math.PI]]){
