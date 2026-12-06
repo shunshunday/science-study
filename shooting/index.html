@@ -3235,7 +3235,7 @@ function runMatchIntro(){
  const stageId=clamp(Number(matchConfig.stageId)||1,1,5);
  $('introEyebrow').textContent='STAGE '+String(stageId).padStart(2,'0')+' / OPERATION AREA';
  $('introTitle').textContent=stageNames[stageId-1];$('introSub').textContent='TACTICAL OPERATIONS AREA';
- $('introPhase').textContent='STAGE REVEAL';$('introLeft').textContent='科学バトル';$('introRight').textContent='SCANNING BATTLEFIELD';
+ $('introPhase').textContent='';$('introLeft').textContent='科学バトル';$('introRight').textContent='SCANNING BATTLEFIELD';
  $('introCount').textContent='';$('introCount').classList.remove('go');
  $('matchIntro').classList.remove('hidden');$('matchIntro').classList.remove('team-shot');$('matchIntro').classList.toggle('ffa-player-intro',isFFA);
  const isReactor=stageId===5;
@@ -3289,7 +3289,7 @@ function updateMatchIntro(dt){
   updateFFAIntroCamera(actorEntry,ease(localTime));
   camera.fov=58;camera.updateProjectionMatrix();
   const playerName=getFFAIntroName(actorEntry);
-  $('introPhase').textContent='PLAYER INTRODUCTION';
+  $('introPhase').textContent='';
   $('introEyebrow').textContent='PLAYER '+String(index+1).padStart(2,'0')+' / '+lineup.length;
   $('introTitle').textContent=playerName;
   $('introSub').textContent='FREE-FOR-ALL OPERATOR';
