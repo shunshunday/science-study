@@ -2123,8 +2123,10 @@ if(rangeHit&&(!target||rangeHit.distance<target.hit.distance))target=null;if(tar
  const dmg=Math.ceil((isCenter?weapon.head:weapon.damage)*.5);
  if(rt){
   rt.hits++;
-  rt.hp=Math.max(0,rt.hp-dmg);
-  if(rt.hp<=0){rt.hp=0;rt.active=false;rt.falling=true;rt.fallTime=0;toast('TARGET DOWN');}
+  if(!rt.infiniteHp){
+   rt.hp=Math.max(0,rt.hp-dmg);
+   if(rt.hp<=0){rt.hp=0;rt.active=false;rt.falling=true;rt.fallTime=0;toast('TARGET DOWN');}
+  }
  }
  hits++;point=rangeHit.point;showHit(false);showRangeDamagePopup(dmg,isCenter);
  sound('hit');spawnParticles(point,isCenter?0xb89a62:0x9d9d86,isCenter?13:9,4);
@@ -2947,7 +2949,7 @@ const rangeTargetMaterials={
 };
 function addLobbyRangeTarget(x,y,z,options={}){
  const root=new THREE.Group();root.position.set(x,0,z);mapRoot.add(root);
- const target={root,baseX:x,targetY:y,travel:options.travel||0,speed:options.speed||0,phase:options.phase||0,moving:!!options.moving,hits:0,maxHp:100,hp:100,active:true,falling:false,down:false,rising:false,fallTime:0,riseTime:0,respawnAt:0};
+ const target={root,baseX:x,targetY:y,travel:options.travel||0,speed:options.speed||0,phase:options.phase||0,moving:!!options.moving,infiniteHp:!!options.infiniteHp,hits:0,maxHp:100,hp:100,active:true,falling:false,down:false,rising:false,fallTime:0,riseTime:0,respawnAt:0};
  const hitbox=mesh(new THREE.PlaneGeometry(2.45,2.45),rangeTargetHitMaterial,root,[0,y,.07],[0,0,0],false);
  hitbox.userData.rangeTarget=target;hitbox.userData.rangeHitbox=true;trainingRangeTargetMeshes.push(hitbox);
  const meshes=[
@@ -3018,6 +3020,9 @@ function buildOnlineLobbyStage(){
  // Fixed targets at several distances and heights.
  const fixedTargets=[[-14,1.55,-21],[-5,2.55,-28],[5,1.65,-22],[14,2.9,-30],[-12,3.45,-36],[12,1.55,-36],[0,2.05,-33]];
  for(const p of fixedTargets)addLobbyRangeTarget(p[0],p[1],p[2]);
+ // Extra permanent targets in the open spaces to the left and right of the main target row.
+ addLobbyRangeTarget(-22,2.55,-28,{infiniteHp:true});
+ addLobbyRangeTarget(22,2.55,-28,{infiniteHp:true});
  // Two targets move left and right at a regular, predictable speed.
  for(const [y,z,speed,phase] of [[2.35,-43,.92,0],[3.75,-50,.68,Math.PI]]){
   addVisualBox(0,y,z-.22,31,.16,.24,mat.darkMetal);
