@@ -134,7 +134,7 @@
 /* Hide the personal kill-streak counter while the online waiting room is open. */
 body:has(#waitTrainingHud:not(.hidden)) #hud .topright{display:none!important}
 /* ONLINE WAITING RANGE + MATCH INTRO */
-#hud.waiting-training-hud .topline,#hud.waiting-training-hud .objective,#hud.waiting-training-hud .team-kills,#hud.waiting-training-hud .match-timer,#hud.waiting-training-hud .topright,#hud.waiting-training-hud .killfeed,#hud.waiting-training-hud #minimap,#hud.waiting-training-hud .map-caption,#hud.waiting-training-hud .uav,#hud.waiting-training-hud .interact{display:none!important}
+#hud.waiting-training-hud .topline,#hud.waiting-training-hud .objective,#hud.waiting-training-hud .team-kills,#hud.waiting-training-hud .match-timer,#hud.waiting-training-hud .topright,#hud.waiting-training-hud .killfeed,#hud.waiting-training-hud #minimap,#hud.waiting-training-hud .map-caption,#hud.waiting-training-hud .uav,#hud.waiting-training-hud .interact,#hud.waiting-training-hud #ffaOwnKills{display:none!important}
 #waitTrainingHud{position:fixed;z-index:14;left:18px;top:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start;gap:14px;pointer-events:none;text-shadow:0 2px 12px #000}
 #waitTrainingHud.hidden,#matchIntro.hidden{display:none!important}
 .wait-info{padding:13px 16px;background:rgba(5,11,14,.74);border:1px solid #d5ff4260;backdrop-filter:blur(8px);min-width:min(330px,60vw)}
