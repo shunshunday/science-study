@@ -1814,7 +1814,7 @@ function createArmory3D(){
 function refreshArmoryWeapon3D(){
  if(!weaponPreviewRoot)return;
  if(weaponPreviewModel){weaponPreviewRoot.remove(weaponPreviewModel);weaponPreviewModel.traverse(o=>{if(o.geometry)o.geometry.dispose();});}
- weaponPreviewModel=createGun(weapons[selectedArmoryWeapon].id);weaponPreviewModel.scale.multiplyScalar(2.05*(10/13)*(9/10));weaponPreviewModel.rotation.set(-.055,Math.PI/2,0);weaponPreviewModel.position.set(1,.02,0);weaponPreviewRoot.add(weaponPreviewModel);
+ weaponPreviewModel=createGun(weapons[selectedArmoryWeapon].id);weaponPreviewModel.scale.multiplyScalar(2.05*(10/13)*(9/10));weaponPreviewModel.rotation.set(-.055,Math.PI/2,0);weaponPreviewModel.position.set(-.5,.02,0);weaponPreviewRoot.add(weaponPreviewModel);
 }
 function renderArmorySlots(){
  $('armorySlots').innerHTML=[0,1,2].map(slot=>{const w=weapons[loadout[slot]];return '<button class="armory-slot '+(slot===currentWeapon?'active':'')+'" data-armory-slot="'+slot+'"><small>WEAPON SLOT 0'+(slot+1)+'</small><strong>'+(w?w.name:'未装備')+'</strong><em>'+(w?'●':'＋')+'</em></button>';}).join('');
