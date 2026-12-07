@@ -1955,7 +1955,7 @@ function setWeapon(idx){if(!loadout.length)return;currentWeapon=((idx%loadout.le
 function updateAmmo(){if(waitingTraining){weapon.reserve=Infinity;$('ammo').innerHTML=`${weapon.mag}<span> / ∞</span>`;}else $('ammo').innerHTML=`${weapon.mag}<span> / ${weapon.reserve}</span>`;$('weaponName').textContent=weapon.name;$('weaponSub').textContent=weapon.sub;}
 function toast(txt){$('toast').textContent=txt;$('toast').style.opacity='1';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.opacity='0',850);}
 function addFeed(text){const f=document.createElement('div');f.className='feed';f.innerHTML=`<strong>YOU</strong>　${text}`;$('killfeed').prepend(f);while($('killfeed').children.length>4)$('killfeed').lastChild.remove();setTimeout(()=>f.remove(),4500);}
-function showHit(head=false,damageText=null){const hitX=(weapon?.id===6||weapon?.id===9)?'50%':'calc(50% - 6px)';const h=$('hitmarker');h.style.left=hitX;h.classList.toggle('head',head);h.style.opacity='1';clearTimeout(showHit.t);showHit.t=setTimeout(()=>h.style.opacity='0',115);if(damageText!==null){const label=$('hitText');label.style.left=hitX;label.textContent=damageText;label.style.opacity='1';clearTimeout(showHit.ht);showHit.ht=setTimeout(()=>label.style.opacity='0',650);}else if(head){const label=$('hitText');label.style.left=hitX;label.style.opacity='1';clearTimeout(showHit.ht);showHit.ht=setTimeout(()=>label.style.opacity='0',450);}}
+function showHit(head=false,damageText=null){const hitX=(weapon?.id===6||weapon?.id===9)?'50%':'calc(50% - 11px)';const h=$('hitmarker');h.style.left=hitX;h.classList.toggle('head',head);h.style.opacity='1';clearTimeout(showHit.t);showHit.t=setTimeout(()=>h.style.opacity='0',115);if(damageText!==null){const label=$('hitText');label.style.left=hitX;label.textContent=damageText;label.style.opacity='1';clearTimeout(showHit.ht);showHit.ht=setTimeout(()=>label.style.opacity='0',650);}else if(head){const label=$('hitText');label.style.left=hitX;label.style.opacity='1';clearTimeout(showHit.ht);showHit.ht=setTimeout(()=>label.style.opacity='0',450);}}
 let rangeDamagePopupTimer=0;
 function showRangeDamagePopup(damage,isCenter){
  let el=document.getElementById('rangeDamagePopup');
@@ -1964,7 +1964,7 @@ function showRangeDamagePopup(damage,isCenter){
  }
  el.textContent='-'+Math.round(damage)+(isCenter?' CENTER HIT':' DAMAGE');
  el.style.setProperty('position','fixed','important');
- el.style.setProperty('left',(weapon?.id===6||weapon?.id===9)?'50%':'calc(50% - 6px)','important');
+ el.style.setProperty('left',(weapon?.id===6||weapon?.id===9)?'50%':'calc(50% - 11px)','important');
  el.style.setProperty('top','calc(50% + 28px)','important');
  el.style.setProperty('transform','translateX(-50%)','important');
  el.style.setProperty('z-index','2147483647','important');
