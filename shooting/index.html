@@ -2075,7 +2075,7 @@ function disposeExplosionVisual(fx){scene.remove(fx.group);fx.group.traverse(o=>
 function spawnExplosion(pos,ownerTeam=null,ownerId=null){
  emitAISound(pos,112,'explosion',ownerId,ownerTeam);
  addExplosionVisual(pos);
- const grenadeBlastRadius=8,grenadeMaxDamage=40;
+ const grenadeBlastRadius=8,grenadeMaxDamage=80;
  let totalGrenadeDamage=0;
  if(waitingTraining){
   for(const target of trainingRangeTargets){
