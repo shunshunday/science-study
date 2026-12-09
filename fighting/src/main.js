@@ -40,6 +40,7 @@ $('begin-match').addEventListener('click',()=>{
 $('create-room').addEventListener('click',connectAndCreate);
 $('join-room').addEventListener('click',connectAndJoin);
 $('copy-room').addEventListener('click',()=>{const value=$('room-code').textContent;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(value).then(()=>{$('copy-room').textContent='コピー済み';}).catch(()=>{});});
+$('select-copy-room').addEventListener('click',()=>{const value=$('select-room-code').textContent;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(value).then(()=>{$('select-copy-room').textContent='コピー済み';}).catch(()=>{});});
 $('online-bots').addEventListener('change',()=>{if(net.host)net.setBots($('online-bots').checked?Math.min(3,4-room.players.length):0);});
 $('online-bots-select').addEventListener('change',()=>{if(net.host)net.setBots($('online-bots-select').checked?Math.min(3,4-room.players.length):0);});
 $('online-start').addEventListener('click',()=>showOnlineSelect());
@@ -83,6 +84,7 @@ net.addEventListener('snapshot',e=>{if(!net.host&&running)applySnapshot(e.detail
 net.addEventListener('start',e=>{room={...room,players:e.detail.players||room.players,bots:e.detail.bots||0};if(mode==='online')beginOnlineMatch();});
 net.addEventListener('disconnected',()=>{if(mode==='online'){$('online-error').textContent='サーバーとの接続が切れました。';setStatus('切断');}});
 function showOnlineSelect(){
+ $('select-room-line').classList.remove('hidden');$('select-room-code').textContent=room.roomId||net.roomId||'';
  const occupied=new Set(room.players.map(p=>p.slot));
  slots=room.players.map(p=>({slot:p.slot,kind:'online',level:0,charId:p.charId,variant:p.variant||0}));
  if(net.host){let remaining=room.bots;for(let i=0;i<4&&remaining>0;i++)if(!occupied.has(i)){slots.push({slot:i,kind:'cpu',level:5,charId:CHARACTERS[(i+4)%CHARACTERS.length].id,variant:i%4});remaining--;}}
