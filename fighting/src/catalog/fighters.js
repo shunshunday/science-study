@@ -512,14 +512,6 @@ const seed = [
   "#7cb3ab"
  ],
  [
-  "nega-shantae",
-  "ネガシャンティ",
-  "遠距離術",
-  "Shantae",
-  "zoner",
-  "#7e9dc8"
- ],
- [
   "agumon",
   "アグモン",
   "獣の力",
