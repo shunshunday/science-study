@@ -25,7 +25,7 @@ export function renderFighterSelect(slots,onChoose){
    const btn=document.createElement('button');btn.className='fighter-card'+(ch.id===slot.charId?' selected':'');btn.type='button';
    const sw=document.createElement('div');sw.className='swatch';sw.style.background='linear-gradient(90deg,'+ch.color+','+ch.accent+')';
    const strong=document.createElement('strong');strong.textContent=ch.name;
-   const small=document.createElement('small');small.textContent=ch.role;
+   const small=document.createElement('small');small.textContent='N '+ch.specials.neutral+' / 横 '+ch.specials.side+' / 上 '+ch.specials.up+' / 下 '+ch.specials.down;
    btn.append(sw,strong,small);btn.addEventListener('click',()=>{slot.charId=ch.id;cards.querySelectorAll('.fighter-card').forEach(b=>b.classList.remove('selected'));btn.classList.add('selected');onChoose?.(slot,ch.id);});
    cards.append(btn);
   });
