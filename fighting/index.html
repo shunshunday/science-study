@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10162b">
+  <title>FIGHTING — Online Arena</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar"><a class="brand" href="./">FIGHTING<span>ONLINE ARENA</span></a><div class="top-status"><i></i><span id="connection-label">オフライン</span></div></header>
+    <section id="screen-title" class="screen active">
+      <div class="hero">
+        <div class="eyebrow">2D PLATFORM FIGHTER / UP TO 4 PLAYERS</div>
+        <h1>FIGHTING</h1>
+        <p class="hero-copy">飛べ。ぶつかれ。最後まで残れ。</p>
+        <div class="hero-actions"><button id="open-cpu" class="primary">CPU戦をはじめる</button><button id="open-online" class="secondary">オンライン対戦</button></div>
+        <div class="feature-row"><span>◆ 12 FIGHTERS</span><span>◆ 4 PLAYER BRAWL</span><span>◆ LOCAL CPU AI</span></div>
+      </div>
+      <div class="title-bottom"><button id="open-controls" class="text-button">操作方法</button><span>FIGHTING / ORIGINAL FAN ARENA</span></div>
+    </section>
+    <section id="screen-cpu" class="screen panel-screen">
+      <div class="panel-head"><button class="back-button" data-back="title">← 戻る</button><div><div class="eyebrow">LOCAL BATTLE</div><h2>CPU戦の設定</h2></div></div>
+      <p class="muted">P1はキーボードで操作。参加させるCPUの数と強さ、キャラクターを選ぼう。</p>
+      <div id="cpu-slots" class="slot-grid"></div>
+      <div class="panel-actions"><button id="start-cpu" class="primary">キャラクター選択へ</button></div>
+    </section>
+    <section id="screen-online" class="screen panel-screen">
+      <div class="panel-head"><button class="back-button" data-back="title">← 戻る</button><div><div class="eyebrow">NETWORK BATTLE</div><h2>オンラインロビー</h2></div></div>
+      <label class="field-label" for="server-url">オンラインサーバーURL</label>
+      <input id="server-url" class="text-input" placeholder="wss://your-fighting-server.example.com" autocomplete="url">
+      <p class="hint">ローカル開発時は ws://localhost:8787 。公開対戦には別途サーバーのデプロイが必要です。</p>
+      <div class="online-actions"><button id="create-room" class="primary">部屋を作る</button><div class="join-row"><input id="room-input" class="text-input" placeholder="ルームID" maxlength="8"><button id="join-room" class="secondary">参加する</button></div></div>
+      <div id="lobby-box" class="lobby-box hidden">
+        <div class="room-line"><span>ROOM ID</span><strong id="room-code">--------</strong><button id="copy-room" class="small-button">コピー</button></div>
+        <div id="lobby-players" class="lobby-players"></div>
+        <label class="toggle-line"><input id="online-bots" type="checkbox"> ホスト：空き枠をCPUで補充する</label>
+        <div class="panel-actions"><button id="online-start" class="primary" disabled>対戦開始</button><button id="leave-room" class="secondary">退出</button></div>
+        <p id="lobby-note" class="hint">2人以上で開始できます。</p>
+      </div>
+      <p id="online-error" class="error-line" role="status"></p>
+    </section>
+    <section id="screen-select" class="screen panel-screen">
+      <div class="panel-head"><button class="back-button" data-back="title">← 戻る</button><div><div class="eyebrow">FIGHTER SELECT</div><h2>ファイターを選べ</h2></div></div>
+      <div id="fighter-select-grid" class="fighter-select-grid"></div>
+      <div class="select-footer"><div id="select-summary" class="muted"></div><button id="begin-match" class="primary">バトル開始</button></div>
+    </section>
+    <section id="screen-game" class="screen game-screen">
+      <div class="game-head"><div><div class="eyebrow">LIVE MATCH</div><strong id="match-label">乱闘開始！</strong></div><div class="game-head-right"><span id="match-clock">00:00</span><button id="pause-match" class="small-button">一時停止</button><button id="quit-match" class="small-button">終了</button></div></div>
+      <div class="canvas-wrap"><canvas id="arena" width="960" height="540" aria-label="2D対戦ステージ"></canvas><div id="game-overlay" class="game-overlay hidden"></div></div>
+      <div class="mobile-controls">
+        <div class="mobile-pad"><button data-touch="left">◀</button><button data-touch="right">▶</button><button data-touch="jump">▲</button><button data-touch="down">▼</button></div>
+        <div class="mobile-pad actions"><button data-touch="punch">弱</button><button data-touch="kick">強</button><button data-touch="special">必</button><button data-touch="shield">盾</button><button data-touch="dodge">避</button></div>
+      </div>
+      <div class="control-note">P1: A/D 移動・W ジャンプ・S すり抜け・J パンチ・K キック・L 必殺技・I シールド・U 回避</div>
+    </section>
+    <section id="screen-controls" class="screen panel-screen">
+      <div class="panel-head"><button class="back-button" data-back="title">← 戻る</button><div><div class="eyebrow">HOW TO PLAY</div><h2>操作方法</h2></div></div>
+      <div class="controls-grid">
+        <div><h3>移動・復帰</h3><p><b>A / D</b> 左右移動・ダッシュ</p><p><b>W</b> ジャンプ（空中でもう1回）</p><p><b>S + W</b> 足場をすり抜けて下降</p></div>
+        <div><h3>攻撃・防御</h3><p><b>J</b> パンチ（連打コンボ）</p><p><b>K</b> キック（↑ / ↓で打ち分け）</p><p><b>L</b> 必殺技（方向入力で変化）</p><p><b>I / U</b> シールド / 緊急回避</p></div>
+      </div>
+      <p class="hint">ダメージ％が高いほど吹っ飛びやすくなります。ステージ外に出るとストックを失います。CPU戦はサーバー不要です。</p>
+    </section>
+  </main>
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
