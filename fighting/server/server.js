@@ -43,7 +43,7 @@ wss.on('connection',ws=>{
   const p=ws.player;if(!p)return error(ws,'先にルームを作るか参加してください');
   const r=rooms.get(p.roomId);if(!r)return error(ws,'ルームが終了しました');
   if(m.type==='bots'&&p.id===r.hostId){r.bots=Math.max(0,Math.min(MAX-r.players.size,5,Number(m.count)||0));publish(r);}
-  else if(m.type==='config'&&p.id===r.hostId&&m.config&&typeof m.config==='object'){r.config={stageId:String(m.config.stageId||'stage-01'),rules:m.config.rules||r.config.rules};publish(r);}
+  else if(m.type==='config'&&p.id===r.hostId&&m.config&&typeof m.config==='object'){const cpuSlots=Array.isArray(m.config.cpuSlots)?m.config.cpuSlots.slice(0,5).map(c=>({slot:Math.max(0,Math.min(5,Number(c.slot)||0)),fighterId:String(c.fighterId||'aerion').slice(0,30),level:Math.max(1,Math.min(9,Number(c.level)||5)),team:Math.max(0,Math.min(5,Number(c.team)||0)),variant:Math.max(0,Math.min(3,Number(c.variant)||0))})):r.config.cpuSlots||[];r.config={stageId:String(m.config.stageId||'stage-01'),rules:m.config.rules||r.config.rules,cpuSlots};publish(r);}
   else if(m.type==='character'){p.fighterId=String(m.id||'aerion').slice(0,30);p.variant=Math.max(0,Math.min(3,Number(m.variant)||0));p.ready=false;r.started=false;publish(r);}
   else if(m.type==='ready'){
    if(r.started){r.started=false;for(const player of r.players.values())player.ready=false;}
