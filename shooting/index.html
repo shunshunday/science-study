@@ -1465,34 +1465,34 @@ function prepareInvulnerabilityMaterials(root){
    m.userData.invulnBaseMap=m.map||null;
    m.userData.invulnBaseEmissive=m.emissive?.clone()||null;
    m.userData.invulnBaseEmissiveIntensity=m.emissiveIntensity??0;
+   m.userData.invulnBaseOpacity=m.opacity??1;
+   m.userData.invulnBaseTransparent=!!m.transparent;
+   m.userData.invulnBaseDepthWrite=m.depthWrite;
    materials.push(m);return m;
   };
   o.material=Array.isArray(o.material)?o.material.map(cloneMaterial):cloneMaterial(o.material);
  });
  return materials;
 }
-const INVULNERABILITY_FLASH_RATE=12,INVULNERABILITY_FLASH_COLOR=.5,INVULNERABILITY_FLASH_EMISSIVE=.675;
+const INVULNERABILITY_FLASH_RATE=12;
 function isInvulnerabilityFlashActive(until,alive=true){
  return !!(alive&&elapsed<(until||0)&&Math.floor(elapsed*INVULNERABILITY_FLASH_RATE)%2===0);
+}
+function applyInvulnerabilityShieldMaterial(m,prefix,active){
+ const d=m.userData,baseColor=d[prefix+'Color'];
+ if(active){
+  if(baseColor&&m.color)m.color.copy(baseColor).lerp(new THREE.Color(0x9bd8e8),.14);
+  m.transparent=true;m.opacity=Math.min(d[prefix+'Opacity']??1,.84);m.depthWrite=false;
+ }else{
+  if(baseColor&&m.color)m.color.copy(baseColor);
+  m.transparent=!!d[prefix+'Transparent'];m.opacity=d[prefix+'Opacity']??1;m.depthWrite=d[prefix+'DepthWrite']??true;
+ }
 }
 function updateActorInvulnerabilityFlash(actor){
  const flash=isInvulnerabilityFlashActive(actor.invulnerableUntil,actor.alive);
  if(actor.invulnerabilityFlashOn===flash)return;
  actor.invulnerabilityFlashOn=flash;
- for(const m of actor.invulnerabilityMaterials||[]){
-  if(flash){
-   if(m.color)m.color.setRGB(INVULNERABILITY_FLASH_COLOR,INVULNERABILITY_FLASH_COLOR,INVULNERABILITY_FLASH_COLOR);
-   if(m.map){m.map=null;m.needsUpdate=true;}
-   if(m.emissive){m.emissive.setRGB(1,1,1);m.emissiveIntensity=INVULNERABILITY_FLASH_EMISSIVE;}
-  }else{
-   const baseColor=m.userData.invulnBaseColor;
-   if(baseColor&&m.color)m.color.copy(baseColor);
-   if(m.map!==m.userData.invulnBaseMap){m.map=m.userData.invulnBaseMap;m.needsUpdate=true;}
-   const baseEmissive=m.userData.invulnBaseEmissive;
-   if(baseEmissive&&m.emissive)m.emissive.copy(baseEmissive);
-   if(m.emissive)m.emissiveIntensity=m.userData.invulnBaseEmissiveIntensity;
-  }
- }
+ for(const m of actor.invulnerabilityMaterials||[])applyInvulnerabilityShieldMaterial(m,'invulnBase',flash);
 }
 function createEnemy(x,z,index,team='red'){const root=new THREE.Group();root.position.set(x,0,z);scene.add(root);const body=new THREE.Group();root.add(body);const torso=mesh(new THREE.CapsuleGeometry(.34,.62,5,9),enemyMats.cloth,body,[0,1.12,0]);torso.castShadow=true;mesh(new THREE.BoxGeometry(.62,.45,.38),enemyMats.armor,body,[0,1.28,.015]);mesh(new THREE.BoxGeometry(.56,.12,.39),enemyMats.armor,body,[0,1.02,.01]);
 const head=mesh(new THREE.SphereGeometry(.205,14,12),enemyMats.skin,body,[0,1.83,0]);
@@ -1787,7 +1787,7 @@ function createOperatorModel(){
  }
  return {root,body,arms,legs,helmet,lightCap,mats};
 }
-gameAvatar=createEnemy(0,0,999,matchConfig.playerTeam||'blue');enemies.splice(enemies.indexOf(gameAvatar),1);enemyMeshes.splice(enemyMeshes.indexOf(gameAvatar.root),1);gameAvatar.root.visible=false;gameAvatar.isCPU=false;gameAvatar.disabled=true;gameAvatar.hp.visible=false;gameAvatar.nameTag.userData.setLabel(onlineName());gameAvatar.weaponKick=0;gameAvatarMaterials=[];gameAvatar.root.traverse(o=>{if(o.isMesh&&o.material&&o.material.color){o.material=o.material.clone();o.material.userData.baseColor=o.material.color.clone();o.material.userData.baseMap=o.material.map||null;o.material.userData.baseEmissive=o.material.emissive?o.material.emissive.clone():null;o.material.userData.baseEmissiveIntensity=o.material.emissiveIntensity??0;gameAvatarMaterials.push(o.material);}});gameAvatar.root.position.set(player.pos.x,0,player.pos.z);
+gameAvatar=createEnemy(0,0,999,matchConfig.playerTeam||'blue');enemies.splice(enemies.indexOf(gameAvatar),1);enemyMeshes.splice(enemyMeshes.indexOf(gameAvatar.root),1);gameAvatar.root.visible=false;gameAvatar.isCPU=false;gameAvatar.disabled=true;gameAvatar.hp.visible=false;gameAvatar.nameTag.userData.setLabel(onlineName());gameAvatar.weaponKick=0;gameAvatarMaterials=[];gameAvatar.root.traverse(o=>{if(o.isMesh&&o.material&&o.material.color){o.material=o.material.clone();o.material.userData.baseColor=o.material.color.clone();o.material.userData.baseMap=o.material.map||null;o.material.userData.baseEmissive=o.material.emissive?o.material.emissive.clone():null;o.material.userData.baseEmissiveIntensity=o.material.emissiveIntensity??0;o.material.userData.baseOpacity=o.material.opacity??1;o.material.userData.baseTransparent=!!o.material.transparent;o.material.userData.baseDepthWrite=o.material.depthWrite;gameAvatarMaterials.push(o.material);}});gameAvatar.root.position.set(player.pos.x,0,player.pos.z);
 function applyCharacterBuild(){
  const s=operatorStyles.find(x=>x.id===characterBuild.style)||operatorStyles[0];
  const skinTones=[{id:'light',name:'明るめ',color:0xf0c7a2},{id:'medium',name:'標準',color:0xc99570},{id:'tan',name:'小麦色',color:0xa96f4e},{id:'brown',name:'褐色',color:0x805039},{id:'deep',name:'濃い褐色',color:0x503326},{id:'warm',name:'ウォーム',color:0xb87955},{id:'umber',name:'アンバー',color:0x70452f},{id:'ebony',name:'エボニー',color:0x39251e}];
@@ -2466,7 +2466,7 @@ function movePlayer(dt){
   if(gameAvatar.muzzleFlashTime>0)gameAvatar.muzzleFlashTime-=dt;
   gameAvatar.muzzleFlash.visible=(gameAvatar.muzzleFlashTime||0)>0;
   const flash=isInvulnerabilityFlashActive(playerInvulnerableUntil,player.hp>0);
-  for(const m of gameAvatarMaterials){if(flash){m.color.setRGB(INVULNERABILITY_FLASH_COLOR,INVULNERABILITY_FLASH_COLOR,INVULNERABILITY_FLASH_COLOR);if(m.map){m.map=null;m.needsUpdate=true;}if(m.emissive){m.emissive.setRGB(1,1,1);m.emissiveIntensity=INVULNERABILITY_FLASH_EMISSIVE;}}else{m.color.copy(m.userData.baseColor);if(m.map!==m.userData.baseMap){m.map=m.userData.baseMap;m.needsUpdate=true;}if(m.emissive&&m.userData.baseEmissive){m.emissive.copy(m.userData.baseEmissive);m.emissiveIntensity=m.userData.baseEmissiveIntensity;}}}
+  for(const m of gameAvatarMaterials)applyInvulnerabilityShieldMaterial(m,'base',flash);
  }
  if(thirdPersonView){const back=4.2,camX=player.pos.x+Math.sin(player.yaw)*back,camZ=player.pos.z+Math.cos(player.yaw)*back;camera.position.set(camX,player.pos.y+1.25-slideMotion*.38,camZ);const viewDir=V(-Math.sin(player.yaw)*Math.cos(player.pitch),Math.sin(player.pitch),-Math.cos(player.yaw)*Math.cos(player.pitch));camera.lookAt(camera.position.clone().addScaledVector(viewDir,10));weaponRoot.visible=false;viewArms.visible=false;$('crosshair').style.opacity='.72';}
  else{camera.position.set(player.pos.x,player.pos.y+cameraOffset+Math.sin(bob)*bobAmt-slideMotion*.42,player.pos.z);camera.rotation.set(player.pitch+cameraRecoil,player.yaw,0,'YXZ');weaponRoot.visible=true;viewArms.visible=true;$('crosshair').style.opacity='1';}
