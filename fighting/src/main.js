@@ -188,7 +188,7 @@ function loop(now){
  if(!paused)updateWorld(dt);
  renderer.draw(fighters,projectiles,effects,elapsed);
  $('match-clock').textContent=String(Math.floor(elapsed/60)).padStart(2,'0')+':'+String(Math.floor(elapsed%60)).padStart(2,'0');
- requestAnimationFrame(loop);
+ if(running)requestAnimationFrame(loop);
 }
 $('pause-match').addEventListener('click',()=>{
  if(mode==='online')return;paused=!paused;$('pause-match').textContent=paused?'再開':'一時停止';
