@@ -76,7 +76,6 @@ const seed = [
  ['wraith','レイス','幽影の拳鬼','Phantom','rush','#8873b0'],
  ['xara','ザラ','紅砂の巨斧','Red Dune','heavy','#bd7758'],
  ['yarrow','ヤロウ','薬草の賢者','Herbal','support','#91ad71'],
- ['zenith','ゼニス','天頂の竜騎士','Zenith','aerial','#e5c97c']
 ];
 const moveSets = {
  aerial:['風翼カッター','スカイダイブ','天翔ける羽','旋風の結界'],
@@ -97,7 +96,7 @@ const stats = {
 };
 export const FIGHTERS=seed.map((v,i)=>{
  const [id,name,title,world,archetype,color]=v,st=stats[archetype];
- return {id,name,title,world,archetype,color,speed:st[0],weight:st[1],power:st[2],moves:moveSets[archetype],unlockAt:i<24?0:500+(i-24)*85,variants:[color,'#e8edf4','#e7a85b','#9b83c9'],passive:['空中制御','連続攻撃','遠距離強化','重装甲','回避強化','復帰補助','反撃強化'][i%7]};
+ return {id,name,title,world,archetype,color,speed:st[0],weight:st[1],power:st[2],moves:moveSets[archetype].map(m=>title.split('の')[0]+'・'+m),unlockAt:i<24?0:500+(i-24)*85,variants:[color,'#e8edf4','#e7a85b','#9b83c9'],passive:['空中制御','連続攻撃','遠距離強化','重装甲','回避強化','復帰補助','反撃強化'][i%7]+'：'+title};
 });
 export const FIGHTER_BY_ID=Object.fromEntries(FIGHTERS.map(f=>[f.id,f]));
 export function fighter(id){return FIGHTER_BY_ID[id]||FIGHTERS[0];}
