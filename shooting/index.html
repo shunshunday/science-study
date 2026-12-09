@@ -3081,7 +3081,9 @@ function addLobbyRangeTarget(x,y,z,options={}){
  meshes.forEach((m,i)=>{m.userData.rangeTarget=target;if(i===4)m.userData.rangeCenter=true;trainingRangeTargetMeshes.push(m);});
  if(!options.moving){
   const pole=mesh(new THREE.BoxGeometry(.13,Math.max(.2,y),.16),rangeTargetMaterials.stand,root,[0,y*.5,-.24],[0,0,0],false);
-  mesh(new THREE.BoxGeometry(.78,.24,.72),rangeTargetMaterials.stand,root,[0,.12,-.24],[0,0,0],false);
+  pole.userData.rangeStand=true;
+  const foot=mesh(new THREE.BoxGeometry(.78,.24,.72),rangeTargetMaterials.stand,root,[0,.12,-.24],[0,0,0],false);
+  foot.userData.rangeStand=true;
   if(options.infiniteHp||options.scaleUp){
    root.scale.setScalar(2);
    root.children.forEach(child=>child.position.multiplyScalar(.5));
@@ -3090,7 +3092,8 @@ function addLobbyRangeTarget(x,y,z,options={}){
    pole.position.y=poleHeight/4;
   }
  }else{
-  mesh(new THREE.BoxGeometry(.58,.18,.34),rangeTargetMaterials.stand,root,[0,y,-.55],[0,0,0],false);
+  const stand=mesh(new THREE.BoxGeometry(.58,.18,.34),rangeTargetMaterials.stand,root,[0,y,-.55],[0,0,0],false);
+  stand.userData.rangeStand=true;
  }
  if((options.infiniteHp||options.scaleUp)&&options.moving){root.scale.setScalar(2);root.children.forEach(child=>child.position.multiplyScalar(.5));}
  trainingRangeTargets.push(target);
@@ -3098,12 +3101,13 @@ function addLobbyRangeTarget(x,y,z,options={}){
 }
 function settleRangeTargetOnGround(target){
  const ground=stageGroundHeight(target.root.position.x,target.root.position.z);
- // Refresh the complete parent/child transforms after changing the fall rotation.
+ // The target face is what touches the floor after it falls. Ignore the rear stand,
+ // which would otherwise lift the face above the ground when the assembly rotates.
  target.root.updateWorldMatrix(true,true);
  const bounds=new THREE.Box3();
  let hasBounds=false;
  for(const child of target.root.children){
-  if(!child.isMesh||!child.visible||child.userData.rangeHitbox)continue;
+  if(!child.isMesh||!child.visible||child.userData.rangeHitbox||child.userData.rangeStand)continue;
   const childBounds=new THREE.Box3().setFromObject(child);
   if(!Number.isFinite(childBounds.min.y))continue;
   if(!hasBounds){bounds.copy(childBounds);hasBounds=true;}else bounds.union(childBounds);
