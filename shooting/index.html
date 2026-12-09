@@ -3096,6 +3096,18 @@ function addLobbyRangeTarget(x,y,z,options={}){
  trainingRangeTargets.push(target);
  return target;
 }
+function settleRangeTargetOnGround(target){
+ const ground=stageGroundHeight(target.root.position.x,target.root.position.z);
+ const bounds=new THREE.Box3();
+ let hasBounds=false;
+ for(const child of target.root.children){
+  if(!child.isMesh||!child.visible||child.userData.rangeHitbox)continue;
+  const childBounds=new THREE.Box3().setFromObject(child);
+  if(!Number.isFinite(childBounds.min.y))continue;
+  if(!hasBounds){bounds.copy(childBounds);hasBounds=true;}else bounds.union(childBounds);
+ }
+ if(hasBounds)target.root.position.y+=ground-bounds.min.y;
+}
 function updateLobbyRangeTargets(dt){
  trainingRangeClock+=dt;
  for(const target of trainingRangeTargets){
@@ -3109,16 +3121,19 @@ function updateLobbyRangeTargets(dt){
    const p=clamp(target.fallTime/.24,0,1),ease=p*p*(3-2*p);
    if(target.moveAxis==='y'&&Number.isFinite(target.resumeRootY))target.root.position.y=.12+(target.resumeRootY-.12)*(1-ease);
    target.root.rotation.x=-Math.PI*.5*ease;
-   if(p>=1){target.falling=false;target.down=true;target.respawnAt=trainingRangeClock+3;}
+   settleRangeTargetOnGround(target);
+   if(p>=1){target.falling=false;target.down=true;target.downRootY=target.root.position.y;target.respawnAt=trainingRangeClock+3;}
   }else if(target.down){
+   settleRangeTargetOnGround(target);
    if(trainingRangeClock>=target.respawnAt){target.down=false;target.rising=true;target.riseTime=0;target.root.rotation.x=-Math.PI*.5;}
   }else if(target.rising){
    target.riseTime+=dt;
    const p=clamp(target.riseTime/.42,0,1),ease=p*p*(3-2*p);
-   if(target.moveAxis==='y'&&Number.isFinite(target.resumeRootY))target.root.position.y=.12+(target.resumeRootY-.12)*ease;
+   if(target.moveAxis==='y'&&Number.isFinite(target.resumeRootY))target.root.position.y=(Number.isFinite(target.downRootY)?target.downRootY:.12)+(target.resumeRootY-(Number.isFinite(target.downRootY)?target.downRootY:.12))*ease;
    target.root.rotation.x=-Math.PI*.5*(1-ease);
    if(p>=1){
     target.rising=false;target.active=true;target.hp=target.maxHp;target.root.rotation.x=0;
+    delete target.downRootY;
     if(target.moving&&target.travel>0&&Number.isFinite(target.resumeOffset)){
      const ratio=clamp(target.resumeOffset/target.travel,-1,1),angle=Math.asin(ratio);
      const phaseAngle=target.resumeDirection<0?Math.PI-angle:angle;
