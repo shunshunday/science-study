@@ -8,7 +8,8 @@ export function createMatch(config){
  const selected=stage(config.stageId||STAGES[0].id);
  const players=config.players.map((p,i)=>{
   const def=fighter(p.fighterId||FIGHTERS[i].id);
-  const f=createFighter(p.slot??i,def,p.kind||'cpu',p.level||5,p.team??(i%2),config.rules.stocks||3);
+  const team=config.rules?.mode==='team'?(p.team??(i%2)):(100+(p.slot??i));
+  const f=createFighter(p.slot??i,def,p.kind||'cpu',p.level||5,team,config.rules.stocks||3);
   f.variant=p.variant||0;return f;
  });
  const ai=new Map(players.filter(p=>p.kind==='cpu').map(p=>[p.slot,createCpu(p.level)]));
