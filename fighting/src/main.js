@@ -128,7 +128,7 @@ function startGame(cfg){
  lastTime=performance.now();if(frameId)cancelAnimationFrame(frameId);frameId=requestAnimationFrame(loop);
 }
 function currentInput(slot){
- const map=mappings[slot===0?0:1],input={};
+ const preset=localStorage.getItem('fighting-control-preset')||'wasd';const map=mappings[(slot===0)^(preset==='arrows')?0:1],input={};
  Object.entries(map).forEach(([k,codes])=>input[k]=codes.some(code=>keyState[code])||false);
  if(slot===0)Object.keys(touch).forEach(k=>input[k]=input[k]||touch[k]);
  const pads=navigator.getGamepads?.()||[],pad=pads[slot]||null;
@@ -254,6 +254,8 @@ el('game-pause').addEventListener('click',()=>{
 });
 el('game-exit').addEventListener('click',()=>{if(frameId)cancelAnimationFrame(frameId);game=null;paused=false;online=false;if(net.connected)net.leave();show('title');setStatus('LOCAL');});
 el('quality').addEventListener('change',()=>{const q=el('quality').value;canvas.width=q==='高'?1280:q==='標準'?960:800;canvas.height=q==='高'?720:q==='標準'?540:450;});
+el('control-preset').value=localStorage.getItem('fighting-control-preset')||'wasd';
+el('control-preset').addEventListener('change',()=>localStorage.setItem('fighting-control-preset',el('control-preset').value));
 function showOverlay(title,body,buttons){
  const overlay=el('game-overlay');overlay.innerHTML='';const card=document.createElement('div');card.className='overlay-card';
  const h=document.createElement('h2');h.textContent=title;const p=document.createElement('p');p.textContent=body;card.append(h,p);
