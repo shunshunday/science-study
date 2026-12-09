@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020"><title>FIGHTING — All-Star Arena</title>
+<link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="shell">
+<header class="topbar"><a class="brand" href="./">FIGHTING<span>ALL-STAR ARENA</span></a><div class="status"><i id="status-dot"></i><span id="status-text">LOCAL</span></div></header>
+<main>
+<section id="screen-title" class="screen active">
+ <div class="title-hero"><div class="eyebrow">THE ULTIMATE PLATFORM BRAWL</div><h1>FIGHTING</h1><p>集え、ファイター。勝利をつかめ。</p>
+ <div class="menu-grid">
+  <button data-mode="versus" class="menu-card"><b>VS BATTLE</b><span>対戦・CPU乱闘</span></button>
+  <button data-mode="online" class="menu-card"><b>ONLINE</b><span>オンラインルーム</span></button>
+  <button data-mode="classic" class="menu-card"><b>CLASSIC</b><span>連戦チャレンジ</span></button>
+  <button data-mode="training" class="menu-card"><b>TRAINING</b><span>自由に練習</span></button>
+  <button data-mode="stadium" class="menu-card"><b>STADIUM</b><span>ターゲット・組手</span></button>
+  <button data-mode="records" class="menu-card"><b>DATA</b><span>戦績・解放状況</span></button>
+  <button data-mode="options" class="menu-card"><b>OPTIONS</b><span>操作・ゲーム設定</span></button>
+ </div><div class="roster-count"><strong id="roster-count">77</strong> FIGHTERS <span>·</span> <strong id="stage-count">78</strong> STAGES <span>·</span> UP TO 6 PLAYERS</div>
+ </div>
+ <footer><span>FIGHTING / ORIGINAL FAN ARENA</span><span>FREE BROWSER GAME</span></footer>
+</section>
+<section id="screen-setup" class="screen sub-screen">
+ <button class="back" data-screen="title">← TITLE</button><div class="section-head"><div class="eyebrow" id="setup-eyebrow">BATTLE SETTINGS</div><h2 id="setup-title">VS BATTLE</h2></div>
+ <div class="settings-grid">
+  <label>対戦形式<select id="rule-mode"><option value="ffa">大乱闘（個人戦）</option><option value="team">チーム戦</option><option value="stock">ストック制</option><option value="time">タイム制</option></select></label>
+  <label>参加人数<select id="player-count"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+  <label>CPUレベル<select id="cpu-level"><option value="1">Lv.1</option><option value="2">Lv.2</option><option value="3">Lv.3</option><option value="4">Lv.4</option><option value="5" selected>Lv.5</option><option value="6">Lv.6</option><option value="7">Lv.7</option><option value="8">Lv.8</option><option value="9">Lv.9</option></select></label>
+  <label>ストック数<select id="stocks"><option>1</option><option>2</option><option selected>3</option><option>4</option><option>5</option></select></label>
+  <label>制限時間<select id="time-limit"><option value="0">無制限</option><option value="180">3分</option><option value="300" selected>5分</option><option value="600">10分</option></select></label>
+  <label>アイテム<select id="items"><option value="off">なし</option><option value="low" selected>少なめ</option><option value="normal">ふつう</option><option value="high">多め</option></select></label>
+  <label class="toggle"><input type="checkbox" id="hazards" checked> ステージギミック</label>
+  <label class="toggle"><input type="checkbox" id="cpu-fill" checked> CPUで空き枠を補充</label>
+ </div>
+ <div class="action-row"><button id="setup-next" class="primary">ファイター選択へ →</button></div>
+</section>
+<section id="screen-online" class="screen sub-screen">
+ <button class="back" data-screen="title">← TITLE</button><div class="section-head"><div class="eyebrow">NETWORK BRAWL</div><h2>ONLINE ROOM</h2></div>
+ <label class="wide-field">WebSocketサーバーURL<input id="server-url" placeholder="wss://your-server.example" value=""></label>
+ <div class="online-buttons"><button id="room-create" class="primary">ルームを作る</button><div><input id="room-id-input" placeholder="ルームID"><button id="room-join" class="secondary">参加</button></div></div>
+ <div id="room-panel" class="room-panel hidden"><div class="room-code"><span>ROOM CODE</span><b id="room-code">------</b><button id="room-copy" class="small">COPY</button></div><div id="room-slots" class="room-slots"></div><label class="toggle"><input id="room-bots" type="checkbox"> ホスト：空き枠をCPUで補充</label><button id="room-select" class="primary">ファイター選択・準備</button></div>
+ <p id="network-message" class="message"></p>
+</section>
+<section id="screen-select" class="screen sub-screen wide">
+ <button class="back" data-screen="setup">← SETTINGS</button><div class="section-head"><div class="eyebrow">FIGHTER SELECT</div><h2>ファイターを選べ</h2></div>
+ <div id="select-players" class="select-players"></div>
+ <div class="roster-tools"><input id="fighter-search" placeholder="名前・タイプで検索"><select id="fighter-filter"><option value="all">すべて</option><option value="starter">初期キャラ</option><option value="unlock">未解放</option><option value="aerial">空中型</option><option value="brawler">格闘型</option><option value="zoner">遠距離型</option><option value="heavy">重量型</option><option value="sword">剣士型</option><option value="rush">高速型</option></select><span id="select-count"></span></div>
+ <div id="fighter-roster" class="fighter-roster"></div>
+ <div class="action-row"><button id="select-next" class="primary">ステージ選択へ →</button></div>
+</section>
+<section id="screen-stages" class="screen sub-screen wide">
+ <button class="back" data-screen="select">← FIGHTERS</button><div class="section-head"><div class="eyebrow">STAGE SELECT</div><h2>ステージを選べ</h2></div>
+ <div class="roster-tools"><input id="stage-search" placeholder="ステージ名で検索"><label class="toggle"><input id="stage-random" type="checkbox"> おまかせ</label><span id="stage-count-select"></span></div>
+ <div id="stage-roster" class="stage-roster"></div>
+ <div class="action-row"><button id="match-start" class="primary">バトル開始</button></div>
+</section>
+<section id="screen-game" class="screen game-screen">
+ <div class="game-top"><div><div class="eyebrow" id="game-mode-label">VS BATTLE</div><b id="game-stage-name">STAGE</b></div><div class="game-actions"><b id="game-clock">00:00</b><button id="game-pause" class="small">PAUSE</button><button id="game-exit" class="small">EXIT</button></div></div>
+ <div class="arena"><canvas id="arena" width="1280" height="720"></canvas><div id="game-overlay" class="game-overlay hidden"></div></div>
+ <div class="controls-hint">P1: A/D移動 · Shiftダッシュ · Wジャンプ · Sすり抜け · J弱 · K強 · L必殺 · Iガード · U回避</div>
+ <div class="touch-controls"><div><button data-input="left">◀</button><button data-input="right">▶</button><button data-input="jump">▲</button><button data-input="down">▼</button></div><div><button data-input="punch">弱</button><button data-input="kick">強</button><button data-input="special">必</button><button data-input="shield">盾</button><button data-input="dodge">避</button></div></div>
+</section>
+<section id="screen-classic" class="screen sub-screen"><button class="back" data-screen="title">← TITLE</button><div class="section-head"><div class="eyebrow">SOLO CHALLENGE</div><h2>CLASSIC MODE</h2></div><p>CPUとの連戦に挑戦。ボーナスステージを突破してハイスコアを目指そう。</p><label>難易度<select id="classic-level"><option value="2">VERY EASY</option><option value="4">EASY</option><option value="5" selected>NORMAL</option><option value="7">HARD</option><option value="9">VERY HARD</option></select></label><button id="classic-start" class="primary">クラシックを開始</button></section>
+<section id="screen-training" class="screen sub-screen"><button class="back" data-screen="title">← TITLE</button><div class="section-head"><div class="eyebrow">PRACTICE</div><h2>TRAINING MODE</h2></div><p>ダメージをリセットし、CPUの行動やアイテムを調整しながら練習できる。</p><button id="training-start" class="primary">トレーニング開始</button></section>
+<section id="screen-stadium" class="screen sub-screen"><button class="back" data-screen="title">← TITLE</button><div class="section-head"><div class="eyebrow">BONUS GAMES</div><h2>STADIUM</h2></div><div class="stadium-buttons"><button id="targets-start" class="menu-card"><b>TARGET RUSH</b><span>ターゲットを壊せ</span></button><button id="multi-start" class="menu-card"><b>MULTI-MAN</b><span>次々に現れる敵を倒せ</span></button></div></section>
+<section id="screen-records" class="screen sub-screen"><button class="back" data-screen="title">← TITLE</button><div class="section-head"><div class="eyebrow">PLAYER DATA</div><h2>RECORDS</h2></div><div id="records-box" class="records-box"></div><div id="unlock-box" class="unlock-box"></div></section>
+<section id="screen-options" class="screen sub-screen"><button class="back" data-screen="title">← TITLE</button><div class="section-head"><div class="eyebrow">CONFIGURATION</div><h2>OPTIONS</h2></div><div class="settings-grid"><label>画質<select id="quality"><option>高</option><option selected>標準</option><option>軽量</option></select></label><label>効果音<select id="sound"><option value="on">ON</option><option value="off">OFF</option></select></label><label>操作プリセット<select id="control-preset"><option value="wasd">WASD</option><option value="arrows">矢印キー</option></select></label></div><p>操作キーはゲーム内ヘルプに表示されます。</p></section>
+</main><footer><span>FIGHTING / ORIGINAL ALL-STAR ARENA</span><span>VERSION 2</span></footer>
+</div><script type="module" src="./src/main.js"></script></body></html>
