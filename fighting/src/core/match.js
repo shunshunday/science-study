@@ -13,7 +13,7 @@ export function createMatch(config){
  });
  const ai=new Map(players.filter(p=>p.kind==='cpu').map(p=>[p.slot,createCpu(p.level)]));
  const platforms=selected.layout.map((p,i)=>({...p,id:i,baseY:p.y,phase:i*.7}));
- return {mode:config.mode||'versus',rules:{...config.rules},stage:selected,platforms,players,ai,projectiles:[],items:[],effects:[],targets:[],elapsed:0,remaining:config.rules.time||0,hazardClock:0,itemClock:8,score:0,finished:false,winner:null,shake:0,hitstop:0,round:0};
+ return {mode:config.mode||'versus',rules:{...config.rules},stage:selected,platforms,players,ai,projectiles:[],items:[],effects:[],targets:[],elapsed:0,remaining:config.rules.time||0,hazardClock:0,itemClock:8,waterY:null,score:0,finished:false,winner:null,shake:0,hitstop:0,round:0};
 }
 function inputFor(f,inputs,state,dt){
  if(f.kind==='cpu')return cpuInput(f,state.players,dt,state.ai.get(f.slot));
@@ -76,6 +76,11 @@ function updateItems(state,dt){
 }
 function updateHazards(state,dt){
  if(!state.rules.hazards||state.stage.hazard==='none')return;
+ if(state.stage.hazard==='rise-water'){
+  state.waterY=state.stage.layout[0].y+70+Math.sin(state.elapsed*1.15)*65;
+  for(const f of state.players)if(f.alive&&f.y>state.waterY-5){f.vy-=90*dt;f.damage=Math.min(999,f.damage+dt*1.2);}
+  return;
+ }
  state.hazardClock+=dt;
  if(state.hazardClock<state.stage.hazardEvery)return;
  state.hazardClock=0;
