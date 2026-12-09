@@ -35,7 +35,7 @@ wss.on('connection',ws=>{
    if(room.players.size>=4)return sendError(ws,'このルームは満員です');
    const used=new Set([...room.players.values()].map(p=>p.slot));let slot=0;while(used.has(slot))slot++;
    const p={id:Math.random().toString(36).slice(2),slot,name:String(m.name||'Player').slice(0,16),charId:'sans',variant:0,ready:false,ws,roomId:id};
-   room.players.set(p.id,p);ws.player=p;safe(ws,{type:'joined',...publicRoom(room),slot,playerId:p.id});broadcastRoom(room);return;
+   room.players.set(p.id,p);room.bots=Math.min(room.bots,4-room.players.size);ws.player=p;safe(ws,{type:'joined',...publicRoom(room),slot,playerId:p.id});broadcastRoom(room);return;
   }
   const p=ws.player;if(!p)return sendError(ws,'先にルームへ参加してください');
   const room=rooms.get(p.roomId);if(!room)return sendError(ws,'ルームが終了しました');
