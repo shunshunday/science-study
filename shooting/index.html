@@ -2471,7 +2471,7 @@ function movePlayer(dt){
  const ads=aiming?1:0,precisionScope=aiming&&(weapon.id===6||weapon.id===9);$('scopeOverlay').classList.toggle('active',precisionScope);
  const adsFov=weapon.id===9?12:weapon.id===6?20:(weapon.id===0?58:61);camera.fov=lerp(camera.fov,ads?adsFov/(weaponBuild.zoom||1):settings.fov,Math.min(1,dt*12));camera.updateProjectionMatrix();
  const weaponBase=V(.34,-.3,-.55),adsPos=precisionScope?V(.015,-.58,-.86):V(.015,-.205,-.48),running=sprint&&moving>2;
- if(weaponModel?.userData?.sightGroup)weaponModel.userData.sightGroup.visible=true;viewArms.position.y=(running?Math.sin(bob*1.8)*.025:0)+slideMotion*.10;viewArms.rotation.z=aiming?0:(running?Math.sin(bob*1.4)*.025:0)+slideMotion*.10*Math.sign(player.slideDir.x*Math.cos(player.yaw)-player.slideDir.z*Math.sin(player.yaw));
+ if(weaponModel?.userData?.sightGroup)weaponModel.userData.sightGroup.visible=true;viewArms.position.y=(running?Math.sin(bob*1.8)*.025:0)+slideMotion*.015;viewArms.rotation.z=aiming?0:(running?Math.sin(bob*1.4)*.025:0)+slideMotion*.025*Math.sign(player.slideDir.x*Math.cos(player.yaw)-player.slideDir.z*Math.sin(player.yaw));
  const target=reloading?V(.39,-.43,-.52):(aiming?adsPos:weaponBase),lateralSway=aiming?0:(running?.045+Math.sin(bob*1.5)*.018:Math.sin(bob)*bobAmt);
  const weaponSmooth=1-Math.exp(-dt*13);
  // Move the support hand onto the handguard for a shouldered ADS stance.
@@ -2481,9 +2481,9 @@ function movePlayer(dt){
  sleeveL.rotation.z=lerp(sleeveL.rotation.z,lerp(-.35,-.22,aimBlend),Math.min(1,dt*12));
  sleeveR.rotation.z=lerp(sleeveR.rotation.z,lerp(.35,.22,aimBlend),Math.min(1,dt*12));
  viewArms.rotation.x=lerp(viewArms.rotation.x,aiming?-.035:0,Math.min(1,dt*12));
- weaponRoot.position.x=lerp(weaponRoot.position.x,target.x+lateralSway,weaponSmooth);weaponRoot.position.y=lerp(weaponRoot.position.y,target.y+(aiming?0:(running?-.09+Math.sin(bob*1.8)*.026:Math.abs(Math.cos(bob))*bobAmt)),weaponSmooth);
+ weaponRoot.position.x=lerp(weaponRoot.position.x,target.x+lateralSway,weaponSmooth);weaponRoot.position.y=lerp(weaponRoot.position.y,target.y+(aiming?0:(running?-.09+Math.sin(bob*1.8)*.026:Math.abs(Math.cos(bob))*bobAmt))-slideMotion*.025,weaponSmooth);
  weaponRoot.position.z=lerp(weaponRoot.position.z,target.z,weaponSmooth);
- weaponRoot.position.y+=slideMotion*.24;weaponRoot.rotation.x=lerp(weaponRoot.rotation.x,(reloading?-.38:aiming?0:running?-.13:0)-slideMotion*.24,weaponSmooth);weaponRoot.rotation.z=lerp(weaponRoot.rotation.z,reloading?-.13:aiming?0:running?.08:Math.sin(bob*.5)*.012,weaponSmooth);
+ weaponRoot.rotation.x=lerp(weaponRoot.rotation.x,(reloading?-.38:aiming?0:running?-.13:0)-slideMotion*.025,weaponSmooth);weaponRoot.rotation.z=lerp(weaponRoot.rotation.z,reloading?-.13:aiming?0:running?.08:Math.sin(bob*.5)*.012,weaponSmooth);
  if(recoil>0)recoil=lerp(recoil,0,Math.min(1,dt*7));cameraRecoil=lerp(cameraRecoil,0,Math.min(1,dt*8));
 }
 function botBlockedAt(x,z,r=.42){return playerBlockedAt(x,z,stageGroundHeight(x,z),r);}
