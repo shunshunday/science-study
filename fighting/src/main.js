@@ -40,7 +40,7 @@ function makeRules(){
  return {mode:rm==='team'?'team':'ffa',stocks:rm==='time'?99:Number(el('stocks').value),time:rm==='stock'?0:Number(el('time-limit').value),items:el('items').value,hazards:el('hazards').checked};
 }
 function makeLocalSlots(count){
- const next=[{slot:0,kind:'human',level:0,fighterId:'aerion',team:0,variant:0}],cpuFill=el('cpu-fill').checked;
+ const next=[{slot:0,kind:'human',level:0,fighterId:'mario',team:0,variant:0}],cpuFill=el('cpu-fill').checked;
  for(let i=1;i<count;i++)next.push({slot:i,kind:i===1&&!cpuFill?'human':'cpu',level:Number(el('cpu-level').value)||5,fighterId:FIGHTERS[(i*7)%FIGHTERS.length].id,team:i%2,variant:i%4});
  return next;
 }
@@ -233,18 +233,18 @@ net.addEventListener('start',e=>{
 });
 net.addEventListener('disconnected',()=>{if(online){setStatus('DISCONNECTED');el('network-message').textContent='オンラインサーバーとの接続が切れました。';}});
 el('classic-start').addEventListener('click',()=>{
- currentMode='classic';classicRound=0;slots=[{slot:0,kind:'human',level:0,fighterId:'aerion',team:0},{slot:1,kind:'cpu',level:Number(el('classic-level').value),fighterId:'draven',team:1}];
+ currentMode='classic';classicRound=0;slots=[{slot:0,kind:'human',level:0,fighterId:'mario',team:0},{slot:1,kind:'cpu',level:Number(el('classic-level').value),fighterId:'bowser',team:1}];
  config={mode:'classic',rules:{mode:'ffa',stocks:3,time:0,items:'low',hazards:true},players:slots};showStageSelect();
 });
 el('training-start').addEventListener('click',()=>{
- currentMode='training';slots=[{slot:0,kind:'human',level:0,fighterId:'aerion',team:0},{slot:1,kind:'cpu',level:1,fighterId:'brakka',team:1}];
+ currentMode='training';slots=[{slot:0,kind:'human',level:0,fighterId:'mario',team:0},{slot:1,kind:'cpu',level:1,fighterId:'luigi',team:1}];
  config={mode:'training',rules:{mode:'ffa',stocks:99,time:0,items:'off',hazards:false},players:slots};selectedStage=STAGES[0].id;startGame({...config,stageId:selectedStage});
 });
 el('targets-start').addEventListener('click',()=>{
- currentMode='stadium';slots=[{slot:0,kind:'human',level:0,fighterId:'aerion',team:0}];config={mode:'targets',rules:{mode:'ffa',stocks:1,time:0,items:'off',hazards:false},players:slots};selectedStage=STAGES[0].id;startGame({...config,stageId:selectedStage});
+ currentMode='stadium';slots=[{slot:0,kind:'human',level:0,fighterId:'mario',team:0}];config={mode:'targets',rules:{mode:'ffa',stocks:1,time:0,items:'off',hazards:false},players:slots};selectedStage=STAGES[0].id;startGame({...config,stageId:selectedStage});
 });
 el('multi-start').addEventListener('click',()=>{
- currentMode='stadium';slots=[{slot:0,kind:'human',level:0,fighterId:'aerion',team:0}];
+ currentMode='stadium';slots=[{slot:0,kind:'human',level:0,fighterId:'mario',team:0}];
  for(let i=1;i<5;i++)slots.push({slot:i,kind:'cpu',level:2,fighterId:FIGHTERS[(i*13)%FIGHTERS.length].id,team:1});
  config={mode:'multiman',rules:{mode:'ffa',stocks:1,time:0,items:'off',hazards:false},players:slots};startGame({...config,stageId:STAGES[0].id});
 });
