@@ -125,7 +125,7 @@ function startGame(cfg){
  if(cfg.mode==='multiman')game.players[0].stocks=5;
  el('game-mode-label').textContent=cfg.mode.toUpperCase();el('game-stage-name').textContent=game.stage.name;
  el('game-overlay').classList.add('hidden');show('game');setStatus(online?'ONLINE':'LOCAL',online);
- lastTime=performance.now();if(frameId)cancelAnimationFrame(frameId);frameId=requestAnimationFrame(loop);
+ el('game-pause').disabled=online;lastTime=performance.now();if(frameId)cancelAnimationFrame(frameId);frameId=requestAnimationFrame(loop);
 }
 function currentInput(slot){
  const preset=localStorage.getItem('fighting-control-preset')||'wasd';const map=mappings[(slot===0)^(preset==='arrows')?0:1],input={};
@@ -180,7 +180,11 @@ function showResults(){
   else startGame(config);
  });
  const back=document.createElement('button');back.className='secondary';back.textContent='タイトルへ';back.addEventListener('click',()=>{if(frameId)cancelAnimationFrame(frameId);game=null;online=false;if(net.connected)net.leave();show('title');setStatus('LOCAL');});
- actions.append(again,back);box.append(actions);overlay.append(box);overlay.classList.remove('hidden');
+ const change=document.createElement('button');change.className='secondary';change.textContent='キャラ変更';change.addEventListener('click',()=>{
+  game=null;if(online){onlineSelection=(currentRoom?.players||[]).map(p=>({slot:p.slot,kind:'online',level:0,fighterId:p.fighterId,variant:p.variant||0,team:p.slot%2}));const occupied=new Set(onlineSelection.map(p=>p.slot));let n=currentRoom?.bots||0;if(host)for(let i=0;i<6&&n>0;i++)if(!occupied.has(i)){onlineSelection.push({slot:i,kind:'cpu',level:5,fighterId:FIGHTERS[(i*9)%FIGHTERS.length].id,team:i%2});n--;}}
+  selectedSlot=online?mySlot:0;renderFighterSelect();show('select');
+ });
+ actions.append(again,change,back);box.append(actions);overlay.append(box);overlay.classList.remove('hidden');
 }
 function renderRecords(){
  el('records-box').innerHTML='<p>対戦数：'+profile.matches+'</p><p>勝利数：'+profile.wins+'</p><p>KO数：'+profile.kos+'</p><p>与ダメージ合計：'+Math.floor(profile.damage)+'</p><p>所持コイン：'+profile.coins+'</p>';
