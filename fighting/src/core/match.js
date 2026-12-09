@@ -77,8 +77,8 @@ function updateItems(state,dt){
 function updateHazards(state,dt){
  if(!state.rules.hazards||state.stage.hazard==='none')return;
  if(state.stage.hazard==='rise-water'){
-  state.waterY=state.stage.layout[0].y+70+Math.sin(state.elapsed*1.15)*65;
-  for(const f of state.players)if(f.alive&&f.y>state.waterY-5){f.vy-=90*dt;f.damage=Math.min(999,f.damage+dt*1.2);}
+  state.waterY=state.stage.layout[0].y-15+Math.sin(state.elapsed*1.15)*70;
+  for(const f of state.players)if(f.alive&&f.y+f.h/2>state.waterY-5){f.vy-=90*dt;f.damage=Math.min(999,f.damage+dt*1.2);}
   return;
  }
  state.hazardClock+=dt;
