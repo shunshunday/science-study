@@ -3595,7 +3595,10 @@ function updateMatchIntro(dt){
   const startAt=syncedCountdownStartAt||(matchConfig.network?0:Date.now()+100);
   if(!startAt){
    if(st.stageId===5&&!st.waitingOverview){hideReactorCeiling();st.waitingOverview=true;}
-   camera.position.set(0,36,52);camera.lookAt(0,1.4,0);camera.fov=62;camera.updateProjectionMatrix();
+   const waitDir=new THREE.Vector3(-Math.sin(player.yaw)*Math.cos(player.pitch),Math.sin(player.pitch),-Math.cos(player.yaw)*Math.cos(player.pitch));
+   if(thirdPersonView){camera.position.set(player.pos.x+Math.sin(player.yaw)*4.2,player.pos.y+1.25,player.pos.z+Math.cos(player.yaw)*4.2);camera.lookAt(camera.position.clone().addScaledVector(waitDir,10));}
+   else{camera.position.set(player.pos.x,player.pos.y+1.4,player.pos.z);camera.lookAt(camera.position.clone().addScaledVector(waitDir,10));}
+   camera.fov=settings.fov;camera.updateProjectionMatrix();
    $('introPhase').textContent='WAITING FOR PLAYERS';$('introEyebrow').textContent='ALL OPERATORS';$('introTitle').textContent='';$('introSub').textContent='全員の紹介が終わるのを待っています';$('introRight').textContent='READY CHECK';$('introCount').textContent='';$('introCount').classList.remove('go');
   }else{
    if(st.waitingOverview){restoreReactorCeiling();st.waitingOverview=false;}
