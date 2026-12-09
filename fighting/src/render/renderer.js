@@ -2,12 +2,13 @@ import {fighter} from '../catalog/fighters.js';
 export class Renderer{
  constructor(canvas){this.canvas=canvas;this.ctx=canvas.getContext('2d');this.shake=0;}
  draw(state){
-  const c=this.ctx,w=this.canvas.width,h=this.canvas.height,s=state.stage;c.save();
+  const c=this.ctx,cw=this.canvas.width,ch=this.canvas.height,w=1280,h=720,s=state.stage;c.save();c.scale(cw/1280,ch/720);
   const g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,s.palette[0]);g.addColorStop(1,s.palette[1]);c.fillStyle=g;c.fillRect(0,0,w,h);
   c.globalAlpha=.16;c.fillStyle='#ffffff';for(let i=0;i<18;i++){const x=(i*83+state.elapsed*10)%w;c.beginPath();c.arc(x,90+(i*47)%300,2+(i%3),0,Math.PI*2);c.fill();}c.globalAlpha=1;
   for(let i=0;i<7;i++){c.fillStyle=i%2?'#071426':'#0b1c30';c.globalAlpha=.22;c.beginPath();c.moveTo(i*205,510);c.lineTo(i*205+95,240+(i%3)*35);c.lineTo(i*205+200,510);c.fill();}c.globalAlpha=1;
   c.save();if(state.shake>1)c.translate((Math.random()-.5)*state.shake,(Math.random()-.5)*state.shake);
   for(const p of state.platforms){const pg=c.createLinearGradient(0,p.y,0,p.y+p.h);pg.addColorStop(0,'#c7e9e8');pg.addColorStop(.18,'#5c9bb0');pg.addColorStop(1,'#253f60');c.fillStyle=pg;c.beginPath();c.roundRect(p.x,p.y,p.w,p.h,8);c.fill();c.fillStyle='#e2ffff';c.fillRect(p.x+8,p.y+2,p.w-16,3);}
+  if(state.waterY!==null&&state.waterY!==undefined){c.fillStyle='rgba(55,171,224,.30)';c.fillRect(0,state.waterY,1280,720-state.waterY);c.strokeStyle='rgba(150,232,255,.9)';c.lineWidth=4;c.beginPath();c.moveTo(0,state.waterY);c.lineTo(1280,state.waterY);c.stroke();}
   for(const item of state.items)this.drawItem(c,item);
   for(const p of state.projectiles)this.drawShot(c,p);
   for(const t of state.targets||[])if(t.hp>0){c.fillStyle='#ffdc77';c.shadowColor='#ffe9a5';c.shadowBlur=16;c.beginPath();c.arc(t.x,t.y,t.r,0,Math.PI*2);c.fill();c.shadowBlur=0;c.fillStyle='#17243a';c.font='bold 15px sans-serif';c.textAlign='center';c.fillText('★',t.x,t.y+5);}
