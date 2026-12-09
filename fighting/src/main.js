@@ -8,8 +8,8 @@ import {$,showScreen,renderCpuSlots,renderFighterSelect,readCpuConfig,makeOverla
 
 const canvas=$('arena'),renderer=new Renderer(canvas),net=new NetworkClient();
 let mode='cpu',slots=[],fighters=[],ais=new Map(),projectiles=[],effects=[],running=false,paused=false,elapsed=0,last=0,snapshotTimer=0,remoteInputs={},winner=null,room={players:[],bots:0},localSlot=0,localConfig=[],hitstop=0;
-const keyMap={left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],jump:['KeyW','ArrowUp'],punch:['KeyJ','Numpad1'],kick:['KeyK','Numpad2'],special:['KeyL','Numpad3'],shield:['KeyI','Numpad4'],dodge:['KeyU','Numpad5']};
-const player2={left:['ArrowLeft'],right:['ArrowRight'],up:['ArrowUp'],down:['ArrowDown'],jump:['ArrowUp'],punch:['Numpad1'],kick:['Numpad2'],special:['Numpad3'],shield:['Numpad4'],dodge:['Numpad5']};
+const keyMap={left:['KeyA','ArrowLeft'],right:['KeyD','ArrowRight'],up:['KeyW','ArrowUp'],down:['KeyS','ArrowDown'],jump:['KeyW','ArrowUp'],punch:['KeyJ','Numpad1'],kick:['KeyK','Numpad2'],special:['KeyL','Numpad3'],shield:['KeyI','Numpad4'],dodge:['KeyU','Numpad5'],dash:['ShiftLeft','ShiftRight']};
+const player2={left:['ArrowLeft'],right:['ArrowRight'],up:['ArrowUp'],down:['ArrowDown'],jump:['ArrowUp'],punch:['Numpad1'],kick:['Numpad2'],special:['Numpad3'],shield:['Numpad4'],dodge:['Numpad5'],dash:['Numpad0']};
 const keys={},touchState={};
 window.addEventListener('keydown',e=>{keys[e.code]=true;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();});
 window.addEventListener('keyup',e=>keys[e.code]=false);
@@ -17,8 +17,8 @@ document.querySelectorAll('[data-touch]').forEach(b=>{const k=b.dataset.touch;b.
 function readInput(slot){
  const map=(mode==='online'||slot===0)?keyMap:player2,out={};
  Object.keys(keyMap).forEach(k=>out[k]=map[k]?.some(code=>keys[code])||false);
- if(mode!=='online'&&slot===0)Object.keys(touchState).forEach(k=>out[k]=out[k]||touchState[k]);
- out.dash=!!(out.left||out.right);return out;
+ Object.keys(touchState).forEach(k=>out[k]=out[k]||touchState[k]);
+ out.dash=!!(map.dash?.some(code=>keys[code])||touchState.dash);return out;
 }
 function setStatus(label,online=false){$('connection-label').textContent=label;$('connection-label').parentElement.classList.toggle('online',online);}
 function showOverlay(title,body,buttons){const root=$('game-overlay');root.innerHTML='';root.append(makeOverlay(title,body,buttons));root.classList.remove('hidden');}
@@ -130,7 +130,7 @@ function hitDetection(){
    if(!t.alive||t.slot===p.owner||t.invul>0)continue;
    if(Math.hypot(t.x-p.x,t.y-12-p.y)<t.w/2+(p.r||10)){
     const owner=fighters.find(f=>f.slot===p.owner);
-    if((t.charId==='rimuru'||t.charId==='chronos')&&t.shield>0){t.damage=Math.max(0,t.damage-3);t.dealt+=0;p.hit=true;effects.push({type:'ring',x:t.x,y:t.y-10,life:.3,maxLife:.3,color:'#a6f5ff'});}
+    if((t.charId==='rimuru'||t.charId==='chronos')&&t.shield>0){t.damage=Math.max(0,t.damage-(t.charId==='rimuru'?4:1));if(t.charId==='rimuru'){for(const enemy of fighters){if(enemy.alive&&enemy.slot!==t.slot&&Math.hypot(enemy.x-t.x,enemy.y-t.y)<118){applyHit(enemy,{damage:7,base:5,angle:.2},t);enemy.lastHitBy=t.slot;}}}else{for(const enemy of fighters)if(enemy.alive&&enemy.slot!==t.slot&&Math.hypot(enemy.x-t.x,enemy.y-t.y)<115)enemy.stun=Math.max(enemy.stun,.2);}p.hit=true;effects.push({type:'ring',x:t.x,y:t.y-10,life:.3,maxLife:.3,color:'#a6f5ff'});}
     else if(owner&&applyHit(t,p,owner)){t.lastHitBy=owner.slot;p.hit=true;effects.push({type:'ring',x:p.x,y:p.y,life:.35,maxLife:.35,color:p.color});hitstop=Math.max(hitstop,.035);}
     break;
    }
