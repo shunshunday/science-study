@@ -3098,6 +3098,8 @@ function addLobbyRangeTarget(x,y,z,options={}){
 }
 function settleRangeTargetOnGround(target){
  const ground=stageGroundHeight(target.root.position.x,target.root.position.z);
+ // Refresh the complete parent/child transforms after changing the fall rotation.
+ target.root.updateWorldMatrix(true,true);
  const bounds=new THREE.Box3();
  let hasBounds=false;
  for(const child of target.root.children){
@@ -3106,7 +3108,10 @@ function settleRangeTargetOnGround(target){
   if(!Number.isFinite(childBounds.min.y))continue;
   if(!hasBounds){bounds.copy(childBounds);hasBounds=true;}else bounds.union(childBounds);
  }
- if(hasBounds)target.root.position.y+=ground-bounds.min.y;
+ if(hasBounds){
+  target.root.position.y+=ground-bounds.min.y;
+  target.root.updateWorldMatrix(true,true);
+ }
 }
 function updateLobbyRangeTargets(dt){
  trainingRangeClock+=dt;
