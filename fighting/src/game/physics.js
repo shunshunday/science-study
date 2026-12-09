@@ -34,6 +34,8 @@ export function useSpecial(f,input){
  if(dir==='side'){
   if(c.id==='pikachu'||c.id==='nova'||c.id==='shadow'){f.vx=f.facing*650;f.vy=-75;f.invul=.22;return null;}
   if(c.id==='titan')return {...base,kind:'rocket',damage:17,base:10,r:14,vx:f.facing*570};
+  if(c.id==='chronos')return {...base,kind:'grenade',damage:13,base:8,r:13,vx:f.facing*330,vy:-190,life:1.45};
+  if(c.id==='arcana')return {...base,kind:'gravity',damage:11,base:7,r:20,vx:f.facing*360,color:'#c2a4ff'};
   if(c.id==='sans')return {...base,kind:'bones',damage:5,base:4,life:.9,r:17,vx:f.facing*320};
   if(c.id==='valkyrie'||c.id==='rimuru'||c.id==='demon'){f.attack={kind:'special',dir:'side',life:.33,age:0,damage:13,base:10,reach:85,knock:11,angle:.22,stun:.3};f.vx=f.facing*470;return null;}
   return {...base,kind:'wave',damage:c.id==='gojo'?18:12,base:9,r:16,vx:f.facing*490,color:c.id==='gojo'?'#ff5b86':c.accent};
@@ -45,7 +47,14 @@ export function useSpecial(f,input){
   if(c.id==='sans'){f.vy=620;f.invul=.3;return null;}
   f.shield=.55;return {...base,kind:'field',damage:12,base:8,r:28,vx:0,color:c.accent};
  }
- return {...base,kind:'beam',damage:c.id==='sans'?18:13,base:9,r:24,vx:f.facing*560,color:c.id==='sans'?'#70d5ff':c.light,life:1.4};
+ if(c.id==='sans')return {...base,kind:'beam',damage:18,base:11,r:25,vx:f.facing*620,life:1.4,color:'#70d5ff'};
+ if(c.id==='pikachu')return {...base,kind:'electric',damage:9,base:6,r:11,vx:f.facing*365,vy:0,color:'#fff079'};
+ if(c.id==='gojo')return {...base,kind:'pull',damage:9,base:5,r:19,vx:f.facing*360,life:1.35,color:'#7c9fff'};
+ if(c.id==='rimuru')return {...base,kind:'blackflame',damage:13,base:8,r:17,vx:f.facing*470,life:1.3,color:'#80b8ff'};
+ if(c.id==='arcana')return {...base,kind:'homing',damage:11,base:7,r:12,vx:f.facing*250,life:1.65,color:'#d4b6ff'};
+ if(c.id==='nova')return {...base,kind:'fire',damage:14,base:9,r:17,vx:f.facing*435,life:1.25,color:'#ff9a54'};
+ if(c.id==='demon')return {...base,kind:'dark',damage:14,base:9,r:20,vx:f.facing*430,life:1.35,color:'#e16bff'};
+ return {...base,kind:'beam',damage:13,base:9,r:24,vx:f.facing*560,color:c.light,life:1.4};
 }
 export function updateFighter(f,input,dt,platforms){
  if(!f.alive){f.respawn-=dt;if(f.respawn<=0&&f.stocks>0){const p=STAGE.spawn[f.slot%4];f.alive=true;f.x=p.x;f.y=p.y;f.vx=0;f.vy=0;f.damage=0;f.jumps=0;f.invul=1.3;}return null;}
