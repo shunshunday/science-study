@@ -2340,7 +2340,6 @@ function resetMatch(){
  const specs=[];
  if(matchConfig.network){if(matchConfig.rule==='ffa'){for(let i=0;i<(matchConfig.cpuCount||0);i++)specs.push('ffa-cpu-'+i);}else if(Array.isArray(matchConfig.cpuTeams)&&matchConfig.cpuTeams.length){for(let i=0;i<(matchConfig.cpuCount||matchConfig.cpuTeams.length);i++)specs.push(matchConfig.cpuTeams[i]==='red'?'red':'blue');}else{for(let i=0;i<(matchConfig.cpuRed||0);i++)specs.push('red');for(let i=0;i<(matchConfig.cpuBlue||0);i++)specs.push('blue');}}
  else if(matchConfig.rule==='ffa'){for(let i=0;i<(matchConfig.enemyCpu||1);i++)specs.push('ffa-cpu-'+i);}
-  else if(matchConfig.rule==='ffa'){for(let i=0;i<(matchConfig.enemyCpu||1);i++)specs.push('ffa-cpu-'+i);}
   else{const enemyTeam=matchConfig.playerTeam==='red'?'blue':'red';for(let i=0;i<Number(matchConfig.enemyCpu??6);i++)specs.push(enemyTeam);for(let i=0;i<Number(matchConfig.allyCpu??5);i++)specs.push(matchConfig.playerTeam||'blue');}
  const cpuList=enemies.filter(e=>e.isCPU);while(cpuList.length<specs.length){const idx=cpuList.length;const pos=RED_SPAWNS[idx%RED_SPAWNS.length];cpuList.push(createEnemy(pos[0],pos[1],idx,'red'));}
  const teamSlots={red:0,blue:0};const teamSpawnCounts={red:specs.filter(t=>t==='red').length+(matchConfig.playerTeam==='red'?1:0),blue:specs.filter(t=>t==='blue').length+(matchConfig.playerTeam==='blue'?1:0)};
