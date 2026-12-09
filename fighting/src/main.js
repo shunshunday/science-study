@@ -29,7 +29,7 @@ $('open-cpu').addEventListener('click',openCpu);
 $('open-online').addEventListener('click',openOnline);
 $('open-controls').addEventListener('click',()=>showScreen('controls'));
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>showScreen(b.dataset.back)));
-$('start-cpu').addEventListener('click',()=>{slots=readCpuConfig();if(slots.length<2){alert('CPUを1体以上参加させてください。');return;}renderFighterSelect(slots);showScreen('select');});
+$('start-cpu').addEventListener('click',()=>{slots=readCpuConfig();if(slots.length<2){alert('CPUを1体以上参加させてください。');return;}renderFighterSelect(slots);$('select-room-line').classList.add('hidden');$('online-bots-select-wrap').classList.add('hidden');showScreen('select');});
 $('begin-match').addEventListener('click',()=>{
  if(mode==='cpu'){beginLocalMatch(slots);return;}
  const mine=slots.find(s=>s.slot===localSlot);
@@ -160,7 +160,7 @@ function updateWorld(dt){
    }
   }
   const alive=fighters.filter(f=>f.stocks>0);
-  if(fighters.length>1&&alive.length===1&&!winner){winner=alive[0];running=false;showResults();}
+  if(fighters.length>1&&alive.length===1&&!winner){winner=alive[0];running=false;showResults();if(online&&net.host)net.sendSnapshot({elapsed,fighters:fighters.map(f=>({...f,prev:{}})),projectiles,effects,winner:winner.slot});}
   if(online&&net.host){snapshotTimer+=dt;if(snapshotTimer>.05){snapshotTimer=0;net.sendSnapshot({elapsed,fighters:fighters.map(f=>({...f,prev:{}})),projectiles,effects,winner:winner?.slot??null});}}
  }else net.sendInput(readInput(localSlot));
  effects.forEach(e=>e.life-=dt);effects=effects.filter(e=>e.life>0);
