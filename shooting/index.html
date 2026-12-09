@@ -3099,6 +3099,10 @@ function updateLobbyRangeTargets(dt){
  trainingRangeClock+=dt;
  for(const target of trainingRangeTargets){
   if(target.falling){
+   if(target.fallTime===0&&target.moving&&target.travel>0){
+    target.resumeOffset=(target.moveAxis==='y'?target.root.position.y-target.baseY:target.root.position.x-target.baseX);
+    target.resumeDirection=Math.cos(trainingRangeClock*target.speed+target.phase)>=0?1:-1;
+   }
    target.fallTime+=dt;
    const p=clamp(target.fallTime/.24,0,1),ease=p*p*(3-2*p);
    target.root.rotation.x=-Math.PI*.5*ease;
@@ -3109,7 +3113,15 @@ function updateLobbyRangeTargets(dt){
    target.riseTime+=dt;
    const p=clamp(target.riseTime/.42,0,1),ease=p*p*(3-2*p);
    target.root.rotation.x=-Math.PI*.5*(1-ease);
-   if(p>=1){target.rising=false;target.active=true;target.hp=target.maxHp;target.root.rotation.x=0;}
+   if(p>=1){
+    target.rising=false;target.active=true;target.hp=target.maxHp;target.root.rotation.x=0;
+    if(target.moving&&target.travel>0&&Number.isFinite(target.resumeOffset)){
+     const ratio=clamp(target.resumeOffset/target.travel,-1,1),angle=Math.asin(ratio);
+     const phaseAngle=target.resumeDirection<0?Math.PI-angle:angle;
+     target.phase=phaseAngle-trainingRangeClock*target.speed;
+     delete target.resumeOffset;delete target.resumeDirection;
+    }
+   }
   }else if(target.moving){
    const offset=Math.sin(trainingRangeClock*target.speed+target.phase)*target.travel;
    if(target.moveAxis==='y')target.root.position.y=Math.max(0,target.baseY+offset);
