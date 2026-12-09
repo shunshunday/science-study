@@ -37,7 +37,7 @@ function openMode(mode){
 }
 function makeRules(){
  const rm=el('rule-mode').value;
- return {mode:rm==='team'?'team':'ffa',stocks:Number(el('stocks').value),time:Number(el('time-limit').value),items:el('items').value,hazards:el('hazards').checked};
+ return {mode:rm==='team'?'team':'ffa',stocks:rm==='time'?99:Number(el('stocks').value),time:rm==='stock'?0:Number(el('time-limit').value),items:el('items').value,hazards:el('hazards').checked};
 }
 function makeLocalSlots(count){
  const next=[{slot:0,kind:'human',level:0,fighterId:'aerion',team:0,variant:0}],cpuFill=el('cpu-fill').checked;
@@ -60,9 +60,11 @@ function renderFighterSelect(){
   if(currentMode==='online'&&slot.kind==='cpu'&&!host)choose.disabled=true;
   FIGHTERS.filter(unlockedFighter).forEach(d=>{const opt=document.createElement('option');opt.value=d.id;opt.textContent=d.name;opt.selected=d.id===slot.fighterId;choose.append(opt);});
   choose.addEventListener('change',()=>{slot.fighterId=choose.value;if(currentMode==='online'&&slot.slot===mySlot)net.character(slot.fighterId,slot.variant||0);renderRoster();});
-  card.append(title,choose);container.append(card);
+  const active=document.createElement('button');active.textContent=selectedSlot===slot.slot?'選択中':'このPを編集';active.className=selectedSlot===slot.slot?'active':'';active.addEventListener('click',()=>{selectedSlot=slot.slot;renderFighterSelect();});
+  const colors=document.createElement('select');['カラーA','カラーB','カラーC','カラーD'].forEach((label,i)=>{const o=document.createElement('option');o.value=i;o.textContent=label;o.selected=(slot.variant||0)===i;colors.append(o);});colors.addEventListener('change',()=>{slot.variant=Number(colors.value);if(currentMode==='online'&&slot.slot===mySlot)net.character(slot.fighterId,slot.variant);});
+  card.append(title,active,choose,colors);container.append(card);
  });
- selectedSlot=selectionSlots().find(s=>s.slot===(currentMode==='online'?mySlot:0))?.slot??0;renderRoster();
+ if(!selectionSlots().some(s=>s.slot===selectedSlot))selectedSlot=selectionSlots().find(s=>s.slot===(currentMode==='online'?mySlot:0))?.slot??0;renderRoster();
 }
 function renderRoster(){
  const root=el('fighter-roster');root.innerHTML='';
@@ -84,6 +86,8 @@ function renderRoster(){
   });root.append(b);shown++;
  }
  el('select-count').textContent=shown+' / 77';
+ const d=slot?fighter(slot.fighterId):null;const detail=el('fighter-detail');
+ detail.innerHTML=d?'<strong>'+d.name+' — '+d.title+'</strong><br><b>タイプ：</b>'+d.archetype+'　<b>パッシブ：</b>'+d.passive+'<br><b>必殺技：</b> N '+d.moves[0]+' ／ 横 '+d.moves[1]+' ／ 上 '+d.moves[2]+' ／ 下 '+d.moves[3]:'ファイターを選択してください';
 }
 el('fighter-search').addEventListener('input',renderRoster);
 el('fighter-filter').addEventListener('change',renderRoster);
