@@ -79,7 +79,7 @@ function renderRoster(){
   const name=document.createElement('strong');name.textContent=d.name;const small=document.createElement('small');small.textContent=unlocked?d.title:'🔒 '+d.unlockAt+' COINS';
   b.append(sw,name,small);b.addEventListener('click',()=>{
    if(!unlocked){toast('コインが足りません。対戦でコインを獲得しよう。');return;}
-   if(!slot)return;slot.fighterId=d.id;const chooser=container.querySelector('select[data-slot="'+slot.slot+'"]');if(chooser)chooser.value=d.id;
+   if(!slot)return;slot.fighterId=d.id;const chooser=el('select-players').querySelector('select[data-slot="'+slot.slot+'"]');if(chooser)chooser.value=d.id;
    if(currentMode==='online'&&slot.slot===mySlot)net.character(d.id,slot.variant||0);renderRoster();
   });root.append(b);shown++;
  }
@@ -214,7 +214,7 @@ net.addEventListener('start',e=>{
  currentRoom={...currentRoom,players:e.detail.players||currentRoom.players,bots:e.detail.bots||0,config:e.detail.config||{}};
  const players=currentRoom.players.map(p=>({slot:p.slot,kind:'online',level:0,fighterId:p.fighterId,variant:p.variant,team:p.slot%2}));
  const occupied=new Set(players.map(p=>p.slot));let n=currentRoom.bots;
- if(host)for(let i=0;i<6&&n>0;i++)if(!occupied.has(i)){players.push({slot:i,kind:'cpu',level:5,fighterId:FIGHTERS[(i*11)%FIGHTERS.length].id,team:i%2});n--;}
+ for(let i=0;i<6&&n>0;i++)if(!occupied.has(i)){players.push({slot:i,kind:'cpu',level:5,fighterId:FIGHTERS[(i*11)%FIGHTERS.length].id,team:i%2});n--;}
  const cfg=currentRoom.config||{stageId:STAGES[0].id,rules:{mode:'ffa',stocks:3,time:300,items:'low',hazards:true}};
  startGame({mode:'online',rules:cfg.rules,players,stageId:cfg.stageId||STAGES[0].id});
 });
