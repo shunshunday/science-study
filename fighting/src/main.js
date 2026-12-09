@@ -59,7 +59,7 @@ function renderFighterSelect(){
   if(currentMode==='online'&&slot.kind==='online'&&slot.slot!==mySlot)choose.disabled=true;
   if(currentMode==='online'&&slot.kind==='cpu'&&!host)choose.disabled=true;
   FIGHTERS.filter(unlockedFighter).forEach(d=>{const opt=document.createElement('option');opt.value=d.id;opt.textContent=d.name;opt.selected=d.id===slot.fighterId;choose.append(opt);});
-  choose.addEventListener('change',()=>{slot.fighterId=choose.value;if(currentMode==='online'&&slot.slot===mySlot)net.character(slot.fighterId,slot.variant||0);renderRoster();});
+  choose.addEventListener('change',()=>{slot.fighterId=choose.value;if(currentMode==='online'&&slot.slot===mySlot)net.character(slot.fighterId,slot.variant||0);renderFighterSelect();});
   const active=document.createElement('button');active.textContent=selectedSlot===slot.slot?'選択中':'このPを編集';active.className=selectedSlot===slot.slot?'active':'';active.addEventListener('click',()=>{selectedSlot=slot.slot;renderFighterSelect();});
   const colors=document.createElement('select');const colorLabels=slot.fighterId==='shantae'?['Shantae','Nega Shantae','フォームC','フォームD']:['カラーA','カラーB','カラーC','カラーD'];colorLabels.forEach((label,i)=>{const o=document.createElement('option');o.value=i;o.textContent=label;o.selected=(slot.variant||0)===i;colors.append(o);});colors.addEventListener('change',()=>{slot.variant=Number(colors.value);if(currentMode==='online'&&slot.slot===mySlot)net.character(slot.fighterId,slot.variant);});
   if(slot.kind==='cpu'){const level=document.createElement('select');for(let lv=1;lv<=9;lv++){const o=document.createElement('option');o.value=lv;o.textContent='CPU Lv.'+lv;o.selected=Number(slot.level)===lv;level.append(o);}level.disabled=currentMode==='online'&&!host;level.addEventListener('change',()=>{slot.level=Number(level.value);});card.append(level);}
@@ -83,7 +83,7 @@ function renderRoster(){
   b.append(sw,name,small);b.addEventListener('click',()=>{
    if(!unlocked){toast('コインが足りません。対戦でコインを獲得しよう。');return;}
    if(!slot)return;slot.fighterId=d.id;const chooser=el('select-players').querySelector('select[data-slot="'+slot.slot+'"]');if(chooser)chooser.value=d.id;
-   if(currentMode==='online'&&slot.slot===mySlot)net.character(d.id,slot.variant||0);renderRoster();
+   if(currentMode==='online'&&slot.slot===mySlot)net.character(d.id,slot.variant||0);renderFighterSelect();
   });root.append(b);shown++;
  }
  el('select-count').textContent=shown+' / 77';
