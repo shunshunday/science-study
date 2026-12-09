@@ -3103,8 +3103,10 @@ function updateLobbyRangeTargets(dt){
     target.resumeOffset=(target.moveAxis==='y'?target.root.position.y-target.baseY:target.root.position.x-target.baseX);
     target.resumeDirection=Math.cos(trainingRangeClock*target.speed+target.phase)>=0?1:-1;
    }
+   if(target.fallTime===0&&target.moveAxis==='y')target.resumeRootY=target.root.position.y;
    target.fallTime+=dt;
    const p=clamp(target.fallTime/.24,0,1),ease=p*p*(3-2*p);
+   if(target.moveAxis==='y'&&Number.isFinite(target.resumeRootY))target.root.position.y=target.resumeRootY*(1-ease);
    target.root.rotation.x=-Math.PI*.5*ease;
    if(p>=1){target.falling=false;target.down=true;target.respawnAt=trainingRangeClock+3;}
   }else if(target.down){
@@ -3112,6 +3114,7 @@ function updateLobbyRangeTargets(dt){
   }else if(target.rising){
    target.riseTime+=dt;
    const p=clamp(target.riseTime/.42,0,1),ease=p*p*(3-2*p);
+   if(target.moveAxis==='y'&&Number.isFinite(target.resumeRootY))target.root.position.y=target.resumeRootY*ease;
    target.root.rotation.x=-Math.PI*.5*(1-ease);
    if(p>=1){
     target.rising=false;target.active=true;target.hp=target.maxHp;target.root.rotation.x=0;
