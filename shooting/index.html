@@ -3081,7 +3081,7 @@ function addLobbyRangeTarget(x,y,z,options={}){
  if(!options.moving){
   const pole=mesh(new THREE.BoxGeometry(.13,Math.max(.2,y),.16),rangeTargetMaterials.stand,root,[0,y*.5,-.24],[0,0,0],false);
   mesh(new THREE.BoxGeometry(.78,.24,.72),rangeTargetMaterials.stand,root,[0,.12,-.24],[0,0,0],false);
-  if(options.infiniteHp){
+  if(options.infiniteHp||options.scaleUp){
    root.scale.setScalar(2);
    root.children.forEach(child=>child.position.multiplyScalar(.5));
    const poleHeight=Math.max(.2,y-1.96);
@@ -3091,7 +3091,7 @@ function addLobbyRangeTarget(x,y,z,options={}){
  }else{
   mesh(new THREE.BoxGeometry(.58,.18,.34),rangeTargetMaterials.stand,root,[0,y,-.55],[0,0,0],false);
  }
- if(options.infiniteHp&&options.moving){root.scale.setScalar(2);root.children.forEach(child=>child.position.multiplyScalar(.5));}
+ if((options.infiniteHp||options.scaleUp)&&options.moving){root.scale.setScalar(2);root.children.forEach(child=>child.position.multiplyScalar(.5));}
  trainingRangeTargets.push(target);
  return target;
 }
@@ -3156,7 +3156,7 @@ function buildOnlineLobbyStage(){
  for(const x of [-35,35]){
   addVisualBox(x,10.55,-56.22,.18,21,.22,mat.darkMetal);
   for(const y of [.1,21])addVisualBox(x,y,-56.22,.55,.2,.3,mat.darkMetal);
-  addLobbyRangeTarget(x,2.55,-56,{moving:true,moveAxis:'y',baseY:9.6,travel:9.6,speed:1.23,infiniteHp:true});
+  addLobbyRangeTarget(x,2.55,-56,{moving:true,moveAxis:'y',baseY:9.6,travel:9.6,speed:1.23,scaleUp:true});
  }
  // Two targets move left and right at a regular, predictable speed.
  for(const [y,z,speed,phase] of [[2.35,-43,.92,0],[3.75,-50,.68,Math.PI]]){
