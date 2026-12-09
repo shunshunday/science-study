@@ -45,8 +45,8 @@ function updateShots(state,dt){
    if(!f.alive||f.slot===p.owner||p.hit?.has(f.slot))continue;
    const d=Math.hypot(f.x-p.x,f.y-18-p.y);
    if(d<f.w*.55+(p.r||10)){
-    const owner=state.players.find(x=>x.slot===p.owner);
-    if(owner&&hitFighter(f,p,owner)){p.hit=p.hit||new Set();p.hit.add(f.slot);f.lastHitBy=owner.slot;state.effects.push({type:'hit',x:f.x,y:f.y-12,color:p.color,life:.35,max:.35});}
+    const owner=state.players.find(x=>x.slot===p.owner)||{slot:-1,team:-2,x:p.x-p.vx,y:p.y,facing:1,dealt:0};
+    if(hitFighter(f,p,owner)){p.hit=p.hit||new Set();p.hit.add(f.slot);f.lastHitBy=owner.slot;state.effects.push({type:'hit',x:f.x,y:f.y-12,color:p.color,life:.35,max:.35});}
    }
   }
  }
