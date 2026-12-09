@@ -62,6 +62,7 @@ function renderFighterSelect(){
   choose.addEventListener('change',()=>{slot.fighterId=choose.value;if(currentMode==='online'&&slot.slot===mySlot)net.character(slot.fighterId,slot.variant||0);renderRoster();});
   const active=document.createElement('button');active.textContent=selectedSlot===slot.slot?'選択中':'このPを編集';active.className=selectedSlot===slot.slot?'active':'';active.addEventListener('click',()=>{selectedSlot=slot.slot;renderFighterSelect();});
   const colors=document.createElement('select');['カラーA','カラーB','カラーC','カラーD'].forEach((label,i)=>{const o=document.createElement('option');o.value=i;o.textContent=label;o.selected=(slot.variant||0)===i;colors.append(o);});colors.addEventListener('change',()=>{slot.variant=Number(colors.value);if(currentMode==='online'&&slot.slot===mySlot)net.character(slot.fighterId,slot.variant);});
+  if(slot.kind==='cpu'){const level=document.createElement('select');for(let lv=1;lv<=9;lv++){const o=document.createElement('option');o.value=lv;o.textContent='CPU Lv.'+lv;o.selected=Number(slot.level)===lv;level.append(o);}level.disabled=currentMode==='online'&&!host;level.addEventListener('change',()=>{slot.level=Number(level.value);});card.append(level);}
   card.append(title,active,choose,colors);container.append(card);
  });
  if(!selectionSlots().some(s=>s.slot===selectedSlot))selectedSlot=selectionSlots().find(s=>s.slot===(currentMode==='online'?mySlot:0))?.slot??0;renderRoster();
@@ -74,7 +75,7 @@ function renderRoster(){
   const unlocked=unlockedFighter(d),haystack=(d.name+' '+d.title+' '+d.world+' '+d.archetype).toLowerCase();
   if(filter==='starter'&&d.unlockAt>0)continue;
   if(filter==='unlock'&&unlocked)continue;
-  if(['aerial','brawler','zoner','heavy','sword','rush'].includes(filter)&&d.archetype!==filter)continue;
+  if(['aerial','brawler','zoner','heavy','sword','rush','engineer','trickster','beast','gunner','support'].includes(filter)&&d.archetype!==filter)continue;
   if(search&&!haystack.includes(search))continue;
   const b=document.createElement('button');b.className='fighter-card'+(slot&&slot.fighterId===d.id?' selected':'')+(!unlocked?' locked':'');b.type='button';
   const sw=document.createElement('div');sw.className='fighter-swatch';sw.style.background=d.color;
