@@ -3501,7 +3501,7 @@ function updateMatchIntro(dt){
    hideNearbyIntroProps(st.groups.blue.concat(st.groups.red));
    st.blueCam=introTeamCameraData(st.groups.blue,'blue');st.redCam=introTeamCameraData(st.groups.red,'red');
   }
-  $('matchIntro').classList.add('team-shot');st.teamShotsPrepared=true;
+  if(!st.isFFA)$('matchIntro').classList.add('team-shot');st.teamShotsPrepared=true;
  }
  const visualEnd=st.isFFA?st.ffaIntroEnd:9.8;
  if(t<3.8){
