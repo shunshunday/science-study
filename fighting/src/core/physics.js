@@ -45,7 +45,7 @@ export function updateFighter(f,input,dt,platforms){
   if(input.shield){f.shield=Math.min(.16,f.shield+dt);f.vx*=Math.pow(.015,dt);}
   if(pressed('dodge')&&f.dodge<=0){f.dodge=.25;f.invul=Math.max(f.invul,.25);f.vx=(input.left?-1:input.right?1:f.facing)*565;}
   const dir=input.left?-1:input.right?1:0;
-  if(dir){f.facing=dir;f.vx+=dir*(f.grounded?2200:1200)*dt*d.speed;f.vx=clamp(f.vx,-(input.dash?485:340)*d.speed,(input.dash?485:340)*d.speed);}
+  if(dir){f.facing=dir;f.vx+=dir*(f.grounded?2200:1200)*dt*d.speed*(f.speedBoost>0?1.35:1);f.vx=clamp(f.vx,-(input.dash?485:340)*d.speed,(input.dash?485:340)*d.speed);}
   else f.vx*=Math.pow(f.grounded?.0004:.35,dt);
   if(pressed('punch')&&f.attackCd<=0){setMelee(f,'jab',input.up?'up':input.down?'down':'side');f.combo=Math.min(3,f.combo+1);f.comboTimer=.8;}
   if(pressed('kick')&&f.attackCd<=0){setMelee(f,input.up||input.down?'smash':'tilt',input.up?'up':input.down?'down':'side');f.combo=0;}
@@ -61,7 +61,7 @@ export function updateFighter(f,input,dt,platforms){
   }
  }
  if(!f.grounded&&f.vy>0&&f.y>390&&f.y<550&&(f.x<145||f.x>1135)&&f.ledge<=0){f.ledge=.5;f.y=390;f.vy=0;f.invul=.2;}
- f.x=clamp(f.x,-230,1510);
+ f.x=clamp(f.x,-430,1710);
  if(f.damage>0)f.damage=clamp(f.damage,0,999);
  f.prev={...input};return null;
 }
