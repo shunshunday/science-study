@@ -9,13 +9,15 @@ export function thinkAI(f,foes,dt,ai){
  const high=target.damage>=80,edge=f.x<145||f.x>815;
  const out={left:dx< -22,right:dx>22,up:dy< -90,down:dy>95,dash:level>=5&&dist>170};
  if(f.y>470||edge&&f.y>430){out.jump=f.jumps<2;out.special=level>=4&&f.specialCd<.05&&!!out.up;return out;}
- if(level>=7&&target.attack&&dist<125&&f.shield<=0&&Math.random()<.35+(level-7)*.2){out.dodge=true;return out;}
- if(level>=4&&dist<100&&target.attack&&Math.random()<.18+(level-4)*.1){out.shield=true;return out;}
+ if(level===9&&target.attack&&dist<145&&f.dodge<=dt){out.dodge=true;return out;}
+ if(level===9&&target.attack&&dist<105){out.shield=true;return out;}
+ if(level>=7&&level<9&&target.attack&&dist<125&&f.shield<=0&&Math.random()<.35+(level-7)*.2){out.dodge=true;return out;}
+ if(level>=4&&level<9&&dist<100&&target.attack&&Math.random()<.18+(level-4)*.1){out.shield=true;return out;}
  if(f.grounded&&f.jumps===0&&Math.random()<.025*level)out.jump=true;
  if(dist<70){
-  if(high&&level>=5){out.kick=true;out.up=target.y<f.y-15;}
-  else out.punch=true;
-  if(level>=6&&f.combo>=1&&f.comboTimer>0)out.punch=true;
+  if(high&&level>=5){out.kick=f.attackCd<=dt;out.up=target.y<f.y-15;}
+  else out.punch=f.attackCd<=dt;
+  if(level>=6&&f.combo>=1&&f.comboTimer>0&&f.attackCd<=dt)out.punch=true;
  }else if(dist<270&&f.specialCd<.05&&level>=3&&Math.random()<.25+level*.06){out.special=true;}
  if(target.y>f.y+45&&level>=6)out.down=true;
  const c=getCharacter(f.charId);
@@ -23,6 +25,6 @@ export function thinkAI(f,foes,dt,ai){
  if(c.id==='pikachu'&&high&&dist<300&&f.specialCd<.05)out.special=true;
  if(c.id==='gojo'&&dist<300&&f.specialCd<.05&&level>=7)out.special=true;
  if(c.id==='chronos'&&dist>100&&dist<360&&f.specialCd<.05)out.special=true;
- if(level===9&&dist<120&&target.attackCd>0&&f.attackCd<.03)out.kick=high;
+ if(level===9&&dist<120&&target.attackCd>0&&f.attackCd<=dt){if(high)out.kick=true;else out.punch=true;}
  return out;
 }
