@@ -109,7 +109,7 @@ el('stage-search').addEventListener('input',showStageSelect);
 async function onlineReady(){
  if(!net.connected){toast('オンラインルームに接続されていません');return;}
  const mine=onlineSelection.find(s=>s.slot===mySlot);if(mine)net.character(mine.fighterId,mine.variant||0);
- if(host)net.sendConfig({stageId:selectedStage,rules:config.rules||{mode:'ffa',stocks:3,time:300,items:'low',hazards:true},mode:'online'});
+ if(host)net.sendConfig({stageId:selectedStage,rules:config.rules||{mode:'ffa',stocks:3,time:300,items:'low',hazards:true},mode:'online',cpuSlots:onlineSelection.filter(p=>p.kind==='cpu').map(p=>({slot:p.slot,fighterId:p.fighterId,level:p.level,team:p.team,variant:p.variant||0}))});
  net.ready();el('network-message').textContent='全員の準備が整うと試合が始まります。';show('online');
 }
 el('match-start').addEventListener('click',()=>{
@@ -175,7 +175,7 @@ function showResults(){
  again.addEventListener('click',()=>{
   if(game.mode==='classic'){classicRound++;const next=slots.map(p=>({...p}));next[1].level=Math.min(9,Number(el('classic-level').value)+Math.floor(classicRound/2));startGame({mode:'classic',rules:config.rules,players:next,stageId:STAGES[classicRound%STAGES.length].id});}
   else if(game.mode==='training'){resetTraining(game);overlay.classList.add('hidden');game.finished=false;lastTime=performance.now();frameId=requestAnimationFrame(loop);}
-  else if(online){if(host)net.sendConfig({stageId:selectedStage,rules:config.rules,mode:'online'});net.ready();overlay.innerHTML='<div class="overlay-card">再戦の準備を待っています…</div>';}
+  else if(online){if(host)net.sendConfig({stageId:selectedStage,rules:config.rules,mode:'online',cpuSlots:(config.players||onlineSelection).filter(p=>p.kind==='cpu').map(p=>({slot:p.slot,fighterId:p.fighterId,level:p.level,team:p.team,variant:p.variant||0}))});net.ready();overlay.innerHTML='<div class="overlay-card">再戦の準備を待っています…</div>';}
   else startGame(config);
  });
  const back=document.createElement('button');back.className='secondary';back.textContent='タイトルへ';back.addEventListener('click',()=>{if(frameId)cancelAnimationFrame(frameId);game=null;online=false;if(net.connected)net.leave();show('title');setStatus('LOCAL');});
@@ -217,10 +217,14 @@ net.addEventListener('snapshot',e=>{if(online&&!host)applySnapshot(e.detail.snap
 net.addEventListener('start',e=>{
  currentRoom={...currentRoom,players:e.detail.players||currentRoom.players,bots:e.detail.bots||0,config:e.detail.config||{}};
  const players=currentRoom.players.map(p=>({slot:p.slot,kind:'online',level:0,fighterId:p.fighterId,variant:p.variant,team:p.slot%2}));
- const occupied=new Set(players.map(p=>p.slot));let n=currentRoom.bots;
- for(let i=0;i<6&&n>0;i++)if(!occupied.has(i)){players.push({slot:i,kind:'cpu',level:5,fighterId:FIGHTERS[(i*11)%FIGHTERS.length].id,team:i%2});n--;}
- const cfg=currentRoom.config||{stageId:STAGES[0].id,rules:{mode:'ffa',stocks:3,time:300,items:'low',hazards:true}};
- startGame({mode:'online',rules:cfg.rules,players,stageId:cfg.stageId||STAGES[0].id});
+ const occupied=new Set(players.map(p=>p.slot));let n=currentRoom.bots;const cfg=currentRoom.config||{stageId:STAGES[0].id,rules:{mode:'ffa',stocks:3,time:300,items:'low',hazards:true}};
+ const cpuSlots=cfg.cpuSlots||[];
+ for(let i=0;i<6&&n>0;i++)if(!occupied.has(i)){
+  const saved=cpuSlots.find(p=>p.slot===i)||{fighterId:FIGHTERS[(i*11)%FIGHTERS.length].id,level:5,team:i%2};
+  players.push({slot:i,kind:'cpu',level:saved.level||5,fighterId:saved.fighterId||FIGHTERS[(i*11)%FIGHTERS.length].id,variant:saved.variant||0,team:saved.team??i%2});n--;
+ }
+ config={mode:'online',rules:cfg.rules,players,stageId:cfg.stageId||STAGES[0].id};
+ startGame(config);
 });
 net.addEventListener('disconnected',()=>{if(online){setStatus('DISCONNECTED');el('network-message').textContent='オンラインサーバーとの接続が切れました。';}});
 el('classic-start').addEventListener('click',()=>{
