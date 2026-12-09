@@ -1595,9 +1595,10 @@ for(const side of [-1,1]){
  for(let finger=0;finger<4;finger++)ellipsoid(arm,enemyMats.glove,[-.06+finger*.04,-.31,.46],[.022,.055,.035],10);
 }
 
+const aimPivot=new THREE.Group();aimPivot.position.y=.98;body.add(aimPivot);for(const child of [...body.children]){if(child!==aimPivot&&!legs.includes(child)&&child.position.y>=.9){body.remove(child);child.position.y-=aimPivot.position.y;aimPivot.add(child);}}
 const hp=new THREE.Group();const barBg=mesh(new THREE.PlaneGeometry(.62,.065),new THREE.MeshBasicMaterial({color:0x171d1d,transparent:true,opacity:.85}),hp,[0,2.32,0]);const bar=mesh(new THREE.PlaneGeometry(.58,.035),new THREE.MeshBasicMaterial({color:0xd4ff45}),hp,[0,2.32,.006]);root.add(hp);hp.visible=false;
 const teamMarker=mesh(new THREE.RingGeometry(.42,.56,24),new THREE.MeshBasicMaterial({color:teamColor,transparent:true,opacity:.82,side:THREE.DoubleSide,depthWrite:false}),root,[0,.035,0],[-Math.PI/2,0,0],false);
-const e={root,body,head,arms,legs,nameTag,rifle,muzzleFlash,teamBadge,teamArmband,hp,bar,team,teamMarker,maxHp:100,hpValue:100,lastDamage:0,alive:true,dying:false,deathAt:0,respawn:0,invulnerableUntil:0,index,state:'patrol',target:V(rand(-20,20),0,rand(-35,-8)),think:rand(1,3),shot:rand(.4,1.5),walk:rand(0,6),health:100,cover:null,losTimer:0,canSeePlayer:false,targetBot:null,targetPlayer:false,isCPU:true,isRemote:false,disabled:false,networkId:null,botId:'cpu-'+index,teamSlot:index,magAmmo:30,magCapacity:30,reserveAmmo:120,weaponSlot:Math.floor(Math.random()*3),weaponSwitchAt:rand(7,15),
+const e={root,body,aimPivot,head,arms,legs,nameTag,rifle,muzzleFlash,teamBadge,teamArmband,hp,bar,team,teamMarker,maxHp:100,hpValue:100,lastDamage:0,alive:true,dying:false,deathAt:0,respawn:0,invulnerableUntil:0,index,state:'patrol',target:V(rand(-20,20),0,rand(-35,-8)),think:rand(1,3),shot:rand(.4,1.5),walk:rand(0,6),health:100,cover:null,losTimer:0,canSeePlayer:false,targetBot:null,targetPlayer:false,isCPU:true,isRemote:false,disabled:false,networkId:null,botId:'cpu-'+index,teamSlot:index,magAmmo:30,magCapacity:30,reserveAmmo:120,weaponSlot:Math.floor(Math.random()*3),weaponSwitchAt:rand(7,15),
  skill:rand(.55,.82),aggression:rand(.82,1.28),caution:rand(.86,1.22),reactionDelay:rand(.14,.32),speedFactor:rand(.96,1.12),role:['entry','flanker','support','steady'][Math.abs(index)%4],preferredRange:[13,21,29,25][Math.abs(index)%4]+rand(-2.2,2.2),brainTempo:rand(.78,1.08),focusBias:rand(.65,1.4),playerHuntBias:rand(.2,2.2),finisherBias:rand(.7,1.4),flankBias:rand(.72,1.5),coverBias:rand(.72,1.5),supportBias:rand(.72,1.5),survivalBias:rand(.8,1.3),crowdAvoidance:rand(.8,1.5),flankSideBias:Math.random()<.5?-1:1,focusTargetId:null,focusUntil:0,lastTactic:'',lastTacticAt:0,moveVelocity:V(),lastSeenPos:V(x,0,z),lastSeenAt:-99,lastHeardPos:V(x,0,z),lastHeardAt:-99,squadIntelPos:V(x,0,z),squadIntelAt:-99,aiTracks:[],pickupTarget:null,grenadesLeft:1,grenadeCooldownAt:0,aiFootstepAt:0,aiStats:{stuck:0,pathFailures:0,shots:0,hits:0,pickups:0},reactionUntil:0,aimProgress:0,strafeSign:Math.random()<.5?-1:1,strafeUntil:0,burstLeft:Math.floor(rand(6,12)),burstPause:0,reloading:false,reloadTimer:0,flankPos:V(),flankUntil:0,lookOffset:rand(-.16,.16),sprintUntil:0,sprintCooldown:rand(.5,2.2),crouchBlend:0,turnRate:rand(4.2,6.8),idleLookUntil:0};e.invulnerabilityMaterials=prepareInvulnerabilityMaterials(root);enemies.push(e);enemyMeshes.push(root);return e;}
 const RED_SPAWNS=[[-25,-59],[-15,-59],[-5,-59],[5,-59],[15,-59],[25,-59]];
 const BLUE_SPAWNS=[[-25,59],[-15,59],[-5,59],[5,59],[15,59],[25,59]];
@@ -2445,6 +2446,7 @@ function movePlayer(dt){
   gameAvatar.legs[0].rotation.x=playerStep*playerForwardRun*(playerSprinting?.9:.7)+playerCrouchBlend*.72-airborne*.42+slideMotion*.42;
   gameAvatar.legs[1].rotation.x=-playerStep*playerForwardRun*(playerSprinting?.9:.7)+playerCrouchBlend*.72-airborne*.42-slideMotion*.42;
   gameAvatar.body.rotation.x=clamp(-localForward*.012,-.065,.065)-(playerSprinting?.055:0)+playerCrouchBlend*.10-airborne*.12-slideMotion*.48;
+  gameAvatar.aimPivot.rotation.x=clamp(-player.pitch*.48,-.5,.5);
   gameAvatar.body.rotation.z+=slideMotion*clamp(-localStrafe*.012,-.09,.09);
   gameAvatar.legs[0].rotation.z=playerSideSign*.10*playerSideRun+playerStep*playerSideRun*.045;
   gameAvatar.legs[1].rotation.z=-playerSideSign*.10*playerSideRun-playerStep*playerSideRun*.045;
@@ -3704,7 +3706,7 @@ function upsertRemotePlayer(p){
   if(!playing||waitingTraining||matchIntroActive||!e.networkYawReady)e.root.rotation.y=targetYaw;
   e.networkTargetYaw=targetYaw;e.networkYawReady=true;
  }
- if(Number.isFinite(p.pitch)){e.networkPitch=p.pitch;e.body.rotation.x=clamp(p.pitch,-.8,.8);}
+ if(Number.isFinite(p.pitch)){e.networkPitch=p.pitch;e.aimPivot.rotation.x=clamp(-p.pitch*.48,-.5,.5);}
  e.networkVelocityX=Number(p.vx)||0;e.networkVelocityZ=Number(p.vz)||0;e.networkCrouch=!!p.crouch;e.networkSprinting=!!p.sprinting;
  if(Number.isFinite(p.hp)){e.hpValue=clamp(p.hp,0,100);e.bar.scale.x=Math.max(.001,e.hpValue/e.maxHp);e.bar.position.x=-.29*(1-e.hpValue/e.maxHp);}e.invulnerableUntil=elapsed+Math.max(0,Number(p.invuln)||0);
  e.alive=p.alive!==false&&e.hpValue>0;e.root.visible=e.alive;e.hp.visible=false;
@@ -3747,7 +3749,7 @@ function updateRemotePlayerSmoothing(dt){
   if(e.body){
    e.body.position.y=-crouch*.2+Math.abs(step)*run*(sprinting?.075:.04);
    e.body.scale.y=1-crouch*.13;
-   e.body.rotation.x=clamp(e.networkPitch||0,-.8,.8);
+   e.body.rotation.x=0;e.aimPivot.rotation.x=clamp(-(e.networkPitch||0)*.48,-.5,.5);
    e.body.rotation.z=clamp(-vx*(sprinting?.026:.018),-.11,.11);
   }
  }
