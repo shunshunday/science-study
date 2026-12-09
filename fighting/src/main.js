@@ -131,7 +131,13 @@ function hitDetection(){
    if(Math.hypot(t.x-p.x,t.y-12-p.y)<t.w/2+(p.r||10)){
     const owner=fighters.find(f=>f.slot===p.owner);
     if((t.charId==='rimuru'||t.charId==='chronos')&&t.shield>0){t.damage=Math.max(0,t.damage-(t.charId==='rimuru'?4:1));if(t.charId==='rimuru'){for(const enemy of fighters){if(enemy.alive&&enemy.slot!==t.slot&&Math.hypot(enemy.x-t.x,enemy.y-t.y)<118){applyHit(enemy,{damage:7,base:5,angle:.2},t);enemy.lastHitBy=t.slot;}}}else{for(const enemy of fighters)if(enemy.alive&&enemy.slot!==t.slot&&Math.hypot(enemy.x-t.x,enemy.y-t.y)<115)enemy.stun=Math.max(enemy.stun,.2);}p.hit=true;effects.push({type:'ring',x:t.x,y:t.y-10,life:.3,maxLife:.3,color:'#a6f5ff'});}
-    else if(owner&&applyHit(t,p,owner)){t.lastHitBy=owner.slot;p.hit=true;effects.push({type:'ring',x:p.x,y:p.y,life:.35,maxLife:.35,color:p.color});hitstop=Math.max(hitstop,.035);}
+    else if(owner&&applyHit(t,p,owner)){
+     t.lastHitBy=owner.slot;
+     if(p.kind==='pull'){t.vx=Math.sign(owner.x-t.x)*430;t.vy=-95;}
+     if(p.kind==='gravity'){t.vx*=.28;t.vy+=65;}
+     if(p.kind==='grenade'){for(const enemy of fighters){if(enemy.alive&&enemy.slot!==t.slot&&enemy.slot!==owner.slot&&Math.hypot(enemy.x-p.x,enemy.y-p.y)<92){applyHit(enemy,{damage:7,base:6,angle:.45},owner);enemy.lastHitBy=owner.slot;}}}
+     p.hit=true;effects.push({type:'ring',x:p.x,y:p.y,life:.35,maxLife:.35,color:p.color});hitstop=Math.max(hitstop,.035);
+    }
     break;
    }
   }
@@ -151,7 +157,14 @@ function updateWorld(dt){
    if(f.krTimer>0){f.krTimer-=dt;f.damage=Math.min(999,f.damage+dt*1.3);if(f.krTimer<=0)f.kr=0;}
   }
   hitDetection();
-  for(const p of projectiles){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.kind==='thunder'?0:30)*dt;}
+  for(const p of projectiles){
+   if(p.kind==='homing'){
+    const target=fighters.filter(f=>f.alive&&f.slot!==p.owner).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
+    if(target){p.vx=clamp(p.vx+Math.sign(target.x-p.x)*520*dt,-440,440);p.vy=clamp(p.vy+Math.sign(target.y-12-p.y)*420*dt,-260,260);}
+   }
+   p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+   p.vy+=(p.kind==='thunder'||p.kind==='electric'?0:p.kind==='grenade'?560:30)*dt;
+  }
   projectiles=projectiles.filter(p=>p.life>0&&!p.hit&&p.x>-150&&p.x<1110&&p.y>-180&&p.y<730);
   for(const f of fighters){
    if(f.alive&&(f.x<STAGE.blast.left||f.x>STAGE.blast.right||f.y<STAGE.blast.top||f.y>STAGE.blast.bottom)){
