@@ -9,7 +9,7 @@ const layouts=[
 ];
 export const STAGES=names.map((name,i)=>({
  id:'stage-'+String(i+1).padStart(2,'0'),name,world:['Sky','Sea','Forge','Arcane','Wild','Space'][i%6],
- layout:layouts[i%layouts.length].map(p=>({...p})),hazard:['none','moving-platform','wind','falling-rocks','energy-sweep','rise-water'][i%6],
+ layout:layouts[i%layouts.length].map((p,j)=>({...p,...(j===0?{x:80,w:1120}:{})})),hazard:['none','moving-platform','wind','falling-rocks','energy-sweep','rise-water'][i%6],
  hazardEvery:4.4+(i%5)*.7,unlockAt:i<12?0:900+(i-12)*125,
  palette:[['#17334f','#60b7cf'],['#1b4260','#56c2d8'],['#512e31','#f28b4d'],['#28294c','#ae9ce8'],['#244a3a','#83c88a'],['#182b45','#8eaae5']][i%6]
 }));
