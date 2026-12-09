@@ -105,10 +105,12 @@ export function updateMatch(state,inputs,dt){
  state.shake*=.88;
  const living=state.players.filter(f=>f.stocks>0);
  if(state.mode==='targets'&&state.targets.every(t=>t.hp<=0)){state.finished=true;state.winner=state.players[0];}
- else if(state.rules.time>0&&state.remaining<=0){state.finished=true;state.winner=state.players.slice().sort((a,b)=>b.stocks-a.stocks||b.damage-a.damage)[0];}
- else if(state.rules.mode==='team'){
-  const teams=new Set(living.map(f=>f.team));if(teams.size<=1&&state.players.length>1){state.finished=true;state.winner=living[0]||null;}
- }else if(living.length<=1&&state.players.length>1){state.finished=true;state.winner=living[0]||null;}
+ else if(state.mode!=='training'){
+  if(state.rules.time>0&&state.remaining<=0){state.finished=true;state.winner=state.players.slice().sort((a,b)=>b.stocks-a.stocks||b.damage-a.damage)[0];}
+  else if(state.rules.mode==='team'){
+   const teams=new Set(living.map(f=>f.team));if(teams.size<=1&&state.players.length>1){state.finished=true;state.winner=living[0]||null;}
+  }else if(living.length<=1&&state.players.length>1){state.finished=true;state.winner=living[0]||null;}
+ }
 }
 export function resetTraining(state){
  for(const f of state.players){f.damage=0;f.stun=0;f.invul=.3;f.vx=0;f.vy=0;f.x=250+(f.slot%3)*390;f.y=350;f.alive=true;f.stocks=Math.max(1,f.stocks);f.attack=null;}
