@@ -3646,7 +3646,7 @@ function upsertRemotePlayer(p){
  else{if(e.remoteGhost)setRemoteGhostAppearance(e,false);e.nameTag.visible=true;e.teamMarker.visible=true;e.teamBadge.visible=true;e.rifle.visible=true;if(e.bar)e.bar.visible=false;e.hp.visible=false;}
  if(matchConfig.rule==='ffa'){e.nameTag?.userData.setColor?.(0xffffff);e.teamMarker.visible=false;e.teamBadge.visible=false;if(e.teamArmband?.material?.color)e.teamArmband.material.color.setHex(0x87918c);}
 }
-function syncRemotePlayersFromPresence(){if(!playing&&!waitingTraining&&!matchIntroActive)return;const people=getRoomParticipants(),active=new Set();for(const p of people){if(p.userId!==onlinePlayerId){active.add(p.userId);upsertRemotePlayer(p);}}for(const e of enemies){if(e.isRemote&&!active.has(e.networkId)){e.disabled=true;e.alive=false;e.root.visible=false;e.hp.visible=false;}}}
+function syncRemotePlayersFromPresence(){if(!playing&&!waitingTraining&&!matchIntroActive)return;const people=getRoomParticipants(),active=new Set();for(const p of people){if(p.userId===onlinePlayerId)continue;active.add(p.userId);const existing=enemies.some(e=>e.isRemote&&e.networkId===p.userId);if(!existing||!waitingTraining)upsertRemotePlayer(p);}for(const e of enemies){if(e.isRemote&&!active.has(e.networkId)){e.disabled=true;e.alive=false;e.root.visible=false;e.hp.visible=false;}}}
 function networkSend(event,payload){if(!networkChannel)return Promise.resolve(false);return networkChannel.send({type:'broadcast',event,payload}).then(()=>true).catch(err=>{console.warn('Realtime送信失敗',err);return false;});}
 function resetIntroBarrier(){introReadyIds=new Set();introReadySent=false;syncedCountdownStartAt=0;syncedCountdownDoneAt=0;}
 function markLocalIntroReady(){
