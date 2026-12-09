@@ -181,7 +181,7 @@ function showResults(){
  });
  const back=document.createElement('button');back.className='secondary';back.textContent='タイトルへ';back.addEventListener('click',()=>{if(frameId)cancelAnimationFrame(frameId);game=null;online=false;if(net.connected)net.leave();show('title');setStatus('LOCAL');});
  const change=document.createElement('button');change.className='secondary';change.textContent='キャラ変更';change.addEventListener('click',()=>{
-  game=null;if(online){onlineSelection=(currentRoom?.players||[]).map(p=>({slot:p.slot,kind:'online',level:0,fighterId:p.fighterId,variant:p.variant||0,team:p.slot%2}));const occupied=new Set(onlineSelection.map(p=>p.slot));let n=currentRoom?.bots||0;if(host)for(let i=0;i<6&&n>0;i++)if(!occupied.has(i)){onlineSelection.push({slot:i,kind:'cpu',level:5,fighterId:FIGHTERS[(i*9)%FIGHTERS.length].id,team:i%2});n--;}}
+  game=null;if(online){onlineSelection=(currentRoom?.players||[]).map(p=>({slot:p.slot,kind:'online',level:0,fighterId:p.fighterId,variant:p.variant||0,team:p.slot%2}));const occupied=new Set(onlineSelection.map(p=>p.slot));let n=currentRoom?.bots||0;for(let i=0;i<6&&n>0;i++)if(!occupied.has(i)){onlineSelection.push({slot:i,kind:'cpu',level:5,fighterId:FIGHTERS[(i*9)%FIGHTERS.length].id,team:i%2});n--;}}
   selectedSlot=online?mySlot:0;renderFighterSelect();show('select');
  });
  actions.append(again,change,back);box.append(actions);overlay.append(box);overlay.classList.remove('hidden');
