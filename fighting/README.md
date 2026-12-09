@@ -1,6 +1,6 @@
 # FIGHTING — All-Star Arena
 
-This is a fresh browser platform-fighter project, built as an original game inspired by the broad feature scope of large crossover brawlers. It does not ship third-party character art, game code, music, or audio.
+This is a browser platform-fighter project built with the roster size, stage count, and mode breadth of Super Smash Bros. Crusade v0.9.6 as a reference: 77 fighter slots, 78 stage slots, and up to 6 players. The fighter and stage names are reference data; all game code, procedural Canvas artwork, animations, stage geometry, and effects in this repository are independently implemented. It does not extract or bundle the original game's sprites, audio, music, or source code.
 
 ## Architecture
 
@@ -10,7 +10,7 @@ fighting/
 ├── README.md
 ├── src/
 │   ├── main.js
-│   ├── catalog/ (77 original fighters, 78 original stages)
+│   ├── catalog/ (77 reference fighters, 78 reference stages with independent gameplay implementation)
 │   ├── core/ (physics, match rules, items, hazards)
 │   ├── ai/ (CPU levels 1–9)
 │   ├── render/ (Canvas renderer)
