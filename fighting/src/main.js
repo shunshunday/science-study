@@ -29,7 +29,7 @@ $('open-cpu').addEventListener('click',openCpu);
 $('open-online').addEventListener('click',openOnline);
 $('open-controls').addEventListener('click',()=>showScreen('controls'));
 document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>showScreen(b.dataset.back)));
-$('start-cpu').addEventListener('click',()=>{slots=readCpuConfig();renderFighterSelect(slots);showScreen('select');});
+$('start-cpu').addEventListener('click',()=>{slots=readCpuConfig();if(slots.length<2){alert('CPUを1体以上参加させてください。');return;}renderFighterSelect(slots);showScreen('select');});
 $('begin-match').addEventListener('click',()=>{
  if(mode==='cpu'){beginLocalMatch(slots);return;}
  const mine=slots.find(s=>s.slot===localSlot);
@@ -41,6 +41,7 @@ $('create-room').addEventListener('click',connectAndCreate);
 $('join-room').addEventListener('click',connectAndJoin);
 $('copy-room').addEventListener('click',()=>{const value=$('room-code').textContent;if(navigator.clipboard?.writeText)navigator.clipboard.writeText(value).then(()=>{$('copy-room').textContent='コピー済み';}).catch(()=>{});});
 $('online-bots').addEventListener('change',()=>{if(net.host)net.setBots($('online-bots').checked?Math.min(3,4-room.players.length):0);});
+$('online-bots-select').addEventListener('change',()=>{if(net.host)net.setBots($('online-bots-select').checked?Math.min(3,4-room.players.length):0);});
 $('online-start').addEventListener('click',()=>showOnlineSelect());
 $('leave-room').addEventListener('click',()=>{net.leave();room={players:[],bots:0};$('lobby-box').classList.add('hidden');setStatus('オフライン');showScreen('title');});
 async function connectAndCreate(){
@@ -64,7 +65,7 @@ function updateLobby(data){
   const n=document.createElement('span');n.textContent=p?getCharacter(p.charId).name+(p.ready?' / READY':''):((net.host&&i>=room.players.length&&i<room.players.length+room.bots)?'CPU参加予定':'待機中');
   d.append(s,n);root.append(d);
  }
- $('online-bots').disabled=!net.host;$('online-bots').checked=net.host&&room.bots>0;
+ $('online-bots').disabled=!net.host;$('online-bots').checked=net.host&&room.bots>0;$('online-bots-select-wrap').classList.toggle('hidden',!net.host);$('online-bots-select').checked=net.host&&room.bots>0;
  renderLobbyButton();
 }
 function renderLobbyButton(){
@@ -86,7 +87,7 @@ function showOnlineSelect(){
  slots=room.players.map(p=>({slot:p.slot,kind:'online',level:0,charId:p.charId,variant:p.variant||0}));
  if(net.host){let remaining=room.bots;for(let i=0;i<4&&remaining>0;i++)if(!occupied.has(i)){slots.push({slot:i,kind:'cpu',level:5,charId:CHARACTERS[(i+4)%CHARACTERS.length].id,variant:i%4});remaining--;}}
  const selectable=slots.filter(s=>s.slot===net.slot||(net.host&&s.kind==='cpu'));
- renderFighterSelect(selectable,(slot)=>{if(slot.slot===localSlot)net.setCharacter(slot.charId,slot.variant||0);});
+ renderFighterSelect(selectable,(slot)=>{if(slot.slot===localSlot)net.setCharacter(slot.charId,slot.variant||0);});$('online-bots-select-wrap').classList.toggle('hidden',!net.host);$('online-bots-select').checked=net.host&&room.bots>0;
  $('begin-match').textContent='準備完了';$('begin-match').disabled=false;showScreen('select');
 }
 function beginLocalMatch(config){mode='cpu';localConfig=config.map(x=>({...x}));localSlot=0;setupMatch(localConfig,false);}
