@@ -128,7 +128,7 @@ function startGame(cfg){
  el('game-pause').disabled=online;lastTime=performance.now();if(frameId)cancelAnimationFrame(frameId);frameId=requestAnimationFrame(loop);
 }
 function currentInput(slot){
- const preset=localStorage.getItem('fighting-control-preset')||'wasd';const map=mappings[(slot===0)^(preset==='arrows')?0:1],input={};
+ const preset=localStorage.getItem('fighting-control-preset')||'wasd';const primaryIsWASD=preset!=='arrows';const map=mappings[(slot===0)===primaryIsWASD?0:1],input={};
  Object.entries(map).forEach(([k,codes])=>input[k]=codes.some(code=>keyState[code])||false);
  if(slot===0)Object.keys(touch).forEach(k=>input[k]=input[k]||touch[k]);
  const pads=navigator.getGamepads?.()||[],pad=pads[slot]||null;
