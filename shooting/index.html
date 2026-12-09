@@ -680,6 +680,7 @@ function addRamp(x,z,w,length,rise,direction=1,material=stageMaterials.sand){
  ramp.userData.noRaycast=true; // The walkable slope is handled by stageGroundHeight; it is not a blocking wall.
 }
 function stageGroundHeight(x,z){
+ if(currentStageId===6)return .05;
  if(currentStageId!==3||Math.abs(x)>11.2)return 0;
  if(z>=-12&&z<=12)return 1.45;
  if(z>12&&z<24)return clamp((24-z)/12*1.45,0,1.45);
@@ -3106,7 +3107,7 @@ function updateLobbyRangeTargets(dt){
    if(target.fallTime===0&&target.moveAxis==='y')target.resumeRootY=target.root.position.y;
    target.fallTime+=dt;
    const p=clamp(target.fallTime/.24,0,1),ease=p*p*(3-2*p);
-   if(target.moveAxis==='y'&&Number.isFinite(target.resumeRootY))target.root.position.y=target.resumeRootY*(1-ease);
+   if(target.moveAxis==='y'&&Number.isFinite(target.resumeRootY))target.root.position.y=.12+(target.resumeRootY-.12)*(1-ease);
    target.root.rotation.x=-Math.PI*.5*ease;
    if(p>=1){target.falling=false;target.down=true;target.respawnAt=trainingRangeClock+3;}
   }else if(target.down){
@@ -3114,7 +3115,7 @@ function updateLobbyRangeTargets(dt){
   }else if(target.rising){
    target.riseTime+=dt;
    const p=clamp(target.riseTime/.42,0,1),ease=p*p*(3-2*p);
-   if(target.moveAxis==='y'&&Number.isFinite(target.resumeRootY))target.root.position.y=target.resumeRootY*ease;
+   if(target.moveAxis==='y'&&Number.isFinite(target.resumeRootY))target.root.position.y=.12+(target.resumeRootY-.12)*ease;
    target.root.rotation.x=-Math.PI*.5*(1-ease);
    if(p>=1){
     target.rising=false;target.active=true;target.hp=target.maxHp;target.root.rotation.x=0;
