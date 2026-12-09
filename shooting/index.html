@@ -3130,10 +3130,8 @@ function updateLobbyRangeTargets(dt){
    const p=clamp(target.fallTime/.24,0,1),ease=p*p*(3-2*p);
    if(target.moveAxis==='y'&&Number.isFinite(target.resumeRootY))target.root.position.y=.12+(target.resumeRootY-.12)*(1-ease);
    target.root.rotation.x=-Math.PI*.5*ease;
-   settleRangeTargetOnGround(target);
    if(p>=1){target.falling=false;target.down=true;target.downRootY=target.root.position.y;target.respawnAt=trainingRangeClock+3;}
   }else if(target.down){
-   settleRangeTargetOnGround(target);
    if(trainingRangeClock>=target.respawnAt){target.down=false;target.rising=true;target.riseTime=0;target.root.rotation.x=-Math.PI*.5;}
   }else if(target.rising){
    target.riseTime+=dt;
