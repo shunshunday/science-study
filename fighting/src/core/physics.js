@@ -162,7 +162,26 @@ function special(f,input){
   f.vx=f.facing*(580+80*d.speed*(fs.speed||1));f.vy-=75;f.invul=Math.max(f.invul,.14);return null;
  }
  const signature=specialSpec(f.id,direction);
- const shot={owner:f.slot,fighterId:f.id,direction,x:f.x+f.facing*35,y:f.y-24,vx:f.facing*(signature.speed||460),vy:0,life:signature.life,r:signature.radius,damage:signature.damage*(fs.damage||fs.power||1)*(f.id==='lucario'&&fm.aura!==false?(f.auraMultiplier||1):1),base:signature.base*(fs.knockback||1),angle:signature.angle,color:d.color,kind:signature.role==='beam'?'signature-beam':signature.role==='rush'?'signature-rush':signature.role==='trap'?'signature-trap':signature.role==='guard'?'signature-guard':'signature-area',fxKind:signature.role==='beam'?'signature-beam':signature.role==='rush'?'signature-rush':signature.role==='trap'?'signature-trap':signature.role==='guard'?'signature-guard':'signature-area',effect:signature.effect,moveName:signature.name,startup:signature.windup,active:signature.active,hit:new Set()};
+ const power=(fs.damage||fs.power||1)*(f.id==='lucario'&&fm.aura!==false?(f.auraMultiplier||1):1);
+ if(signature.role==='mobility'&&direction==='neutral'){
+  if(!f.grounded){f.vy=clamp(f.vy,-260,120);f.vx+=f.facing*90;f.invul=Math.max(f.invul,.08);}
+  else{f.vx=f.facing*420;f.dashTimer=.16;}
+  f.specialMoveName=signature.name;return null;
+ }
+ if(signature.role==='mobility'&&direction==='side'){
+  f.vx=f.facing*Math.max(420,signature.speed||0);f.vy-=70;f.invul=Math.max(f.invul,.16);f.dashTimer=.18;return null;
+ }
+ if(signature.role==='mobility'&&direction==='down'){
+  f.dodgeType=f.grounded?'spot':'air';f.dodge=Math.max(f.dodge,.18);f.dodgeClock=0;f.invul=Math.max(f.invul,.18);f.vx*=.25;f.vy*=.35;return null;
+ }
+ if(signature.role==='rush'){
+  setMelee(f,'tilt','side');
+  const life=signature.windup+signature.active+signature.recovery;
+  Object.assign(f.attack,{moveKey:'signature-'+direction,moveName:signature.name,maxLife:life,life,age:0,windup:signature.windup,active:signature.active,recovery:signature.recovery,damage:signature.damage*power,base:signature.base*(fs.knockback||1),reach:Math.max(f.attack.reach,signature.radius*2),angle:signature.angle,hitHeight:signature.radius*2,hit:new Set(),hitAt:new Map(),rehit:0});
+  f.attackCd=Math.max(.2,life);return null;
+ }
+ const projectileKind=signature.role==='beam'?'signature-beam':signature.role==='rush'?'signature-rush':signature.role==='trap'?'signature-trap':signature.role==='guard'?'signature-guard':'signature-area';
+ const shot={owner:f.slot,fighterId:f.id,direction,x:f.x+f.facing*35,y:f.y-24,vx:f.facing*(signature.speed||460),vy:0,life:signature.life,r:signature.radius,damage:signature.damage*power,base:signature.base*(fs.knockback||1),angle:signature.angle,color:d.color,kind:projectileKind,fxKind:projectileKind,effect:signature.effect,moveName:signature.name,startup:signature.windup,active:signature.active,hit:new Set()};
  if(direction==='down'&&signature.role==='guard'){f.shield=Math.max(f.shield,.7);shot.kind='field';shot.vx=0;shot.r=Math.max(30,signature.radius);shot.life=.45;}
  if(direction==='down'&&signature.role!=='guard'&&signature.role!=='mobility'){shot.vx*=.35;shot.vy=-110;}
  return shot;
