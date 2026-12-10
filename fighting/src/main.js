@@ -4,6 +4,7 @@ import {createMatch,updateMatch,resetTraining,addTargets} from './core/match.js'
 import {Renderer} from './render/renderer.js';
 import {FighterSpriteRenderer} from './render/fighter-sprite.js';
 import {variantLabel} from './render/fighter-visuals.js';
+import {formsForFighter,formLabel} from './catalog/fighter-forms.js';
 import {ArenaSocket} from './net/client.js';
 import {$,screen,toast} from './ui.js';
 
@@ -42,8 +43,8 @@ function makeRules(){
  return {mode:rm==='team'?'team':'ffa',stocks:rm==='time'?99:Number(el('stocks').value),time:rm==='stock'?0:Number(el('time-limit').value),items:el('items').value,hazards:el('hazards').checked};
 }
 function makeLocalSlots(count){
- const next=[{slot:0,kind:'human',level:0,fighterId:'mario',team:0,variant:0}],cpuFill=el('cpu-fill').checked;
- for(let i=1;i<count;i++)next.push({slot:i,kind:i===1&&!cpuFill?'human':'cpu',level:Number(el('cpu-level').value)||5,fighterId:FIGHTERS[(i*7)%FIGHTERS.length].id,team:i%2,variant:i%4});
+ const next=[{slot:0,kind:'human',level:0,fighterId:'mario',team:0,variant:0,formId:'base'}],cpuFill=el('cpu-fill').checked;
+ for(let i=1;i<count;i++)next.push({slot:i,kind:i===1&&!cpuFill?'human':'cpu',level:Number(el('cpu-level').value)||5,fighterId:FIGHTERS[(i*7)%FIGHTERS.length].id,team:i%2,variant:i%4,formId:'base'});
  return next;
 }
 el('setup-next').addEventListener('click',()=>{
@@ -61,11 +62,17 @@ function renderFighterSelect(){
   if(currentMode==='online'&&slot.kind==='online'&&slot.slot!==mySlot)choose.disabled=true;
   if(currentMode==='online'&&slot.kind==='cpu'&&!host)choose.disabled=true;
   FIGHTERS.filter(unlockedFighter).forEach(d=>{const opt=document.createElement('option');opt.value=d.id;opt.textContent=d.name;opt.selected=d.id===slot.fighterId;choose.append(opt);});
-  choose.addEventListener('change',()=>{slot.fighterId=choose.value;if(currentMode==='online'&&slot.slot===mySlot)net.character(slot.fighterId,slot.variant||0);renderFighterSelect();});
+  choose.addEventListener('change',()=>{slot.fighterId=choose.value;slot.formId='base';if(currentMode==='online'&&slot.slot===mySlot)net.character(slot.fighterId,slot.variant||0,slot.formId);renderFighterSelect();});
   const active=document.createElement('button');active.textContent=selectedSlot===slot.slot?'選択中':'このPを編集';active.className=selectedSlot===slot.slot?'active':'';active.addEventListener('click',()=>{selectedSlot=slot.slot;renderFighterSelect();});
-  const colors=document.createElement('select');[0,1,2,3].forEach(i=>{const o=document.createElement('option');o.value=i;o.textContent=variantLabel(slot.fighterId,i);o.selected=(slot.variant||0)===i;colors.append(o);});colors.addEventListener('change',()=>{slot.variant=Number(colors.value);if(currentMode==='online'&&slot.slot===mySlot)net.character(slot.fighterId,slot.variant);});
+  const colors=document.createElement('select');[0,1,2,3].forEach(i=>{const o=document.createElement('option');o.value=i;o.textContent=variantLabel(slot.fighterId,i);o.selected=(slot.variant||0)===i;colors.append(o);});colors.addEventListener('change',()=>{slot.variant=Number(colors.value);if(currentMode==='online'&&slot.slot===mySlot)net.character(slot.fighterId,slot.variant,slot.formId||'base');});
+  const forms=document.createElement('select');forms.className='fighter-form-select';
+  const baseForm=document.createElement('option');baseForm.value='base';baseForm.textContent='通常形態';forms.append(baseForm);
+  formsForFighter(slot.fighterId).forEach(form=>{const option=document.createElement('option');option.value=form.id;option.textContent=form.label;forms.append(option);});
+  forms.value=slot.formId||'base';
+  forms.disabled=!!(currentMode==='online'&&slot.kind==='online'&&slot.slot!==mySlot)||!!(currentMode==='online'&&slot.kind==='cpu'&&!host);
+  forms.addEventListener('change',()=>{slot.formId=forms.value;if(currentMode==='online'&&slot.slot===mySlot)net.character(slot.fighterId,slot.variant||0,slot.formId);renderFighterSelect();});
   if(slot.kind==='cpu'){const level=document.createElement('select');for(let lv=1;lv<=9;lv++){const o=document.createElement('option');o.value=lv;o.textContent='CPU Lv.'+lv;o.selected=Number(slot.level)===lv;level.append(o);}level.disabled=currentMode==='online'&&!host;level.addEventListener('change',()=>{slot.level=Number(level.value);});card.append(level);}
-  card.append(title,active,choose,colors);container.append(card);
+  card.append(title,active,choose,colors,forms);container.append(card);
  });
  if(!selectionSlots().some(s=>s.slot===selectedSlot))selectedSlot=selectionSlots().find(s=>s.slot===(currentMode==='online'?mySlot:0))?.slot??0;renderRoster();
 }
@@ -99,7 +106,7 @@ function renderRoster(){
   const sw=document.createElement('div');sw.className='fighter-swatch';sw.style.background=d.color;
   const portrait=document.createElement('canvas');portrait.className='fighter-portrait';portrait.width=76;portrait.height=82;
   const portraitCtx=portrait.getContext('2d');
-  previewSprites.drawPortrait(portraitCtx,{id:d.id,variant:slot?.fighterId===d.id?(slot.variant||0):0,alive:true,koTimer:0,ledge:0,dodge:0,stun:0,shield:0,specialTimer:0,attack:null,grounded:true,landTimer:0,vx:0,vy:0,animClock:0,facing:1},5,0,66,0);
+  previewSprites.drawPortrait(portraitCtx,{id:d.id,variant:slot?.fighterId===d.id?(slot.variant||0):0,formId:slot?.fighterId===d.id?(slot.formId||'base'):'base',alive:true,koTimer:0,ledge:0,dodge:0,stun:0,shield:0,specialTimer:0,attack:null,grounded:true,landTimer:0,vx:0,vy:0,animClock:0,facing:1},5,0,66,0);
   const name=document.createElement('strong');name.textContent=d.name;
   const small=document.createElement('small');small.textContent=unlocked?d.title:'🔒 '+d.unlockAt;
   b.append(sw,portrait,name,small);
@@ -111,14 +118,15 @@ function renderRoster(){
   b.setAttribute('aria-label',d.name+' '+d.title);
   b.addEventListener('click',()=>{
    if(!unlocked){toast('コインが足りません。対戦でコインを獲得しよう。');return;}
-   if(!slot)return;slot.fighterId=d.id;const chooser=el('select-players').querySelector('select[data-slot="'+slot.slot+'"]');if(chooser)chooser.value=d.id;
-   if(currentMode==='online'&&slot.slot===mySlot)net.character(d.id,slot.variant||0);renderFighterSelect();
+   if(!slot)return;slot.fighterId=d.id;slot.formId='base';const chooser=el('select-players').querySelector('select[data-slot="'+slot.slot+'"]');if(chooser)chooser.value=d.id;
+   if(currentMode==='online'&&slot.slot===mySlot)net.character(d.id,slot.variant||0,slot.formId);renderFighterSelect();
   });
   root.append(b);shown++;
  }
- el('select-count').textContent=shown+' / 77';
+ el('select-count').textContent=shown+' / '+FIGHTERS.length;
  const d=slot?fighter(slot.fighterId):null,detail=el('fighter-detail');
- detail.innerHTML=d?'<strong>'+d.name+' — '+d.title+'</strong><br><b>タイプ：</b>'+d.archetype+'　<b>パッシブ：</b>'+d.passive+'<br><b>必殺技：</b> N '+d.moves[0]+' ／ 横 '+d.moves[1]+' ／ 上 '+d.moves[2]+' ／ 下 '+d.moves[3]:'ファイターを選択してください';
+ const selectedForm=slot?.formId||'base',formInfo=formsForFighter(slot?.fighterId||'').find(form=>form.id===selectedForm);
+ detail.innerHTML=d?'<strong>'+d.name+' — '+d.title+'</strong><br><b>形態：</b>'+formLabel(d.id,selectedForm)+(formInfo?'<br><span>'+formInfo.description+'</span>':'')+'<br><b>タイプ：</b>'+d.archetype+'　<b>パッシブ：</b>'+d.passive+'<br><b>必殺技：</b> N '+d.moves[0]+' ／ 横 '+d.moves[1]+' ／ 上 '+d.moves[2]+' ／ 下 '+d.moves[3]:'ファイターを選択してください';
 }
 el('fighter-search').addEventListener('input',renderRoster);
 el('fighter-filter').addEventListener('change',renderRoster);
@@ -144,8 +152,8 @@ function showStageSelect(){
 el('stage-search').addEventListener('input',showStageSelect);
 async function onlineReady(){
  if(!net.connected){toast('オンラインルームに接続されていません');return;}
- const mine=onlineSelection.find(s=>s.slot===mySlot);if(mine)net.character(mine.fighterId,mine.variant||0);
- if(host)net.sendConfig({stageId:selectedStage,rules:config.rules||{mode:'ffa',stocks:3,time:300,items:'low',hazards:true},mode:'online',cpuSlots:onlineSelection.filter(p=>p.kind==='cpu').map(p=>({slot:p.slot,fighterId:p.fighterId,level:p.level,team:p.team,variant:p.variant||0}))});
+ const mine=onlineSelection.find(s=>s.slot===mySlot);if(mine)net.character(mine.fighterId,mine.variant||0,mine.formId||'base');
+ if(host)net.sendConfig({stageId:selectedStage,rules:config.rules||{mode:'ffa',stocks:3,time:300,items:'low',hazards:true},mode:'online',cpuSlots:onlineSelection.filter(p=>p.kind==='cpu').map(p=>({slot:p.slot,fighterId:p.fighterId,level:p.level,team:p.team,variant:p.variant||0,formId:p.formId||'base'}))});
  net.ready();el('network-message').textContent='全員の準備が整うと試合が始まります。';show('online');
 }
 el('match-start').addEventListener('click',()=>{
@@ -218,7 +226,7 @@ function showResults(){
  });
  const back=document.createElement('button');back.className='secondary';back.textContent='タイトルへ';back.addEventListener('click',()=>{if(frameId)cancelAnimationFrame(frameId);game=null;online=false;if(net.connected)net.leave();show('title');setStatus('LOCAL');});
  const change=document.createElement('button');change.className='secondary';change.textContent='キャラ変更';change.addEventListener('click',()=>{
-  game=null;if(online){onlineSelection=(currentRoom?.players||[]).map(p=>({slot:p.slot,kind:'online',level:0,fighterId:p.fighterId,variant:p.variant||0,team:p.slot%2}));const occupied=new Set(onlineSelection.map(p=>p.slot));const savedBots=currentRoom?.config?.cpuSlots||[];let n=currentRoom?.bots||0;for(let i=0;i<6&&n>0;i++)if(!occupied.has(i)){const saved=savedBots.find(x=>x.slot===i)||{};onlineSelection.push({slot:i,kind:'cpu',level:saved.level||5,fighterId:saved.fighterId||FIGHTERS[(i*9)%FIGHTERS.length].id,variant:saved.variant||0,team:saved.team??i%2});n--;}}
+  game=null;if(online){onlineSelection=(currentRoom?.players||[]).map(p=>({slot:p.slot,kind:'online',level:0,fighterId:p.fighterId,variant:p.variant||0,team:p.slot%2}));const occupied=new Set(onlineSelection.map(p=>p.slot));const savedBots=currentRoom?.config?.cpuSlots||[];let n=currentRoom?.bots||0;for(let i=0;i<6&&n>0;i++)if(!occupied.has(i)){const saved=savedBots.find(x=>x.slot===i)||{};onlineSelection.push({slot:i,kind:'cpu',level:saved.level||5,fighterId:saved.fighterId||FIGHTERS[(i*9)%FIGHTERS.length].id,variant:saved.variant||0,formId:saved.formId||'base',team:saved.team??i%2});n--;}}
   selectedSlot=online?mySlot:0;renderFighterSelect();show('select');
  });
  actions.append(again,change,back);box.append(actions);overlay.append(box);overlay.classList.remove('hidden');
@@ -258,11 +266,11 @@ net.addEventListener('input',e=>{remoteInputs[e.detail.slot]=e.detail.input||{};
 net.addEventListener('snapshot',e=>{if(online&&!host)applySnapshot(e.detail.snapshot);});
 net.addEventListener('start',e=>{
  currentRoom={...currentRoom,players:e.detail.players||currentRoom.players,bots:e.detail.bots||0,config:e.detail.config||{}};
- const players=currentRoom.players.map(p=>({slot:p.slot,kind:'online',level:0,fighterId:p.fighterId,variant:p.variant,team:p.slot%2}));
+ const players=currentRoom.players.map(p=>({slot:p.slot,kind:'online',level:0,fighterId:p.fighterId,variant:p.variant,formId:p.formId||'base',team:p.slot%2}));
  const occupied=new Set(players.map(p=>p.slot));let n=currentRoom.bots;const cfg=currentRoom.config||{stageId:STAGES[0].id,rules:{mode:'ffa',stocks:3,time:300,items:'low',hazards:true}};
  const cpuSlots=cfg.cpuSlots||[];
  for(let i=0;i<6&&n>0;i++)if(!occupied.has(i)){
-  const saved=cpuSlots.find(p=>p.slot===i)||{fighterId:FIGHTERS[(i*11)%FIGHTERS.length].id,level:5,team:i%2};
+  const saved=cpuSlots.find(p=>p.slot===i)||{fighterId:FIGHTERS[(i*11)%FIGHTERS.length].id,level:5,team:i%2,formId:'base'};
   players.push({slot:i,kind:'cpu',level:saved.level||5,fighterId:saved.fighterId||FIGHTERS[(i*11)%FIGHTERS.length].id,variant:saved.variant||0,team:saved.team??i%2});n--;
  }
  config={mode:'online',rules:cfg.rules,players,stageId:cfg.stageId||STAGES[0].id};
