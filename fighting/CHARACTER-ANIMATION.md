@@ -1,13 +1,13 @@
 # Character Art & Animation System
 
-This document describes the character-only implementation for FIGHTING. The roster contains 77 fighter definitions; every roster ID has an explicit visual profile, body-proportion rig, idle personality, and signature effect family. The 72×92 pixel sprite renderer is shared by battle, portraits, selection, and the animation lab. Every one of the 77 roster entries now has a character-specific signature drawing layer and a character-specific pose profile; these sit on top of the shared animation-state system.
+This document describes the character-only implementation for FIGHTING. The roster contains 78 fighter definitions; every roster ID has an explicit visual profile, body-proportion rig, idle personality, and signature effect family. The 72×92 pixel sprite renderer is shared by battle, portraits, selection, and the animation lab. Every one of the 77 roster entries now has a character-specific signature drawing layer and a character-specific pose profile; these sit on top of the shared animation-state system.
 
 ## Character pipeline
 
 1. `src/catalog/fighters.js` is the source of fighter IDs, names, archetypes, stats, four-way move labels, and four base palette slots.
-2. `src/render/fighter-visuals.js` maps all 77 IDs to visual profiles, including species, head, hair, gear, headgear, weapon/prop, tail/wings, individual marks, body rig and motion tuning. All 77 fighters now have three alternate-look records (231 total). The original 21 hand-authored costume sets remain; the other 56 use generated, character-profile-aware palette, gear, mark and effect combinations. These generated looks are not equivalent to 56 fully hand-drawn costume sheets.
+2. `src/render/fighter-visuals.js` maps all 78 IDs to visual profiles, including species, head, hair, gear, headgear, weapon/prop, tail/wings, individual marks, body rig and motion tuning. All 78 fighters now have three alternate-look records (234 total). The original 21 hand-authored costume sets remain; the other 57 use generated, character-profile-aware palette, gear, mark and effect combinations. These generated looks are not equivalent to 56 fully hand-drawn costume sheets.
 3. `src/render/fighter-animation.js` maps live simulation state to named animation clips and frame timing.
-4. `src/render/fighter-sprite.js` composes original pixel-art details into a 72×92 offscreen buffer. The renderer uses 30 shared articulated state tracks plus character-specific custom keyframe sets for all 77 fighters (idle, jab, smash and four special directions). 28 use hand-authored keyframe arrays; 49 use individually tuned parameters to build their own tracks. Every fighter has an individualized rig and motion parameter set. The sprite pass now combines torso/armor/clothing identity layers and signature head/accessory details so all 77 fighters have at least one explicit character-specific drawing layer. Body lean, squash/stretch, arms, legs, weapon swing and wing spread are animated; held weapons follow the front wrist.
+4. `src/render/fighter-sprite.js` composes original pixel-art details into a 72×92 offscreen buffer. The renderer uses 30 shared articulated state tracks plus character-specific custom keyframe sets for all 78 fighters (idle, jab, smash and four special directions). 28 use hand-authored keyframe arrays; 50 use individually tuned parameters to build their own tracks. Every fighter has an individualized rig and motion parameter set. The sprite pass now combines torso/armor/clothing identity layers and signature head/accessory details so all 78 fighters have at least one explicit character-specific drawing layer. Body lean, squash/stretch, arms, legs, weapon swing and wing spread are animated; held weapons follow the front wrist.
 5. `src/render/renderer.js` uses the same sprite renderer for battle and portraits. Stage scenery is split into eight theme families, with named landmark scenes for a subset of stages, 16 reusable platform-layout bases plus named layout overrides, stage-ID-seeded landmark geometry in all 78 stages, named landmark scenes for selected stages, stage palette accents, and a bevelled in-match timer/damage HUD. Stage geometry and scenery are distinct procedurally, but are not hand-painted background plates.
 6. `animation-lab.html` previews all fighters, palette variants, and animation states in one page.
 
@@ -32,7 +32,7 @@ One-shot clips clamp to the final frame rather than looping to their first frame
 
 ## Signature effects
 
-Visual profiles select an effect family, with character-specific overrides. All 77 fighters now have custom keyframe profiles for idle, jab, smash, and four special directions: 28 profiles use hand-authored keyframe arrays and 49 use individually tuned parameters to build character-specific tracks. 308 direction-specific special-move effect slots are derived from the roster's move names and consumed by the sprite renderer. Move-name matching is a heuristic, so individual mappings still need visual review. Signature pixel-art details now cover all 77 roster IDs, including dedicated additions for Yoshi, Kirby, Mr. Game & Watch, Meta Knight, Tingle, Klonoa, Balloon Fighter and Sans. Existing character-specific layers include distinct headgear, silhouettes, clothing, armor, face marks, props and body details. The per-character drawing rules are still procedural original artwork, not imported official sprite sheets. The renderer includes periodic blinks for selected face groups. Current effect families include fire, quake, slash, plasma, nature, star, electric, wind, psychic, music, heart, ice, light, dark, ink, impact, tech, speed, aura, retro, ki, chaos, explosion, goo, glitch, objection, arcane, grid, metal, and blue magic.
+Visual profiles select an effect family, with character-specific overrides. All 77 fighters now have custom keyframe profiles for idle, jab, smash, and four special directions: 28 profiles use hand-authored keyframe arrays and 49 use individually tuned parameters to build character-specific tracks. 312 direction-specific special-move effect slots are derived from the roster's move names and consumed by the sprite renderer. Move-name matching is a heuristic, so individual mappings still need visual review. Signature pixel-art details now cover all 78 roster IDs, including dedicated additions for Yoshi, Kirby, Mr. Game & Watch, Meta Knight, Tingle, Klonoa, Balloon Fighter and Sans. Existing character-specific layers include distinct headgear, silhouettes, clothing, armor, face marks, props and body details. The per-character drawing rules are still procedural original artwork, not imported official sprite sheets. The renderer includes periodic blinks for selected face groups. Current effect families include fire, quake, slash, plasma, nature, star, electric, wind, psychic, music, heart, ice, light, dark, ink, impact, tech, speed, aura, retro, ki, chaos, explosion, goo, glitch, objection, arcane, grid, metal, and blue magic.
 
 ## Adding a fighter
 
@@ -54,14 +54,30 @@ Open `http://localhost:8000/fighting/animation-lab.html`. ES modules require an 
 
 The artwork is procedural original Canvas work and is not a sprite rip or extracted sprite sheet from Crusade or another game.
 
+## Alternate forms and selectable playstyles
+
+The catalog currently contains 78 base fighter IDs. The current Crusade Wiki page describes 77 playable characters and 88 when named alternate playstyles/forms are counted, but its prose count and visible fighter list are inconsistent around Nega Shantae. The project includes Nega Shantae as a distinct selectable fighter because the current list displays her separately.
+
+Eight base fighter entries have form/playstyle choices, exposed as 12 selections in the UI because the Solo Climber option is split into Popo and Nana choices:
+- Ice Climbers: Popo Solo / Nana Solo. Solo-specific damage, movement, weight and special-move behavior are implemented. Nana is lighter.
+- Marth: Spread / Centered. Standard Marth has a basic blade-tip damage region; Spread removes the tipper split and uses a consistent middle-to-tip power approximation, with the down-air meteor exception. Centered uses its own narrower/adjusted attack geometry.
+- Mr. Game & Watch: Classic, with a monochrome LCD frame and stepped animation sampling.
+- Lucario: Auraless, with a fixed power multiplier instead of the base aura scaling.
+- Mega Man: Smash special set: Metal Blade, Crash Bomber, Rush Coil, Leaf Shield.
+- Little Mac: Smash special set: Straight Lunge, Jolt Haymaker, Rising Uppercut, Slip Counter.
+- Shantae: Monkey, Elephant and Harpy form profiles with different silhouettes, mobility and signature specials.
+- Agumon: Greymon. The base form has a digivolution meter; reaching the threshold through combat allows temporary Greymon transformation. Greymon is also directly selectable for preview/testing.
+
+These are original Canvas implementations and approximations of the documented playstyle differences, not extracted official sprite sheets or exact frame-data copies. Some alternate-form balance values and moves still require comparison in the actual Crusade game.
+
 ## Current renderer checks
 
-- 77 fighter IDs with 77 visual profiles and 77 explicit signature drawing layers.
-- 77 rig profiles and 77 idle/animation personality profiles.
-- 30 animation clips and 30 shared pose tracks; all 77 fighters have character-specific pose profiles, including 28 hand-authored keyframe sets and 49 parameter-built profiles based on individually tuned stance and strike values.
-- 77 rig profiles, 77 individual motion profiles and 77 character-specific pose profiles; 77 alternate-look sets with 3 looks each (231 records).
-- 308 direction-specific special-effect slots (77 fighters × 4 move directions), with 73 fighters receiving at least one effect category different from their base fallback.
-- An expanded mock-Canvas harness sampled every clip frame at 8 sub-frame positions across 77 fighters × 4 variants: 386,848 state samples, 2,321,088 mirrored/scaled sprite draws, and 9,240 portrait checks.
-- The same harness rendered all 78 stages at 3 viewports with 6 fighters, items, projectiles, target markers, hit effects and HUD: 234 stage draws.
-- Total: 2,718,642 mocked render passes and 608,896,642 mocked Canvas API operations, with zero state mismatches and zero thrown errors. This validates code paths under a mocked Canvas API, not the visual pixels or real-browser output.
-- A real Chrome/browser screenshot pass and frame-by-frame comparison against Crusade is still required. The current code-path tests cannot establish indistinguishability or visual fidelity.
+- 78 fighter IDs with 78 visual profiles and explicit character identity drawing layers.
+- 78 rig profiles, 78 individual motion profiles, and 78 character-specific pose profiles.
+- 30 shared animation clips/state tracks. Every fighter has a custom pose profile: 28 hand-authored keyframe sets and 50 individually tuned parameter-built profiles.
+- 78 alternate-look sets with 3 palette/gear combinations each (234 records). The original 21 hand-authored costume sets remain; the other 57 use generated profile-aware combinations.
+- 312 direction-specific special-effect slots (78 fighters × 4 directions).
+- Form-selection coverage: 8 fighter families, 12 selectable form/playstyle entries, plus Nega Shantae as a separate fighter.
+- The sprite module checks at startup that every roster ID has a pose profile; the visual module checks that every roster ID has an explicit visual design.
+- The earlier 2,718,642-pass mock-Canvas run was performed before Nega Shantae and the current form system were added. It is historical baseline data, not validation of the current 78-fighter/forms branch.
+- Full real-browser screenshots, form-by-form visual review and frame-data comparison against Crusade have not yet been completed. The code coverage checks do not establish pixel-level resemblance or perfect gameplay parity.
