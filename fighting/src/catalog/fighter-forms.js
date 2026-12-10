@@ -13,7 +13,7 @@ export const FIGHTER_FORMS = {
   {id:'classic',label:'Classic Mr. Game & Watch',category:'classic-form',description:'クラシックなLCD風の描画と、コマ送りの動きを強調した形態。',stats:{speed:1.03,weight:.98},mechanics:{frameStep:3},visual:{color:'#111820',accent:'#d7e6c7',fx:'retro'}}
  ],
  lucario: [
-  {id:'auraless',label:'Auraless Lucario',category:'aura-playstyle',description:'オーラ蓄積による威力変動をなくし、一定の攻撃力で戦う形態。',stats:{power:1.12},mechanics:{aura:false,fixedPower:1.12},visual:{accent:'#c4d2de',fx:'impact'}}
+  {id:'auraless',label:'Auraless Lucario',category:'aura-playstyle',description:'オーラ蓄積による威力変動をなくし、一定の攻撃力で戦う形態。',stats:{power:1.12},mechanics:{aura:false,fixedPower:1.12},visual:{accent:'#c4d2de',fx:'impact',mark:'none'}}
  ],
  'mega-man': [
   {id:'smash',label:'Smash Mega Man',category:'moveset-form',description:'Smash系の特殊技構成。メタルブレード、クラッシュボム、ラッシュコイル、リーフシールドを使う。',moves:['Metal Blade','Crash Bomber','Rush Coil','Leaf Shield'],stats:{speed:1.02},mechanics:{moveset:'mega-smash'},visual:{color:'#2876bf',accent:'#a9e7f0',gear:'blue-armor',prop:'arm-cannon'}}
