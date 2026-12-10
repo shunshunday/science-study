@@ -216,7 +216,7 @@ function drawGear(c,v,pose,phase){
 function drawProp(c,v,pose,phase){
  const p=v.prop;
  if(p.includes('sword')||p==='thin-sword'||p==='gold-sword'||p==='dark-sword'){
-  const swing=pose==='jab'||pose==='strong'||pose==='smash'?-.8:pose==='run'?.18:0;
+  const swing=pose==='jab'||pose.startsWith('strong')||pose.startsWith('smash')||pose.startsWith('special-')?-.8:pose==='run'?.18:0;
   c.save();c.translate(49,49);c.rotate(swing-.25);
   poly(c,[[0,3],[5,-1],[8,-34],[4,-39],[0,-32]],'#d8edf7',INK,1.5);c.fillStyle=v.accent;c.fillRect(-2,0,12,4);c.fillStyle='#eee0a6';c.fillRect(3,-4,3,9);c.restore();
  }
