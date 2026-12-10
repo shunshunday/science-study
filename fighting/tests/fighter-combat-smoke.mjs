@@ -46,7 +46,7 @@ for(const def of FIGHTERS){
 const motionSignatures=FIGHTERS.map(def=>JSON.stringify(movesetFor(def.id).presentation.motion));
 assert.ok(new Set(motionSignatures).size>=70,'individual movement signatures should be distinct across the roster');
 
-for(const clip of ['intro','taunt-up','taunt-side','taunt-down','grabbing','grabbed','pummel','throw','final-smash']){
+for(const clip of ['intro','taunt-up','taunt-side','taunt-down','grabbing','grabbed','pummel','throw','final-smash','downed','getup','getup-attack','getup-roll']){
  assert.ok(ANIMATION_CLIPS[clip],'missing action animation clip: '+clip);
  assert.ok(ANIMATION_CLIPS[clip].frames>=3,'action clip too short: '+clip);
 }
@@ -55,6 +55,8 @@ const match=read('../src/core/match.js');
 const sprite=read('../src/render/fighter-sprite.js');
 const renderer=read('../src/render/renderer.js');
 const main=read('../src/main.js');
+for(const token of ['mewtwo-shadow-ball','mewtwo-confusion','geno-beam','geno-flash','hero-arrow','hero-boomerang','hero-bomb','samus-charge-shot','samus-missile','samus-screw','yoshi-egg','meta-tornado','toad-turnip'])assert.ok(physics.includes(token),'missing dedicated character special '+token);
+for(const token of ['mewtwo-shadow-ball','mewtwo-confusion','geno-beam','geno-flash','hero-arrow','hero-boomerang','hero-bomb','samus-charge-shot','samus-missile','samus-screw','yoshi-egg','meta-tornado','toad-turnip'])assert.ok(renderer.includes(token),'missing dedicated character projectile drawing '+token);
 for(const style of ['sky-break','limit-break','star-cannon','titan-crash','lightning-combo','cross-slash','overdrive','phantom-parade','primal-roar','hyper-barrage','radiant-judgment','dragon-fist','final-explosion','super-sonic-rush','psystrike','geno-flash-cannon','final-judgment','pow-block','super-dragon','galaxia-darkness','giga-mac','maze-fever','brave-tornado','triforce-rush','zero-laser']){
  assert.ok(renderer.includes("style==='"+style+"'"),'renderer missing distinct Final Smash visual '+style);
 }
@@ -62,10 +64,10 @@ for(const [id,spec] of Object.entries(CHARACTER_FINAL_SMASHES)){
  assert.equal(finalSmashSpec(id).effect,spec.effect,'character Final Smash effect must be wired for '+id);
  assert.equal(finalSmashSpec(id).name,spec.name,'character Final Smash title must be wired for '+id);
 }
-for(const token of ['fsMeter','finalSmashTimer','grabAttempt','grabbedBy','pummelCooldown','throwTimer','attackSpec','grabBox','jab2','jab3','hitAt'])assert.ok(physics.includes(token),'physics missing '+token);
+for(const token of ['fsMeter','finalSmashTimer','grabAttempt','grabbedBy','pummelCooldown','throwTimer','attackSpec','grabBox','jab2','jab3','hitAt','downedOnLanding','getupTimer'])assert.ok(physics.includes(token),'physics missing '+token);
 for(const token of ['resolveGrabs','pummel','holder.grabCommand','state.projectiles','repeatReady','damageScale'])assert.ok(match.includes(token),'match missing '+token);
 for(const token of ['taunt-up','final-smash','movesetFor'])assert.ok(sprite.includes(token),'sprite renderer missing '+token);
 for(const token of ['final-smash','signature-beam','signature-area','fsMeter'])assert.ok(renderer.includes(token),'renderer missing '+token);
 for(const token of ["grab:['KeyO']","taunt:['Digit1']","finalSmash:['KeyP']"])assert.ok(main.includes(token),'keyboard mapping missing '+token);
 
-console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, 78 individually tuned movement signatures, and 25 Final Smash effect families including 14 character signatures.');
+console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, 78 individually tuned movement signatures, 25 Final Smash effect families including 14 character signatures, eight new character-specific special sets, and get-up actions.');
