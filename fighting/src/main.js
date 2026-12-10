@@ -245,8 +245,8 @@ el('room-join').addEventListener('click',()=>connectRoom('join'));
 el('room-copy').addEventListener('click',()=>navigator.clipboard?.writeText(el('room-code').textContent).then(()=>toast('ルームIDをコピーしました')));
 el('room-bots').addEventListener('change',()=>{if(host)net.setBots(el('room-bots').checked?Math.min(5,6-(currentRoom?.players?.length||1)):0);});
 el('room-select').addEventListener('click',()=>{
- onlineSelection=(currentRoom?.players||[]).map(p=>({slot:p.slot,kind:'online',level:0,fighterId:p.fighterId,variant:p.variant||0,team:p.slot%2}));
- const occupied=new Set(onlineSelection.map(p=>p.slot));let n=currentRoom?.bots||0;for(let i=0;i<6&&n>0;i++)if(!occupied.has(i)){onlineSelection.push({slot:i,kind:'cpu',level:5,fighterId:FIGHTERS[(i*9)%FIGHTERS.length].id,team:i%2});n--;}
+ onlineSelection=(currentRoom?.players||[]).map(p=>({slot:p.slot,kind:'online',level:0,fighterId:p.fighterId,variant:p.variant||0,formId:p.formId||'base',team:p.slot%2}));
+ const occupied=new Set(onlineSelection.map(p=>p.slot)),savedBots=currentRoom?.config?.cpuSlots||[];let n=currentRoom?.bots||0;for(let i=0;i<6&&n>0;i++)if(!occupied.has(i)){const saved=savedBots.find(x=>x.slot===i)||{};onlineSelection.push({slot:i,kind:'cpu',level:saved.level||5,fighterId:saved.fighterId||FIGHTERS[(i*9)%FIGHTERS.length].id,variant:saved.variant||0,formId:saved.formId||'base',team:saved.team??i%2});n--;}
  mySlot=net.slot;selectedSlot=mySlot;config={mode:'online',rules:{mode:'ffa',stocks:3,time:300,items:'low',hazards:true},players:onlineSelection};renderFighterSelect();show('select');
 });
 function updateRoom(d){
