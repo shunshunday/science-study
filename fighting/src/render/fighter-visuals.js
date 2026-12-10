@@ -81,6 +81,9 @@ const design = {
  'sans':{species:'skeleton',head:'skull',gear:'blue-hoodie',mark:'one-blue-eye',prop:'slippers',gloves:false}
 };
 
+const missingVisualDesigns=FIGHTERS.filter(d=>!design[d.id]);
+if(missingVisualDesigns.length)throw new Error('Missing character-specific art profiles: '+missingVisualDesigns.map(d=>d.id).join(', '));
+
 function fallback(d,i){
  const archetype=d.archetype;
  const species={aerial:'human',brawler:'martial',zoner:'mage',heavy:'heavy-human',rush:'fighter-woman',sword:'knight',engineer:'robot',trickster:'clown',beast:'beast',gunner:'soldier',support:'priest'}[archetype]||'human';
