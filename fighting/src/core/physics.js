@@ -360,7 +360,7 @@ export function attackBox(f){
  const centerX=vertical?f.x+f.facing*a.reach*point.x*.18:f.x+face*a.reach*point.x;
  const baseY=f.y-12+(a.hitHeight||60)*point.y;
  const directionY=a.dir==='up'?-(a.hitHeight||78)*.52:a.dir==='down'?(a.hitHeight||55)*.58:0;
- let w=a.reach*point.w*(vertical?.9:1),h=(a.hitHeight||60)*point.h;
+ let w=a.reach*point.w*(vertical ? .9 : 1),h=(a.hitHeight||60)*point.h;
  let y=baseY+directionY;
  if(a.moveKey==='dair'||a.moveKey==='dsmash'||a.moveKey==='dtilt')y+=4*Math.sin(Math.PI*phase);
  if(a.moveKey==='uair'||a.moveKey==='usmash'||a.moveKey==='utilt')y-=5*Math.sin(Math.PI*phase);
