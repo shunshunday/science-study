@@ -40,7 +40,7 @@ const SKIN='#f1c6a6',OUTFIT={
  overalls:['#2655a6','#d74a3e'],tunic:['#3d9859','#e6c46a'],pilot:['#4e6d89','#d6dfe7'],
  'power-armor':['#d47939','#f1ba57'],'striped-shirt':['#e7bd4d','#e95d4d'],
  'royal-dress':['#e98db6','#f7d4e3'],'turtle-armor':['#7c9b43','#d5a04a'],
- parka:['#8ab7d7','#f2f3ef'],'lab-coat:['#eceee9','#5e91c6'],'royal-tunic':['#4162a7','#e5d7a9'],
+ parka:['#8ab7d7','#f2f3ef'],'lab-coat':['#eceee9','#5e91c6'],'royal-tunic':['#4162a7','#e5d7a9'],
  'warlord-armor':['#66527e','#c68a4c'],armor:['#65788e','#d9e6f0'],biker:['#e4b43b','#5d8b32'],
  tactical:['#566b56','#c1a778'],runner:['#2878cf','#ed3d46'],'blue-armor':['#3c85cf','#62cce9'],
  'boxing-kit':['#334e9f','#e8b5a2'],gi:['#ece4d1','#cc4b42'],'orange-gi':['#e87937','#2f6ab6'],
