@@ -307,7 +307,7 @@ function drawFace(c,v){
  if(v.prop==='mustache'||v.prop==='angular-moustache')poly(c,[[28,29],[35,32],[36,29],[43,32],[48,28],[43,35],[36,34],[30,35]],'#4d3327',null);
 }
 function drawParticles(c,v,state,phase){
- const active=state.startsWith('special-')||state.startsWith('smash')||state.startsWith('strong')||state==='jab';
+ const active=state.startsWith('special-')||state.startsWith('smash')||state.startsWith('strong')||state.startsWith('air')||state==='jab';
  const pulse=phase<.5?phase*2:1-(phase-.5)*2;
  if(active){
   const fx=v.fx||'impact',color=v.accent;
