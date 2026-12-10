@@ -962,6 +962,53 @@ const CHARACTER_POSE_TRACKS={
  }
 };
 
+
+// Per-character secondary signature tracks use tuned stance and strike parameters.
+// These are complete keyframe clips, not a simple global tint or frame-rate multiplier.
+function buildSignatureTracks(p){
+ const b=p.back||0,f=p.front||0,l=p.lean||0,r=p.reach||0,w=p.weapon||0,bo=p.bob||0,c=p.curl||0,wing=p.wing||0;
+ const idle=[
+  [0,l,b,f,0,0,w*.2,1,wing],
+  [bo,l*.82,b*.86,f*.9,.02,-.02,w*.28,1.015,wing*.7],
+  [0,l,b,f,0,0,w*.2,1,wing]
+ ];
+ const jab=[
+  [0,l+.04,b*1.12,f*.55,-.12,.08,w*.25,1,wing*.25],
+  [-1,l-.02,b*.45,f+r*.45,-.18,.12,w*.55,.99,wing*.45],
+  [bo*.35,l-.12,b*.12,f+r,w*.2,-.12,w,1.025,wing],
+  [0,l*.3,b*.7,f*.7,0,0,w*.25,1,wing*.2]
+ ];
+ const smash=[
+  [0,l+.04,b*1.2,f*.4,-.15,.1,w*.25,1,wing*.3],
+  [-2,l-.04,b*.65,f+r*.15,-.28,.18,w*.5,.98,wing*.55],
+  [-3,l-.12,b*.25,f+r,w*.35,-.2,w*.85,.94,wing],
+  [1,l-.18,b*.1,f+r*1.15,w*.25,-.15,w*1.15,1.05,wing],
+  [0,l*.25,b*.65,f*.65,0,0,w*.25,1,wing*.2]
+ ];
+ const special=(dir)=>[
+  [0,l,b*.95,f*.45,dir==='up'?.1:0,dir==='down'?.1:0,w*.25,1,wing*.25],
+  [dir==='up'?-2:dir==='down'?2:-1,l-.08,b*.5,f+r*.55,-.18,.12,w*.65,.98,wing*.65],
+  [dir==='up'?-5:dir==='down'?4:-2,l-.16,b*.2,f+r,w*.3,-.18,w,dir==='up'?.92:dir==='down'?.95:1,wing+Math.abs(c)*8],
+  [0,l*.35,b*.75,f*.65,0,0,w*.25,1,wing*.2]
+ ];
+ return {idle,jab,smash,'special-neutral':special('neutral'),'special-side':special('side'),'special-up':special('up'),'special-down':special('down')};
+}
+const secondaryPoseTuning={
+ pichu:{bob:1.8,lean:-.12,back:.05,front:-.1,reach:-.3,weapon:-.04,curl:-.5},
+ falco:{bob:.45,lean:-.1,back:-.15,front:-.52,reach:-.08,weapon:-.5},
+ lucas:{bob:.8,lean:-.05,back:.12,front:-.3,reach:-.18,weapon:-.08},
+ olimar:{bob:.45,lean:-.04,back:-.08,front:-.4,reach:-.12,weapon:-.4},
+ tails:{bob:.9,lean:-.05,back:.18,front:-.12,reach:-.18,weapon:-.08,wing:5,curl:-.3},
+ knuckles:{bob:.45,lean:.1,back:.45,front:-.65,reach:-.35,weapon:.04},
+ goku:{bob:.75,lean:-.1,back:-.55,front:-.42,reach:-.32,weapon:-.08},
+ shantae:{bob:.75,lean:-.04,back:.12,front:-.15,reach:-.22,weapon:-.1,wing:1},
+ rayman:{bob:.95,lean:0,back:.22,front:-.1,reach:-.28,weapon:0,curl:-.48},
+ bomberman:{bob:.45,lean:0,back:.2,front:-.2,reach:-.1,weapon:0},
+ 'chun-li':{bob:.45,lean:-.08,back:-.5,front:-.42,reach:-.3,weapon:0},
+ sans:{bob:.25,lean:.12,back:.2,front:.08,reach:-.12,weapon:.18,curl:-.2}
+};
+for(const [id,tuning] of Object.entries(secondaryPoseTuning))CHARACTER_POSE_TRACKS[id]=buildSignatureTracks(tuning);
+
 const loopPoseStates=new Set(['idle','walk','run','dash','jump','fall','guard','ledge']);
 function samplePose(state,phase,clipFrames,fighterId){
  const frames=CHARACTER_POSE_TRACKS[fighterId]?.[state]||POSE_TRACKS[state]||POSE_TRACKS.idle;
