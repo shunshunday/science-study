@@ -126,7 +126,7 @@ function renderRoster(){
  el('select-count').textContent=shown+' / '+FIGHTERS.length;
  const d=slot?fighter(slot.fighterId):null,detail=el('fighter-detail');
  const selectedForm=slot?.formId||'base',formInfo=formsForFighter(slot?.fighterId||'').find(form=>form.id===selectedForm);
- detail.innerHTML=d?'<strong>'+d.name+' — '+d.title+'</strong><br><b>形態：</b>'+formLabel(d.id,selectedForm)+(formInfo?'<br><span>'+formInfo.description+'</span>':'')+'<br><b>タイプ：</b>'+d.archetype+'　<b>パッシブ：</b>'+d.passive+'<br><b>必殺技：</b> N '+d.moves[0]+' ／ 横 '+d.moves[1]+' ／ 上 '+d.moves[2]+' ／ 下 '+d.moves[3]:'ファイターを選択してください';
+ detail.innerHTML=d?'<strong>'+d.name+' — '+d.title+'</strong><br><b>形態：</b>'+formLabel(d.id,selectedForm)+(formInfo?'<br><span>'+formInfo.description+'</span>':'')+'<br><b>タイプ：</b>'+d.archetype+'　<b>パッシブ：</b>'+d.passive+'<br><b>必殺技：</b> N '+(formInfo?.moves||d.moves)[0]+' ／ 横 '+(formInfo?.moves||d.moves)[1]+' ／ 上 '+(formInfo?.moves||d.moves)[2]+' ／ 下 '+(formInfo?.moves||d.moves)[3]:'ファイターを選択してください';
 }
 el('fighter-search').addEventListener('input',renderRoster);
 el('fighter-filter').addEventListener('change',renderRoster);
