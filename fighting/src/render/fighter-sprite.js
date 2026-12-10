@@ -1865,6 +1865,28 @@ export class FighterSpriteRenderer{
   c.clearRect(0,0,W,H);if(state==='hidden')return null;
   const samplePhase=v.id==='mr-game-watch'&&v.formId==='classic'?Math.floor(phase/3)*3:phase;
   const motion=samplePose(state,samplePhase,clip.frames,v.id),rig=v.rig||{},style={...(v.motion||{}),...movesetFor(v.id).presentation.motion};
+  const costume=v.variant||0,cosmeticWave=Math.sin(phase*.8);
+  if(costume===1){
+   motion[1]+=(state==='idle'?.025:0);motion[6]-=.08;
+  }else if(costume===2){
+   motion[1]-=.12;motion[2]-=.24;motion[3]-=.28;motion[7]=Math.min(motion[7]||1,.96);
+   if(state==='idle'||state==='walk')motion[0]+=cosmeticWave*.35;
+  }else if(costume===3){
+   motion[0]+=cosmeticWave*.8;motion[8]+=2.5;
+   if(state==='idle'||state==='victory'){motion[2]-=.12;motion[3]-=.16;}
+  }else if(costume===4){
+   motion[1]+=.08;motion[2]+=.15;motion[3]-=.18;motion[6]-=.12;
+   if(state==='idle'||state.startsWith('taunt'))motion[0]+=cosmeticWave*.55;
+  }else if(costume===5){
+   motion[1]+=.035;motion[2]-=.08;motion[3]+=.08;motion[7]=Math.min(motion[7]||1,.985);
+   if(state==='run'||state==='dash')motion[1]-=.08;
+  }else if(costume===6){
+   motion[1]+=.1;motion[2]-=.15;motion[3]+=.12;motion[4]+=.08;motion[5]-=.08;
+   if(state==='idle'||state==='land')motion[0]+=cosmeticWave*.42;
+  }else if(costume===7){
+   motion[1]+=.12;motion[2]-=.18;motion[3]+=.18;motion[7]=Math.min(motion[7]||1,.97);
+   if(state==='idle'||state==='guard')motion[0]+=Math.sin(phase*1.8)*.22;
+  }
   if(state==='idle'){
    motion[0]+=style.idleBob||0;motion[1]+=style.idleLean||0;motion[2]+=style.backArm||0;motion[3]+=style.frontArm||0;motion[6]+=style.weaponReady||0;
   }
