@@ -1,13 +1,13 @@
 # Character Art & Animation System
 
-This document describes the character-only implementation for FIGHTING. The roster contains 77 fighter definitions; every roster ID has an explicit visual profile and is rendered by the same low-resolution sprite renderer.
+This document describes the character-only implementation for FIGHTING. The roster contains 77 fighter definitions; every roster ID has an explicit visual profile, body-proportion rig, idle personality, and signature effect family. The 72×92 pixel sprite renderer is shared by battle, portraits, selection, and the animation lab.
 
 ## Character pipeline
 
-1. `src/catalog/fighters.js` is the source of fighter IDs, names, archetypes, stats, move labels, and four palette variants.
-2. `src/render/fighter-visuals.js` maps every fighter ID to a visual profile: species silhouette, head shape, hair, costume, headgear, weapon/prop, tail or wings, signature marks, body scale, and FX family.
+1. `src/catalog/fighters.js` is the source of fighter IDs, names, archetypes, stats, four-way move labels, and four base palette slots.
+2. `src/render/fighter-visuals.js` maps every fighter ID to a visual profile: species silhouette, head shape, hair, costume, headgear, weapon/prop, tail or wings, signature marks, archetype body rig, idle/attack personality, and FX family. It also contains individual alternate costume profiles for 21 fighters; the remaining fighters use per-ID tint choices until their handmade alternate costumes are added.
 3. `src/render/fighter-animation.js` maps live simulation state to named animation clips and frame timing.
-4. `src/render/fighter-sprite.js` composes pixel-art body parts into a 36×46 offscreen buffer. Artwork is drawn at 72×92 logical coordinates, reduced to low resolution, then enlarged with smoothing disabled for a crisp pixel look.
+4. `src/render/fighter-sprite.js` composes pixel-art body parts into a 72×92 offscreen buffer. Each named animation state samples an articulated pose track for body lean, squash/stretch, both arms, both legs, weapon angle, and wing spread. Weapons follow the front wrist instead of staying at a fixed screen coordinate. Per-archetype and per-fighter rigs alter head size, torso width/height, arm/leg length and width, and leg spread.
 5. `src/render/renderer.js` uses the same sprite renderer for the battle scene and lower fighter HUD. `src/main.js` uses it for character-select portraits.
 6. `animation-lab.html` previews all fighters, palette variants, and animation states in one page.
 
@@ -28,18 +28,18 @@ This document describes the character-only implementation for FIGHTING. The rost
 | Ledge | Hanging from the stage edge |
 | Victory / KO | Winner pose and stock-loss animation |
 
-One-shot clips clamp to the final frame rather than looping to their first frame. Idle, movement, guard, and ledge states loop. Attack clips are driven by attack age; special clips by the simulation special timer; landing, hit, respawn, and KO clips use local timers.
+One-shot clips clamp to the final frame rather than looping to their first frame. Idle, movement, guard, and ledge states loop. Attack clips are driven by attack age; special clips by the simulation special timer; landing, hit, respawn, and KO clips use local timers. Clip rates were adjusted against the current move timer values so the animation reaches its end at approximately the same time as the move.
 
 ## Signature effects
 
-Visual profiles select an effect family, with character-specific overrides. Current families include fire, quake, slash, plasma, nature, star, electric, wind, psychic, music, heart, ice, light, dark, ink, impact, tech, speed, aura, retro, ki, chaos, explosion, goo, glitch, objection, arcane, grid, metal, and blue magic.
+Visual profiles select an effect family, with character-specific overrides. Attack pose offsets are also specialized by archetype (sword, gunner, heavy, rush, aerial, etc.) and named fighters can override their idle stance. The renderer includes periodic blinks for selected face groups. Current effect families include fire, quake, slash, plasma, nature, star, electric, wind, psychic, music, heart, ice, light, dark, ink, impact, tech, speed, aura, retro, ki, chaos, explosion, goo, glitch, objection, arcane, grid, metal, and blue magic.
 
 ## Adding a fighter
 
 - Add the fighter to `src/catalog/fighters.js` with a stable unique ID.
 - Add a matching key to the design map in `src/render/fighter-visuals.js`. Set a distinctive species, head, gear, mark, prop, tail/wings, and optional size. Do not rely on color alone.
 - Add an fxOverrides entry when the character's signature effect should differ from its archetype.
-- Check every palette in character select and open `animation-lab.html` to inspect movement, all attacks, specials, guard, damage, KO, and victory.
+- Check all four variants in character select and open `animation-lab.html` to inspect movement, all attacks, specials, guard, damage, KO, and victory. `variantLabel()` supplies individual costume names for characters with custom alternates.
 - Add a new drawing rule in `fighter-sprite.js` only when the profile uses a new silhouette or equipment type.
 
 ## Local preview
@@ -53,3 +53,12 @@ python -m http.server 8000
 Open `http://localhost:8000/fighting/animation-lab.html`. ES modules require an HTTP server; do not open the HTML as `file://`.
 
 The artwork is procedural original Canvas work and is not a sprite rip or extracted sprite sheet from Crusade or another game.
+
+## Current renderer checks
+
+- 77 fighter IDs with 77 visual profiles.
+- 77 rig profiles and 77 idle/animation personality profiles.
+- 30 animation clips and 30 articulated pose tracks.
+- 21 fighters currently have custom alternate costume data beyond tint-only changes.
+- A code-level render harness exercised all 77 × 4 variants × 30 states (9,240 render passes) with zero thrown rendering errors. This validates the rendering code paths, not the visual quality in a live browser.
+- A real Chrome/browser screenshot pass and frame-by-frame aesthetic review are still required before merging this branch into `main`.
