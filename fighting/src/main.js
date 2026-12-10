@@ -10,12 +10,30 @@ import {SoundBank} from './sound.js';
 import {$,screen,toast} from './ui.js';
 
 const el=id=>document.getElementById(id),canvas=el('arena'),renderer=new Renderer(canvas),previewSprites=new FighterSpriteRenderer(),net=new ArenaSocket(),sound=new SoundBank();
-let currentMode='versus',config={},slots=[],selectedSlot=0,selectedStage=STAGES[0].id,game=null,online=false,mySlot=0,host=false,remoteInputs={},lastTime=0,frameId=0,snapshotClock=0,paused=false,classicRound=0,profile=loadProfile(),touch={},keyState={},currentRoom=null,onlineSelection=[];
+let currentMode='versus',config={},slots=[],selectedSlot=0,selectedStage=STAGES[0].id,game=null,online=false,mySlot=0,host=false,remoteInputs={},lastTime=0,frameId=0,snapshotClock=0,paused=false,classicRound=0,profile=loadProfile(),touch={},keyState={},currentRoom=null,onlineSelection=[],rosterFocusIndex=0;
 const mappings=[
  {left:['KeyA'],right:['KeyD'],up:['KeyW'],down:['KeyS'],jump:['KeyW'],dash:['ShiftLeft','ShiftRight'],punch:['KeyJ'],kick:['KeyK'],special:['KeyL'],shield:['KeyI'],dodge:['KeyU'],grab:['KeyO'],taunt:['Digit1'],finalSmash:['KeyP']},
  {left:['ArrowLeft'],right:['ArrowRight'],up:['ArrowUp'],down:['ArrowDown'],jump:['ArrowUp'],dash:['Numpad0'],punch:['Numpad1'],kick:['Numpad2'],special:['Numpad3'],shield:['Numpad4'],dodge:['Numpad5'],grab:['Numpad6'],taunt:['Numpad7'],finalSmash:['Numpad8']}
 ];
-window.addEventListener('keydown',e=>{sound.unlock();keyState[e.code]=true;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();});
+window.addEventListener('keydown',e=>{
+ sound.unlock();keyState[e.code]=true;
+ const selectScreen=el('screen-select');
+ if(selectScreen?.classList.contains('active')){
+  if(/^Digit[1-6]$/.test(e.code)){
+   const slot=Number(e.code.slice(5))-1;
+   if(selectionSlots().some(s=>s.slot===slot)){selectedSlot=slot;renderFighterSelect();e.preventDefault();}
+  }else if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code)&&document.activeElement?.classList?.contains('fighter-card')){
+   const root=el('fighter-roster'),cards=[...root.querySelectorAll('.fighter-card:not(.locked)')],current=cards.indexOf(document.activeElement);
+   if(current>=0&&cards.length){
+    const columns=Math.max(1,getComputedStyle(root).gridTemplateColumns.split(' ').length);
+    const delta=e.code==='ArrowLeft'?-1:e.code==='ArrowRight'?1:e.code==='ArrowUp'?-columns:columns;
+    const next=Math.max(0,Math.min(cards.length-1,current+delta));
+    cards[next].focus();rosterFocusIndex=next;e.preventDefault();
+   }
+  }
+ }
+ if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();
+});
 window.addEventListener('pointerdown',()=>sound.unlock(),{passive:true});
 window.addEventListener('keyup',e=>keyState[e.code]=false);
 document.querySelectorAll('[data-input]').forEach(btn=>{
@@ -202,10 +220,12 @@ function step(dt){
  if(online&&!host){net.input(currentInput(mySlot));return;}
  const inputs={};
  for(const f of game.players){if(f.kind==='cpu')continue;inputs[f.slot]=online?(f.slot===mySlot?currentInput(f.slot):(remoteInputs[f.slot]||{})):currentInput(f.slot);}
- const before=game.players.map(f=>({slot:f.slot,attack:f.attack,special:f.specialTimer,finalSmash:f.finalSmashTimer,damage:f.damage,stocks:f.stocks,grounded:f.grounded,shield:f.shield,jumps:f.jumps,dodge:f.dodge,grabbing:f.grabbing,fsMeter:f.fsMeter}));
+ const before=game.players.map(f=>({slot:f.slot,attack:f.attack,special:f.specialTimer,finalSmash:f.finalSmashTimer,damage:f.damage,stocks:f.stocks,grounded:f.grounded,shield:f.shield,jumps:f.jumps,dodge:f.dodge,grabbing:f.grabbing,fsMeter:f.fsMeter,tauntTimer:f.tauntTimer,introTimer:f.introTimer}));
  updateMatch(game,inputs,dt);
  for(let i=0;i<game.players.length;i++){
   const f=game.players[i],old=before[i];if(!old)continue;
+  if(old.animClock===0&&old.introTimer>0)sound.play('intro');
+  if(f.tauntTimer>old.tauntTimer)sound.play('taunt');
   if(f.attack&&f.attack!==old.attack)sound.play(f.attack.kind==='smash'||f.attack.kind==='jab3'?'smash':'attack',Math.min(1.2,(f.attack.damage||5)/14));
   if(f.specialTimer>0&&old.special<=0)sound.play('special');
   if(f.finalSmashTimer>old.finalSmash)sound.play('special',1.2);
