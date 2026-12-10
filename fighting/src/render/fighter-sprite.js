@@ -545,7 +545,7 @@ export class FighterSpriteRenderer{
   ctx.save();ctx.imageSmoothingEnabled=false;
   ctx.globalAlpha=f.alive?1:Math.max(.12,(f.koTimer||0)/.9);
   ctx.translate(f.x,f.y+f.h/2);ctx.scale(f.facing<0?-1:1,1);
-  ctx.drawImage(this.buffer,-w/2,-h+16,w,h);
+  ctx.drawImage(this.buffer,-w/2,-h+8,w,h);
   ctx.globalAlpha=1;ctx.restore();
  }
  drawPortrait(ctx,f,x,y,size,elapsed=0){
