@@ -21,6 +21,12 @@ function special(f,input){
  f.specialTimer=.58;f.specialClock=0;f.specialDirection=direction;
  f.specialCd=direction==='up'?1.0:1.25;
  const setShot=(kind,damage,base,r,life,vx=f.facing*460,vy=0)=>({owner:f.slot,x:f.x+f.facing*35,y:f.y-24,vx,vy,life,r,damage,base,angle:.3,color:d.color,kind,hit:new Set()});
+ if(f.id==='ice-climbers'&&fm.soloClimber){
+  if(direction==='up'){f.vy=-760*d.speed*(fs.jump||1);f.jumps=2;f.grounded=false;f.invul=Math.max(f.invul,.22);return null;}
+  if(direction==='side'){f.vx=f.facing*625*d.speed;f.vy-=65;setMelee(f,'tilt','side');return null;}
+  if(direction==='down'){f.shield=Math.max(f.shield,.4);return setShot('ice-blizzard',9,6,34,.55,0,0);}
+  return setShot('ice-shard',8.5,5.5,11,.9,f.facing*520,-24);
+ }
  if(f.id==='agumon'&&direction==='down'&&(f.formId||'base')==='base'&&f.evolutionMeter>=100){
   f.formId='greymon';f.formTimer=8;f.formReturnTo='base';f.evolutionMeter=0;f.invul=Math.max(f.invul,.45);return null;
  }
@@ -64,7 +70,7 @@ function special(f,input){
  return shot;
 }
 export function updateFighter(f,input,dt,platforms){
- if(!f.alive){f.animClock=(f.animClock||0)+dt;f.koClock=(f.koClock||0)+dt;f.koTimer=Math.max(0,(f.koTimer||0)-dt);f.respawn-=dt;if(f.respawn<=0&&f.stocks>0){f.alive=true;f.x=250+(f.slot%3)*390;f.y=300;f.vx=0;f.vy=0;f.damage=0;f.jumps=0;f.invul=1.4;f.attack=null;f.koTimer=0;f.landTimer=0;f.specialTimer=0;f.spawnTimer=.48;f.spawnClock=0;}return null;}
+ if(!f.alive){f.animClock=(f.animClock||0)+dt;f.koClock=(f.koClock||0)+dt;f.koTimer=Math.max(0,(f.koTimer||0)-dt);f.respawn-=dt;if(f.respawn<=0&&f.stocks>0){f.alive=true;f.x=250+(f.slot%3)*390;f.y=300;f.vx=0;f.vy=0;f.damage=0;f.jumps=0;f.invul=1.4;f.attack=null;f.koTimer=0;f.landTimer=0;f.specialTimer=0;if(f.id==='agumon'&&f.formTimer>0){f.formId='base';f.formTimer=0;f.formReturnTo='base';f.evolutionMeter=0;f._evolutionDamageSeen=f.dealt;}f.spawnTimer=.48;f.spawnClock=0;}return null;}
  const d=fighter(f.id),fs=formStats(f.id,f.formId);
  f.animClock=(f.animClock||0)+dt;
  if(f.formTimer>0){f.formTimer=Math.max(0,f.formTimer-dt);if(f.formTimer===0)f.formId=f.formReturnTo||'base';}f.spawnTimer=Math.max(0,(f.spawnTimer||0)-dt);
