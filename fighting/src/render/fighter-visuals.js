@@ -335,10 +335,10 @@ for(const d of FIGHTERS)if(!rigOverrides[d.id]){
  const bulk=identity.bulk||1,size=identity.size||1;
  rigOverrides[d.id]={
   width:base.width*size*(1+(bulk-1)*.32),height:base.height*size*(1+(bulk-1)*.12),
-  head:base.head*(identity.species==='armor'||identity.species==='robot'||identity.species==='robot-hero'?.94:1),
+  head:base.head*(identity.species==='armor'||identity.species==='robot'||identity.species==='robot-hero' ? .94 : 1),
   torsoWidth:base.torsoWidth*(1+(bulk-1)*.55),torsoHeight:base.torsoHeight*(1+(bulk-1)*.28),
   armLength:base.armLength*(identity.wings?1.05:1),armWidth:base.armWidth*(1+(bulk-1)*.4),
-  legLength:base.legLength*(identity.species==='limbless'?.82:1),legWidth:base.legWidth*(1+(bulk-1)*.32),
+  legLength:base.legLength*(identity.species==='limbless' ? .82 : 1),legWidth:base.legWidth*(1+(bulk-1)*.32),
   legSpread:base.legSpread*(identity.tail||identity.wings?1.04:1)
  };
 }
