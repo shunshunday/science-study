@@ -224,12 +224,18 @@ function step(dt){
  if(online&&!host){net.input(currentInput(mySlot));return;}
  const inputs={};
  for(const f of game.players){if(f.kind==='cpu')continue;inputs[f.slot]=online?(f.slot===mySlot?currentInput(f.slot):(remoteInputs[f.slot]||{})):currentInput(f.slot);}
- const before=game.players.map(f=>({slot:f.slot,attack:f.attack,special:f.specialTimer,finalSmash:f.finalSmashTimer,damage:f.damage,stocks:f.stocks,grounded:f.grounded,shield:f.shield,jumps:f.jumps,dodge:f.dodge,grabbing:f.grabbing,fsMeter:f.fsMeter,tauntTimer:f.tauntTimer,introTimer:f.introTimer}));
+ const before=game.players.map(f=>({slot:f.slot,attack:f.attack,special:f.specialTimer,finalSmash:f.finalSmashTimer,damage:f.damage,stocks:f.stocks,grounded:f.grounded,shield:f.shield,jumps:f.jumps,dodge:f.dodge,grabbing:f.grabbing,fsMeter:f.fsMeter,tauntTimer:f.tauntTimer,introTimer:f.introTimer,animClock:f.animClock,ledge:f.ledge,spawnTimer:f.spawnTimer,throwTimer:f.throwTimer,pummelTimer:f.pummelTimer,downed:f.downed}));
  updateMatch(game,inputs,dt);
  for(let i=0;i<game.players.length;i++){
   const f=game.players[i],old=before[i];if(!old)continue;
-  if(old.animClock===0&&old.introTimer>0)sound.play('intro');
+  if(!f._introSoundPlayed&&old.animClock===0&&old.introTimer>0){sound.play('intro');f._introSoundPlayed=true;}
   if(f.tauntTimer>old.tauntTimer)sound.play('taunt');
+  if(f.grounded&&!old.grounded)sound.play('land');
+  if(f.ledge>0&&old.ledge<=0)sound.play('ledge');
+  if(f.spawnTimer>old.spawnTimer)sound.play('respawn');
+  if(f.throwTimer>old.throwTimer)sound.play('throw');
+  if(f.pummelTimer>old.pummelTimer)sound.play('pummel');
+  if(f.downed&&!old.downed)sound.play('downed');
   if(f.attack&&f.attack!==old.attack)sound.play(f.attack.kind==='smash'||f.attack.kind==='jab3'?'smash':'attack',Math.min(1.2,(f.attack.damage||5)/14));
   if(f.specialTimer>0&&old.special<=0)sound.play('special');
   if(f.finalSmashTimer>old.finalSmash)sound.play('special',1.2);
