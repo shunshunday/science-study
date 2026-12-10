@@ -439,7 +439,46 @@ export class Renderer{
   }else if(p.kind==='signature-area'){
    const r=p.r||26;c.globalAlpha=.22;c.fillStyle=p.color||'#fff';c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fill();c.globalAlpha=1;c.strokeStyle=p.color||'#fff';c.lineWidth=3;c.beginPath();c.arc(0,0,r*.9,0,Math.PI*2);c.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4;c.beginPath();c.moveTo(Math.cos(a)*r*.45,Math.sin(a)*r*.45);c.lineTo(Math.cos(a)*r*1.18,Math.sin(a)*r*1.18);c.stroke();}orb(r*.28,'#fff',p.color||'#6ecde8');
   }
-  if(p.kind==='kamehameha'){
+  if(p.kind==='mewtwo-shadow-ball'){
+   const r=p.r||18;orb(r,'#e3c1ff','#59339c');c.strokeStyle='#f3e6ff';c.lineWidth=2;c.beginPath();c.ellipse(0,0,r*1.45,r*.58,-.35,0,Math.PI*2);c.stroke();
+   for(let i=0;i<5;i++){const a=(p.life||0)*3+i*Math.PI*2/5;c.fillStyle='#d6aaff';c.fillRect(Math.cos(a)*r*1.25-2,Math.sin(a)*r*.75-2,4,4);}
+  }else if(p.kind==='mewtwo-confusion'||p.kind==='mewtwo-disable'){
+   const r=p.r||36;c.strokeStyle=p.kind==='mewtwo-disable'?'#f5e7ff':'#b9a0f3';c.lineWidth=3;
+   for(let i=0;i<3;i++){c.beginPath();c.ellipse(0,0,r*(.45+i*.25),r*(.2+i*.12),(p.life||0)*3+i,0,Math.PI*2);c.stroke();}
+   c.fillStyle='#fff';c.beginPath();c.arc(0,0,5,0,Math.PI*2);c.fill();
+  }else if(p.kind==='geno-beam'||p.kind==='geno-flash'){
+   const r=p.r||16;c.fillStyle='rgba(255,220,120,.28)';c.fillRect(-r*5,-r*.75,r*5,r*1.5);
+   c.fillStyle=p.kind==='geno-flash'?'#f8d66e':'#9bc7ff';c.fillRect(-r*4,-r*.3,r*4,r*.6);
+   c.fillStyle='#fff';c.fillRect(-r*3.8,-2,r*3.8,4);
+   if(p.kind==='geno-flash'){c.strokeStyle='#fff0ae';c.lineWidth=4;c.beginPath();c.arc(0,0,r*1.6,-1.2,1.2);c.stroke();}
+   orb(r*.75,'#fff',p.color||'#7199d5');
+  }else if(p.kind==='hero-arrow'){
+   c.fillStyle='#d7e3e8';c.fillRect(-(p.r||11)*1.8,-2,(p.r||11)*3.6,4);
+   c.fillStyle='#a9b7c2';c.beginPath();c.moveTo((p.r||11)*1.8,0);c.lineTo((p.r||11)*.9,-(p.r||11)*.55);c.lineTo((p.r||11)*.9,(p.r||11)*.55);c.closePath();c.fill();
+   c.fillStyle='#f3d37c';c.fillRect(-(p.r||11)*1.4,-5,7,2);c.fillRect(-(p.r||11)*1.4,3,7,2);
+  }else if(p.kind==='hero-boomerang'){
+   const r=p.r||14;c.strokeStyle='#d9c18a';c.lineWidth=6;c.lineCap='round';c.beginPath();c.arc(0,0,r*1.2,-1.4,1.25);c.stroke();c.strokeStyle='#fff0bd';c.lineWidth=2;c.beginPath();c.arc(0,0,r*.9,-1.3,1.1);c.stroke();
+  }else if(p.kind==='hero-bomb'||p.kind==='samus-bomb'){
+   const r=p.r||15;c.fillStyle=p.kind==='samus-bomb'?'#e45b50':'#596f9b';c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fill();c.strokeStyle='#fff0c4';c.lineWidth=2;c.stroke();c.fillStyle='#f5d77b';c.fillRect(-3,-r-5,6,5);
+  }else if(p.kind==='yoshi-egg'){
+   c.save();c.rotate(-.24);c.fillStyle='#f1f2e8';c.strokeStyle='#b8d8c3';c.lineWidth=2;c.beginPath();c.ellipse(0,0,(p.r||15)*.78,p.r||15,0,0,Math.PI*2);c.fill();c.stroke();
+   c.fillStyle='#e95762';for(let i=0;i<4;i++){const a=i*Math.PI/2;c.beginPath();c.ellipse(Math.cos(a)*5,Math.sin(a)*8,3,4,0,0,Math.PI*2);c.fill();}c.restore();
+  }else if(p.kind==='samus-charge-shot'){
+   const r=p.r||16;c.globalAlpha=.28;c.fillStyle='#65dcf5';c.beginPath();c.arc(0,0,r*1.8,0,Math.PI*2);c.fill();c.globalAlpha=1;
+   orb(r,'#e9ffff','#2d9fc6');c.strokeStyle='#b8f7ff';c.lineWidth=3;c.beginPath();c.arc(0,0,r*1.35,(p.life||0)*4,2.5+(p.life||0)*4);c.stroke();
+  }else if(p.kind==='samus-missile'){
+   const r=p.r||13;c.fillStyle='#bdc7d4';c.beginPath();c.moveTo(-r*1.6,-r*.42);c.lineTo(r*.8,-r*.42);c.lineTo(r*1.35,0);c.lineTo(r*.8,r*.42);c.lineTo(-r*1.6,r*.42);c.closePath();c.fill();c.fillStyle='#f27954';c.fillRect(-r*1.8,-r*.2,r*.45,r*.4);
+  }else if(p.kind==='samus-screw'){
+   const r=p.r||24;c.strokeStyle='#82e7ff';c.lineWidth=4;for(let i=0;i<4;i++){c.beginPath();c.ellipse(0,0,r*(.5+i*.18),r*(.9+i*.16),(p.life||0)*6+i,0,Math.PI*2);c.stroke();}
+  }else if(p.kind==='sonic-spin'||p.kind==='spin-charge'||p.kind==='spring-ring'||p.kind==='sonic-homing'){
+   const r=p.r||18;orb(r*.8,'#78dfff','#216cc3');c.strokeStyle='#f3e7a7';c.lineWidth=3;for(let i=0;i<3;i++){c.beginPath();c.arc(0,0,r*(1+i*.22),(p.life||0)*8+i,(p.life||0)*8+i+4.4);c.stroke();}
+  }else if(p.kind==='meta-tornado'){
+   const r=p.r||28;c.strokeStyle='#c7d5ed';c.lineWidth=4;for(let i=0;i<5;i++){c.beginPath();c.ellipse(0,0,r*(.42+i*.14),r*(.95+i*.15),(p.life||0)*2+i*.3,-1.2,1.5);c.stroke();}
+   c.fillStyle='#f1f5fb';c.beginPath();c.moveTo(0,-r*1.2);c.lineTo(r*.35,r*.6);c.lineTo(-r*.35,r*.6);c.closePath();c.fill();
+  }else if(p.kind==='toad-turnip'||p.kind==='toad-spore'){
+   const r=p.r||14;if(p.kind==='toad-turnip'){c.fillStyle='#efe9d8';c.beginPath();c.arc(0,0,r*.8,0,Math.PI*2);c.fill();c.strokeStyle='#f3fff0';c.lineWidth=3;c.beginPath();c.moveTo(0,-r*.8);c.lineTo(-r*.4,-r*1.35);c.moveTo(0,-r*.8);c.lineTo(r*.45,-r*1.25);c.stroke();}
+   else{c.fillStyle='rgba(132,227,139,.32)';c.beginPath();c.arc(0,0,r*1.25,0,Math.PI*2);c.fill();c.fillStyle='#a8ec91';for(let i=0;i<8;i++){const a=i*Math.PI/4;c.fillRect(Math.cos(a)*r,Math.sin(a)*r,4,4);}}
+  }else if(p.kind==='kamehameha'){
    c.fillStyle='rgba(54,157,255,.46)';c.fillRect(-88,-13,88,26);c.fillStyle='#70dfff';c.fillRect(-92,-6,91,12);orb(19,'#83eaff','#1769dc');
    c.strokeStyle='#d6fbff';c.lineWidth=2;c.beginPath();c.arc(0,0,23,-1.1,1.1);c.stroke();
   }else if(p.kind==='galick-gun'){
