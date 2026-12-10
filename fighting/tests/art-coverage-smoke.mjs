@@ -5,7 +5,7 @@ const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const fighters = read('../src/catalog/fighters.js');
 const sprite = read('../src/render/fighter-sprite.js');
 const renderer = read('../src/render/renderer.js');
-const physics = read('../core/physics.js');
+const physics = read('../src/core/physics.js');
 const stages = read('../catalog/stages.js');
 const css = read('../styles.css');
 
