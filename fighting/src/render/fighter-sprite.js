@@ -327,6 +327,12 @@ function drawBodyIdentity(c,v,state,phase){
   if(id==='vegeta'){rounded(c,25,40,22,13,3,'#aabccd',INK,1);c.fillStyle='#e8e5db';c.fillRect(29,46,14,3);}
  }
  if(id==='tetromino'){for(let i=0;i<4;i++)c.fillRect(24+(i%2)*11,43+Math.floor(i/2)*11,10,10);}
+ if(id==='nega-shantae'){
+  poly(c,[[22,38],[29,34],[36,41],[43,34],[50,38],[48,68],[24,68]],'#382744',INK,1.5);
+  poly(c,[[28,39],[36,47],[44,39],[42,65],[30,65]],'#a34a86',INK,1);
+  line(c,[[25,46],[47,46]],'#d26b9f',2);line(c,[[36,47],[36,65]],'#e0a8ca',1.5);
+  ellipse(c,36,54,4,5,'#4e2c5f',INK,1);
+ }
 }
 function drawHeadWithRig(c,v,pose,phase,rig){
  c.save();c.translate(36,20);c.scale(rig.head||1,rig.head||1);c.translate(-36,-20);
@@ -785,10 +791,98 @@ function drawSignatureDetails(c,v,state,phase){
   c.fillStyle='#aab8c7';c.fillRect(21,79,8,1);c.fillRect(42,79,8,1);
  }
 
+ if(id==='nega-shantae'){
+  for(let i=0;i<6;i++)poly(c,[[20+i*5,15],[17+i*5,3-(i%2)*4],[29+i*5,11]],'#302139',INK,1);
+  poly(c,[[19,17],[27,8],[45,8],[54,18],[47,22],[27,22]],'#3d2a4a',INK,1.4);
+  ellipse(c,35,26,3,4,'#edb3d2',INK,1);
+  c.fillStyle='#e25b85';c.fillRect(27,21,7,2);c.fillStyle='#8b7ee6';c.fillRect(39,21,7,2);
+  line(c,[[26,42],[36,52],[47,42]],'#a74b85',2);
+ }
  if(id==='agumon'){
   poly(c,[[26,15],[23,2],[35,10],[46,1],[48,18]],'#e69b45',INK,1.5);
   ellipse(c,36,51,11,8,'#f08a39',INK,1);poly(c,[[46,49],[57,43],[54,58],[46,57]],'#f09b4a',INK,1);
  }
+}
+function drawFormDetails(c,v,state,phase){
+ const form=v.formId||'base',pulse=Math.sin(phase*Math.PI*2);
+ if(v.id==='ice-climbers'&&form==='base'){
+  // The standard pair is drawn as two overlapping climbers; solo forms omit this companion.
+  c.save();c.globalAlpha=.92;
+  ellipse(c,18,22,11,10,'#d6e7f2',INK,1.5);
+  rounded(c,9,29,19,24,5,'#9bb5cf',INK,1.5);
+  rounded(c,11,48,8,15,3,'#7799bd',INK,1);rounded(c,20,48,8,15,3,'#7799bd',INK,1);
+  poly(c,[[7,19],[10,8],[18,12],[26,8],[29,20]],'#e9ecf1',INK,1.2);
+  ellipse(c,14,22,1.5,2,INK,null);ellipse(c,21,22,1.5,2,INK,null);
+  c.restore();
+ }
+ if(form==='popo-solo'||form==='nana-solo'){
+  const hood=form==='popo-solo'?'#6b9ecb':'#d987b0',trim=form==='popo-solo'?'#e5eff7':'#fff0f5';
+  poly(c,[[18,15],[22,4],[36,0],[50,5],[54,17],[47,24],[25,24]],hood,INK,1.5);
+  line(c,[[21,17],[51,17]],trim,3);
+  ellipse(c,30,23,1.8,2,INK,null);ellipse(c,42,23,1.8,2,INK,null);
+  line(c,[[26,42],[36,49],[47,42]],trim,2);
+  rounded(c,17,75,18,7,3,form==='popo-solo'?'#536d9d':'#bd7197',INK,1);
+  rounded(c,38,75,18,7,3,form==='popo-solo'?'#536d9d':'#bd7197',INK,1);
+ }
+ if(form==='spread'){
+  line(c,[[52,43],[67,17],[65,11]],'#c8e5ff',3);
+  line(c,[[53,43],[68,15]],'#f4e6b4',1);
+ }
+ if(form==='centered'){
+  line(c,[[53,42],[67,10]],'#e9d7a0',2);
+  ellipse(c,67,10,2.2,2.2,'#fff4c8',null);
+ }
+ if(form==='classic'){
+  // Classic monochrome LCD panel and hard one-pixel posture changes.
+  c.save();c.globalAlpha=.8;c.strokeStyle='#a8b79a';c.lineWidth=1;c.strokeRect(10,7,52,75);
+  c.fillStyle='#d2dfbd';c.fillRect(13,10,2,2);c.fillRect(57,76,2,2);c.restore();
+ }
+ if(form==='smash'&&v.id==='mega-man'){
+  rounded(c,48,39,18,15,3,'#2465a6',INK,1.5);
+  c.fillStyle='#8de7fa';c.fillRect(61,43,6,7);
+  poly(c,[[21,40],[28,34],[36,40],[44,34],[51,40],[48,48],[24,48]],'#4b96d0',INK,1);
+  c.fillStyle='#f0d16b';c.fillRect(30,53,12,3);
+ }
+ if(form==='smash'&&v.id==='little-mac'){
+  ellipse(c,14,43,9,8,'#e4c84c',INK,1.5);ellipse(c,58,43,9,8,'#e4c84c',INK,1.5);
+  c.fillStyle='#2b7a50';c.fillRect(25,59,22,9);
+  line(c,[[26,61],[46,61]],'#e6d270',2);
+ }
+ if(form==='auraless'){
+  // Deliberately no aura halo; keep the silhouette and hit flash clean.
+  c.globalAlpha=.95;c.fillStyle='#dfeaf1';c.fillRect(31,47,10,2);c.globalAlpha=1;
+ }
+ if(form==='monkey'){
+  ellipse(c,23,24,6,6,'#c98b55',INK,1);ellipse(c,49,24,6,6,'#c98b55',INK,1);
+  poly(c,[[48,57],[60,56],[66,64],[61,68],[55,64]],'#9a643f',INK,1.5);
+  line(c,[[24,42],[19,54],[22,62]],'#e8c29d',2);
+ }
+ if(form==='elephant'){
+  ellipse(c,36,22,17,14,'#b8a28e',INK,1.5);
+  poly(c,[[46,26],[58,31],[57,50],[50,58],[47,49]],'#b8a28e',INK,1.5);
+  poly(c,[[24,28],[17,40],[22,45]],'#eee0c4',INK,1);
+  poly(c,[[48,30],[57,39],[50,43]],'#eee0c4',INK,1);
+  ellipse(c,25,21,4,5,'#8c7466',INK,1);
+  line(c,[[20,61],[52,61]],'#eadac0',3);
+ }
+ if(form==='harpy'){
+  const wing=4+Math.sin(phase*5)*2;
+  poly(c,[[23,41],[5,22-wing],[10,50],[3,64],[24,58]],'#d7bddf',INK,1.5);
+  poly(c,[[49,41],[67,22-wing],[62,50],[69,64],[48,58]],'#8e6bb2',INK,1.5);
+  for(let i=0;i<3;i++){line(c,[[23+i*2,72],[17+i*4,81]],'#e8d5ed',2);line(c,[[49-i*2,72],[55-i*4,81]],'#e8d5ed',2);}
+ }
+ if(form==='greymon'){
+  poly(c,[[20,16],[21,0],[31,9],[36,-2],[43,9],[54,1],[51,19]],'#e7e1cc',INK,1.7);
+  poly(c,[[26,39],[32,30],[39,36],[46,30],[52,42]],'#d8d0bd',INK,1.5);
+  poly(c,[[22,49],[15,59],[26,57]],'#e7e1cc',INK,1);
+  poly(c,[[50,49],[57,59],[46,57]],'#e7e1cc',INK,1);
+  for(let i=0;i<3;i++)poly(c,[[26+i*7,55],[28+i*7,47],[32+i*7,56]],'#f1d49a',INK,1);
+ }
+ if(v.id==='nega-shantae'&&form==='base'){
+  for(let i=0;i<3;i++)poly(c,[[21+i*14,38],[24+i*14,30],[28+i*14,39]],'#a34a85',INK,1);
+ }
+ if(v.id==='lucario'&&form==='auraless')return;
+ if(pulse>.93&&state==='idle'&&form==='greymon')ellipse(c,36,12,24,26,null,'#f4c779',1.2);
 }
 function drawParticles(c,v,state,phase){
  const active=state.startsWith('special-')||state.startsWith('smash')||state.startsWith('strong')||state.startsWith('air')||state==='jab';
@@ -1145,7 +1239,7 @@ export class FighterSpriteRenderer{
   this.b=this.buffer.getContext('2d',{alpha:true});this.b.imageSmoothingEnabled=false;this.b.scale(PIXEL_SCALE,PIXEL_SCALE);
  }
  renderBuffer(f,elapsed){
-  const c=this.b,v=visual(f.id,f.variant||0),state=animationState(f),clip=animationFrame(f,state,elapsed),frame=clip.frame,phase=clip.phase;
+  const c=this.b,v=visual(f.id,f.variant||0,f.formId||'base'),state=animationState(f),clip=animationFrame(f,state,elapsed),frame=clip.frame,phase=clip.phase;
   c.clearRect(0,0,W,H);if(state==='hidden')return null;
   const motion=samplePose(state,phase,clip.frames,v.id),rig=v.rig||{},style=v.motion||{};
   if(state==='idle'){
@@ -1193,6 +1287,7 @@ export class FighterSpriteRenderer{
   drawHeadWithRig(c,v,state,phase,rig);
   drawFace(c,v,elapsed);
   drawSignatureDetails(c,v,state,phase);
+  drawFormDetails(c,v,state,phase);
   drawProp(c,v,state,phase,{weapon:motion[6],armFront:motion[3]});
   drawParticles(c,v,state,phase);
   if(state==='guard'){ellipse(c,36,43,30,37,null,'#b4edff',2);ellipse(c,36,43,27,34,null,'#6fcde6',1);}
