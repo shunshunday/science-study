@@ -5,10 +5,10 @@ This document describes the character-only implementation for FIGHTING. The rost
 ## Character pipeline
 
 1. `src/catalog/fighters.js` is the source of fighter IDs, names, archetypes, stats, four-way move labels, and four base palette slots.
-2. `src/render/fighter-visuals.js` maps all 77 IDs to visual profiles, including species, head, hair, gear, headgear, weapon/prop, tail/wings, individual marks, body rig and motion tuning. 21 fighters have custom alternate-look data; the others currently use character-specific palette variations rather than fully hand-built alternate costumes.
+2. `src/render/fighter-visuals.js` maps all 77 IDs to visual profiles, including species, head, hair, gear, headgear, weapon/prop, tail/wings, individual marks, body rig and motion tuning. All 77 fighters now have three alternate-look records (231 total). The original 21 hand-authored costume sets remain; the other 56 use generated, character-profile-aware palette, gear, mark and effect combinations. These generated looks are not equivalent to 56 fully hand-drawn costume sheets.
 3. `src/render/fighter-animation.js` maps live simulation state to named animation clips and frame timing.
-4. `src/render/fighter-sprite.js` composes original pixel-art details into a 72×92 offscreen buffer. The renderer uses 30 shared articulated state tracks plus custom state tracks for 14 signature fighters (idle, jab, smash and selected specials). Other fighters use archetype pose tracks with per-fighter idle and attack offsets. Body lean, squash/stretch, arms, legs, weapon swing and wing spread are animated; held weapons follow the front wrist.
-5. `src/render/renderer.js` uses the same sprite renderer for battle and portraits. Stage scenery is procedurally categorized into nature, castle, city, space, water, forge, dream and sky families; platform materials and the in-match stage/timer/damage HUD follow the same presentation.
+4. `src/render/fighter-sprite.js` composes original pixel-art details into a 72×92 offscreen buffer. The renderer uses 30 shared articulated state tracks plus hand-authored custom keyframe sets for 28 fighters (idle, jab, smash and selected specials). Every fighter has an individualized rig and motion parameter set. Body lean, squash/stretch, arms, legs, weapon swing and wing spread are animated; held weapons follow the front wrist.
+5. `src/render/renderer.js` uses the same sprite renderer for battle and portraits. Stage scenery is split into eight theme families, with named landmark scenes for a subset of stages, 16 reusable platform-layout bases plus named layout overrides, stage palette accents, and a bevelled in-match timer/damage HUD. The remaining stage scenes still rely on their theme plus generated layout variation.
 6. `animation-lab.html` previews all fighters, palette variants, and animation states in one page.
 
 ## Animation clips
@@ -32,7 +32,7 @@ One-shot clips clamp to the final frame rather than looping to their first frame
 
 ## Signature effects
 
-Visual profiles select an effect family, with character-specific overrides. Attack pose offsets are specialized by archetype and dozens of fighters have individual idle/attack tuning. Fourteen fighters have hand-authored keyframe tracks for core attacks and idle stance. Signature pixel-art details were expanded for additional fighters including Ness, Lucas, Jigglypuff, Ice Climbers, Wario, Snake, Olimar, Lucario, Mega Man, Pac-Man, Duck Hunt, Chun-Li, Banjo-Kazooie, Goku, Ridley, Rayman, Geno and others. The renderer includes periodic blinks for selected face groups. Current effect families include fire, quake, slash, plasma, nature, star, electric, wind, psychic, music, heart, ice, light, dark, ink, impact, tech, speed, aura, retro, ki, chaos, explosion, goo, glitch, objection, arcane, grid, metal, and blue magic.
+Visual profiles select an effect family, with character-specific overrides. The 28 custom pose profiles cover core attacks and idle stance. Four hundred (308) direction-specific special-move effect slots are derived from the roster's move names and consumed by the sprite renderer. Move-name matching is a heuristic, so individual mappings still need visual review. Signature pixel-art details were expanded for additional fighters including Ness, Lucas, Jigglypuff, Ice Climbers, Wario, Snake, Olimar, Lucario, Mega Man, Pac-Man, Duck Hunt, Chun-Li, Banjo-Kazooie, Goku, Ridley, Rayman, Geno and others. The renderer includes periodic blinks for selected face groups. Current effect families include fire, quake, slash, plasma, nature, star, electric, wind, psychic, music, heart, ice, light, dark, ink, impact, tech, speed, aura, retro, ki, chaos, explosion, goo, glitch, objection, arcane, grid, metal, and blue magic.
 
 ## Adding a fighter
 
@@ -58,9 +58,10 @@ The artwork is procedural original Canvas work and is not a sprite rip or extrac
 
 - 77 fighter IDs with 77 visual profiles.
 - 77 rig profiles and 77 idle/animation personality profiles.
-- 30 animation clips and 30 shared articulated pose tracks, plus fighter-specific pose keyframes for 14 signature fighters.
-- 21 fighters currently have custom alternate costume data beyond tint-only changes.
-- A code-level render harness exercised all 77 × 4 variants × 30 states (9,240 character render passes) with zero thrown rendering errors.
-- A second harness drew all 78 stage definitions with zero thrown rendering errors.
-- These mock-Canvas checks validate code paths only. They do not inspect rendered pixels or prove the visuals match Crusade.
-- A real Chrome/browser screenshot pass and frame-by-frame aesthetic review are still required before merging this branch into `main`.
+- 30 animation clips and 30 shared pose tracks; 28 fighters have additional hand-authored keyframe profiles.
+- 77 rig profiles and 77 individual motion profiles; 77 alternate-look sets with 3 looks each (231 records).
+- 308 direction-specific special-effect slots (77 fighters × 4 move directions), with 73 fighters receiving at least one effect category different from their base fallback.
+- An expanded mock-Canvas harness sampled every clip frame at 4 sub-frame positions across 77 fighters × 4 variants: 193,424 state samples, 1,160,544 mirrored/scaled sprite draws, and 9,240 portrait checks.
+- The same harness rendered all 78 stages at 3 viewports with 6 fighters, items, projectiles, target markers, hit effects and HUD: 234 stage draws.
+- Total: 1,363,442 mocked render passes, with zero state mismatches and zero thrown errors. This validates code paths under a mocked Canvas API, not the visual pixels or real-browser output.
+- A real Chrome/browser screenshot pass and frame-by-frame comparison against Crusade is still required. The current code-path tests cannot establish indistinguishability or visual fidelity.
