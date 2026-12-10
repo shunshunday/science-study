@@ -172,7 +172,7 @@ export function updateFighter(f,input,dt,platforms){
   if(dir){f.facing=dir;if(input.dash)f.dashTimer=.14;f.vx+=dir*(f.grounded?2200:1200)*dt*d.speed*(fs.speed||1)*(f.speedBoost>0?1.35:1);f.vx=clamp(f.vx,-(input.dash?485:340)*d.speed*(fs.speed||1),(input.dash?485:340)*d.speed*(fs.speed||1));}
   else f.vx*=Math.pow(f.grounded?.0004:.35,dt);
   if(pressed('punch')&&f.attackCd<=0){const kind=f.grounded?(Math.abs(f.vx)>250?'dash':input.up||input.down?'tilt':'jab'):'air';setMelee(f,kind,input.up?'up':input.down?'down':'side');f.combo=Math.min(3,f.combo+1);f.comboTimer=.8;}
-  if(pressed('kick')&&f.attackCd<=0){const kind=f.grounded?(input.up||input.down?'smash':'tilt'):'air';setMelee(f,kind,input.up?'up':input.down?'down':input.left&&f.facing>0||input.right&&f.facing<0?'back':'side');f.combo=0;}
+  if(pressed('kick')&&f.attackCd<=0){const kind=f.grounded?(input.dash||input.up||input.down?'smash':'tilt'):'air';setMelee(f,kind,input.up?'up':input.down?'down':input.left&&f.facing>0||input.right&&f.facing<0?'back':'side');f.combo=0;}
   if(pressed('special')&&f.specialCd<=0&&!f.shield){const p=special(f,input);if(p)return p;}
  }else f.vx*=Math.pow(.5,dt);
  if(f.ledge>0){f.vx=0;f.vy=0;f.ledge-=dt;if(pressed('jump')){f.ledge=0;f.vy=-610;f.vx=-f.facing*260;f.invul=.6;}}
