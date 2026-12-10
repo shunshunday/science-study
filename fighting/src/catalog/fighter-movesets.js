@@ -144,7 +144,7 @@ export function attackSpec(id,kind,dir='side'){
  if(kind==='dash')return set.dash;
  if(kind==='tilt')return dir==='up'?set.utilt:dir==='down'?set.dtilt:set.ftilt;
  if(kind==='smash')return dir==='up'?set.usmash:dir==='down'?set.dsmash:set.fsmash;
- if(kind==='air')return dir==='up'?set.uair:dir==='down'?set.dair:dir==='back'?set.bair:dir==='side'&&false?set.fair:set.nair;
+ if(kind==='air')return dir==='up'?set.uair:dir==='down'?set.dair:dir==='back'?set.bair:dir==='neutral'?set.nair:set.fair;
  return set.ftilt;
 }
 export function specialSpec(id,direction='neutral'){
