@@ -364,6 +364,62 @@ export class Renderer{
    }else if(style==='radiant-judgment'){
     c.strokeStyle='#fff3bd';c.lineWidth=4;c.beginPath();c.arc(0,0,r*.95,Math.PI,Math.PI*2);c.stroke();c.strokeStyle=p.color||'#fff';c.lineWidth=3;c.beginPath();c.ellipse(0,r*.2,r*1.1,r*.48,0,0,Math.PI*2);c.stroke();
     for(let i=0;i<12;i++){const a=i*Math.PI/6;c.beginPath();c.moveTo(Math.cos(a)*r*.55,Math.sin(a)*r*.55);c.lineTo(Math.cos(a)*r*1.2,Math.sin(a)*r*1.2);c.stroke();}
+   }else if(style==='dragon-fist'){
+    c.strokeStyle='#ffe7a2';c.lineWidth=5;c.beginPath();c.arc(-r*.25,0,r*.9,-1.5,1.2);c.stroke();
+    c.fillStyle='#f5a34d';c.beginPath();c.moveTo(-r*.15,-r*.55);c.lineTo(r*1.45,-r*.2);c.lineTo(r*.7,r*.18);c.lineTo(r*1.2,r*.72);c.lineTo(-r*.18,r*.4);c.closePath();c.fill();
+    c.strokeStyle='#fff4ce';c.lineWidth=3;c.beginPath();c.arc(0,0,r*1.22,-.8,1.15);c.stroke();
+   }else if(style==='final-explosion'){
+    c.strokeStyle='#f5bb7a';c.lineWidth=5;for(let i=0;i<16;i++){const a=i*Math.PI/8;c.beginPath();c.moveTo(Math.cos(a)*r*.28,Math.sin(a)*r*.28);c.lineTo(Math.cos(a)*r*(1.1+(i%3)*.18),Math.sin(a)*r*(1.1+(i%3)*.18));c.stroke();}
+    c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(0,0,r*.7,0,Math.PI*2);c.stroke();
+   }else if(style==='super-sonic-rush'){
+    c.strokeStyle='#8deaff';c.lineWidth=4;for(let i=0;i<7;i++){const y=(i-3)*r*.22;c.beginPath();c.moveTo(-r*2,y);c.lineTo(r*.85,y-r*.12);c.stroke();}
+    c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.arc(0,0,r*.88,0,Math.PI*2);c.stroke();
+    c.strokeStyle='#f6d87d';c.lineWidth=2;c.beginPath();c.arc(0,0,r*1.2,-1.4,1.2);c.stroke();
+   }else if(style==='psystrike'){
+    c.strokeStyle='#d8b7ff';c.lineWidth=4;c.beginPath();c.ellipse(0,0,r*1.25,r*.42,0,0,Math.PI*2);c.stroke();
+    c.beginPath();c.moveTo(-r*1.1,0);c.lineTo(r*1.1,0);c.moveTo(0,-r*1.15);c.lineTo(0,r*1.15);c.stroke();
+    c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(0,0,r*.72,-1.2,2.2);c.stroke();
+   }else if(style==='geno-flash-cannon'){
+    c.fillStyle='#c39b67';c.fillRect(-r*1.7,-r*.34,r*1.8,r*.68);
+    c.fillStyle='#f7e2a4';c.fillRect(-r*1.3,-r*.18,r*1.2,r*.36);
+    c.fillStyle='#486da8';c.fillRect(-r*.3,-r*.56,r*.48,r*1.12);
+    c.strokeStyle='#fff1ae';c.lineWidth=4;c.beginPath();c.arc(r*.18,0,r*.64,-1.2,1.2);c.stroke();
+   }else if(style==='final-judgment'){
+    c.strokeStyle='#e8f5ff';c.lineWidth=3;c.beginPath();c.arc(0,0,r*.9,-1.1,1.1);c.stroke();
+    c.fillStyle='#f8f4e8';c.beginPath();c.arc(-r*.12,0,r*.5,0,Math.PI*2);c.fill();
+    c.fillStyle='#182235';c.fillRect(-r*.34,-r*.1,r*.13,r*.1);c.fillRect(r*.05,-r*.1,r*.13,r*.1);
+    c.strokeStyle='#a7e5ff';c.lineWidth=3;for(let i=0;i<5;i++){c.beginPath();c.moveTo(r*.55,-r*.5+i*r*.22);c.lineTo(r*1.45,-r*.5+i*r*.22);c.stroke();}
+   }else if(style==='pow-block'){
+    c.fillStyle='#d94a46';c.fillRect(-r*.72,-r*.72,r*1.44,r*1.44);c.strokeStyle='#fff2cb';c.lineWidth=5;c.strokeRect(-r*.72,-r*.72,r*1.44,r*1.44);
+    c.fillStyle='#fff';c.font='900 '+Math.round(r*.72)+'px Impact';c.textAlign='center';c.textBaseline='middle';c.fillText('POW',0,0);
+    c.strokeStyle='#f4d37a';c.lineWidth=3;for(let i=0;i<8;i++){const a=i*Math.PI/4;c.beginPath();c.moveTo(Math.cos(a)*r*.9,Math.sin(a)*r*.9);c.lineTo(Math.cos(a)*r*1.45,Math.sin(a)*r*1.45);c.stroke();}
+   }else if(style==='super-dragon'){
+    c.strokeStyle='#ffb16d';c.lineWidth=5;c.beginPath();c.moveTo(-r*1.2,r*.3);c.quadraticCurveTo(-r*.2,-r*1.35,r*1.2,-r*.2);c.quadraticCurveTo(r*.45,r*.25,r*1.35,r*.8);c.stroke();
+    c.fillStyle='#f4a55a';c.beginPath();c.moveTo(-r*.65,-r*.25);c.lineTo(-r*1.45,-r*1.15);c.lineTo(-r*.15,-r*.72);c.closePath();c.fill();
+    c.strokeStyle='#fff3c8';c.lineWidth=2;c.beginPath();c.arc(0,0,r*.85,-1.1,1.4);c.stroke();
+   }else if(style==='galaxia-darkness'){
+    c.strokeStyle='#c8afff';c.lineWidth=8;c.beginPath();c.arc(0,0,r*.95,-1.35,1.25);c.stroke();
+    c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.arc(0,0,r*1.28,-1.1,1.05);c.stroke();
+    c.fillStyle='#372b5a';c.beginPath();c.arc(0,0,r*.4,0,Math.PI*2);c.fill();
+   }else if(style==='giga-mac'){
+    c.fillStyle='#d85a51';c.beginPath();c.roundRect(-r*.42,-r*.78,r*.9,r*1.25,r*.22);c.fill();
+    c.strokeStyle='#f4d18a';c.lineWidth=5;c.beginPath();c.arc(r*.15,-r*.08,r*.68,-1.2,1.45);c.stroke();
+    c.strokeStyle='#fff';c.lineWidth=3;c.beginPath();c.moveTo(-r*1.25,r*.72);c.lineTo(r*1.25,-r*.72);c.stroke();
+   }else if(style==='maze-fever'){
+    c.strokeStyle='#ffe66e';c.lineWidth=4;for(let i=-2;i<=2;i++){c.beginPath();c.moveTo(-r*1.2,i*r*.42);c.lineTo(r*1.2,i*r*.42);c.moveTo(i*r*.42,-r*1.2);c.lineTo(i*r*.42,r*1.2);c.stroke();}
+    c.fillStyle='#ffe24a';c.beginPath();c.arc(0,0,r*.52,0,Math.PI*2);c.fill();
+    c.fillStyle='#111827';c.beginPath();c.moveTo(0,0);c.lineTo(r*.58,-r*.25);c.arc(0,0,r*.58,-.4,.4);c.closePath();c.fill();
+   }else if(style==='brave-tornado'){
+    c.strokeStyle='#ffbd67';c.lineWidth=5;for(let i=0;i<5;i++){c.beginPath();c.ellipse(0,0,r*(.38+i*.18),r*(.6+i*.2),0,-1.5,1.5);c.stroke();}
+    c.fillStyle='#ff8b4f';c.beginPath();c.moveTo(0,-r*1.2);c.lineTo(r*.7,r*.7);c.lineTo(-r*.7,r*.7);c.closePath();c.fill();
+   }else if(style==='triforce-rush'){
+    c.fillStyle='#f5d66e';for(const [x,y] of [[0,-r*.6],[-r*.52,r*.3],[r*.52,r*.3]]){c.beginPath();c.moveTo(x,y-r*.42);c.lineTo(x-r*.38,y+r*.3);c.lineTo(x+r*.38,y+r*.3);c.closePath();c.fill();}
+    c.strokeStyle='#fff5c5';c.lineWidth=3;c.beginPath();c.moveTo(-r*1.25,r*.85);c.lineTo(0,-r*1.1);c.lineTo(r*1.25,r*.85);c.closePath();c.stroke();
+   }else if(style==='zero-laser'){
+    c.globalAlpha=.3;c.fillStyle='#f05a74';c.fillRect(-r*2,-r*.8,r*3.5,r*1.6);c.globalAlpha=1;
+    c.fillStyle='#ff6680';c.fillRect(-r*2,-r*.25,r*3.3,r*.5);
+    c.fillStyle='#fff';c.fillRect(-r*1.8,-2,r*3.0,4);
+    c.strokeStyle='#ffd5de';c.lineWidth=3;c.beginPath();c.arc(0,0,r*.75,-1.3,1.3);c.stroke();
    }else if(style==='limit-break'){
     c.strokeStyle=p.color||'#fff';c.lineWidth=4;c.beginPath();c.arc(0,0,r*1.28,-.9,2.3);c.stroke();
     c.strokeStyle='#fff';c.lineWidth=2;for(let i=0;i<12;i++){const a=i*Math.PI/6+(p.life||0)*2;c.beginPath();c.moveTo(Math.cos(a)*r*.62,Math.sin(a)*r*.62);c.lineTo(Math.cos(a)*r*(1.15+(i%3)*.1),Math.sin(a)*r*(1.15+(i%3)*.1));c.stroke();}
