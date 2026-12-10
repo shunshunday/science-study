@@ -6,15 +6,17 @@ import {FighterSpriteRenderer} from './render/fighter-sprite.js';
 import {variantLabel} from './render/fighter-visuals.js';
 import {formsForFighter,formLabel} from './catalog/fighter-forms.js';
 import {ArenaSocket} from './net/client.js';
+import {SoundBank} from './sound.js';
 import {$,screen,toast} from './ui.js';
 
-const el=id=>document.getElementById(id),canvas=el('arena'),renderer=new Renderer(canvas),previewSprites=new FighterSpriteRenderer(),net=new ArenaSocket();
+const el=id=>document.getElementById(id),canvas=el('arena'),renderer=new Renderer(canvas),previewSprites=new FighterSpriteRenderer(),net=new ArenaSocket(),sound=new SoundBank();
 let currentMode='versus',config={},slots=[],selectedSlot=0,selectedStage=STAGES[0].id,game=null,online=false,mySlot=0,host=false,remoteInputs={},lastTime=0,frameId=0,snapshotClock=0,paused=false,classicRound=0,profile=loadProfile(),touch={},keyState={},currentRoom=null,onlineSelection=[];
 const mappings=[
  {left:['KeyA'],right:['KeyD'],up:['KeyW'],down:['KeyS'],jump:['KeyW'],dash:['ShiftLeft','ShiftRight'],punch:['KeyJ'],kick:['KeyK'],special:['KeyL'],shield:['KeyI'],dodge:['KeyU'],grab:['KeyO'],taunt:['Digit1'],finalSmash:['KeyP']},
  {left:['ArrowLeft'],right:['ArrowRight'],up:['ArrowUp'],down:['ArrowDown'],jump:['ArrowUp'],dash:['Numpad0'],punch:['Numpad1'],kick:['Numpad2'],special:['Numpad3'],shield:['Numpad4'],dodge:['Numpad5'],grab:['Numpad6'],taunt:['Numpad7'],finalSmash:['Numpad8']}
 ];
-window.addEventListener('keydown',e=>{keyState[e.code]=true;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();});
+window.addEventListener('keydown',e=>{sound.unlock();keyState[e.code]=true;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();});
+window.addEventListener('pointerdown',()=>sound.unlock(),{passive:true});
 window.addEventListener('keyup',e=>keyState[e.code]=false);
 document.querySelectorAll('[data-input]').forEach(btn=>{
  const name=btn.dataset.input;btn.addEventListener('pointerdown',e=>{e.preventDefault();touch[name]=true;});
@@ -200,7 +202,21 @@ function step(dt){
  if(online&&!host){net.input(currentInput(mySlot));return;}
  const inputs={};
  for(const f of game.players){if(f.kind==='cpu')continue;inputs[f.slot]=online?(f.slot===mySlot?currentInput(f.slot):(remoteInputs[f.slot]||{})):currentInput(f.slot);}
+ const before=game.players.map(f=>({slot:f.slot,attack:f.attack,special:f.specialTimer,finalSmash:f.finalSmashTimer,damage:f.damage,stocks:f.stocks,grounded:f.grounded,jumps:f.jumps,dodge:f.dodge,grabbing:f.grabbing,fsMeter:f.fsMeter}));
  updateMatch(game,inputs,dt);
+ for(let i=0;i<game.players.length;i++){
+  const f=game.players[i],old=before[i];if(!old)continue;
+  if(f.attack&&f.attack!==old.attack)sound.play(f.attack.kind==='smash'||f.attack.kind==='jab3'?'smash':'attack',Math.min(1.2,(f.attack.damage||5)/14));
+  if(f.specialTimer>0&&old.special<=0)sound.play('special');
+  if(f.finalSmashTimer>old.finalSmash)sound.play('special',1.2);
+  if(f.damage>old.damage+.1)sound.play('hit',Math.min(1.2,(f.damage-old.damage)/12));
+  if(f.stocks<old.stocks)sound.play('ko',1.15);
+  if(f.dodge>old.dodge)sound.play('dodge');
+  if(f.jumps>old.jumps&&!old.grounded)sound.play('jump',.75);
+  if(f.grabbing>=0&&old.grabbing<0)sound.play('grab');
+  if(f.fsMeter>=100&&old.fsMeter<100)sound.play('ready');
+ }
+ if(game.finished&&game.winner)sound.play('win');
  if(online&&host){snapshotClock+=dt;if(snapshotClock>=.04){snapshotClock=0;net.snapshot(makeSnapshot());}}
  if(game.finished)finishMatch();
 }
@@ -320,6 +336,9 @@ el('game-pause').addEventListener('click',()=>{
 });
 el('game-exit').addEventListener('click',()=>{if(frameId)cancelAnimationFrame(frameId);game=null;paused=false;online=false;if(net.connected)net.leave();show('title');setStatus('LOCAL');});
 el('quality').addEventListener('change',()=>{const q=el('quality').value;canvas.width=q==='高'?1280:q==='標準'?960:800;canvas.height=q==='高'?720:q==='標準'?540:450;});
+el('sound').value=localStorage.getItem('fighting-sound')||'on';
+sound.setMuted(el('sound').value==='off');
+el('sound').addEventListener('change',()=>sound.setMuted(el('sound').value==='off'));
 el('control-preset').value=localStorage.getItem('fighting-control-preset')||'wasd';
 el('control-preset').addEventListener('change',()=>localStorage.setItem('fighting-control-preset',el('control-preset').value));
 function showOverlay(title,body,buttons){
