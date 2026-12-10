@@ -27,9 +27,9 @@ export function animationState(f){
 const clips={
  idle:{fps:5,frames:4},walk:{fps:8,frames:4},run:{fps:12,frames:6},dash:{fps:15,frames:4},
  jump:{fps:8,frames:3},doubleJump:{fps:14,frames:4},fall:{fps:5,frames:2},land:{fps:14,frames:3},respawn:{fps:12,frames:5},
- jab:{fps:24,frames:4},strong:{fps:18,frames:5},smash:{fps:16,frames:7},
- 'special-neutral':{fps:12,frames:7},'special-side':{fps:15,frames:9},'special-up':{fps:14,frames:9},'special-down':{fps:11,frames:7},
- 'strong-up':{fps:17,frames:5},'strong-down':{fps:17,frames:5},air:{fps:15,frames:5},'air-up':{fps:15,frames:5},'air-down':{fps:15,frames:5},'smash-up':{fps:16,frames:7},'smash-down':{fps:16,frames:7},
+ jab:{fps:21,frames:4},strong:{fps:19,frames:5},smash:{fps:18,frames:7},
+ 'special-neutral':{fps:12,frames:7},'special-side':{fps:15,frames:9},'special-up':{fps:15,frames:9},'special-down':{fps:12,frames:7},
+ 'strong-up':{fps:19,frames:5},'strong-down':{fps:19,frames:5},air:{fps:19,frames:5},'air-up':{fps:19,frames:5},'air-down':{fps:19,frames:5},'smash-up':{fps:18,frames:7},'smash-down':{fps:18,frames:7},
  guard:{fps:7,frames:3},dodge:{fps:16,frames:4},
  hurt:{fps:9,frames:6},launch:{fps:10,frames:6},ledge:{fps:5,frames:2},victory:{fps:7,frames:5},ko:{fps:10,frames:9}
 };
