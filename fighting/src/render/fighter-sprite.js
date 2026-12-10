@@ -824,6 +824,15 @@ function drawFormDetails(c,v,state,phase){
   line(c,[[26,42],[36,49],[47,42]],trim,2);
   rounded(c,17,75,18,7,3,form==='popo-solo'?'#536d9d':'#bd7197',INK,1);
   rounded(c,38,75,18,7,3,form==='popo-solo'?'#536d9d':'#bd7197',INK,1);
+  if(state==='special-up'){
+   // Solo Condor recovery: a large bird silhouette carries the lone climber upward.
+   c.save();c.globalAlpha=.9;
+   poly(c,[[21,47],[4,31],[0,14],[15,24],[28,33],[36,29],[45,33],[58,24],[72,14],[68,34],[51,48],[43,55],[29,55]],'#6d8f9c',INK,1.5);
+   ellipse(c,36,37,12,13,'#d9d5c8',INK,1.4);
+   poly(c,[[43,35],[54,39],[44,42]],'#e7bf62',INK,1);
+   ellipse(c,39,33,1.4,1.4,INK,null);
+   c.restore();
+  }
  }
  if(form==='spread'){
   line(c,[[52,43],[67,17],[65,11]],'#c8e5ff',3);
