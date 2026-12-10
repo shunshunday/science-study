@@ -53,7 +53,7 @@ const sprite=read('../src/render/fighter-sprite.js');
 const renderer=read('../src/render/renderer.js');
 const main=read('../src/main.js');
 for(const style of ['sky-break','limit-break','star-cannon','titan-crash','lightning-combo','cross-slash','overdrive','phantom-parade','primal-roar','hyper-barrage','radiant-judgment']){
- assert.ok(renderer.includes("style==='"+style+"'")||renderer.includes("style==='"+style+"'"),'renderer missing distinct Final Smash visual '+style);
+ assert.ok(renderer.includes("style==='"+style+"'"),'renderer missing distinct Final Smash visual '+style);
 }
 for(const token of ['fsMeter','finalSmashTimer','grabAttempt','grabbedBy','pummelCooldown','throwTimer','attackSpec','grabBox'])assert.ok(physics.includes(token),'physics missing '+token);
 for(const token of ['resolveGrabs','pummel','holder.grabCommand','state.projectiles'])assert.ok(match.includes(token),'match missing '+token);
