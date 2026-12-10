@@ -20,7 +20,25 @@ function special(f,input){
  const fs=formStats(f.id,f.formId),fm=formMechanics(f.id,f.formId);
  f.specialTimer=.58;f.specialClock=0;f.specialDirection=direction;
  f.specialCd=direction==='up'?1.0:1.25;
- const setShot=(kind,damage,base,r,life,vx=f.facing*460,vy=0)=>({owner:f.slot,x:f.x+f.facing*35,y:f.y-24,vx,vy,life,r,damage,base,angle:.3,color:d.color,kind,hit:new Set()});
+ const setShot=(kind,damage,base,r,life,vx=f.facing*460,vy=0)=>({owner:f.slot,fighterId:f.id,direction,x:f.x+f.facing*35,y:f.y-24,vx,vy,life,r,damage,base,angle:.3,color:d.color,kind,hit:new Set()});
+ if(f.id==='goku'){
+  if(direction==='neutral')return setShot('kamehameha',14,10,19,1.05,f.facing*640,0);
+  if(direction==='side'){f.vx=f.facing*690;f.vy-=90;f.invul=Math.max(f.invul,.16);setMelee(f,'smash','side');return null;}
+  if(direction==='up'){f.x=clamp(f.x+f.facing*135,80,1200);f.vy=-80;f.invul=Math.max(f.invul,.3);return null;}
+  return setShot('spirit-bomb',16,12,23,1.15,f.facing*255,-190);
+ }
+ if(f.id==='vegeta'){
+  if(direction==='neutral')return setShot('galick-gun',14,10,18,1.05,f.facing*630,0);
+  if(direction==='side')return setShot('big-bang-attack',17,12,25,1.0,f.facing*420,-12);
+  if(direction==='up')return setShot('final-flash',16,11,23,.82,f.facing*250,-180);
+  f.vx=f.facing*520;f.invul=Math.max(f.invul,.1);setMelee(f,'smash','side');return null;
+ }
+ if(f.id==='sans'){
+  if(direction==='neutral')return setShot('gaster-blaster',13,9,23,.9,f.facing*520,0);
+  if(direction==='side')return setShot('bone-rush',10,7,15,.82,f.facing*610,-10);
+  if(direction==='up'){f.x=clamp(f.x+f.facing*155,80,1200);f.y=Math.max(110,f.y-45);f.invul=Math.max(f.invul,.34);return null;}
+  return {...setShot('dark-curse',5,3,39,.5,0,0),pullRadius:0};
+ }
  if(f.id==='ice-climbers'&&fm.soloClimber){
   if(direction==='up'){f.vy=-760*d.speed*(fs.jump||1);f.jumps=2;f.grounded=false;f.invul=Math.max(f.invul,.22);f.vx+=f.facing*80;return null;}
   if(direction==='side'){f.vx=f.facing*625*d.speed;f.vy-=65;setMelee(f,'tilt','side');return null;}
@@ -83,7 +101,7 @@ function special(f,input){
  if(direction==='side'&&(d.archetype==='rush'||d.archetype==='trickster'||d.archetype==='brawler')){
   f.vx=f.facing*(580+80*d.speed*(fs.speed||1));f.vy-=75;f.invul=Math.max(f.invul,.14);return null;
  }
- const shot={owner:f.slot,x:f.x+f.facing*35,y:f.y-24,vx:f.facing*460,vy:0,life:1.35,r:14,damage:(direction==='neutral'?11:13)*(fs.damage||fs.power||1)*(f.id==='lucario'&&fm.aura!==false?(f.auraMultiplier||1):1),base:(direction==='neutral'?8:9)*(fs.knockback||1),angle:.3,color:d.color,kind:d.archetype,hit:new Set()};
+ const shot={owner:f.slot,fighterId:f.id,direction,x:f.x+f.facing*35,y:f.y-24,vx:f.facing*460,vy:0,life:1.35,r:14,damage:(direction==='neutral'?11:13)*(fs.damage||fs.power||1)*(f.id==='lucario'&&fm.aura!==false?(f.auraMultiplier||1):1),base:(direction==='neutral'?8:9)*(fs.knockback||1),angle:.3,color:d.color,kind:d.archetype,hit:new Set()};
  if(direction==='down'){f.shield=Math.max(f.shield,.7);shot.kind='field';shot.vx=0;shot.r=34;shot.life=.35;}
  if(d.archetype==='gunner'){shot.kind='laser';shot.damage=9;shot.vx*=1.3;}
  if(d.archetype==='zoner'){shot.kind='seeker';shot.vx*=.7;shot.life=1.8;}
