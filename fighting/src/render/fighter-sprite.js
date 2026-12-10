@@ -398,18 +398,18 @@ function drawProp(c,v,pose,phase,motion){
  if(p==='scarf'||p==='torn-headband'){poly(c,[[39,32],[56,36],[65,46],[54,42],[48,39]],'#d94e52');}
  c.restore();
 }
-function drawFace(c,v){
+function drawFace(c,v,elapsed=0){
+ const blink=(elapsed+(v.blinkOffset||0))%4.2>4.02;
  if(v.species==='robot'||v.species==='robot-hero'||v.species==='toy-robot'){
   rounded(c,26,18,20,11,2,'#18243c');c.fillStyle=v.accent;c.fillRect(30,22,4,3);c.fillRect(39,22,4,3);return;
  }
- if(v.species==='puff'||v.species==='orb'){ellipse(c,29,34,2.8,5,'#202238',null);ellipse(c,43,34,2.8,5,'#202238',null);ellipse(c,24,40,4,2.5,'#e97891',null);ellipse(c,48,40,4,2.5,'#e97891',null);return;}
- if(v.species==='mouse'){ellipse(c,29,23,2.6,4,'#3a2a28',null);ellipse(c,44,23,2.6,4,'#3a2a28',null);return;}
- if(v.species==='plant-monster'){ellipse(c,29,25,3,4,INK,null);ellipse(c,44,25,3,4,INK,null);line(c,[[27,34],[35,37],[44,33]],'#4a252c',2);return;}
- if(v.species==='skeleton'){ellipse(c,30,20,3.4,4,INK,null);ellipse(c,43,20,3.4,4,INK,null);ellipse(c,43,20,1.4,2,v.accent,null);c.fillStyle=INK;c.fillRect(29,30,15,3);return;}
+ if(v.species==='puff'||v.species==='orb'){if(blink){line(c,[[26,35],[31,35]],'#202238',2);line(c,[[40,35],[45,35]],'#202238',2);}else{ellipse(c,29,34,2.8,5,'#202238',null);ellipse(c,43,34,2.8,5,'#202238',null);}ellipse(c,24,40,4,2.5,'#e97891',null);ellipse(c,48,40,4,2.5,'#e97891',null);return;}
+ if(v.species==='mouse'){if(blink){line(c,[[26,23],[32,23]],'#3a2a28',2);line(c,[[41,23],[47,23]],'#3a2a28',2);}else{ellipse(c,29,23,2.6,4,'#3a2a28',null);ellipse(c,44,23,2.6,4,'#3a2a28',null);}return;}
+ if(v.species==='plant-monster'){if(blink){line(c,[[25,25],[33,25]],INK,2);line(c,[[40,25],[48,25]],INK,2);}else{ellipse(c,29,25,3,4,INK,null);ellipse(c,44,25,3,4,INK,null);}line(c,[[27,34],[35,37],[44,33]],'#4a252c',2);return;}
+ if(v.species==='skeleton'){if(blink){line(c,[[26,20],[34,20]],INK,2);line(c,[[39,20],[47,20]],INK,2);}else{ellipse(c,30,20,3.4,4,INK,null);ellipse(c,43,20,3.4,4,INK,null);ellipse(c,43,20,1.4,2,v.accent,null);}c.fillStyle=INK;c.fillRect(29,30,15,3);return;}
  if(v.species==='flat'){return;}
  if(v.species==='block'){c.fillStyle=INK;c.fillRect(27,25,4,4);c.fillRect(42,25,4,4);return;}
- c.fillStyle=INK;c.fillRect(29,21,3,4);c.fillRect(42,21,3,4);
- c.fillStyle=WHITE;c.fillRect(30,21,1,1);c.fillRect(43,21,1,1);
+ if(blink){line(c,[[27,23],[34,23]],INK,2);line(c,[[40,23],[47,23]],INK,2);}else{c.fillStyle=INK;c.fillRect(29,21,3,4);c.fillRect(42,21,3,4);c.fillStyle=WHITE;c.fillRect(30,21,1,1);c.fillRect(43,21,1,1);}
  c.fillStyle='#5a3036';c.fillRect(34,31,9,2);
  if(v.prop==='mustache'||v.prop==='angular-moustache')poly(c,[[28,29],[35,32],[36,29],[43,32],[48,28],[43,35],[36,34],[30,35]],'#4d3327',null);
 }
@@ -510,7 +510,9 @@ export class FighterSpriteRenderer{
  renderBuffer(f,elapsed){
   const c=this.b,v=visual(f.id,f.variant||0),state=animationState(f),clip=animationFrame(f,state,elapsed),frame=clip.frame,phase=clip.phase;
   c.clearRect(0,0,W,H);if(state==='hidden')return null;
-  const motion=samplePose(state,phase,clip.frames),rig=v.rig||{};
+  const motion=samplePose(state,phase,clip.frames),rig=v.rig||{},style=v.motion||{};
+  if(state==='idle'){motion[0]+=style.idleBob||0;motion[1]+=style.idleLean||0;motion[2]+=style.backArm||0;motion[3]+=style.frontArm||0;motion[6]+=style.weaponReady||0;}
+  if(state==='walk'||state==='run'||state==='dash'){motion[1]+=style.runLean||0;motion[6]+=style.weaponReady*.35||0;}
   const attackProgress=f.attack?Math.min(1,f.attack.age/(f.attack.maxLife||.3)):0;
   const specialProgress=f.specialTimer>0?Math.min(1,(f.specialClock||0)/.58):0;
   const bob=motion[0],lean=motion[1],squash=motion[7]||1;
@@ -527,7 +529,7 @@ export class FighterSpriteRenderer{
   drawBodyWithRig(c,v,state,phase,rig);
   drawGear(c,v,state,phase);
   drawHeadWithRig(c,v,state,phase,rig);
-  drawFace(c,v);
+  drawFace(c,v,elapsed);
   drawProp(c,v,state,phase,{weapon:motion[6],armFront:motion[3]});
   drawParticles(c,v,state,phase);
   if(state==='guard'){ellipse(c,36,43,30,37,null,'#b4edff',2);ellipse(c,36,43,27,34,null,'#6fcde6',1);}
