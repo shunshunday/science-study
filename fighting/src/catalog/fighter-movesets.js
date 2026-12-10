@@ -98,7 +98,13 @@ function tuneAttack(id,archetype,key,base){
   windup:round(base.windup*(.94+keySpeed*.02),3),
   active:round(base.active*(.94+((h>>>14)%7)*.02),3),
   recovery:round(base.recovery*(.94+((h>>>19)%7)*.02),3),
-  angle:round(base.angle+(((h>>>23)%7)-3)*.025)
+  angle:round(base.angle+(((h>>>23)%7)-3)*.025),
+  hitboxProfile:[
+   {at:0,x:round(.2+((h>>>2)%8)*.018),y:round((((h>>>6)%7)-3)*.035),w:round(.62+((h>>>9)%7)*.035),h:round(.78+((h>>>12)%6)*.035)},
+   {at:.24,x:round(.34+((h>>>15)%8)*.018),y:round((((h>>>18)%7)-3)*.04),w:round(.82+((h>>>21)%7)*.04),h:round(.9+((h>>>24)%5)*.04)},
+   {at:.68,x:round(.46+((h>>>5)%8)*.02),y:round((((h>>>11)%7)-3)*.04),w:round(.96+((h>>>14)%8)*.045),h:round(.92+((h>>>20)%5)*.04)},
+   {at:1,x:round(.28+((h>>>17)%8)*.018),y:round((((h>>>22)%7)-3)*.035),w:round(.7+((h>>>26)%6)*.035),h:round(.8+((h>>>29)%5)*.035)}
+  ]
  };
 }
 function signatureMove(def,index){
