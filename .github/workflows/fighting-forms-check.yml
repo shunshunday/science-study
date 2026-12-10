@@ -29,3 +29,5 @@ jobs:
           node --check fighting/server/server.js
       - name: Run alternate-form smoke test
         run: node fighting/tests/alternate-forms-smoke.mjs
+      - name: Run fighter art coverage test
+        run: node fighting/tests/art-coverage-smoke.mjs
