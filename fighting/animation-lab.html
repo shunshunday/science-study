@@ -61,7 +61,7 @@ function setPose(f,t){
  if(p==='grabbed')f.grabbedBy=1;
  if(p==='pummel'){f.pummelTimer=.22;f.pummelClock=t%.22;f.grabbing=1;}
  if(p==='throw'){f.throwTimer=.32;f.throwClock=t%.32;}
- if(p==='final-smash'){f.finalSmashTimer=1.08;f.finalSmashClock=t%1.08;}
+ if(p==='final-smash'){f.finalSmashTimer=1.08;f.finalSmashClock=t%1.08;f.finalSmashDuration=1.08;}
  if(p==='crouch')f.crouching=true;
  if(p==='crawl'){f.crouching=true;f.crawling=true;f.vx=45;}
  if(p==='turnaround'){f.turnTimer=.12;f.turnClock=t%.12;}
@@ -71,16 +71,16 @@ function setPose(f,t){
  if(p==='air-dodge'){f.dodge=.31;f.dodgeType='air';f.dodgeClock=t%.31;f.grounded=false;}
  if(p==='guard')f.shield=.15;
  if(p==='dodge'){f.dodge=.25;f.dodgeType='spot';}
- if(p==='hurt'){f.stun=.4;f.hitClock=t%.4;}
- if(p==='launch'){f.stun=.8;f.hitClock=t%.8;f.vx=480;f.vy=-300;}
+ if(p==='hurt'){f.stun=.4;f.hitClock=t%.4;f.hitDuration=.4;}
+ if(p==='launch'){f.stun=.8;f.hitClock=t%.8;f.hitDuration=.8;f.vx=480;f.vy=-300;}
  if(p==='ledge')f.ledge=.5;
  if(p==='respawn'){f.spawnTimer=.48;f.spawnClock=t%.48;}
  if(p==='victory')f.victory=true;
  if(p==='ko'){f.alive=false;f.koTimer=.9;f.koClock=t%.9;}
- if(p==='downed'){f.downed=true;f.downedTimer=.42;f.downedClock=t%.42;}
- if(p==='getup'){f.getupTimer=.34;f.getupClock=t%.34;f.getupType='stand';}
- if(p==='getup-attack'){f.getupTimer=.48;f.getupClock=t%.48;f.getupType='attack';}
- if(p==='getup-roll'){f.getupTimer=.42;f.getupClock=t%.42;f.getupType='roll';}
+ if(p==='downed'){f.downed=true;f.downedTimer=.42;f.downedClock=t%.42;f.downedDuration=.42;}
+ if(p==='getup'){f.getupTimer=.34;f.getupClock=t%.34;f.getupDuration=.34;f.getupType='stand';}
+ if(p==='getup-attack'){f.getupTimer=.48;f.getupClock=t%.48;f.getupDuration=.48;f.getupType='attack';}
+ if(p==='getup-roll'){f.getupTimer=.42;f.getupClock=t%.42;f.getupDuration=.42;f.getupType='roll';}
 }
 function renderCards(){
  const term=search.value.toLowerCase();grid.innerHTML='';cards=[];
