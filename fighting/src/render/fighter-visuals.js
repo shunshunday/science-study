@@ -267,9 +267,80 @@ const rigOverrides={
  'mr-game-watch':{width:.9,height:.96,head:1.04,torsoWidth:.84,torsoHeight:1.12,armLength:.86,armWidth:.72,legLength:1.0,legWidth:.7,legSpread:.88},
  sans:{width:.88,height:.92,head:1.14,torsoWidth:.86,torsoHeight:.92,armLength:.86,armWidth:.82,legLength:.78,legWidth:.82,legSpread:.9}
 };
+const rigBySpecies={
+ ape:{width:1.14,height:1.05,head:1.12,torsoWidth:1.28,torsoHeight:1.1,armLength:1.22,armWidth:1.3,legLength:.96,legWidth:1.24,legSpread:1.26},
+ elf:{width:.96,height:1.04,head:.94,torsoWidth:.9,torsoHeight:1.04,armLength:1.1,armWidth:.86,legLength:1.12,legWidth:.88,legSpread:.96},
+ armor:{width:1.12,height:1.08,head:.92,torsoWidth:1.2,torsoHeight:1.12,armLength:1.08,armWidth:1.28,legLength:1.06,legWidth:1.2,legSpread:1.14},
+ dino:{width:1.08,height:.98,head:1.18,torsoWidth:1.1,torsoHeight:.92,armLength:.94,armWidth:1.08,legLength:.9,legWidth:1.12,legSpread:1.18},
+ puff:{width:.84,height:.84,head:1.34,torsoWidth:1.22,torsoHeight:1.18,armLength:.72,armWidth:1.02,legLength:.72,legWidth:1.18,legSpread:1.3},
+ fox:{width:1,height:1.04,head:1.08,torsoWidth:.92,torsoHeight:1.0,armLength:1.08,armWidth:.9,legLength:1.1,legWidth:.92,legSpread:1.02},
+ mouse:{width:.86,height:.9,head:1.16,torsoWidth:.9,torsoHeight:.88,armLength:.78,armWidth:.88,legLength:.88,legWidth:1.0,legSpread:1.18},
+ child:{width:.9,height:.96,head:1.12,torsoWidth:.9,torsoHeight:.94,armLength:.9,armWidth:.88,legLength:.98,legWidth:.9,legSpread:1.02},
+ hero:{width:1,height:1.08,head:.96,torsoWidth:1.02,torsoHeight:1.08,armLength:1.12,armWidth:1.0,legLength:1.12,legWidth:.96,legSpread:1.02},
+ princess:{width:.94,height:1.03,head:1.06,torsoWidth:.84,torsoHeight:.98,armLength:.94,armWidth:.84,legLength:1.1,legWidth:.86,legSpread:.92},
+ turtle:{width:1.22,height:1.08,head:1.04,torsoWidth:1.28,torsoHeight:1.14,armLength:1.12,armWidth:1.34,legLength:1.0,legWidth:1.36,legSpread:1.28},
+ climber:{width:.94,height:.94,head:1.14,torsoWidth:1.0,torsoHeight:.96,armLength:.92,armWidth:1.0,legLength:.94,legWidth:1.02,legSpread:1.12},
+ doctor:{width:.98,height:1.02,head:1.04,torsoWidth:1.0,torsoHeight:1.02,armLength:1.02,armWidth:1.0,legLength:1.04,legWidth:.96,legSpread:1},
+ bird:{width:.96,height:1.04,head:1.08,torsoWidth:.94,torsoHeight:1.0,armLength:1.06,armWidth:.9,legLength:1.12,legWidth:.9,legSpread:1.02},
+ demon:{width:1.14,height:1.08,head:1.04,torsoWidth:1.2,torsoHeight:1.12,armLength:1.14,armWidth:1.26,legLength:1.08,legWidth:1.2,legSpread:1.18},
+ psychic:{width:.94,height:1.12,head:1.1,torsoWidth:.82,torsoHeight:1.12,armLength:1.08,armWidth:.8,legLength:1.14,legWidth:.84,legSpread:.94},
+ flat:{width:.9,height:.96,head:1.05,torsoWidth:.84,torsoHeight:1.12,armLength:.86,armWidth:.72,legLength:1,legWidth:.7,legSpread:.88},
+ knight:{width:.9,height:.92,head:1.12,torsoWidth:1.06,torsoHeight:.94,armLength:.94,armWidth:1.1,legLength:.88,legWidth:1.14,legSpread:1.16},
+ 'heavy-human':{width:1.14,height:1.02,head:1.04,torsoWidth:1.2,torsoHeight:1.1,armLength:1.08,armWidth:1.26,legLength:1.02,legWidth:1.2,legSpread:1.16},
+ soldier:{width:1.02,height:1.04,head:.94,torsoWidth:1.02,torsoHeight:1.06,armLength:1.1,armWidth:1.0,legLength:1.08,legWidth:.98,legSpread:1.02},
+ hedgehog:{width:.98,height:1.04,head:1.18,torsoWidth:.86,torsoHeight:.92,armLength:1.04,armWidth:.84,legLength:1.2,legWidth:.88,legSpread:1.04},
+ 'tiny-space':{width:.72,height:.82,head:1.16,torsoWidth:.9,torsoHeight:.9,armLength:.8,armWidth:.86,legLength:.82,legWidth:.86,legSpread:1.12},
+ wolf:{width:1.02,height:1.08,head:1.12,torsoWidth:.92,torsoHeight:1.06,armLength:1.12,armWidth:.92,legLength:1.12,legWidth:.94,legSpread:1.02},
+ robot:{width:1.08,height:1.04,head:1.12,torsoWidth:1.22,torsoHeight:1.08,armLength:1.04,armWidth:1.18,legLength:1.06,legWidth:1.12,legSpread:1.2},
+ 'robot-hero':{width:1.02,height:1.04,head:1.08,torsoWidth:1.02,torsoHeight:1.05,armLength:1.06,armWidth:1.08,legLength:1.04,legWidth:1.04,legSpread:1.08},
+ boxer:{width:.9,height:.98,head:.94,torsoWidth:.92,torsoHeight:1.02,armLength:1.04,armWidth:1.12,legLength:1.02,legWidth:1.04,legSpread:.96},
+ orb:{width:.88,height:.88,head:1.28,torsoWidth:1.2,torsoHeight:1.2,armLength:.7,armWidth:1.0,legLength:.72,legWidth:1.12,legSpread:1.24},
+ duckdog:{width:1.02,height:1.0,head:1.18,torsoWidth:1.06,torsoHeight:.98,armLength:.96,armWidth:1.0,legLength:.9,legWidth:1.06,legSpread:1.12},
+ martial:{width:1.02,height:1.04,head:.94,torsoWidth:1.04,torsoHeight:1.08,armLength:1.12,armWidth:1.06,legLength:1.08,legWidth:1.0,legSpread:1.04},
+ dragon:{width:1.22,height:1.18,head:1.1,torsoWidth:1.04,torsoHeight:1.08,armLength:1.28,armWidth:1.12,legLength:1.2,legWidth:1.04,legSpread:1.18},
+ bearbird:{width:1.12,height:1.04,head:1.16,torsoWidth:1.14,torsoHeight:1.04,armLength:1.08,armWidth:1.18,legLength:1,legWidth:1.18,legSpread:1.2},
+ star:{width:.9,height:.92,head:1.28,torsoWidth:.96,torsoHeight:1.02,armLength:1.12,armWidth:.82,legLength:.8,legWidth:.9,legSpread:1.18},
+ mushroom:{width:.88,height:.92,head:1.3,torsoWidth:.96,torsoHeight:.88,armLength:.78,armWidth:.88,legLength:.84,legWidth:.9,legSpread:1.14},
+ 'tall-human':{width:1.02,height:1.14,head:.9,torsoWidth:.9,torsoHeight:1.06,armLength:1.18,armWidth:.88,legLength:1.2,legWidth:.9,legSpread:.96},
+ echidna:{width:1.02,height:1.02,head:1.14,torsoWidth:.94,torsoHeight:.96,armLength:1.12,armWidth:1.08,legLength:1.08,legWidth:1.0,legSpread:1.08},
+ rider:{width:1.02,height:1.08,head:.92,torsoWidth:1.0,torsoHeight:1.08,armLength:1.08,armWidth:1.0,legLength:1.12,legWidth:1.02,legSpread:1.02},
+ bomber:{width:.94,height:.98,head:1.18,torsoWidth:.98,torsoHeight:.98,armLength:.9,armWidth:.98,legLength:.9,legWidth:1.0,legSpread:1.1},
+ blob:{width:.9,height:.9,head:1.2,torsoWidth:1.2,torsoHeight:1.05,armLength:.82,armWidth:1.1,legLength:.75,legWidth:1.0,legSpread:1.16},
+ 'fighter-woman':{width:.94,height:1.04,head:1.02,torsoWidth:.9,torsoHeight:1.02,armLength:1.08,armWidth:.88,legLength:1.12,legWidth:.9,legSpread:.98},
+ 'ghost-human':{width:.92,height:1.04,head:1.08,torsoWidth:.92,torsoHeight:1.0,armLength:1.02,armWidth:.9,legLength:1.0,legWidth:.88,legSpread:1},
+ 'mech-pilot':{width:1.18,height:.92,head:.9,torsoWidth:1.24,torsoHeight:.94,armLength:1.16,armWidth:1.32,legLength:.88,legWidth:1.28,legSpread:1.28},
+ limbless:{width:.9,height:.9,head:1.22,torsoWidth:1.08,torsoHeight:.98,armLength:1.28,armWidth:.82,legLength:.72,legWidth:.82,legSpread:1.1},
+ puppet:{width:.94,height:1.02,head:1.16,torsoWidth:.9,torsoHeight:1.06,armLength:1.04,armWidth:.9,legLength:1.02,legWidth:.88,legSpread:.98},
+ serpent:{width:.98,height:.98,head:1.18,torsoWidth:.88,torsoHeight:.96,armLength:.82,armWidth:.82,legLength:.78,legWidth:.82,legSpread:.9},
+ lawyer:{width:.96,height:1.08,head:1.02,torsoWidth:.9,torsoHeight:1.08,armLength:1.06,armWidth:.9,legLength:1.12,legWidth:.9,legSpread:.96},
+ witch:{width:.94,height:1.08,head:1.14,torsoWidth:.86,torsoHeight:1.0,armLength:1.04,armWidth:.86,legLength:1.1,legWidth:.86,legSpread:.98},
+ 'plant-monster':{width:1.22,height:1.06,head:1.2,torsoWidth:1.14,torsoHeight:1.05,armLength:1.18,armWidth:1.1,legLength:.92,legWidth:1.1,legSpread:1.2},
+ 'balloon-man':{width:.94,height:1.04,head:1.12,torsoWidth:.92,torsoHeight:1.0,armLength:.98,armWidth:.88,legLength:1.02,legWidth:.9,legSpread:1.04},
+ bandicoot:{width:1.02,height:1.0,head:1.14,torsoWidth:.98,torsoHeight:1.0,armLength:1.06,armWidth:1.0,legLength:1.02,legWidth:1.0,legSpread:1.08},
+ rabbit:{width:.94,height:1.08,head:1.08,torsoWidth:.9,torsoHeight:1.0,armLength:1.04,armWidth:.88,legLength:1.1,legWidth:.9,legSpread:1.02},
+ dancer:{width:.96,height:1.04,head:1.12,torsoWidth:.88,torsoHeight:1.0,armLength:1.08,armWidth:.86,legLength:1.12,legWidth:.9,legSpread:.98},
+ block:{width:1.04,height:1,head:1.1,torsoWidth:1.2,torsoHeight:1.18,armLength:.9,armWidth:1.1,legLength:.9,legWidth:1.1,legSpread:1.15},
+ 'toy-robot':{width:1.02,height:1.0,head:1.12,torsoWidth:1.12,torsoHeight:1.08,armLength:1.06,armWidth:1.08,legLength:.98,legWidth:1.08,legSpread:1.12},
+ mage:{width:.92,height:1.06,head:1.12,torsoWidth:.88,torsoHeight:1.0,armLength:1.06,armWidth:.88,legLength:1.06,legWidth:.86,legSpread:.98},
+ beetle:{width:1.14,height:1.02,head:1.12,torsoWidth:1.1,torsoHeight:1.0,armLength:1.04,armWidth:1.2,legLength:1.0,legWidth:1.15,legSpread:1.2},
+ 'mushroom-creature':{width:.88,height:.9,head:1.28,torsoWidth:.98,torsoHeight:.9,armLength:.82,armWidth:.9,legLength:.82,legWidth:.92,legSpread:1.16},
+ 'bat-creature':{width:1.02,height:.96,head:1.14,torsoWidth:1.0,torsoHeight:.96,armLength:1.05,armWidth:.9,legLength:.86,legWidth:.9,legSpread:1.04},
+ hunter:{width:1.02,height:1.08,head:.96,torsoWidth:1.02,torsoHeight:1.08,armLength:1.14,armWidth:1.0,legLength:1.12,legWidth:.96,legSpread:1.02},
+ balloon:{width:.92,height:.98,head:1.12,torsoWidth:.94,torsoHeight:.96,armLength:.92,armWidth:.9,legLength:.92,legWidth:.92,legSpread:1.06},
+ insect:{width:1.14,height:1.02,head:1.12,torsoWidth:1.08,torsoHeight:1.02,armLength:1.08,armWidth:1.28,legLength:1.02,legWidth:1.2,legSpread:1.2},
+ skeleton:{width:.88,height:.94,head:1.16,torsoWidth:.86,torsoHeight:.92,armLength:.9,armWidth:.84,legLength:.82,legWidth:.84,legSpread:.9}
+};
 for(const d of FIGHTERS)if(!rigOverrides[d.id]){
- const h=stableFighterHash(d.id);
- rigOverrides[d.id]={width:.97+(h%7)*.01,height:.97+((h>>>3)%7)*.01,head:.96+((h>>>6)%9)*.01,torsoWidth:.97+((h>>>10)%7)*.01,torsoHeight:.97+((h>>>13)%7)*.01,armLength:.96+((h>>>16)%9)*.01,armWidth:.96+((h>>>19)%9)*.01,legLength:.97+((h>>>22)%7)*.01,legWidth:.96+((h>>>25)%8)*.01,legSpread:.96+((h>>>28)%8)*.01};
+ const identity=design[d.id]||{},base=rigBySpecies[identity.species]||rigByArchetype[d.archetype]||rigByArchetype.brawler;
+ const bulk=identity.bulk||1,size=identity.size||1;
+ rigOverrides[d.id]={
+  width:base.width*size*(1+(bulk-1)*.32),height:base.height*size*(1+(bulk-1)*.12),
+  head:base.head*(identity.species==='armor'||identity.species==='robot'||identity.species==='robot-hero'?.94:1),
+  torsoWidth:base.torsoWidth*(1+(bulk-1)*.55),torsoHeight:base.torsoHeight*(1+(bulk-1)*.28),
+  armLength:base.armLength*(identity.wings?1.05:1),armWidth:base.armWidth*(1+(bulk-1)*.4),
+  legLength:base.legLength*(identity.species==='limbless'?.82:1),legWidth:base.legWidth*(1+(bulk-1)*.32),
+  legSpread:base.legSpread*(identity.tail||identity.wings?1.04:1)
+ };
 }
 function mix(hex,other,ratio){
  const a=[1,3,5].map(n=>parseInt(hex.slice(n,n+2),16)),b=[1,3,5].map(n=>parseInt(other.slice(n,n+2),16));
