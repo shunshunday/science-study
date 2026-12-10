@@ -1,8 +1,9 @@
 export function animationState(f){
  if(!f.alive)return f.koTimer>0?'ko':'hidden';
  if(f.finalSmashTimer>0)return 'final-smash';
+ if(f.pummelTimer>0)return 'pummel';
  if(f.throwTimer>0)return 'throw';
- if(f.grabbing>=0)return f.grabCommand==='pummel'?'pummel':'grabbing';
+ if(f.grabbing>=0)return 'grabbing';
  if(f.grabbedBy>=0)return 'grabbed';
  if(f.tauntTimer>0)return 'taunt-'+(f.tauntIndex===0?'up':f.tauntIndex===2?'down':'side');
  if(f.ledge>0)return 'ledge';
@@ -57,7 +58,8 @@ export function animationFrame(f,state,elapsed){
  if(state.startsWith('taunt-'))clock=f.tauntClock??0;
  if(state==='final-smash')clock=f.finalSmashClock??0;
  if(state==='throw')clock=f.throwClock??0;
- if(state==='grabbing'||state==='grabbed'||state==='pummel')clock=f.grabClock??clock;
+ if(state==='pummel')clock=f.pummelClock??0;
+ if(state==='grabbing'||state==='grabbed')clock=f.grabClock??clock;
  const raw=Math.max(0,clock)*clip.fps;
  const frame=looping.has(state)?Math.floor(raw)%clip.frames:Math.min(clip.frames-1,Math.floor(raw));
  const phase=looping.has(state)?raw%clip.frames:Math.min(raw,clip.frames-1);
