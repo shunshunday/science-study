@@ -62,7 +62,7 @@ function resolveGrabs(state){
    target.x=holder.x+(direction==='back'?-holder.facing:holder.facing)*30;
    target.y=holder.y+(direction==='up'?-22:direction==='down'?24:-2);
    hitFighter(target,{damage:spec.damage,base:spec.base,angle:spec.angle},holder);
-   target.invul=Math.max(target.invul,.18);holder.grabbing=-1;holder.grabCommand='';
+   target.invul=Math.max(target.invul,.18);holder.grabbing=-1;holder.grabCommand='';holder.throwTimer=.32;holder.throwClock=0;
    state.effects.push({type:'hit',x:target.x,y:target.y,color:fighter(holder.id).color,life:.42,max:.42});
    state.shake=Math.max(state.shake,4);state.hitstop=Math.max(state.hitstop,.04);
   }
