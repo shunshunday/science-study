@@ -1549,7 +1549,59 @@ function buildSignatureTracks(p){
   [dir==='up'?-5:dir==='down'?4:-2,l-.16,b*.2,f+r,w*.3,-.18,w,dir==='up'?.92:dir==='down'?.95:1,wing+Math.abs(c)*8],
   [0,l*.35,b*.75,f*.65,0,0,w*.25,1,wing*.2]
  ];
- return {idle,jab,smash,'special-neutral':special('neutral'),'special-side':special('side'),'special-up':special('up'),'special-down':special('down')};
+ const walk=[
+  [0,l,b*.75,f*.72,-.38,.34,w*.18,1,wing*.5],
+  [bo*.35,l*.8,b*.3,f*1.05,.26,-.28,w*.12,1.01,wing*.7],
+  [0,l,b*.75,f*.72,.38,-.34,w*.18,1,wing*.5],
+  [-bo*.25,l*.8,b*1.05,f*.3,-.26,.28,w*.12,.99,wing*.7]
+ ];
+ const run=[
+  [-1,l-.16,b*1.15,-.9,-.9,.72,w*.3,.97,wing*.8],
+  [bo*.5,l-.22,b*.35,f*.6,-.45,.34,w*.2,.94,wing],
+  [1,l-.12,-.45,f*1.12,.82,-.8,-w*.2,1.04,wing*.7],
+  [bo*.4,l-.2,-b*.9,f*.35,.45,-.4,-w*.12,.96,wing],
+  [-1,l-.16,b*1.15,-.9,-.9,.72,w*.3,.97,wing*.8]
+ ];
+ const dash=[[1,l-.32,b*1.2,-1.1,-1.05,.88,w*.35,.9,wing],[-1,l-.36,b*.9,-.85,-.9,.72,w*.3,.92,wing],[0,l-.28,b*1.05,-1.05,-1,.86,w*.32,.91,wing]];
+ const jump=[[-2,l-.12,b*.8,f*.9,-.48,.32,w*.2,.96,wing*.6],[-4,l-.18,b*1.08,f*1.05,-.28,.2,w*.1,.92,wing],[-3,l-.1,b*.75,f*.75,-.2,.14,w*.15,.96,wing*.8]];
+ const doubleJump=[[-4,l-.2,b*1.2,f*1.12,-.72,.56,w*.22,.9,wing+4],[-7,l-.24,b*1.35,f*1.25,-.52,.4,w*.25,.88,wing+8],[-3,l-.14,b*.8,f*.8,-.2,.16,w*.1,.96,wing+2],[0,l-.06,b*.45,f*.42,.2,-.16,w*.05,1,wing]];
+ const fall=[[1,l+.12,b*.9,f*.85,.42,-.4,w*.08,1.02,wing*.8],[0,l+.16,b*1.05,f*.95,.5,-.46,w*.08,1.04,wing],[1,l+.1,b*.8,f*.8,.35,-.3,w*.08,1.02,wing*.7]];
+ const land=[[2,l+.12,-b*.2,f*.25,-.7,.65,w*.12,.82,wing*.4],[1,l+.08,b*.15,f*.35,-.35,.3,w*.1,.91,wing*.2],[0,l*.3,b*.45,f*.6,0,0,w*.1,1,0]];
+ const jab2=[[0,l+.08,-b*.25,f*.4,-.12,.08,w*.2,1,wing*.2],[-1,l-.08,b*.2,f+r*.72,-.2,.14,w*.55,.98,wing*.3],[0,l-.1,b*.05,f+r*1.05,.18,-.12,w*.85,1.02,wing*.6],[0,l*.4,b*.7,f*.7,0,0,w*.2,1,0]];
+ const jab3=[[0,l+.06,-b*.2,f*.25,-.2,.12,w*.2,1,wing*.2],[-2,l-.12,b*.85,-f*.2,-.42,.3,w*.4,.94,wing*.7],[-3,l-.2,b*.15,f+r*1.25,.32,-.2,w*1.2,.9,wing],[2,l-.1,b*.05,f+r*.7,.2,-.1,w*.95,1.08,wing*.5],[0,l*.2,b*.7,f*.6,0,0,w*.2,1,0]];
+ const dashAttack=[[1,l-.25,b*.8,-f*.2,-.75,.55,w*.2,.92,wing*.5],[-1,l-.3,b*.3,f+r*1.2,-.25,.2,w*.9,.95,wing],[-2,l-.2,b*.1,f+r,.45,-.3,w*.65,1.02,wing*.5],[0,l*.2,b*.7,f*.7,0,0,w*.15,1,0]];
+ const crouch=[[3,l+.18,b*.7,f*.7,.18,.18,w*.1,.76,wing*.2],[4,l+.22,b*.8,f*.75,.2,.2,w*.1,.74,wing*.2]];
+ const crawl=[[4,l+.25,b*.9,f*.65,.48,-.2,w*.08,.7,wing*.2],[4,l+.22,b*.6,f*.9,-.2,.48,w*.08,.72,wing*.2]];
+ const turnaround=[[0,l+.08,-f*.65,b*.65,-.1,.1,w*.1,1,wing*.2],[-1,l-.04,b*.6,-f*.65,.06,-.06,w*.2,.98,wing*.2],[0,l,b*.75,f*.75,0,0,w*.15,1,wing*.2]];
+ const skid=[[1,l-.3,b*.8,f*.3,-.6,.6,w*.2,.9,wing*.4],[0,l-.34,b*.65,f*.25,-.4,.45,w*.15,.92,wing*.3],[-1,l-.12,b*.45,f*.55,.1,-.1,w*.1,1,wing*.2]];
+ const spotDodge=[[0,l+.25,b*1.0,f*.8,-.4,.5,w*.1,.84,wing*.6],[1,l+.32,b*.2,f*1.1,-.2,.2,w*.1,.78,wing],[0,l+.12,b*.8,f*.8,.1,-.1,w*.1,1,wing*.2]];
+ const roll=[[1,l+.45,b*.35,f*.55,-.65,.7,w*.1,.72,wing*.4],[2,l+.55,b*.2,f*.35,-.95,.9,w*.08,.66,wing*.6],[1,l+.4,b*.55,f*.65,-.4,.35,w*.1,.82,wing*.4],[0,l+.18,b*.8,f*.75,0,0,w*.1,1,wing*.2]];
+ const airDodge=[[0,l-.12,b*1.1,f*.9,-.45,.45,w*.2,.9,wing],[-1,l-.05,b*.6,f*.5,-.2,.2,w*.1,.94,wing*.8],[0,l+.1,b*.95,f*.85,.3,-.25,w*.1,1,wing*.6]];
+ const ledge=[[3,l+.12,-b*.2,-f*.3,.45,-.4,w*.1,.85,wing*.3],[3,l+.1,-b*.2,-f*.3,.42,-.4,w*.1,.85,wing*.3]];
+ const ledgeAttack=[[1,l-.22,b*.2,f+r,-.6,.5,w*.65,.9,wing],[0,l-.15,b*.1,f+r*1.15,.35,-.2,w,1.02,wing],[0,l*.2,b*.7,f*.7,0,0,w*.2,1,0]];
+ const grabbing=[[0,l-.1,b*.5,f*.8,-.1,.1,w*.15,1,wing*.2],[0,l-.12,b*.4,f*.95,-.1,.1,w*.2,1,wing*.2],[0,l-.1,b*.5,f*.8,0,0,w*.15,1,wing*.2]];
+ const grabbed=[[0,l+.12,b*.7,f*.7,.1,-.1,w*.1,.96,wing*.2],[1,l+.18,b*.5,f*.55,-.1,.1,w*.1,.92,wing*.2]];
+ const pummel=[[0,l-.16,b*.1,f*.75,-.08,.08,w*.1,1,wing*.2],[-1,l-.2,b*.05,f+r*.9,-.2,.12,w*.4,.98,wing*.3],[0,l-.12,b*.6,f*.8,0,0,w*.1,1,wing*.2]];
+ const throwPose=[[0,l-.3,b*.2,f*.5,-.25,.15,w*.5,1,wing*.3],[-2,l-.38,b*.1,f+r*1.15,-.5,.3,w, .94,wing],[1,l-.1,b*.1,-f*.45,.5,-.3,w*.6,1.04,wing*.3],[0,l*.2,b*.7,f*.7,0,0,w*.15,1,0]];
+ const intro=[[0,l-.12,b*.65,f*.75,-.12,.12,w*.2,.96,wing*.8],[-2,l-.2,b*.25,f+r*.55,-.3,.2,w*.55,.92,wing+3],[-1,l-.08,b*.4,f*.95,.2,-.15,w*.35,1.02,wing]];
+ const tauntUp=[[0,l-.1,b*.2,f*.4,-.1,.1,w*.1,1,wing],[ -2,l-.2,b*.8,f*1.2,-.25,.18,w*.5,.96,wing+3],[-1,l-.12,b*.65,f*1.1,-.1,.1,w*.4,.98,wing+2]];
+ const tauntSide=[[0,l+.12,b*.45,f*.35,-.08,.08,w*.1,1,wing*.5],[0,l-.08,b*.2,f+r*.8,.1,-.08,w*.7,1.02,wing],[0,l+.08,b*.55,f*.2,0,0,w*.2,1,wing*.4]];
+ const tauntDown=[[0,l+.18,b*.6,f*.65,.12,-.12,w*.1,1,wing*.3],[3,l+.24,b*.1,f*.2,.35,-.2,w*.05,.88,wing],[1,l+.15,b*.45,f*.45,.1,-.1,w*.1,.95,wing*.4]];
+ const finalSmash=[[0,l-.18,b*.9,f*.9,-.3,.2,w*.2,.92,wing+4],[-3,l-.28,b*.35,f+r*1.15,-.4,.3,w*.8,.86,wing+9],[-1,l-.2,b*.15,f+r*1.4,-.1,.1,w*1.2,.9,wing+7],[1,l-.08,b*.1,f*.8,.2,-.1,w*.6,1.06,wing+2],[0,l*.25,b*.7,f*.7,0,0,w*.15,1,wing]];
+ const hurt=[[0,l+.16,b*.1,f*.1,.05,-.05,w*.1,.96,wing*.3],[1,l+.3,b*-.3,f*-.2,-.2,.2,w*.1,.92,wing*.2],[0,l+.12,b*.35,f*.3,.12,-.12,w*.1,1,wing*.2]];
+ const launch=[[-2,l+.32,b*-.6,f*-.7,-.6,.55,w*.15,.9,wing*.8],[-4,l+.4,b*-.8,f*-.8,-.8,.7,w*.2,.86,wing],[1,l+.28,b*-.35,f*-.45,.65,-.55,w*.1,.92,wing*.6]];
+ const respawn=[[2,l-.08,b*.2,f*.2,-.2,.2,w*.1,.86,wing+2],[-2,l-.16,b*.5,f*.5,-.1,.1,w*.2,.92,wing+4],[0,l-.08,b*.7,f*.7,0,0,w*.1,1,wing]];
+ const victory=[[0,l-.12,b*.2,f*.4,-.1,.08,w*.2,1,wing*.3],[-1,l-.2,b*.75,f+r*.85,-.25,.18,w*.75,.96,wing+2],[-2,l-.16,b*.2,f+r,-.18,.12,w,1.03,wing+1],[0,l*.2,b*.65,f*.65,0,0,w*.2,1,wing*.2]];
+ const ko=[[1,l+.2,b*.05,f*.05,.1,-.1,w*.1,1.02,wing*.2],[3,l+.3,b*-.4,f*-.4,.5,-.4,w*.1,.84,wing],[5,l+.4,b*-.6,f*-.6,.7,-.6,w*.1,.75,wing]];
+ return {
+  idle,walk,run,dash,jump,doubleJump,fall,land,jab,jab2,jab3,smash,
+  'dash-attack':dashAttack,'strong':jab2,'strong-up':tauntUp,'strong-down':tauntDown,
+  'smash-up':smash,'smash-down':smash,'air':jab2,'air-up':tauntUp,'air-down':tauntDown,
+  'special-neutral':special('neutral'),'special-side':special('side'),'special-up':special('up'),'special-down':special('down'),
+  crouch,crawl,turnaround,skid,'spot-dodge':spotDodge,roll,'air-dodge':airDodge,'ledge-attack':ledgeAttack,
+  grabbing,grabbed,pummel,throw:throwPose,'final-smash':finalSmash,intro,
+  'taunt-up':tauntUp,'taunt-side':tauntSide,'taunt-down':tauntDown,guard,dodge:spotDodge,hurt,launch,ledge,respawn,victory,ko
+ };
 }
 const secondaryPoseTuning={
  pichu:{bob:1.8,lean:-.12,back:.05,front:-.1,reach:-.3,weapon:-.04,curl:-.5},
@@ -1649,6 +1701,25 @@ CHARACTER_POSE_TRACKS.sans={
  victory:[[0,.18,.25,.12,-.08,.06,.15,1,0],[0,.22,.6,-.2,-.18,.12,.55,.96,0],[-1,.12,.25,-.75,.28,-.16,.85,1.04,0],[0,.16,.2,.1,0,0,.16,1,0]]
 };
 
+function poseTuningFor(id){
+ const d=fighter(id),v=visual(id),rig=v.rig||{},m=movesetFor(id).presentation.motion||{};
+ const mix=(a,b,t)=>a+(b-a)*t;
+ return {
+  bob:m.idleBob??.45,lean:m.idleLean??0,
+  back:m.backArm??mix(-.4,.4,((rig.armLength||1)-.8)/.55),
+  front:m.frontArm??mix(-.5,.5,((rig.armWidth||1)-.8)/.55),
+  reach:m.attackReach??-mix(.1,.38,((rig.armLength||1)-.8)/.65),
+  weapon:m.weaponReady??mix(-.8,.2,((rig.armWidth||1)-.8)/.55),
+  curl:m.airCurl??mix(-.55,.12,((rig.legLength||1)-.75)/.55),
+  wing:v.wings?5:v.tail?1:0
+ };
+}
+for(const def of FIGHTERS){
+ const id=def.id,existing=CHARACTER_POSE_TRACKS[id]||{};
+ const generated=buildSignatureTracks(secondaryPoseTuning[id]||poseTuningFor(id));
+ CHARACTER_POSE_TRACKS[id]={...generated,...existing};
+}
+export const FIGHTER_ANIMATION_COVERAGE=Object.freeze(Object.fromEntries(FIGHTERS.map(d=>[d.id,Object.freeze(Object.keys(CHARACTER_POSE_TRACKS[d.id]))])));
 const missingCharacterPoseProfiles=FIGHTERS.map(d=>d.id).filter(id=>!CHARACTER_POSE_TRACKS[id]);
 if(missingCharacterPoseProfiles.length)throw new Error('Missing character-specific pose profiles: '+missingCharacterPoseProfiles.join(', '));
 
