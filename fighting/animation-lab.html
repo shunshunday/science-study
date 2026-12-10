@@ -54,7 +54,7 @@ function setPose(f,t){
   f.attack={kind,moveKey:p,dir,life,maxLife:life,age:t%life,windup:.04,active:kind==='rapid'?.62:.12,recovery:.18,hit:new Set(),hitAt:new Map(),rehit:kind==='rapid'?.17:0,ledge:p==='ledge-attack'};
   if(kind==='air'){f.grounded=false;f.vy=-75;}
  }
- if(p.startsWith('special')){f.specialTimer=.58;f.specialClock=t%.58;f.specialDirection=p==='special-side'?'side':p==='special-up'?'up':p==='special-down'?'down':'neutral';}
+ if(p.startsWith('special')){f.specialTimer=.58;f.specialClock=t%.58;f.specialDuration=.58;f.specialDirection=p==='special-side'?'side':p==='special-up'?'up':p==='special-down'?'down':'neutral';}
  if(p==='intro'){f.introTimer=.68;f.introClock=t%.68;}
  if(p==='taunt-up'||p==='taunt-side'||p==='taunt-down'){f.tauntTimer=.9;f.tauntClock=t%.9;f.tauntIndex=p==='taunt-up'?0:p==='taunt-down'?2:1;}
  if(p==='grabbing')f.grabbing=1;
