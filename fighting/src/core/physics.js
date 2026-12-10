@@ -258,7 +258,8 @@ export function tickProjectile(p,dt,fighters,stage){
   if(target){p.vx=clamp(p.vx+Math.sign(target.x-p.x)*420*dt,-500,500);p.vy=clamp(p.vy+Math.sign(target.y-p.y)*350*dt,-320,320);}
  }
  if(p.kind==='mine'&&p.y>stage.floor-25){p.y=stage.floor-25;p.vy=0;p.vx=0;}
- p.vy+=(p.kind==='field'||p.kind==='ice-blizzard'?0:1050)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+ const gravityless=['field','ice-blizzard','final-smash','signature-beam','signature-guard','signature-area'].includes(p.kind);
+ p.vy+=(gravityless?0:1050)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
  return p.life>0&&p.x>-260&&p.x<1540&&p.y>-300&&p.y<1000;
 }
 export function isKO(f,blast){
