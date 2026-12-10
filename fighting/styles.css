@@ -114,3 +114,6 @@ footer{display:flex;justify-content:space-between;padding:15px 0;border-top:1px 
  #screen-select .player-select-controls select{font-size:7px!important}
  #screen-select .fighter-card{height:98px;min-height:98px}
 }
+
+/* Expanded mobile control bank for throws and finishers. */
+@media(max-width:600px){.touch-controls{flex-wrap:wrap;gap:7px}.touch-controls>div{flex-wrap:wrap;flex:1 1 100%;justify-content:center}.touch-controls button{padding:9px 10px;min-width:34px;font-size:11px}}
