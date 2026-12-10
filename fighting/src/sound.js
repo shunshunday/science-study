@@ -1,0 +1,57 @@
+const patterns={
+ menu:[[540,.035,0,.06,'triangle']],
+ jump:[[320,.07,90,.1,'triangle']],
+ attack:[[190,.055,-55,.08,'square']],
+ smash:[[125,.12,110,.16,'sawtooth'],[420,.045,-160,.12,'triangle']],
+ special:[[260,.1,340,.13,'sawtooth'],[620,.12,-260,.1,'triangle']],
+ guard:[[470,.06,-90,.06,'sine']],
+ dodge:[[240,.055,180,.08,'triangle']],
+ grab:[[180,.08,60,.1,'square']],
+ hit:[[110,.08,-45,.12,'triangle']],
+ ko:[[170,.12,-115,.17,'sawtooth'],[75,.18,-30,.1,'sine']],
+ ready:[[430,.1,240,.08,'triangle'],[720,.16,-90,.1,'sine']],
+ win:[[520,.1,180,.07,'triangle'],[690,.12,220,.08,'triangle'],[880,.2,0,.1,'sine']]
+};
+export class SoundBank{
+ constructor(){
+  this.context=null;
+  this.master=null;
+  this.muted=localStorage.getItem('fighting-sound')==='off';
+ }
+ setMuted(value){
+  this.muted=!!value;
+  localStorage.setItem('fighting-sound',this.muted?'off':'on');
+  if(this.master)this.master.gain.setTargetAtTime(this.muted?0:.22,this.context.currentTime,.025);
+ }
+ unlock(){
+  if(this.muted)return;
+  const Audio=window.AudioContext||window.webkitAudioContext;
+  if(!Audio)return;
+  if(!this.context){
+   this.context=new Audio();
+   this.master=this.context.createGain();
+   this.master.gain.value=.22;
+   this.master.connect(this.context.destination);
+  }
+  if(this.context.state==='suspended')this.context.resume().catch(()=>{});
+ }
+ play(name,intensity=1){
+  if(this.muted)return;
+  this.unlock();
+  if(!this.context||!this.master)return;
+  const recipe=patterns[name];if(!recipe)return;
+  const now=this.context.currentTime;
+  const amp=Math.max(.15,Math.min(1,intensity));
+  for(const [index,[frequency,duration,slide,volume,wave]] of recipe.entries()){
+   const start=now+index*.035,osc=this.context.createOscillator(),gain=this.context.createGain();
+   osc.type=wave;
+   osc.frequency.setValueAtTime(Math.max(35,frequency),start);
+   osc.frequency.exponentialRampToValueAtTime(Math.max(35,frequency+slide),start+duration);
+   gain.gain.setValueAtTime(.0001,start);
+   gain.gain.linearRampToValueAtTime(Math.max(.0001,volume*amp),start+.008);
+   gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+   osc.connect(gain);gain.connect(this.master);
+   osc.start(start);osc.stop(start+duration+.015);
+  }
+ }
+}
