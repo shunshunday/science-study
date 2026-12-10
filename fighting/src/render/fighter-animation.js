@@ -4,10 +4,11 @@ export function animationState(f){
  if(f.dodge>0)return 'dodge';
  if(f.stun>0)return 'hurt';
  if(f.shield>0)return 'guard';
- if(f.specialTimer>0)return 'special';
+ if(f.specialTimer>0)return 'special-'+(f.specialDirection||'neutral');
  if(f.attack){
-  if(f.attack.kind==='smash')return 'smash';
-  if(f.attack.kind==='tilt'||f.attack.kind==='air')return 'strong';
+  const dir=f.attack.dir||'side';
+  if(f.attack.kind==='smash')return dir==='up'?'smash-up':dir==='down'?'smash-down':'smash';
+  if(f.attack.kind==='tilt'||f.attack.kind==='air')return dir==='up'?'strong-up':dir==='down'?'strong-down':'strong';
   return 'jab';
  }
  if(!f.grounded)return f.vy< -80?'jump':'fall';
@@ -21,14 +22,16 @@ const clips={
  idle:{fps:5,frames:4},walk:{fps:8,frames:4},run:{fps:12,frames:6},dash:{fps:15,frames:4},
  jump:{fps:8,frames:3},fall:{fps:5,frames:2},land:{fps:14,frames:3},
  jab:{fps:24,frames:4},strong:{fps:18,frames:5},smash:{fps:12,frames:6},
- special:{fps:12,frames:6},guard:{fps:7,frames:3},dodge:{fps:16,frames:4},
+ 'special-neutral':{fps:12,frames:6},'special-side':{fps:15,frames:6},'special-up':{fps:14,frames:6},'special-down':{fps:11,frames:6},
+ 'strong-up':{fps:17,frames:5},'strong-down':{fps:17,frames:5},'smash-up':{fps:12,frames:6},'smash-down':{fps:12,frames:6},
+ guard:{fps:7,frames:3},dodge:{fps:16,frames:4},
  hurt:{fps:9,frames:3},ledge:{fps:5,frames:2},ko:{fps:10,frames:6}
 };
 export function animationFrame(f,state,elapsed){
  const clip=clips[state]||clips.idle;
  let clock=f.animClock??elapsed;
- if(state==='jab'||state==='strong'||state==='smash')clock=f.attack?.age??clock;
- if(state==='special')clock=f.specialClock??clock;
+ if(state==='jab'||state.startsWith('strong')||state.startsWith('smash'))clock=f.attack?.age??clock;
+ if(state.startsWith('special-'))clock=f.specialClock??clock;
  if(state==='land')clock=f.landClock??clock;
  if(state==='ko')clock=f.koClock??clock;
  return {state,frame:Math.min(clip.frames-1,Math.floor(Math.max(0,clock)*clip.fps)%clip.frames),phase:(Math.max(0,clock)*clip.fps)%clip.frames,frames:clip.frames};
