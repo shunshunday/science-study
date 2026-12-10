@@ -62,13 +62,14 @@ function drawBack(c,v,state,pose,motion){
   for(let i=0;i<4;i++)poly(c,[[28+i*5,43],[31+i*5,33],[35+i*5,44]],'#54a95d');
  }
 }
-function drawLegs(c,v,pose,phase,motion){
- const x1=['puff','orb','block','blob','star'].includes(v.species)?22:25;
- const x2=['puff','orb','block','blob','star'].includes(v.species)?43:44;
+function drawLegs(c,v,pose,phase,motion,rig={}){
+ const spread=rig.legSpread||1;
+ const x1=(['puff','orb','block','blob','star'].includes(v.species)?22:25)/spread;
+ const x2=72-x1;
  const base=v.species==='blob'||v.species==='limbless'?0:Math.PI/2;
  const backOffset=motion?.legs?.[0]??0,frontOffset=motion?.legs?.[1]??0;
- const len=v.species==='tiny-space'||v.species==='puff'||v.species==='orb'?11:16;
- const width=v.species==='heavy-human'||v.species==='ape'||v.species==='turtle'?11:8;
+ const len=(v.species==='tiny-space'||v.species==='puff'||v.species==='orb'?11:16)*(rig.legLength||1);
+ const width=(v.species==='heavy-human'||v.species==='ape'||v.species==='turtle'?11:8)*(rig.legWidth||1);
  const col=v.species==='robot'||v.species==='armor'||v.species==='toy-robot'?'#45536a':v.species==='puff'?'#cf4e68':v.accent;
  const drawLeg=(x,offset,front)=>{
   const angle=base+offset;
@@ -174,6 +175,14 @@ function drawBody(c,v,pose,phase){
  if(v.gear==='tactical'||v.gear==='motor-suit'){c.fillStyle=v.shade;for(let i=0;i<3;i++)c.fillRect(25+i*9,40,5,7);}
  if(v.mark==='red-tie'||v.mark==='blue-sash'){poly(c,[[34,37],[40,37],[42,53],[36,59],[31,53]],v.accent,null);}
  if(v.mark==='spiked-shell'){ellipse(c,36,48,24,19,'#648f43');for(let a=0;a<5;a++)poly(c,[[18+a*8,39],[22+a*8,25],[26+a*8,40]],'#e9e0b0');}
+}
+function drawBodyWithRig(c,v,pose,phase,rig){
+ c.save();c.translate(36,51);c.scale(rig.torsoWidth||1,rig.torsoHeight||1);c.translate(-36,-51);
+ drawBody(c,v,pose,phase);c.restore();
+}
+function drawHeadWithRig(c,v,pose,phase,rig){
+ c.save();c.translate(36,20);c.scale(rig.head||1,rig.head||1);c.translate(-36,-20);
+ drawHead(c,v,pose,phase);c.restore();
 }
 function drawHead(c,v,pose,phase){
  const y=v.species==='puff'||v.species==='orb'||v.species==='blob'?32:20;
@@ -498,23 +507,23 @@ export class FighterSpriteRenderer{
  renderBuffer(f,elapsed){
   const c=this.b,v=visual(f.id,f.variant||0),state=animationState(f),clip=animationFrame(f,state,elapsed),frame=clip.frame,phase=clip.phase;
   c.clearRect(0,0,W,H);if(state==='hidden')return null;
-  const motion=samplePose(state,phase,clip.frames);
+  const motion=samplePose(state,phase,clip.frames),rig=v.rig||{};
   const attackProgress=f.attack?Math.min(1,f.attack.age/(f.attack.maxLife||.3)):0;
   const specialProgress=f.specialTimer>0?Math.min(1,(f.specialClock||0)/.58):0;
   const bob=motion[0],lean=motion[1],squash=motion[7]||1;
-  c.save();c.translate(36,78);c.scale(1,squash);c.translate(-36,-78);c.translate(0,bob);
+  c.save();c.translate(36,78);c.scale(rig.width||1,(rig.height||1)*squash);c.translate(-36,-78);c.translate(0,bob);
   c.translate(36,58);c.rotate(lean);c.translate(-36,-58);
   drawBack(c,v,state,phase,{wing:motion[8]});
   if(v.species==='ape'||v.species==='gorilla'||v.species==='bearbird'){
    limb(c,15,47,21,15,-.22,v.color);limb(c,57,47,21,15,.22,v.color);
   }else{
-   limb(c,20,43,22,10,Math.PI+motion[2],v.shade);
-   limb(c,51,42,23,11,motion[3],v.color);
+   limb(c,20,43,22*(rig.armLength||1),10*(rig.armWidth||1),Math.PI+motion[2],v.shade);
+   limb(c,51,42,23*(rig.armLength||1),11*(rig.armWidth||1),motion[3],v.color);
   }
-  drawLegs(c,v,state,phase,{legs:[motion[4],motion[5]]});
-  drawBody(c,v,state,phase);
+  drawLegs(c,v,state,phase,{legs:[motion[4],motion[5]]},rig);
+  drawBodyWithRig(c,v,state,phase,rig);
   drawGear(c,v,state,phase);
-  drawHead(c,v,state,phase);
+  drawHeadWithRig(c,v,state,phase,rig);
   drawFace(c,v);
   drawProp(c,v,state,phase,{weapon:motion[6]});
   drawParticles(c,v,state,phase);
