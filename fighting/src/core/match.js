@@ -28,7 +28,14 @@ function attackResolve(state){
    if(!t.alive||t.slot===f.slot||f.attack.hit.has(t.slot))continue;
    if(state.rules.mode==='team'&&f.team===t.team)continue;
    const other={x:t.x-t.w/2,y:t.y-t.h/2,w:t.w,h:t.h};
-   if(rectsOverlap(box,other)){if(hitFighter(t,f.attack,f)){f.attack.hit.add(t.slot);t.lastHitBy=f.slot;state.effects.push({type:'hit',x:t.x,y:t.y-12,color:fighter(f.id).color,life:.32,max:.32});state.shake=Math.max(state.shake,3);state.hitstop=Math.max(state.hitstop,.035);}}
+   if(rectsOverlap(box,other)){
+    let hitAttack=f.attack;
+    if(f.id==='marth'&&f.attack.marthMode!=='spread'&&f.attack.dir!=='up'&&f.attack.dir!=='down'){
+     const along=(t.x-f.x)*f.facing,tipper=along>=f.attack.reach*.7&&along<=f.attack.reach*1.04;
+     const multiplier=tipper?1.32:.86;
+     hitAttack={...f.attack,damage:f.attack.damage*multiplier,base:f.attack.base*(tipper?1.28:.9),tipper};
+    }
+    if(hitFighter(t,hitAttack,f)){f.attack.hit.add(t.slot);t.lastHitBy=f.slot;state.effects.push({type:'hit',x:t.x,y:t.y-12,color:fighter(f.id).color,life:.32,max:.32});state.shake=Math.max(state.shake,3);state.hitstop=Math.max(state.hitstop,.035);}}
   }
   for(const target of state.targets||[]){
    if(target.hp>0&&rectsOverlap(box,{x:target.x-target.r,y:target.y-target.r,w:target.r*2,h:target.r*2})){target.hp=0;state.score+=100;state.effects.push({type:'hit',x:target.x,y:target.y,color:'#ffe07c',life:.5,max:.5});}
