@@ -11,8 +11,8 @@ import {$,screen,toast} from './ui.js';
 const el=id=>document.getElementById(id),canvas=el('arena'),renderer=new Renderer(canvas),previewSprites=new FighterSpriteRenderer(),net=new ArenaSocket();
 let currentMode='versus',config={},slots=[],selectedSlot=0,selectedStage=STAGES[0].id,game=null,online=false,mySlot=0,host=false,remoteInputs={},lastTime=0,frameId=0,snapshotClock=0,paused=false,classicRound=0,profile=loadProfile(),touch={},keyState={},currentRoom=null,onlineSelection=[];
 const mappings=[
- {left:['KeyA'],right:['KeyD'],up:['KeyW'],down:['KeyS'],jump:['KeyW'],dash:['ShiftLeft','ShiftRight'],punch:['KeyJ'],kick:['KeyK'],special:['KeyL'],shield:['KeyI'],dodge:['KeyU']},
- {left:['ArrowLeft'],right:['ArrowRight'],up:['ArrowUp'],down:['ArrowDown'],jump:['ArrowUp'],dash:['Numpad0'],punch:['Numpad1'],kick:['Numpad2'],special:['Numpad3'],shield:['Numpad4'],dodge:['Numpad5']}
+ {left:['KeyA'],right:['KeyD'],up:['KeyW'],down:['KeyS'],jump:['KeyW'],dash:['ShiftLeft','ShiftRight'],punch:['KeyJ'],kick:['KeyK'],special:['KeyL'],shield:['KeyI'],dodge:['KeyU'],grab:['KeyO'],taunt:['Digit1'],finalSmash:['KeyP']},
+ {left:['ArrowLeft'],right:['ArrowRight'],up:['ArrowUp'],down:['ArrowDown'],jump:['ArrowUp'],dash:['Numpad0'],punch:['Numpad1'],kick:['Numpad2'],special:['Numpad3'],shield:['Numpad4'],dodge:['Numpad5'],grab:['Numpad6'],taunt:['Numpad7'],finalSmash:['Numpad8']}
 ];
 window.addEventListener('keydown',e=>{keyState[e.code]=true;if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code))e.preventDefault();});
 window.addEventListener('keyup',e=>keyState[e.code]=false);
@@ -192,7 +192,7 @@ function currentInput(slot){
  Object.entries(map).forEach(([k,codes])=>input[k]=codes.some(code=>keyState[code])||false);
  if(slot===0)Object.keys(touch).forEach(k=>input[k]=input[k]||touch[k]);
  const pads=navigator.getGamepads?.()||[],pad=pads[slot]||null;
- if(pad){input.left=input.left||pad.axes[0]<-.35||pad.buttons[14]?.pressed;input.right=input.right||pad.axes[0]>.35||pad.buttons[15]?.pressed;input.jump=input.jump||pad.buttons[0]?.pressed;input.punch=input.punch||pad.buttons[2]?.pressed;input.kick=input.kick||pad.buttons[1]?.pressed;input.special=input.special||pad.buttons[3]?.pressed;input.shield=input.shield||pad.buttons[6]?.pressed;input.dodge=input.dodge||pad.buttons[4]?.pressed;input.up=input.up||pad.axes[1]<-.5;input.down=input.down||pad.axes[1]>.5;}
+ if(pad){input.left=input.left||pad.axes[0]<-.35||pad.buttons[14]?.pressed;input.right=input.right||pad.axes[0]>.35||pad.buttons[15]?.pressed;input.jump=input.jump||pad.buttons[0]?.pressed;input.punch=input.punch||pad.buttons[2]?.pressed;input.kick=input.kick||pad.buttons[1]?.pressed;input.special=input.special||pad.buttons[3]?.pressed;input.shield=input.shield||pad.buttons[6]?.pressed;input.dodge=input.dodge||pad.buttons[4]?.pressed;input.grab=input.grab||pad.buttons[5]?.pressed;input.finalSmash=input.finalSmash||pad.buttons[7]?.pressed;input.taunt=input.taunt||pad.buttons[8]?.pressed;input.up=input.up||pad.axes[1]<-.5;input.down=input.down||pad.axes[1]>.5;}
  return input;
 }
 function step(dt){
