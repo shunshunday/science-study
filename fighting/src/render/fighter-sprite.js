@@ -847,13 +847,13 @@ function drawFormDetails(c,v,state,phase){
   c.save();c.globalAlpha=.8;c.strokeStyle='#a8b79a';c.lineWidth=1;c.strokeRect(10,7,52,75);
   c.fillStyle='#d2dfbd';c.fillRect(13,10,2,2);c.fillRect(57,76,2,2);c.restore();
  }
- if(form==='smash'&&v.id==='mega-man'){
+ if(form==='mega-man-smash'&&v.id==='mega-man'){
   rounded(c,48,39,18,15,3,'#2465a6',INK,1.5);
   c.fillStyle='#8de7fa';c.fillRect(61,43,6,7);
   poly(c,[[21,40],[28,34],[36,40],[44,34],[51,40],[48,48],[24,48]],'#4b96d0',INK,1);
   c.fillStyle='#f0d16b';c.fillRect(30,53,12,3);
  }
- if(form==='smash'&&v.id==='little-mac'){
+ if(form==='little-mac-smash'&&v.id==='little-mac'){
   ellipse(c,14,43,9,8,'#e4c84c',INK,1.5);ellipse(c,58,43,9,8,'#e4c84c',INK,1.5);
   c.fillStyle='#2b7a50';c.fillRect(25,59,22,9);
   line(c,[[26,61],[46,61]],'#e6d270',2);
