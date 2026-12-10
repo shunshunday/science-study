@@ -1,3 +1,4 @@
+import {FIGHTERS} from './fighters.js';
 // Crusade-inspired alternate playstyles and transformations.
 // Artwork is drawn by the project's own Canvas renderer; no original game sprites are bundled.
 export const FIGHTER_FORMS = {
@@ -30,6 +31,15 @@ export const FIGHTER_FORMS = {
   {id:'greymon',label:'Greymon',category:'digivolution',description:'アグモンが進化した重量級形態。攻撃力と装甲を大きく強化。',moves:['Pepper Breath','Claw Uppercut','Mega Flame','Tail Sweep'],stats:{speed:.9,power:1.42,weight:1.42,jump:.9},mechanics:{digivolution:'greymon'},visual:{species:'dragon',color:'#d8793a',accent:'#f2d7a0',head:'greymon-crest',gear:'orange-dino-armor',prop:'claws',tail:true,wings:false,size:1.14}}
  ]
 };
+
+const fighterIds=new Set(FIGHTERS.map(f=>f.id));
+const invalidFormParents=Object.keys(FIGHTER_FORMS).filter(id=>!fighterIds.has(id));
+const formOptionIds=Object.values(FIGHTER_FORMS).flat().map(form=>form.id);
+const duplicateFormIds=formOptionIds.filter((id,index)=>formOptionIds.indexOf(id)!==index);
+const malformedMoveSets=Object.values(FIGHTER_FORMS).flat().filter(form=>form.moves&&form.moves.length!==4);
+if(invalidFormParents.length)throw new Error('Form parent missing from fighter roster: '+invalidFormParents.join(', '));
+if(duplicateFormIds.length)throw new Error('Duplicate fighter form IDs: '+duplicateFormIds.join(', '));
+if(malformedMoveSets.length)throw new Error('Form move sets must contain four directions: '+malformedMoveSets.map(form=>form.id).join(', '));
 
 export function formsForFighter(fighterId){
  return FIGHTER_FORMS[fighterId]||[];
