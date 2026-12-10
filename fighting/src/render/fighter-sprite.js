@@ -276,14 +276,48 @@ function drawFace(c,v){
  if(v.prop==='mustache'||v.prop==='angular-moustache')poly(c,[[28,29],[35,32],[36,29],[43,32],[48,28],[43,35],[36,34],[30,35]],'#4d3327',null);
 }
 function drawParticles(c,v,state,phase){
- if(state.startsWith('special-')||state.startsWith('smash')){
-  const pulse=phase<.5?phase*2:1-(phase-.5)*2;
-  ellipse(c,36,44,21+pulse*7,23+pulse*7,null,v.accent,2);
-  for(let i=0;i<4;i++){const a=phase*Math.PI*2+i*Math.PI/2;ellipse(c,36+Math.cos(a)*26,44+Math.sin(a)*20,2,2,v.light,null);}
+ const active=state.startsWith('special-')||state.startsWith('smash')||state.startsWith('strong')||state==='jab';
+ const pulse=phase<.5?phase*2:1-(phase-.5)*2;
+ if(active){
+  const fx=v.fx||'impact',color=v.accent;
+  if(fx==='slash'){
+   c.save();c.strokeStyle='#f3fbff';c.lineWidth=3;c.shadowColor=color;c.shadowBlur=8;
+   c.beginPath();c.arc(35,43,25+pulse*7,-1.05,.92);c.stroke();c.strokeStyle=color;c.lineWidth=5;c.beginPath();c.arc(35,43,31+pulse*7,-.95,.72);c.stroke();c.restore();
+  }else if(fx==='electric'){
+   for(let i=0;i<4;i++){const x=14+i*13,y=23+(i%2)*37,off=(phase*5+i*7)%10;poly(c,[[x,y],[x+4,y+off],[x+1,y+off+5],[x+8,y+off+11]],'#fff08a',null);}
+   ellipse(c,35,45,24+pulse*5,28,null,'#fff0a2',2);
+  }else if(fx==='fire'||fx==='explosion'){
+   for(let i=0;i<5;i++){const x=12+i*11,y=61-(i%3)*9,flame=8+pulse*7;poly(c,[[x-4,y],[x-2,y-flame],[x+1,y-flame-5],[x+4,y-flame],[x+5,y]],i%2?'#ffdb68':'#ff7546',null);}
+   ellipse(c,38,46,22+pulse*6,25,null,'#ffac59',2);
+  }else if(fx==='ice'){
+   for(let i=0;i<5;i++){const x=9+i*13,y=18+(i%3)*14;poly(c,[[x,y-7],[x+3,y],[x,y+7],[x-3,y]],'#d7f7ff',null);line(c,[[x-5,y],[x+5,y]],'#8ad8f4',1.5);}
+   ellipse(c,36,45,28+pulse*4,31,null,'#b7f3ff',2);
+  }else if(fx==='psychic'||fx==='arcane'||fx==='blue-magic'||fx==='dark'||fx==='chaos'||fx==='aura'){
+   c.save();c.strokeStyle=color;c.lineWidth=2;c.shadowColor=color;c.shadowBlur=9;
+   for(let i=0;i<3;i++){c.beginPath();c.ellipse(36,44,20+i*5,17+i*6,phase*.25+i*.7,phase*.4,phase*.4+4.3);c.stroke();}
+   for(let i=0;i<4;i++){const ang=phase*1.3+i*Math.PI/2,x=36+Math.cos(ang)*28,y=44+Math.sin(ang)*24;ellipse(c,x,y,2.5,2.5,'#f3eaff',null);}
+   c.restore();
+  }else if(fx==='wind'||fx==='speed'){
+   for(let i=0;i<4;i++){const y=22+i*13,shift=(phase*10+i*12)%17;line(c,[[3+shift,y],[24+shift,y-4],[43+shift,y-2]],i%2?color:'#e5faff',2);}
+   c.beginPath();c.strokeStyle=color;c.lineWidth=2;c.arc(35,44,25+pulse*5,-1.1,.8);c.stroke();
+  }else if(fx==='tech'||fx==='plasma'||fx==='metal'){
+   ellipse(c,36,45,23+pulse*5,26+pulse*5,null,'#b7f6ff',2);
+   for(let i=0;i<6;i++){const x=12+(i*11+Math.floor(phase*5))%50,y=14+(i*17)%58;rect(c,x,y,3,3,i%2?color:'#f4ffff',null);}
+  }else if(fx==='nature'||fx==='goo'){
+   for(let i=0;i<5;i++){const x=10+i*12,y=18+(i%3)*13;poly(c,[[x,y],[x+7,y-4],[x+5,y+4],[x,y+7]],i%2?'#b7e888':'#73c77e',null);}
+   ellipse(c,36,46,25,25,null,'#9de5ab',2);
+  }else if(fx==='star'||fx==='light'||fx==='heart'||fx==='music'||fx==='objection'||fx==='retro'||fx==='ink'||fx==='grid'||fx==='glitch'){
+   for(let i=0;i<5;i++){const x=9+(i*17+Math.floor(phase*4))%54,y=11+(i*23)%62;poly(c,[[x,y-5],[x+2,y-1],[x+6,y],[x+2,y+2],[x,y+6],[x-2,y+2],[x-6,y],[x-2,y-1]],i%2?color:'#f8f0bc',null);}
+   if(fx==='music'){c.font='bold 14px sans-serif';c.fillStyle='#fff0b8';c.fillText('♪',8,25);c.fillText('♫',51,62);}
+   if(fx==='heart'){c.fillStyle='#ff9ebd';c.font='bold 14px sans-serif';c.fillText('♥',8,32);c.fillText('♥',54,20);}
+   if(fx==='objection'){c.fillStyle='#fff1a6';c.font='bold 9px sans-serif';c.fillText('!',59,12);}
+  }else{
+   ellipse(c,36,45,21+pulse*7,23+pulse*7,null,color,2);
+   for(let i=0;i<4;i++){const a=phase*Math.PI*2+i*Math.PI/2;ellipse(c,36+Math.cos(a)*26,44+Math.sin(a)*20,2,2,v.light,null);}
+  }
  }
  if(state==='dash'){
-  for(let i=0;i<3;i++){c.globalAlpha=.28-i*.07;rounded(c,4-i*5,42+i*4,16,5,2,v.light,null);}
-  c.globalAlpha=1;
+  for(let i=0;i<3;i++){c.globalAlpha=.28-i*.07;rounded(c,4-i*5,42+i*4,16,5,2,v.light,null);}c.globalAlpha=1;
  }
  if(state==='hurt'||state==='launch'){
   c.fillStyle='#fff4c4';c.fillRect(17,4,3,3);c.fillRect(53,10,3,3);
