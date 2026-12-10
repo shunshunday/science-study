@@ -60,23 +60,27 @@ const looping=new Set(['idle','walk','run','dash','jump','fall','guard','ledge',
 export function animationFrame(f,state,elapsed){
  const clip=clips[state]||clips.idle;
  let clock=f.animClock??elapsed;
- if(state.startsWith('jab')||state==='rapid'||state==='dash-attack'||state==='ledge-attack'||state.startsWith('strong')||state.startsWith('smash')||state.startsWith('air'))clock=f.attack?.age??clock;
- if(state.startsWith('special-'))clock=f.specialClock??clock;
- if(state==='land')clock=f.landClock??clock;
+ const timed=(elapsedTime,duration)=>Math.max(0,elapsedTime||0)/Math.max(.001,duration||.3)*clip.frames/clip.fps;
+ if(state.startsWith('jab')||state==='rapid'||state==='dash-attack'||state==='ledge-attack'||state.startsWith('strong')||state.startsWith('smash')||state.startsWith('air')){
+  clock=timed(f.attack?.age,f.attack?.maxLife||f.attack?.life||.3);
+ }
+ if(state.startsWith('special-'))clock=timed(f.specialClock,f.specialDuration||.58);
+ if(state==='land')clock=timed(f.landClock,.18);
+ if(state==='hurt'||state==='launch')clock=timed(f.hitClock,f.hitDuration||.45);
+ if(state==='respawn')clock=timed(f.spawnClock,.48);
+ if(state==='spot-dodge'||state==='roll'||state==='air-dodge')clock=timed(f.dodgeClock,f.dodgeType==='roll'?.36:f.dodgeType==='air'?.31:.24);
+ if(state==='skid')clock=timed(f.skidClock,.16);
+ if(state==='turnaround')clock=timed(f.turnClock,.12);
+ if(state==='ko')clock=timed(f.koClock,.9);
+ if(state==='intro')clock=timed(f.introClock,.68);
+ if(state.startsWith('taunt-'))clock=timed(f.tauntClock,.9);
+ if(state==='final-smash')clock=timed(f.finalSmashClock,f.finalSmashDuration||1.08);
+ if(state==='throw')clock=timed(f.throwClock,f.throwDuration||.32);
+ if(state==='pummel')clock=timed(f.pummelClock,f.pummelDuration||.22);
+ if(state==='downed')clock=timed(f.downedClock,f.downedDuration||.42);
+ if(state.startsWith('getup'))clock=timed(f.getupClock,f.getupDuration||.42);
  if(state==='hurt'||state==='launch')clock=f.hitClock??0;
- if(state==='respawn')clock=f.spawnClock??0;
- if(state==='spot-dodge'||state==='roll'||state==='air-dodge')clock=f.dodgeClock??0;
- if(state==='skid')clock=f.skidClock??0;
- if(state==='turnaround')clock=f.turnClock??0;
- if(state==='ko')clock=f.koClock??clock;
  if(state==='victory')clock=f.victoryClock??clock;
- if(state==='intro')clock=f.introClock??0;
- if(state.startsWith('taunt-'))clock=f.tauntClock??0;
- if(state==='final-smash')clock=f.finalSmashClock??0;
- if(state==='throw')clock=f.throwClock??0;
- if(state==='pummel')clock=f.pummelClock??0;
- if(state==='downed')clock=f.downedClock??0;
- if(state.startsWith('getup'))clock=f.getupClock??0;
  if(state==='grabbing'||state==='grabbed')clock=f.grabClock??clock;
  const raw=Math.max(0,clock)*clip.fps;
  const frame=looping.has(state)?Math.floor(raw)%clip.frames:Math.min(clip.frames-1,Math.floor(raw));
