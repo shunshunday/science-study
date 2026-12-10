@@ -131,7 +131,16 @@ function build(def){
     idleBob:round(.2+((h>>>8)%8)*.12),
     attackLean:round(-.08-((h>>>12)%8)*.025),
     specialLean:round(-.1-((h>>>16)%8)*.025),
-    weaponReady:round(-.1-((h>>>20)%8)*.06)
+    weaponReady:round(-.1-((h>>>20)%8)*.06),
+    runLean:round(-.12-((h>>>3)%9)*.035),
+    airCurl:round((((h>>>7)%9)-4)*.055),
+    backArm:round((((h>>>10)%11)-5)*.075),
+    frontArm:round((((h>>>14)%11)-5)*.085),
+    attackReach:round(-.12-((h>>>18)%9)*.045),
+    weaponStrike:round(-.18-((h>>>22)%8)*.075),
+    specialReach:round(-.1-((h>>>25)%7)*.065),
+    dodgeTilt:round((((h>>>28)%7)-3)*.07),
+    hitLean:round(-.08-((h>>>12)%8)*.035)
    }
   }
  };
