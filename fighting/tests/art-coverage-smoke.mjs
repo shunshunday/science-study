@@ -11,6 +11,7 @@ const css = read('../styles.css');
 const selectHtml = read('../index.html');
 const main = read('../src/main.js');
 const sound = read('../src/sound.js');
+const animationLab = read('../animation-lab.html');
 
 const seed = fighters.match(/const seed = \[([\s\S]*?)\n\];\nconst moveSets/);
 assert.ok(seed, 'fighter seed catalog must exist');
@@ -68,6 +69,9 @@ for (const kind of characterProjectiles) {
 }
 assert.ok(sprite.includes('function drawMaterialHighlights'), 'material shading pass missing');
 assert.ok(sprite.includes('function drawWeaponTrail'), 'weapon trail renderer missing');
+for (const token of ['value="7"','value="jab2"','value="jab3"','value="rapid"','value="downed"','value="getup-attack"','value="getup-roll"']) {
+  assert.ok(animationLab.includes(token), 'animation lab missing preview state or costume ' + token);
+}
 for (const token of ['select-arcade-top','select-start-bar','select-players']) {
   assert.ok(selectHtml.includes(token), 'fighter select markup missing ' + token);
 }
@@ -77,7 +81,7 @@ for (const token of ['select-arcade-top','fighter-roster','player-select','playe
 for (const token of ['Digit[1-6]','ArrowLeft','ArrowRight']) {
   assert.ok(main.includes(token), 'roster keyboard navigation missing ' + token);
 }
-for (const token of ['intro','taunt','attack','smash','special','guard','dodge','grab','hit','ko','ready','win']) {
+for (const token of ['intro','taunt','attack','smash','special','guard','dodge','grab','hit','ko','ready','win','land','ledge','respawn','throw','pummel','downed']) {
   assert.ok(sound.includes(token), 'sound bank missing event cue ' + token);
 }
 for (const theme of ['nature', 'castle', 'city', 'space', 'forge', 'water', 'dream']) {
@@ -86,4 +90,4 @@ for (const theme of ['nature', 'castle', 'city', 'space', 'forge', 'water', 'dre
 const braces = (css.match(/{/g) || []).length - (css.match(/}/g) || []).length;
 assert.equal(braces, 0, 'stylesheet braces must balance');
 
-console.log('Art coverage passed: 78 fighters, portraits, unique rigs, costume selectors, six-player select layout, special projectiles, material shading, weapon trails, SFX cues and themed stages are wired.');
+console.log('Art coverage passed: 78 fighters, portraits, unique rigs, costume selectors, six-player select layout, eight-costume animation lab, special projectiles, material shading, weapon trails, SFX cues and themed stages are wired.');
