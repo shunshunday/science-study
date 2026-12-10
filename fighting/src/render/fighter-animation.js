@@ -7,7 +7,11 @@ export function animationState(f){
  if(f.grabbedBy>=0)return 'grabbed';
  if(f.tauntTimer>0)return 'taunt-'+(f.tauntIndex===0?'up':f.tauntIndex===2?'down':'side');
  if(f.ledge>0)return 'ledge';
- if(f.dodge>0)return 'dodge';
+ if(f.dodge>0)return f.dodgeType==='air'?'air-dodge':f.dodgeType==='roll'?'roll':'spot-dodge';
+ if(f.skidTimer>0)return 'skid';
+ if(f.turnTimer>0)return 'turnaround';
+ if(f.crawling)return 'crawl';
+ if(f.crouching)return 'crouch';
  if(f.spawnTimer>0)return 'respawn';
  if(f.introTimer>0)return 'intro';
  if(f.victory)return 'victory';
@@ -15,6 +19,7 @@ export function animationState(f){
  if(f.shield>0)return 'guard';
  if(f.specialTimer>0)return 'special-'+(f.specialDirection||'neutral');
  if(f.attack){
+  if(f.attack.ledge)return 'ledge-attack';
   const dir=f.attack.dir||'side';
   if(f.attack.kind==='dash')return 'dash-attack';
   if(f.attack.kind==='smash')return dir==='up'?'smash-up':dir==='down'?'smash-down':'smash';
@@ -34,6 +39,8 @@ export function animationState(f){
 }
 const clips={
  intro:{fps:12,frames:9},'taunt-up':{fps:8,frames:7},'taunt-side':{fps:8,frames:7},'taunt-down':{fps:8,frames:7},
+ crouch:{fps:5,frames:3},crawl:{fps:8,frames:4},turnaround:{fps:20,frames:3},skid:{fps:18,frames:4},
+ 'spot-dodge':{fps:16,frames:4},roll:{fps:17,frames:6},'air-dodge':{fps:18,frames:6},'ledge-attack':{fps:20,frames:7},
  grabbing:{fps:9,frames:4},grabbed:{fps:4,frames:3},pummel:{fps:18,frames:4},throw:{fps:20,frames:8},'final-smash':{fps:14,frames:12},
  idle:{fps:5,frames:4},walk:{fps:8,frames:4},run:{fps:12,frames:6},dash:{fps:15,frames:4},
  jump:{fps:8,frames:3},doubleJump:{fps:14,frames:4},fall:{fps:5,frames:2},land:{fps:14,frames:3},respawn:{fps:12,frames:5},
@@ -43,16 +50,18 @@ const clips={
  guard:{fps:7,frames:3},dodge:{fps:16,frames:4},
  hurt:{fps:9,frames:6},launch:{fps:10,frames:6},ledge:{fps:5,frames:2},victory:{fps:7,frames:5},ko:{fps:10,frames:9}
 };
-const looping=new Set(['idle','walk','run','dash','jump','fall','guard','ledge','grabbing','grabbed']);
+const looping=new Set(['idle','walk','run','dash','jump','fall','guard','ledge','grabbing','grabbed','crouch','crawl']);
 export function animationFrame(f,state,elapsed){
  const clip=clips[state]||clips.idle;
  let clock=f.animClock??elapsed;
- if(state==='jab'||state==='dash-attack'||state.startsWith('strong')||state.startsWith('smash')||state.startsWith('air'))clock=f.attack?.age??clock;
+ if(state==='jab'||state==='dash-attack'||state==='ledge-attack'||state.startsWith('strong')||state.startsWith('smash')||state.startsWith('air'))clock=f.attack?.age??clock;
  if(state.startsWith('special-'))clock=f.specialClock??clock;
  if(state==='land')clock=f.landClock??clock;
  if(state==='hurt'||state==='launch')clock=f.hitClock??0;
  if(state==='respawn')clock=f.spawnClock??0;
- if(state==='dodge')clock=.25-(f.dodge||0);
+ if(state==='spot-dodge'||state==='roll'||state==='air-dodge')clock=f.dodgeClock??0;
+ if(state==='skid')clock=f.skidClock??0;
+ if(state==='turnaround')clock=f.turnClock??0;
  if(state==='ko')clock=f.koClock??clock;
  if(state==='victory')clock=f.victoryClock??clock;
  if(state==='intro')clock=f.introClock??0;
