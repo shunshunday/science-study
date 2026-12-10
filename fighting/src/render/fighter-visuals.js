@@ -87,6 +87,30 @@ function fallback(d,i){
  return {species,head:['spikes','hood','helmet','cap','hair'][i%5],gear:archetype,mark:'sigil-'+(i%7),prop:archetype==='sword'?'sword':archetype==='gunner'?'blaster':'focus'};
 }
 const palette = ['#f2c15d','#6ed4c8','#e59ac0','#9b91e8'];
+// Character identity accents: the old rotating palette made signature hats,
+// gloves and armor read as the wrong character even when the body color matched.
+const identityAccent={
+ mario:'#d9433f','donkey-kong':'#d94b45',link:'#3d9859',samus:'#e69a42',yoshi:'#d84d4d',
+ kirby:'#d95778',fox:'#d94c4c',pikachu:'#e8c83e',luigi:'#3e9b59',ness:'#e2c44e',
+ 'captain-falcon':'#e3bd4d',jigglypuff:'#e77eaa',peach:'#e6c35e',bowser:'#e4c35c',
+ 'ice-climbers':'#e8e4dc','dr-mario':'#d94a4a',pichu:'#e5bd43',falco:'#d9dce2',
+ marth:'#d9c08a',ganondorf:'#c79a4a',mewtwo:'#a78bd4','mr-game-watch':'#242832',
+ 'meta-knight':'#d5bd72',wario:'#f0cf42',snake:'#8798a9',lucas:'#d95b55',
+ sonic:'#d94d4d',olimar:'#e9e5d6',lucario:'#d9dce4',rob:'#d84b4b',
+ 'toon-link':'#d9b34c','mega-man':'#e2c45c','little-mac':'#d94d4d',
+ 'pac-man':'#e9cb43','duck-hunt':'#d8b35a',ryu:'#d84c4c',ridley:'#d7c6dc',
+ 'banjo-kazooie':'#d84d43',goku:'#2878d0',ristar:'#e8d04b',toad:'#d94d4d',
+ waluigi:'#a47acb','evil-ryu':'#a9363e',tails:'#e4a348',knuckles:'#e04b45',
+ 'mach-rider':'#e3c34c',bomberman:'#d94b4b',krystal:'#5b9ac4',saki:'#d84d4d',
+ gooey:'#e8d85a','chun-li':'#d9b85c',weegee:'#4a9d63',porky:'#d95b88',
+ rayman:'#e3c34c',shadow:'#e04a42',geno:'#e8d06c',snivy:'#d9c54e',
+ 'phoenix-wright':'#d94a4a',ashley:'#c84a4d','petey-piranha':'#e9d8b5',
+ tingle:'#d84d4d',crash:'#e47a37',klonoa:'#d84d4d',shantae:'#d8b44c',
+ agumon:'#e9a13f',tetromino:'#e5d1f0',sukapon:'#d94b4b','black-mage':'#e3c35c',
+ heracross:'#d9c75a',goomba:'#8a6548',patamon:'#8fc5e7',vegeta:'#d8dce5',
+ 'dark-link':'#b7444a',dante:'#a64d4d','balloon-fighter':'#d94b4b',
+ scizor:'#d9c64c',sans:'#5d86b7'
+};
 const fxByArchetype={aerial:'wind',brawler:'impact',zoner:'arcane',heavy:'quake',rush:'speed',sword:'slash',engineer:'tech',trickster:'chaos',beast:'nature',gunner:'plasma',support:'light'};
 const motionByArchetype={
  aerial:{idleBob:1.25,idleLean:-.03,backArm:-.08,frontArm:-.08,attackLean:-.1,airCurl:-.55,specialLean:-.2},
@@ -186,7 +210,7 @@ function mix(hex,other,ratio){
 }
 export const VISUALS=Object.fromEntries(FIGHTERS.map((d,i)=>{
  const v={...fallback(d,i),...(design[d.id]||{})};
- return [d.id,{...v,id:d.id,archetype:d.archetype,rig:{...(rigByArchetype[d.archetype]||rigByArchetype.brawler),...(rigOverrides[d.id]||{})},motion:{...(motionByArchetype[d.archetype]||motionByArchetype.brawler),...(motionOverrides[d.id]||{})},blinkOffset:(i%13)*.23,fx:fxOverrides[d.id]||fxByArchetype[d.archetype]||'impact',color:d.color,light:mix(d.color,'#ffffff',.42),shade:mix(d.color,'#10182b',.48),accent:palette[i%palette.length],size:v.size||1}];
+ return [d.id,{...v,id:d.id,archetype:d.archetype,rig:{...(rigByArchetype[d.archetype]||rigByArchetype.brawler),...(rigOverrides[d.id]||{})},motion:{...(motionByArchetype[d.archetype]||motionByArchetype.brawler),...(motionOverrides[d.id]||{})},blinkOffset:(i%13)*.23,fx:fxOverrides[d.id]||fxByArchetype[d.archetype]||'impact',color:d.color,light:mix(d.color,'#ffffff',.42),shade:mix(d.color,'#10182b',.48),accent:identityAccent[d.id]||palette[i%palette.length],size:v.size||1}];
 }));
 export function visual(id,variant=0){
  const v=VISUALS[id]||VISUALS[FIGHTERS[0].id];
