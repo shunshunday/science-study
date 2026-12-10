@@ -234,7 +234,7 @@ function drawStageLandmarks(c,stage,time){
   c.fillStyle='rgba(99,74,48,.6)';c.fillRect(565,230,150,270);c.fillRect(540,285,200,85);
   c.fillStyle='rgba(99,158,91,.56)';for(const [x,y,r] of [[450,220,115],[600,155,145],[765,205,132],[520,310,105],[700,300,112]]){c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();}
   c.strokeStyle='rgba(207,224,146,.45)';c.lineWidth=6;for(let i=0;i<11;i++){const x=480+i*31;c.beginPath();c.moveTo(x,300);c.quadraticCurveTo(x-35,365,x+20,445);c.stroke();}
- }}else{
+ }else{
   const id=Number((stage?.id||'').split('-').pop())||0;
   c.fillStyle='rgba(255,255,255,.22)';for(let i=0;i<18;i++){const x=(i*89+id*13)%1280,y=350+(i%4)*22;c.fillRect(x,y,18+(i%3)*7,2);}
  }
