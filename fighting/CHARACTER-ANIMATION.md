@@ -56,21 +56,21 @@ The artwork is procedural original Canvas work and is not a sprite rip or extrac
 
 ## Alternate forms and selectable playstyles
 
-The catalog currently contains 78 base fighter IDs. The current Crusade Wiki page describes 77 playable characters and 88 when named alternate playstyles/forms are counted, but its prose count and visible fighter list are inconsistent around Nega Shantae. The project includes Nega Shantae as a distinct selectable fighter because the current list displays her separately.
+The catalog contains 78 base fighter IDs, matching the 78 names visible in the Wiki's fighter list (38 Classic entries plus 40 visible Crusade entries, including Nega Shantae). The Wiki's prose says 77 base fighters and 88 when forms are counted, so the prose total is one lower than its visible list. This project follows the visible roster list and keeps Nega Shantae as a distinct selectable fighter.
 
-Eight base fighter entries have form/playstyle choices, exposed as 12 selections in the UI because the Solo Climber playstyle is offered under two selectable identities, Popo and Nana. This corresponds to the Wiki's 11 additional playstyle/form entries when Popo/Nana Solo is counted as one playstyle group:
-- Ice Climbers: Popo Solo / Nana Solo. Solo-specific damage, movement, weight and special-move behavior are implemented. Nana is lighter.
+Eight base fighter families have form/playstyle choices, exposed as 12 selections in the UI because the Solo Climber playstyle is offered under two selectable identities, Popo and Nana. This corresponds to 11 additional playstyle/form groups when Popo/Nana Solo is counted as one group:
+- Ice Climbers: Popo Solo / Nana Solo. Both solo variants share the same power and movement tuning; Nana alone is lighter. Solo play includes a faster Ice Shot, a pull-in Blizzard and the Condor recovery, with a dedicated Condor drawing during the up-special.
 - Marth: Spread / Centered. Standard Marth has a basic blade-tip damage region; Spread removes the tipper split and uses a consistent middle-to-tip power approximation, with the down-air meteor exception. Centered uses its own narrower/adjusted attack geometry.
 - Mr. Game & Watch: Classic, with a monochrome LCD frame and stepped animation sampling.
 - Lucario: Auraless, with a fixed power multiplier instead of the base aura scaling.
 - Mega Man: Smash special set: Metal Blade, Crash Bomber, Rush Coil, Leaf Shield.
 - Little Mac: Smash special set: Straight Lunge, Jolt Haymaker, Rising Uppercut, Slip Counter.
-- Shantae: Monkey, Elephant and Harpy form profiles with different silhouettes, mobility and their own four-direction special sets.
+- Shantae: Monkey, Elephant and Harpy form profiles with different silhouettes, form-sized collision boxes, movement/weight/jump tuning and their own four-direction special sets. The sprite renderer and animation lab use the selected form's move labels and special-effect families.
 - Agumon: Greymon. The base form has a digivolution meter; reaching the threshold through combat allows temporary Greymon transformation. Greymon is also directly selectable for preview/testing.
 
 Nega Shantae remains a separate fighter. Her attack frames also switch to temporary Monkey-like, Elephant-like and Harpy-like drawing overlays; these overlays return to her base sprite when the attack state ends. Her side-special Monkey Bullet and up-special Harpy Ascent have dedicated behaviors.
 
-These are original Canvas implementations and approximations of the documented playstyle differences, not extracted official sprite sheets or exact frame-data copies. Some alternate-form balance values and moves still require comparison in the actual Crusade game.
+Every form ID has a dedicated drawing branch and the code checks that all form parents, four-way move lists, visual profiles and hitbox scales are valid. These are original Canvas implementations and approximations of documented playstyle differences, not extracted official sprite sheets or exact frame-data copies. Some frame data and balance values still require in-game comparison. The 12 selectable entries are alternate playstyles/forms, not the game's 808 alternate color costumes; temporary Final Smash transformation sequences are a separate mechanic and are not counted as selectable forms here.
 
 ## Current renderer checks
 
@@ -80,6 +80,6 @@ These are original Canvas implementations and approximations of the documented p
 - 78 alternate-look sets with 3 palette/gear combinations each (234 records). The original 21 hand-authored costume sets remain; the other 57 use generated profile-aware combinations.
 - 312 direction-specific special-effect slots (78 fighters × 4 directions).
 - Form-selection coverage: 8 fighter families, 12 selectable form/playstyle entries representing 11 additional playstyle groups (Popo/Nana share the Solo Climber group), plus Nega Shantae as a separate fighter with temporary attack-form visuals.
-- The sprite module checks at startup that every roster ID has a pose profile; the visual module checks that every roster ID has an explicit visual design.
+- The sprite module checks at startup that every roster ID has a pose profile; the visual module checks that every roster ID has an explicit visual design. Form IDs are checked against their drawing branches and form-specific hitbox/visual data.
 - The earlier 2,718,642-pass mock-Canvas run was performed before Nega Shantae and the current form system were added. It is historical baseline data, not validation of the current 78-fighter/forms branch.
 - Full real-browser screenshots, form-by-form visual review and frame-data comparison against Crusade have not yet been completed. The code coverage checks do not establish pixel-level resemblance or perfect gameplay parity.
