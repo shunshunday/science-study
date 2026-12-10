@@ -927,6 +927,46 @@ function drawFaceIdentity(c,v,elapsed=0){
 
  if(id==='mario'||id==='luigi'||id==='dr-mario'){} // Their moustache and cap details are composed in separate passes.
 }
+function drawFaceExpression(c,v,state,phase){
+ const id=v.id,attack=state==='jab'||state==='jab2'||state==='jab3'||state==='rapid'||state.includes('smash')||state.startsWith('strong')||state.startsWith('air')||state.startsWith('special-');
+ const hurt=state==='hurt'||state==='launch'||state==='ko',victory=state==='victory';
+ const ink='#292631',white='#fff7e7';
+ if(hurt){
+  if(id==='sans'){
+   ellipse(c,43,22,4.2,5,'#72d8ff',null);ellipse(c,43,22,1.7,2.4,'#fff',null);
+  }else{
+   line(c,[[25,17],[34,19]],'#9c3346',2.5);line(c,[[39,19],[48,17]],'#9c3346',2.5);
+   ellipse(c,30,22,2.3,1.2,white,null);ellipse(c,43,22,2.3,1.2,white,null);
+  }
+  ellipse(c,36,33,4.2,3.4,'#34242c',null);
+ }else if(attack){
+  const brow=id==='goku'||id==='vegeta'||id==='ryu'||id==='evil-ryu'||id==='little-mac'||id==='sonic'||id==='shadow'?'#31262a':ink;
+  line(c,[[25,18],[34,15]],brow,2.4);line(c,[[39,15],[48,18]],brow,2.4);
+  if(id==='sans'||id==='mewtwo'||id==='geno'){
+   ellipse(c,id==='sans'?43:30,22,3.2,4.2,id==='sans'?'#65d8ff':id==='mewtwo'?'#cda7ff':'#f5d66f',null);
+  }else{
+   line(c,[[31,34],[36,32],[41,34]],'#5b3035',1.6);
+  }
+ }else if(victory){
+  line(c,[[26,18],[33,16]],'#3c2b2b',1.5);line(c,[[40,16],[47,18]],'#3c2b2b',1.5);
+  if(id==='sans'){
+   ellipse(c,43,21,3.5,4.5,'#75e4ff',null);ellipse(c,43,21,1.4,2.2,white,null);
+  }else{
+   line(c,[[30,33],[36,36],[43,33]],'#8d4651',2);
+   cheek(23,29,'#e58e86');cheek(49,29,'#e58e86');
+  }
+ }
+ if(id==='sonic'||id==='shadow'){
+  if(attack||victory){line(c,[[27,18],[33,16]],'#273b52',2);line(c,[[40,16],[46,18]],'#273b52',2);}
+ }
+ if(id==='mewtwo'&&(attack||state.startsWith('taunt-'))){
+  ellipse(c,30,22,2.2,3.1,'#d6a9ff',null);ellipse(c,43,22,2.2,3.1,'#d6a9ff',null);
+  c.globalAlpha=.45+.35*Math.sin(phase*1.6);ellipse(c,36,26,13,9,null,'#d9b9ff',1);c.globalAlpha=1;
+ }
+ if((id==='goku'||id==='vegeta')&&attack){
+  c.fillStyle='#fff0b2';c.fillRect(27,21,5,2);c.fillRect(40,21,5,2);
+ }
+}
 function drawSignatureDetails(c,v,state,phase){
  const id=v.id;
  if(id==='mario'||id==='dr-mario'||id==='luigi'){
@@ -1824,15 +1864,40 @@ export class FighterSpriteRenderer{
   drawHeadWithRig(c,v,state,phase,rig);
   drawFace(c,v,elapsed);
   drawFaceIdentity(c,v,elapsed);
+  drawFaceExpression(c,v,state,phase);
   drawSignatureDetails(c,v,state,phase);
   drawFormDetails(c,v,state,phase);
   drawProp(c,v,state,phase,{weapon:motion[6],armFront:motion[3]});
   drawParticles(c,v,state,phase);
   if(state==='intro'){
    const t=Math.min(1,phase/clip.frames),r=16+t*26;c.globalAlpha=.42*(1-t*.45);c.strokeStyle=v.light;c.lineWidth=2;c.beginPath();c.ellipse(36,50,r,r*1.25,0,0,Math.PI*2);c.stroke();c.globalAlpha=1;
+   if(v.id==='sonic'){
+    c.strokeStyle='#8eeaff';c.lineWidth=2;c.beginPath();c.ellipse(36,53,25+t*15,14+t*8,0,0,Math.PI*2);c.stroke();
+    for(let i=0;i<5;i++){const a=phase*.8+i*Math.PI*2/5;ellipse(c,36+Math.cos(a)*31,53+Math.sin(a)*17,2,2,'#fff3a6',null);}
+   }else if(v.id==='mewtwo'||v.id==='geno'){
+    c.strokeStyle=v.id==='geno'?'#ffe28b':'#c9a5ff';c.lineWidth=2;
+    for(let i=0;i<3;i++){c.beginPath();c.ellipse(36,48,18+i*8,12+i*5,phase*.12+i*.5,phase*.25,phase*.25+4.4);c.stroke();}
+   }else if(v.id==='goku'||v.id==='vegeta'||v.id==='sans'){
+    const col=v.id==='sans'?'#78dfff':v.id==='vegeta'?'#a6dfff':'#ffce67';
+    c.strokeStyle=col;c.lineWidth=2;
+    for(let i=0;i<5;i++){const x=12+i*11,y=67-(i%3)*9;c.beginPath();c.moveTo(x,y);c.lineTo(x-3,y-8-(phase%3)*2);c.lineTo(x+2,y-15-(phase%2)*2);c.stroke();}
+   }else if(v.id==='mario'||v.id==='luigi'||v.id==='toad'){
+    c.fillStyle='#f4d37b';for(let i=0;i<6;i++){const x=12+i*10;c.fillRect(x,24+(i%3)*10,3,3);}
+   }
   }
   if(state.startsWith('taunt-')){
    const pulse=3+Math.sin(phase*1.3)*2;c.fillStyle=v.light;c.globalAlpha=.85;c.fillRect(56,18-pulse,3,3);c.fillRect(12,29+pulse,2,2);c.globalAlpha=1;
+   if(v.id==='sonic'){
+    c.strokeStyle='#8ce9ff';c.lineWidth=2;c.beginPath();c.arc(36,45,24+pulse*2,phase,phase+4.4);c.stroke();
+    c.fillStyle='#ffe28a';c.fillRect(53,21-pulse,4,4);
+   }else if(v.id==='goku'||v.id==='vegeta'){
+    c.strokeStyle=v.id==='goku'?'#ffb35a':'#9ddfff';c.lineWidth=2;
+    for(let i=0;i<3;i++){c.beginPath();c.ellipse(36,47,23+i*4,29+i*5,phase*.04+i*.5,-.8+i*.2,2.2+i*.2);c.stroke();}
+   }else if(v.id==='sans'){
+    c.fillStyle='#79ddff';c.globalAlpha=.75;c.fillRect(54,17-pulse,4,7);c.fillRect(14,33+pulse,3,5);c.globalAlpha=1;
+   }else if(v.id==='link'||v.id==='marth'||v.id==='meta-knight'){
+    c.strokeStyle='#f5dfa2';c.lineWidth=2;c.beginPath();c.arc(54,34,9+pulse,phase,phase+2.7);c.stroke();
+   }
   }
   if(state==='final-smash'){
    const pulse=26+Math.sin(phase*.72)*5;c.globalAlpha=.58;c.strokeStyle=v.accent;c.lineWidth=3;c.beginPath();c.ellipse(36,48,pulse,pulse*1.28,0,0,Math.PI*2);c.stroke();c.strokeStyle=v.light;c.lineWidth=1.5;c.beginPath();c.ellipse(36,48,pulse*.72,pulse*.92,0,0,Math.PI*2);c.stroke();c.globalAlpha=1;
