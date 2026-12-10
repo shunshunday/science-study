@@ -3,6 +3,7 @@ import {STAGES,stage} from './catalog/stages.js';
 import {createMatch,updateMatch,resetTraining,addTargets} from './core/match.js';
 import {Renderer} from './render/renderer.js';
 import {ArenaSocket} from './net/client.js';
+import {drawFighterPortrait} from './characters/sprite-atlas.js';
 import {$,screen,toast} from './ui.js';
 
 const el=id=>document.getElementById(id),canvas=el('arena'),renderer=new Renderer(canvas),net=new ArenaSocket();
@@ -78,9 +79,9 @@ function renderRoster(){
   if(['aerial','brawler','zoner','heavy','sword','rush','engineer','trickster','beast','gunner','support'].includes(filter)&&d.archetype!==filter)continue;
   if(search&&!haystack.includes(search))continue;
   const b=document.createElement('button');b.className='fighter-card'+(slot&&slot.fighterId===d.id?' selected':'')+(!unlocked?' locked':'');b.type='button';
-  const sw=document.createElement('div');sw.className='fighter-swatch';sw.style.background=d.color;
+  const portrait=document.createElement('canvas');portrait.className='fighter-portrait';portrait.width=72;portrait.height=80;drawFighterPortrait(portrait.getContext('2d'),d.id,slot?.variant||0);
   const name=document.createElement('strong');name.textContent=d.name;const small=document.createElement('small');small.textContent=unlocked?d.title:'🔒 '+d.unlockAt+' COINS';
-  b.append(sw,name,small);b.addEventListener('click',()=>{
+  b.append(portrait,name,small);b.addEventListener('click',()=>{
    if(!unlocked){toast('コインが足りません。対戦でコインを獲得しよう。');return;}
    if(!slot)return;slot.fighterId=d.id;const chooser=el('select-players').querySelector('select[data-slot="'+slot.slot+'"]');if(chooser)chooser.value=d.id;
    if(currentMode==='online'&&slot.slot===mySlot)net.character(d.id,slot.variant||0);renderFighterSelect();
