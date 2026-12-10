@@ -247,7 +247,7 @@ function step(dt){
   if(f.shield>0&&old.shield<=0)sound.play('guard',1,f.id);
   if(f.fsMeter>=100&&old.fsMeter<100)sound.play('ready',1,f.id);
  }
- if(game.finished&&game.winner&&!game._winSoundPlayed){sound.play('win');game._winSoundPlayed=true;}
+ if(game.finished&&game.winner&&!game._winSoundPlayed){sound.play('win',1,game.winner.id);game._winSoundPlayed=true;}
  if(online&&host){snapshotClock+=dt;if(snapshotClock>=.04){snapshotClock=0;net.snapshot(makeSnapshot());}}
  if(game.finished)finishMatch();
 }
