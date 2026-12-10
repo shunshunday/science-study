@@ -28,7 +28,7 @@ function special(f,input){
   return setShot('ice-shard',8.5,5.5,11,.9,f.facing*520,-24);
  }
  if(f.id==='agumon'&&direction==='down'&&(f.formId||'base')==='base'&&f.evolutionMeter>=100){
-  f.formId='greymon';f.formTimer=8;f.formReturnTo='base';f.evolutionMeter=0;f.invul=Math.max(f.invul,.45);return null;
+  f.formId='greymon';f.formTimer=8;f.formReturnTo='base';f.evolutionMeter=0;f._evolutionDamageSeen=f.dealt;f.invul=Math.max(f.invul,.45);return null;
  }
  if(f.id==='mega-man'&&fm.moveset==='mega-smash'){
   if(direction==='up'){f.vy=-760;f.jumps=2;f.grounded=false;return null;}
