@@ -13,7 +13,7 @@ export class ArenaSocket extends EventTarget{
  create(){this.send('create',{name:'Player'});}
  join(roomId){this.send('join',{roomId,name:'Player'});}
  setBots(count){this.send('bots',{count});}
- character(id,variant){this.send('character',{id,variant});}
+ character(id,variant,formId='base'){this.send('character',{id,variant,formId});}
  sendConfig(config){this.send('config',{config});}
  ready(){this.send('ready');}
  input(input){this.send('input',{input});}
