@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {FIGHTERS} from '../src/catalog/fighters.js';
+import {FIGHTER_MOVESETS,movesetFor,attackSpec,specialSpec,finalSmashSpec} from '../src/catalog/fighter-movesets.js';
+import {ANIMATION_CLIPS} from '../src/render/fighter-animation.js';
+
+const read=(p)=>readFileSync(new URL(p,import.meta.url),'utf8');
+assert.equal(FIGHTERS.length,78,'the roster should remain 78 fighters');
+assert.equal(Object.keys(FIGHTER_MOVESETS).length,78,'every fighter must have a combat profile');
+
+const normalKeys=['jab','dash','ftilt','utilt','dtilt','fsmash','usmash','dsmash','nair','fair','bair','uair','dair'];
+const directions=['neutral','side','up','down'];
+for(const def of FIGHTERS){
+ const set=movesetFor(def.id);
+ assert.equal(set.id,def.id,'combat profile should preserve roster identity');
+ for(const key of normalKeys){
+  const attack=set.attacks[key];
+  assert.ok(attack,def.id+' missing '+key);
+  assert.ok(attack.damage>0&&attack.reach>0,def.id+' invalid '+key+' damage/reach');
+  assert.ok(attack.windup>0&&attack.active>0&&attack.recovery>0,def.id+' invalid '+key+' frame timing');
+ }
+ assert.equal(set.specials.length,4,def.id+' must have four specials');
+ for(let i=0;i<4;i++){
+  assert.ok(set.specials[i].name,def.id+' missing special name '+i);
+  assert.ok(set.specials[i].role,def.id+' missing special effect role '+i);
+  assert.ok(set.specials[i].life>0,def.id+' invalid special lifetime '+i);
+ }
+ assert.ok(set.grab.reach>0&&set.grab.duration>0,def.id+' invalid grab profile');
+ for(const direction of ['forward','back','up','down']){
+  assert.ok(set.throws[direction].damage>0,def.id+' missing '+direction+' throw');
+ }
+ const fin=finalSmashSpec(def.id);
+ assert.ok(fin.name&&fin.effect&&fin.damage>=27&&fin.charge===100,def.id+' missing final smash');
+ for(const direction of directions)assert.ok(specialSpec(def.id,direction).name);
+ assert.ok(attackSpec(def.id,'air','side').damage>0);
+}
+
+for(const clip of ['intro','taunt-up','taunt-side','taunt-down','grabbing','grabbed','pummel','throw','final-smash']){
+ assert.ok(ANIMATION_CLIPS[clip],'missing action animation clip: '+clip);
+ assert.ok(ANIMATION_CLIPS[clip].frames>=3,'action clip too short: '+clip);
+}
+const physics=read('../src/core/physics.js');
+const match=read('../src/core/match.js');
+const sprite=read('../src/render/fighter-sprite.js');
+const renderer=read('../src/render/renderer.js');
+const main=read('../src/main.js');
+for(const token of ['fsMeter','finalSmashTimer','grabAttempt','grabbedBy','pummelCooldown','throwTimer','attackSpec','grabBox'])assert.ok(physics.includes(token),'physics missing '+token);
+for(const token of ['resolveGrabs','pummel','holder.grabCommand','state.projectiles'])assert.ok(match.includes(token),'match missing '+token);
+for(const token of ['taunt-up','final-smash','movesetFor'])assert.ok(sprite.includes(token),'sprite renderer missing '+token);
+for(const token of ['final-smash','signature-beam','signature-area','fsMeter'])assert.ok(renderer.includes(token),'renderer missing '+token);
+for(const token of ["grab:['KeyO']","taunt:['Digit1']","finalSmash:['KeyP']"])assert.ok(main.includes(token),'keyboard mapping missing '+token);
+
+console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws and action clips.');
