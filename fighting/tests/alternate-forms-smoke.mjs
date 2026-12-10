@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { FIGHTERS } from '../src/catalog/fighters.js';
 import { FIGHTER_FORMS, formsForFighter, getFormDefinition } from '../src/catalog/fighter-forms.js';
-import { VISUALS, visual } from '../src/render/fighter-visuals.js';
+import { VISUALS, visual, variantLabel } from '../src/render/fighter-visuals.js';
 
 const ids = FIGHTERS.map((fighter) => fighter.id);
 assert.equal(ids.length, 78, 'The current visible roster should contain 78 IDs, including Nega Shantae.');
@@ -14,6 +14,18 @@ assert.equal(Object.keys(VISUALS).length, FIGHTERS.length, 'Every roster fighter
 for (const fighter of FIGHTERS) {
   assert.ok(VISUALS[fighter.id], `Missing visual profile for ${fighter.id}`);
   assert.equal(visual(fighter.id).id, fighter.id);
+  const rig=VISUALS[fighter.id].rig;
+  for(const key of ['width','height','head','torsoWidth','torsoHeight','armLength','armWidth','legLength','legWidth','legSpread']){
+    assert.ok(Number.isFinite(rig[key])&&rig[key]>.6&&rig[key]<1.6, `Invalid ${key} body rig for ${fighter.id}`);
+  }
+  const labels=[];
+  for(let variant=0;variant<8;variant++){
+    const look=visual(fighter.id,variant);
+    assert.ok(look.color&&look.accent, `Missing costume appearance for ${fighter.id} / ${variant}`);
+    assert.ok(variantLabel(fighter.id,variant), `Missing costume label for ${fighter.id} / ${variant}`);
+    labels.push(variantLabel(fighter.id,variant));
+  }
+  assert.equal(new Set(labels).size,8, `Costume names must be unique for ${fighter.id}`);
 }
 
 const expectedParents = [
@@ -50,5 +62,5 @@ assert.equal(getFormDefinition('mega-man', 'mega-man-smash').moves.join('|'), 'M
 assert.equal(getFormDefinition('little-mac', 'little-mac-smash').moves.join('|'), 'Straight Lunge|Jolt Haymaker|Rising Uppercut|Slip Counter');
 
 process.stdout.write(
-  `Alternate-form smoke test passed: ${ids.length} fighters, ${selectableForms.length} form choices, ${Object.keys(VISUALS).length} visual profiles.\n`
+  `Alternate-form smoke test passed: ${ids.length} fighters, 8 costume slots per fighter, ${selectableForms.length} form choices, ${Object.keys(VISUALS).length} visual/body-rig profiles.\n`
 );
