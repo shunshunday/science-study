@@ -3,6 +3,7 @@ export function animationState(f){
  if(f.ledge>0)return 'ledge';
  if(f.dodge>0)return 'dodge';
  if(f.spawnTimer>0)return 'respawn';
+ if(f.victory)return 'victory';
  if(f.stun>0)return Math.hypot(f.vx||0,f.vy||0)>330?'launch':'hurt';
  if(f.shield>0)return 'guard';
  if(f.specialTimer>0)return 'special-'+(f.specialDirection||'neutral');
@@ -41,6 +42,7 @@ export function animationFrame(f,state,elapsed){
  if(state==='respawn')clock=f.spawnClock??0;
  if(state==='dodge')clock=.25-(f.dodge||0);
  if(state==='ko')clock=f.koClock??clock;
+ if(state==='victory')clock=f.victoryClock??clock;
  const raw=Math.max(0,clock)*clip.fps;
  const frame=looping.has(state)?Math.floor(raw)%clip.frames:Math.min(clip.frames-1,Math.floor(raw));
  return {state,frame,phase:raw%clip.frames,frames:clip.frames,complete:!looping.has(state)&&frame===clip.frames-1};
