@@ -7,6 +7,7 @@ export function animationState(f){
  if(f.stun>0)return Math.hypot(f.vx||0,f.vy||0)>330?'launch':'hurt';
  if(f.shield>0)return 'guard';
  if(f.specialTimer>0)return 'special-'+(f.specialDirection||'neutral');
+ if(f.dashTimer>0)return 'dash';
  if(f.attack){
   const dir=f.attack.dir||'side';
   if(f.attack.kind==='smash')return dir==='up'?'smash-up':dir==='down'?'smash-down':'smash';
