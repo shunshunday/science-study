@@ -72,7 +72,7 @@ function renderFighterSelect(){
   FIGHTERS.filter(unlockedFighter).forEach(fighterData=>{const opt=document.createElement('option');opt.value=fighterData.id;opt.textContent=fighterData.name;opt.selected=fighterData.id===slot.fighterId;choose.append(opt);});
   choose.addEventListener('change',()=>{slot.fighterId=choose.value;slot.formId='base';if(currentMode==='online'&&slot.slot===mySlot)net.character(slot.fighterId,slot.variant||0,slot.formId);renderFighterSelect();});
   const colors=document.createElement('select');colors.setAttribute('aria-label','P'+(slot.slot+1)+' costume');
-  [0,1,2,3].forEach(i=>{const o=document.createElement('option');o.value=i;o.textContent=variantLabel(slot.fighterId,i);o.selected=(slot.variant||0)===i;colors.append(o);});
+  [0,1,2,3,4,5,6,7].forEach(i=>{const o=document.createElement('option');o.value=i;o.textContent=variantLabel(slot.fighterId,i);o.selected=(slot.variant||0)===i;colors.append(o);});
   colors.addEventListener('change',()=>{slot.variant=Number(colors.value);if(currentMode==='online'&&slot.slot===mySlot)net.character(slot.fighterId,slot.variant,slot.formId||'base');renderFighterSelect();});
   const forms=document.createElement('select');forms.className='fighter-form-select';forms.setAttribute('aria-label','P'+(slot.slot+1)+' form');
   const baseForm=document.createElement('option');baseForm.value='base';baseForm.textContent='通常形態';forms.append(baseForm);
