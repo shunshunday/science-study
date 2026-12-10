@@ -46,8 +46,8 @@ assert.equal(getFormDefinition('lucario', 'auraless').mechanics.aura, false);
 assert.equal(visual('lucario', 0, 'auraless').mark, 'none', 'Auraless Lucario must not render the base aura mark.');
 assert.equal(getFormDefinition('agumon', 'greymon').mechanics.digivolution, 'greymon');
 assert.deepEqual(formsForFighter('shantae').map((form) => form.id), ['monkey', 'elephant', 'harpy']);
-assert.equal(getFormDefinition('mega-man', 'smash').moves.join('|'), 'Metal Blade|Crash Bomber|Rush Coil|Leaf Shield');
-assert.equal(getFormDefinition('little-mac', 'smash').moves.join('|'), 'Straight Lunge|Jolt Haymaker|Rising Uppercut|Slip Counter');
+assert.equal(getFormDefinition('mega-man', 'mega-man-smash').moves.join('|'), 'Metal Blade|Crash Bomber|Rush Coil|Leaf Shield');
+assert.equal(getFormDefinition('little-mac', 'little-mac-smash').moves.join('|'), 'Straight Lunge|Jolt Haymaker|Rising Uppercut|Slip Counter');
 
 process.stdout.write(
   `Alternate-form smoke test passed: ${ids.length} fighters, ${selectableForms.length} form choices, ${Object.keys(VISUALS).length} visual profiles.\n`
