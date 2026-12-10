@@ -1764,7 +1764,7 @@ export const FIGHTER_ANIMATION_COVERAGE=Object.freeze(Object.fromEntries(FIGHTER
 const missingCharacterPoseProfiles=FIGHTERS.map(d=>d.id).filter(id=>!CHARACTER_POSE_TRACKS[id]);
 if(missingCharacterPoseProfiles.length)throw new Error('Missing character-specific pose profiles: '+missingCharacterPoseProfiles.join(', '));
 
-const loopPoseStates=new Set(['idle','walk','run','dash','jump','fall','guard','ledge']);
+const loopPoseStates=new Set(['idle','walk','run','dash','jump','fall','guard','ledge','crouch','crawl','grabbing','grabbed']);
 function samplePose(state,phase,clipFrames,fighterId){
  const frames=CHARACTER_POSE_TRACKS[fighterId]?.[state]||POSE_TRACKS[state]||POSE_TRACKS.idle;
  const t=loopPoseStates.has(state)?((phase%Math.max(1,clipFrames))/Math.max(1,clipFrames))*frames.length:Math.max(0,Math.min(frames.length-1,(phase/Math.max(1,clipFrames-1))*(frames.length-1)));
