@@ -1689,6 +1689,16 @@ function buildSignatureTracks(p){
  const land=[[2,l+.12,-b*.2,f*.25,-.7,.65,w*.12,.82,wing*.4],[1,l+.08,b*.15,f*.35,-.35,.3,w*.1,.91,wing*.2],[0,l*.3,b*.45,f*.6,0,0,w*.1,1,0]];
  const jab2=[[0,l+.08,-b*.25,f*.4,-.12,.08,w*.2,1,wing*.2],[-1,l-.08,b*.2,f+r*.72,-.2,.14,w*.55,.98,wing*.3],[0,l-.1,b*.05,f+r*1.05,.18,-.12,w*.85,1.02,wing*.6],[0,l*.4,b*.7,f*.7,0,0,w*.2,1,0]];
  const jab3=[[0,l+.06,-b*.2,f*.25,-.2,.12,w*.2,1,wing*.2],[-2,l-.12,b*.85,-f*.2,-.42,.3,w*.4,.94,wing*.7],[-3,l-.2,b*.15,f+r*1.25,.32,-.2,w*1.2,.9,wing],[2,l-.1,b*.05,f+r*.7,.2,-.1,w*.95,1.08,wing*.5],[0,l*.2,b*.7,f*.6,0,0,w*.2,1,0]];
+ const rapid=[
+  [0,l+.04,b*.24,f*.12,-.06,.05,w*.12,1,wing*.2],
+  [0,l-.08,b*.18,f+r*.9,-.16,.1,w*.62,.98,wing*.25],
+  [0,l+.02,b*.52,f+r*.94,-.08,.08,w*.68,1,wing*.2],
+  [-1,l-.1,b*.12,f+r*1.05,.12,-.08,w*.72,.98,wing*.3],
+  [0,l+.02,b*.56,f+r*.96,-.08,.08,w*.68,1,wing*.2],
+  [0,l-.1,b*.14,f+r*1.08,.14,-.1,w*.74,.98,wing*.3],
+  [-1,l-.18,b*.05,f+r*1.25,.28,-.18,w*.95,.94,wing*.6],
+  [0,l*.2,b*.7,f*.7,0,0,w*.18,1,0]
+ ];
  const dashAttack=[[1,l-.25,b*.8,-f*.2,-.75,.55,w*.2,.92,wing*.5],[-1,l-.3,b*.3,f+r*1.2,-.25,.2,w*.9,.95,wing],[-2,l-.2,b*.1,f+r,.45,-.3,w*.65,1.02,wing*.5],[0,l*.2,b*.7,f*.7,0,0,w*.15,1,0]];
  const guard=[[0,l+.08,b*.82,f*1.05,.05,-.05,w*.08,.98,wing*.15],[0,l+.1,b*.88,f*1.12,.05,-.05,w*.08,.97,wing*.15],[0,l+.08,b*.82,f*1.05,.05,-.05,w*.08,.98,wing*.15]];
  const crouch=[[3,l+.18,b*.7,f*.7,.18,.18,w*.1,.76,wing*.2],[4,l+.22,b*.8,f*.75,.2,.2,w*.1,.74,wing*.2]];
@@ -1719,7 +1729,7 @@ function buildSignatureTracks(p){
  const getupAttack=[[5,l+.18,b*.15,f*.2,.5,-.5,w*.15,.8,wing*.3],[2,l-.08,b*.1,f+r*1.05,-.2,.15,w*.75,.96,wing*.5],[0,l-.1,b*.05,f+r*1.25,.2,-.12,w,1.02,wing*.6],[0,l*.2,b*.7,f*.7,0,0,w*.1,1,wing*.2]];
  const getupRoll=[[6,l+.38,b*.3,f*.3,-.7,.72,w*.08,.65,wing*.2],[5,l+.42,b*.1,f*.15,-.95,.9,w*.08,.62,wing*.3],[3,l+.25,b*.4,f*.4,-.5,.45,w*.08,.78,wing*.3],[1,l+.1,b*.7,f*.7,.1,-.1,w*.08,.95,wing*.2],[0,l*.2,b*.75,f*.75,0,0,w*.1,1,wing*.2]];
  return {
-  idle,walk,run,dash,jump,doubleJump,fall,land,jab,jab2,jab3,smash,
+  idle,walk,run,dash,jump,doubleJump,fall,land,jab,jab2,jab3,rapid,smash,
   'dash-attack':dashAttack,'strong':jab2,'strong-up':tauntUp,'strong-down':tauntDown,
   'smash-up':smash,'smash-down':smash,'air':jab2,'air-up':tauntUp,'air-down':tauntDown,
   'special-neutral':special('neutral'),'special-side':special('side'),'special-up':special('up'),'special-down':special('down'),
