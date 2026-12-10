@@ -82,6 +82,8 @@ for (const token of ['select-arcade-top','fighter-roster','player-select','playe
 for (const token of ['Digit[1-6]','ArrowLeft','ArrowRight']) {
   assert.ok(main.includes(token), 'roster keyboard navigation missing ' + token);
 }
+assert.ok(sound.includes("play(name,intensity=1,signature=''"), 'sound bank should support per-fighter timbre');
+assert.ok(main.includes("sound.play('win',1,game.winner.id)"), 'winner sound should use the winning fighter identity');
 for (const token of ['intro','taunt','attack','smash','special','guard','dodge','grab','hit','ko','ready','win','land','ledge','respawn','throw','pummel','downed']) {
   assert.ok(sound.includes(token), 'sound bank missing event cue ' + token);
 }
