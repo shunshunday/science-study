@@ -37,6 +37,9 @@ export function animationFrame(f,state,elapsed){
  if(state==='jab'||state.startsWith('strong')||state.startsWith('smash'))clock=f.attack?.age??clock;
  if(state.startsWith('special-'))clock=f.specialClock??clock;
  if(state==='land')clock=f.landClock??clock;
+ if(state==='hurt'||state==='launch')clock=f.hitClock??0;
+ if(state==='respawn')clock=f.spawnClock??0;
+ if(state==='dodge')clock=.25-(f.dodge||0);
  if(state==='ko')clock=f.koClock??clock;
  const raw=Math.max(0,clock)*clip.fps;
  const frame=looping.has(state)?Math.floor(raw)%clip.frames:Math.min(clip.frames-1,Math.floor(raw));
