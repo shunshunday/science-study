@@ -69,6 +69,7 @@ for (const kind of characterProjectiles) {
 }
 assert.ok(sprite.includes('function drawMaterialHighlights'), 'material shading pass missing');
 assert.ok(sprite.includes('function drawWeaponTrail'), 'weapon trail renderer missing');
+assert.ok(animationLab.includes('f.specialDuration=.58'), 'animation lab special preview must use normalized timing');
 for (const token of ['value="7"','value="jab2"','value="jab3"','value="rapid"','value="downed"','value="getup-attack"','value="getup-roll"']) {
   assert.ok(animationLab.includes(token), 'animation lab missing preview state or costume ' + token);
 }
