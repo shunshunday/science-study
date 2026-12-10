@@ -356,7 +356,7 @@ export function drawFighterSprite(ctx,f,time=0,scale=1){
  const w=W*scale,h=H*scale;
  if(f.invul>0){ctx.shadowColor='#94eaff';ctx.shadowBlur=9;}
  ctx.imageSmoothingEnabled=false;
- ctx.drawImage(sprite,-w/2,-h,w,h);
+ ctx.drawImage(sprite,-w/2,-h+13,w,h);
  ctx.restore();
 }
 export function drawFighterPortrait(ctx,id,variant=0){
