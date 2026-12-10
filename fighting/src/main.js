@@ -71,27 +71,47 @@ function renderFighterSelect(){
 }
 function renderRoster(){
  const root=el('fighter-roster');root.innerHTML='';
- const slot=selectionSlots().find(s=>s.slot===selectedSlot)||selectionSlots().find(s=>s.kind!=='cpu')||selectionSlots()[0];
- const search=el('fighter-search').value.toLowerCase(),filter=el('fighter-filter').value;let shown=0;
- for(const d of FIGHTERS){
+ const activeSlots=selectionSlots();
+ const slot=activeSlots.find(s=>s.slot===selectedSlot)||activeSlots.find(s=>s.kind!=='cpu')||activeSlots[0];
+ const search=el('fighter-search').value.toLowerCase(),filter=el('fighter-filter').value;let shown=0,lastWorld='';
+ const seriesOrder=[...new Set(FIGHTERS.map(d=>d.world))];
+ const ordered=[...FIGHTERS].sort((a,b)=>seriesOrder.indexOf(a.world)-seriesOrder.indexOf(b.world)||FIGHTERS.indexOf(a)-FIGHTERS.indexOf(b));
+ for(const d of ordered){
   const unlocked=unlockedFighter(d),haystack=(d.name+' '+d.title+' '+d.world+' '+d.archetype).toLowerCase();
   if(filter==='starter'&&d.unlockAt>0)continue;
   if(filter==='unlock'&&unlocked)continue;
   if(['aerial','brawler','zoner','heavy','sword','rush','engineer','trickster','beast','gunner','support'].includes(filter)&&d.archetype!==filter)continue;
   if(search&&!haystack.includes(search))continue;
-  const b=document.createElement('button');b.className='fighter-card'+(slot&&slot.fighterId===d.id?' selected':'')+(!unlocked?' locked':'');b.type='button';
+  if(d.world!==lastWorld){
+   lastWorld=d.world;
+   const heading=document.createElement('div');heading.className='fighter-series-heading';
+   const label=document.createElement('span');label.textContent=d.world.toUpperCase();
+   const rule=document.createElement('i');heading.append(label,rule);root.append(heading);
+  }
+  const chosen=activeSlots.filter(s=>s.fighterId===d.id);
+  const b=document.createElement('button');b.className='fighter-card'+(slot&&slot.fighterId===d.id?' selected':'')+(chosen.length?' used':'')+(!unlocked?' locked':'');b.type='button';
   const sw=document.createElement('div');sw.className='fighter-swatch';sw.style.background=d.color;
-  const portrait=document.createElement('canvas');portrait.className='fighter-portrait';portrait.width=70;portrait.height=76;
-  const portraitCtx=portrait.getContext('2d');previewSprites.drawPortrait(portraitCtx,{id:d.id,variant:slot?.variant||0,alive:true,koTimer:0,ledge:0,dodge:0,stun:0,shield:0,specialTimer:0,attack:null,grounded:true,landTimer:0,vx:0,vy:0,animClock:0,facing:1},9,0,50,0);
-  const name=document.createElement('strong');name.textContent=d.name;const small=document.createElement('small');small.textContent=unlocked?d.title:'🔒 '+d.unlockAt+' COINS';
-  b.append(sw,portrait,name,small);b.addEventListener('click',()=>{
+  const portrait=document.createElement('canvas');portrait.className='fighter-portrait';portrait.width=76;portrait.height=82;
+  const portraitCtx=portrait.getContext('2d');
+  previewSprites.drawPortrait(portraitCtx,{id:d.id,variant:slot?.fighterId===d.id?(slot.variant||0):0,alive:true,koTimer:0,ledge:0,dodge:0,stun:0,shield:0,specialTimer:0,attack:null,grounded:true,landTimer:0,vx:0,vy:0,animClock:0,facing:1},5,0,66,0);
+  const name=document.createElement('strong');name.textContent=d.name;
+  const small=document.createElement('small');small.textContent=unlocked?d.title:'🔒 '+d.unlockAt;
+  b.append(sw,portrait,name,small);
+  if(chosen.length){
+   const tokens=document.createElement('span');tokens.className='fighter-token-stack';
+   chosen.forEach(p=>{const token=document.createElement('i');token.className='fighter-token';token.textContent='P'+(p.slot+1);tokens.append(token);});
+   b.append(tokens);
+  }
+  b.setAttribute('aria-label',d.name+' '+d.title);
+  b.addEventListener('click',()=>{
    if(!unlocked){toast('コインが足りません。対戦でコインを獲得しよう。');return;}
    if(!slot)return;slot.fighterId=d.id;const chooser=el('select-players').querySelector('select[data-slot="'+slot.slot+'"]');if(chooser)chooser.value=d.id;
    if(currentMode==='online'&&slot.slot===mySlot)net.character(d.id,slot.variant||0);renderFighterSelect();
-  });root.append(b);shown++;
+  });
+  root.append(b);shown++;
  }
  el('select-count').textContent=shown+' / 77';
- const d=slot?fighter(slot.fighterId):null;const detail=el('fighter-detail');
+ const d=slot?fighter(slot.fighterId):null,detail=el('fighter-detail');
  detail.innerHTML=d?'<strong>'+d.name+' — '+d.title+'</strong><br><b>タイプ：</b>'+d.archetype+'　<b>パッシブ：</b>'+d.passive+'<br><b>必殺技：</b> N '+d.moves[0]+' ／ 横 '+d.moves[1]+' ／ 上 '+d.moves[2]+' ／ 下 '+d.moves[3]:'ファイターを選択してください';
 }
 el('fighter-search').addEventListener('input',renderRoster);
@@ -99,13 +119,18 @@ el('fighter-filter').addEventListener('change',renderRoster);
 el('select-next').addEventListener('click',showStageSelect);
 function showStageSelect(){
  const root=el('stage-roster');root.innerHTML='';const q=el('stage-search').value.toLowerCase();let count=0;
+ const previewCanvas=document.createElement('canvas');previewCanvas.width=320;previewCanvas.height=180;
+ const previewRenderer=new Renderer(previewCanvas);
  STAGES.forEach(s=>{
   if(q&&!s.name.toLowerCase().includes(q))return;
   const unlocked=unlockedStage(s),b=document.createElement('button');b.className='stage-card'+(s.id===selectedStage?' selected':'')+(!unlocked?' locked':'');
   b.style.setProperty('--a',s.palette[0]);b.style.setProperty('--b',s.palette[1]);
+  const thumb=document.createElement('canvas');thumb.className='stage-thumb';thumb.width=320;thumb.height=180;
+  previewRenderer.canvas=thumb;previewRenderer.ctx=thumb.getContext('2d');
+  previewRenderer.draw({stage:s,players:[],platforms:s.layout,waterY:null,items:[],projectiles:[],targets:[],effects:[],elapsed:17.4,remaining:0,shake:0,rules:{mode:'ffa'},mode:'versus',finished:false,winner:null});
   const title=document.createElement('b');title.textContent=s.name;const note=document.createElement('span');
   note.textContent=unlocked?(s.hazard==='none'?'ギミックなし':'ギミック：'+s.hazard):'🔒 '+s.unlockAt+' COINS';
-  b.append(title,note);b.addEventListener('click',()=>{if(!unlocked){toast('このステージはまだ解放されていません。');return;}selectedStage=s.id;showStageSelect();});
+  b.append(thumb,title,note);b.addEventListener('click',()=>{if(!unlocked){toast('このステージはまだ解放されていません。');return;}selectedStage=s.id;showStageSelect();});
   root.append(b);count++;
  });
  el('stage-count-select').textContent=count+' / 78 STAGES';show('stages');
