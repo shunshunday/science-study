@@ -107,6 +107,17 @@ function tuneAttack(id,archetype,key,base){
   ]
  };
 }
+function hitboxTimeline(seed){
+ const spread=.88+((seed>>>3)%9)*.035;
+ const height=.86+((seed>>>11)%8)*.035;
+ const late=.78+((seed>>>19)%8)*.035;
+ return [
+  {at:0,radiusScale:round(.58+((seed>>>2)%7)*.025)},
+  {at:.24,radiusScale:round(spread)},
+  {at:.68,radiusScale:round(1.04+((seed>>>15)%8)*.04)},
+  {at:1,radiusScale:round(late*height)}
+ ];
+}
 function signatureMove(def,index){
  const name=def.moves[index]||def.name+'・必殺技';
  const role=classifySpecial(name,def.archetype),seed=hash(def.id+':special:'+index);
@@ -130,7 +141,8 @@ function signatureMove(def,index){
   windup:round(.09+((seed>>>5)%7)*.018,3),
   active:round(.1+((seed>>>11)%8)*.018,3),
   recovery:round(.22+((seed>>>17)%9)*.025,3),
-  effect:classifyEffect(name,role,def.archetype)
+  effect:classifyEffect(name,role,def.archetype),
+  hitboxProfile:hitboxTimeline(seed)
  };
 }
 function build(def){
@@ -151,7 +163,7 @@ function build(def){
    name:def.name+'・'+(['超必殺奥義','究極アーツ','ファイナルバースト','限界突破'][h%4]),
    effect:finalStyles[def.archetype]||'limit-break',
    damage:27+(h%8)*1.5,base:23+(h%6)*1.8,radius:42+(h%14)*2,
-   color:def.color,charge:100,duration:1.08
+   color:def.color,charge:100,duration:1.08,hitboxProfile:hitboxTimeline(h)
   },
   presentation:{
    intro:introStyles[def.archetype][h%2],
