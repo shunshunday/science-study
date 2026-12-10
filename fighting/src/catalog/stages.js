@@ -110,7 +110,23 @@ const layouts=[
  // Long bridge / one low central island
  [{x:80,y:465,w:1120,h:22},{x:350,y:335,w:580,h:16}],
  // Offset triple ledges
- [{x:80,y:455,w:1120,h:25},{x:150,y:310,w:220,h:16},{x:545,y:355,w:190,h:16},{x:910,y:310,w:220,h:16}]
+ [{x:80,y:455,w:1120,h:25},{x:150,y:310,w:220,h:16},{x:545,y:355,w:190,h:16},{x:910,y:310,w:220,h:16}],
+ // 17: portal arena with an upper central island
+ [{x:80,y:455,w:1120,h:25},{x:170,y:350,w:210,h:16},{x:900,y:350,w:210,h:16},{x:490,y:290,w:300,h:18},{x:555,y:205,w:170,h:15}],
+ // 18: stepped industrial platforms and a lower pit
+ [{x:80,y:470,w:1120,h:24},{x:150,y:365,w:230,h:18},{x:400,y:315,w:180,h:16},{x:700,y:315,w:180,h:16},{x:950,y:365,w:180,h:18}],
+ // 19: narrow ice ledges with a wide center
+ [{x:80,y:465,w:1120,h:24},{x:170,y:350,w:160,h:16},{x:390,y:285,w:500,h:18},{x:950,y:350,w:160,h:16}],
+ // 20: dragon gate twin towers
+ [{x:80,y:455,w:1120,h:25},{x:170,y:330,w:190,h:16},{x:920,y:330,w:190,h:16},{x:440,y:385,w:400,h:16}],
+ // 21: fitness platform with two upper balance beams
+ [{x:80,y:455,w:1120,h:25},{x:220,y:365,w:250,h:16},{x:810,y:365,w:250,h:16},{x:500,y:300,w:280,h:18}],
+ // 22: sci-fi corridor with three raised bays
+ [{x:80,y:455,w:1120,h:25},{x:170,y:345,w:180,h:16},{x:400,y:285,w:180,h:16},{x:700,y:285,w:180,h:16},{x:930,y:345,w:180,h:16}],
+ // 23: long tournament bridge with side perches
+ [{x:80,y:455,w:1120,h:25},{x:150,y:350,w:170,h:16},{x:360,y:395,w:560,h:17},{x:960,y:350,w:170,h:16}],
+ // 24: dream-island stepped formation
+ [{x:80,y:455,w:1120,h:25},{x:190,y:375,w:200,h:16},{x:430,y:325,w:190,h:16},{x:660,y:275,w:190,h:16},{x:890,y:325,w:200,h:16}]
 ];
 const specialLayouts={
  "Battlefield":layouts[0],
@@ -147,7 +163,28 @@ const specialLayouts={
  "Smashville":layouts[3],
  "Summit":layouts[5],
  "Balloon Fight":layouts[6],
- "Mementos":layouts[12]
+ "Mementos":layouts[12],
+ "The Beginning":layouts[16],
+ "Devil's Machine":layouts[17],
+ "Silence":layouts[18],
+ "Dragon's Gate":layouts[19],
+ "Wii Fit Studio":layouts[20],
+ "Second Sector":layouts[21],
+ "Path to Glory":layouts[22],
+ "Cross Road":layouts[23],
+ "Cress":layouts[24],
+ "Q*bert":layouts[17],
+ "Snake":layouts[21],
+ "Block World":layouts[17],
+ "Tenkaichi Budokai":layouts[19],
+ "Time Chamber":layouts[16],
+ "Discord":layouts[18],
+ "Sewers":layouts[20],
+ "Subcon":layouts[23],
+ "Whomp's Fortress":layouts[19],
+ "Luigi's Mansion":layouts[16],
+ "Flower Garden":layouts[20],
+ "Super Happy Tree":layouts[24]
 };
 const themePalettes={
  sky:[['#17334f','#60b7cf'],['#263b66','#8ac8e6'],['#35446f','#d09bc4']],
