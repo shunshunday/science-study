@@ -1679,7 +1679,7 @@ export class FighterSpriteRenderer{
    motion[1]+=(style.airCurl||0)*.55;motion[2]+=(style.backArm||0)*.16;motion[3]+=(style.frontArm||0)*.16;
   }
   if(state==='land'){motion[1]+=(style.idleLean||0)*.3;motion[7]=Math.min(motion[7]||1,.96);}
-  if(state==='jab'||state.startsWith('strong')||state.startsWith('air')){
+  if(state==='jab'||state==='dash-attack'||state.startsWith('strong')||state.startsWith('air')){
    motion[1]+=style.attackLean||0;motion[3]+=style.attackReach||0;motion[6]+=style.weaponStrike||0;
   }
   if(state.startsWith('smash')){
@@ -1689,10 +1689,19 @@ export class FighterSpriteRenderer{
    motion[1]+=style.specialLean||0;motion[3]+=style.specialReach||0;motion[6]+=style.weaponStrike||0;
   }
   if(state==='intro'){
-   motion[0]-=Math.sin(Math.min(1,phase/clip.frames)*Math.PI)*2.4;motion[1]-=.22;motion[2]-=.65;motion[3]+=.45;motion[8]=8;
+   const intro=movesetFor(v.id).presentation.intro;
+   motion[0]-=Math.sin(Math.min(1,phase/clip.frames)*Math.PI)*2.4;motion[1]-=.22;motion[2]-=.65;motion[3]+=.45;motion[8]=/sky|glide|descent/.test(intro)?13:8;
+   if(/ground-impact|power-step|iron-pose/.test(intro)){motion[1]+=.22;motion[7]=.91;}
+   if(/focus|cast|system|target/.test(intro)){motion[2]-=.45;motion[3]-=.5;motion[6]-=.3;}
   }
   if(state.startsWith('taunt-')){
+   const taunt=movesetFor(v.id).presentation.taunts[f.tauntIndex||0]||'';
    motion[0]+=Math.sin(phase*.72)*1.3;
+   if(/wing|air|spin|dance/.test(taunt))motion[8]=10;
+   if(/blade|sword|weapon|staff/.test(taunt))motion[6]-=.8;
+   if(/fist|guard|clench|challenge/.test(taunt)){motion[2]-=.4;motion[3]-=.5;}
+   if(/coin|fake|vanish|side-grin/.test(taunt)){motion[1]+=.18;motion[2]+=.35;}
+  
    if(state==='taunt-up'){motion[2]-=.8;motion[3]-=1.05;motion[1]-=.12;}
    else if(state==='taunt-down'){motion[2]+=.55;motion[3]+=.55;motion[1]+=.18;}
    else{motion[2]+=.35;motion[3]-=.72;motion[1]-=.08;}
@@ -1709,7 +1718,12 @@ export class FighterSpriteRenderer{
   }
   if(state==='dodge'){motion[1]+=style.dodgeTilt||0;motion[2]+=(style.backArm||0)*.25;motion[3]+=(style.frontArm||0)*.25;}
   if(state==='launch'||state==='hurt'){motion[1]+=style.hitLean??style.attackLean??0;motion[2]+=(style.backArm||0)*.2;motion[3]+=(style.frontArm||0)*.2;}
-  if(state==='victory'){motion[1]+=(style.idleLean||0)*.5;motion[2]+=(style.backArm||0)*.6;motion[3]-=(style.frontArm||0)*.5;}
+  if(state==='victory'){
+   const victory=movesetFor(v.id).presentation.victory;
+   motion[1]+=(style.idleLean||0)*.5;motion[2]+=(style.backArm||0)*.6;motion[3]-=(style.frontArm||0)*.5;
+   if(victory==='weapon-pose')motion[6]-=.85;
+   if(victory==='celebration'){motion[2]-=.7;motion[3]-=.85;motion[0]-=1.1;}
+  }
   if(state==='ledge'){motion[2]+=(style.backArm||0)*.3;motion[3]+=(style.frontArm||0)*.3;}
   const attackProgress=f.attack?Math.min(1,f.attack.age/(f.attack.maxLife||.3)):0;
   const specialProgress=f.specialTimer>0?Math.min(1,(f.specialClock||0)/.58):0;
