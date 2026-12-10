@@ -58,15 +58,17 @@ The artwork is procedural original Canvas work and is not a sprite rip or extrac
 
 The catalog currently contains 78 base fighter IDs. The current Crusade Wiki page describes 77 playable characters and 88 when named alternate playstyles/forms are counted, but its prose count and visible fighter list are inconsistent around Nega Shantae. The project includes Nega Shantae as a distinct selectable fighter because the current list displays her separately.
 
-Eight base fighter entries have form/playstyle choices, exposed as 12 selections in the UI because the Solo Climber option is split into Popo and Nana choices:
+Eight base fighter entries have form/playstyle choices, exposed as 12 selections in the UI because the Solo Climber playstyle is offered under two selectable identities, Popo and Nana. This corresponds to the Wiki's 11 additional playstyle/form entries when Popo/Nana Solo is counted as one playstyle group:
 - Ice Climbers: Popo Solo / Nana Solo. Solo-specific damage, movement, weight and special-move behavior are implemented. Nana is lighter.
 - Marth: Spread / Centered. Standard Marth has a basic blade-tip damage region; Spread removes the tipper split and uses a consistent middle-to-tip power approximation, with the down-air meteor exception. Centered uses its own narrower/adjusted attack geometry.
 - Mr. Game & Watch: Classic, with a monochrome LCD frame and stepped animation sampling.
 - Lucario: Auraless, with a fixed power multiplier instead of the base aura scaling.
 - Mega Man: Smash special set: Metal Blade, Crash Bomber, Rush Coil, Leaf Shield.
 - Little Mac: Smash special set: Straight Lunge, Jolt Haymaker, Rising Uppercut, Slip Counter.
-- Shantae: Monkey, Elephant and Harpy form profiles with different silhouettes, mobility and signature specials.
+- Shantae: Monkey, Elephant and Harpy form profiles with different silhouettes, mobility and their own four-direction special sets.
 - Agumon: Greymon. The base form has a digivolution meter; reaching the threshold through combat allows temporary Greymon transformation. Greymon is also directly selectable for preview/testing.
+
+Nega Shantae remains a separate fighter. Her attack frames also switch to temporary Monkey-like, Elephant-like and Harpy-like drawing overlays; these overlays return to her base sprite when the attack state ends. Her side-special Monkey Bullet and up-special Harpy Ascent have dedicated behaviors.
 
 These are original Canvas implementations and approximations of the documented playstyle differences, not extracted official sprite sheets or exact frame-data copies. Some alternate-form balance values and moves still require comparison in the actual Crusade game.
 
@@ -77,7 +79,7 @@ These are original Canvas implementations and approximations of the documented p
 - 30 shared animation clips/state tracks. Every fighter has a custom pose profile: 28 hand-authored keyframe sets and 50 individually tuned parameter-built profiles.
 - 78 alternate-look sets with 3 palette/gear combinations each (234 records). The original 21 hand-authored costume sets remain; the other 57 use generated profile-aware combinations.
 - 312 direction-specific special-effect slots (78 fighters × 4 directions).
-- Form-selection coverage: 8 fighter families, 12 selectable form/playstyle entries, plus Nega Shantae as a separate fighter.
+- Form-selection coverage: 8 fighter families, 12 selectable form/playstyle entries representing 11 additional playstyle groups (Popo/Nana share the Solo Climber group), plus Nega Shantae as a separate fighter with temporary attack-form visuals.
 - The sprite module checks at startup that every roster ID has a pose profile; the visual module checks that every roster ID has an explicit visual design.
 - The earlier 2,718,642-pass mock-Canvas run was performed before Nega Shantae and the current form system were added. It is historical baseline data, not validation of the current 78-fighter/forms branch.
 - Full real-browser screenshots, form-by-form visual review and frame-data comparison against Crusade have not yet been completed. The code coverage checks do not establish pixel-level resemblance or perfect gameplay parity.
