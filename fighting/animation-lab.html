@@ -86,7 +86,8 @@ function renderCards(){
   card.append(cv,name,type,formPicker,note,moves);grid.append(card);
   item.updateForm=updateForm;cards.push(item);
  });
- const formCount=FIGHTERS.reduce((n,d)=>n+formsForFighter(d.id).length,0);\n count.textContent=cards.length+' fighters · '+formCount+' selectable forms';
+ const formCount=FIGHTERS.reduce((n,d)=>n+formsForFighter(d.id).length,0);
+ count.textContent=cards.length+' fighters · '+formCount+' selectable forms';
 }
 function frame(now){
  const t=now/1000;
