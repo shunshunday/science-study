@@ -808,7 +808,7 @@ function drawSignatureDetails(c,v,state,phase){
   c.fillStyle='#e25b85';c.fillRect(27,21,7,2);c.fillStyle='#8b7ee6';c.fillRect(39,21,7,2);
   line(c,[[26,42],[36,52],[47,42]],'#a74b85',2);
  }
- if(id==='agumon'){
+ if(id==='agumon'&&v.formId!=='greymon'){
   poly(c,[[26,15],[23,2],[35,10],[46,1],[48,18]],'#e69b45',INK,1.5);
   ellipse(c,36,51,11,8,'#f08a39',INK,1);poly(c,[[46,49],[57,43],[54,58],[46,57]],'#f09b4a',INK,1);
  }
@@ -1242,7 +1242,8 @@ export class FighterSpriteRenderer{
  renderBuffer(f,elapsed){
   const c=this.b,v=visual(f.id,f.variant||0,f.formId||'base'),state=animationState(f),clip=animationFrame(f,state,elapsed),frame=clip.frame,phase=clip.phase;
   c.clearRect(0,0,W,H);if(state==='hidden')return null;
-  const motion=samplePose(state,phase,clip.frames,v.id),rig=v.rig||{},style=v.motion||{};
+  const samplePhase=v.id==='mr-game-watch'&&v.formId==='classic'?Math.floor(phase/3)*3:phase;
+  const motion=samplePose(state,samplePhase,clip.frames,v.id),rig=v.rig||{},style=v.motion||{};
   if(state==='idle'){
    motion[0]+=style.idleBob||0;motion[1]+=style.idleLean||0;motion[2]+=style.backArm||0;motion[3]+=style.frontArm||0;motion[6]+=style.weaponReady||0;
   }
