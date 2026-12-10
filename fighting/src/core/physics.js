@@ -30,6 +30,54 @@ function special(f,input){
  f.specialTimer=.58;f.specialClock=0;f.specialDirection=direction;f.specialMoveName=specialSpec(f.id,direction).name;
  f.specialCd=direction==='up'?1.0:1.25;
  const setShot=(kind,damage,base,r,life,vx=f.facing*460,vy=0)=>({owner:f.slot,fighterId:f.id,direction,x:f.x+f.facing*35,y:f.y-24,vx,vy,life,r,damage,base,angle:.3,color:d.color,kind,hit:new Set()});
+ if(f.id==='sonic'){
+  if(direction==='neutral'){const shot=setShot('seeker',10,7,14,.95,f.facing*520,-24);shot.moveName='ホーミングアタック';return shot;}
+  if(direction==='side'){f.vx=f.facing*790;f.vy-=65;f.invul=Math.max(f.invul,.12);setMelee(f,'smash','side');f.attack.damage*=.82;return null;}
+  if(direction==='up'){f.vy=-845;f.jumps=2;f.grounded=false;f.invul=Math.max(f.invul,.12);return setShot('spring-ring',5,3,16,.5,0,-90);}
+  f.speedBoost=3.2;f.vx*=.35;return {...setShot('spin-charge',8,6,26,.48,0,0),kind:'field'};
+ }
+ if(f.id==='mewtwo'){
+  if(direction==='neutral')return {...setShot('mewtwo-shadow-ball',13,9,19,1.15,f.facing*470,-8),moveName:'シャドーボール'};
+  if(direction==='side')return {...setShot('mewtwo-confusion',8,5,48,.42,0,0),kind:'field',pullRadius:0,moveName:'ねんりき'};
+  if(direction==='up'){f.x=clamp(f.x+f.facing*205,65,1215);f.y=Math.max(95,f.y-24);f.invul=Math.max(f.invul,.38);f.vx=0;return null;}
+  return {...setShot('mewtwo-disable',9,7,34,.5,f.facing*240,0),moveName:'かなしばり'};
+ }
+ if(f.id==='geno'){
+  if(direction==='neutral')return {...setShot('geno-beam',12,9,15,1.05,f.facing*600,0),moveName:'ジェノビーム'};
+  if(direction==='side'){f.vx=f.facing*640;f.vy-=40;setMelee(f,'smash','side');f.attack.moveName='ジェノワール';f.attack.damage*=.9;return null;}
+  if(direction==='up'){f.vy=-790;f.jumps=2;f.grounded=false;f.invul=Math.max(f.invul,.18);return null;}
+  return {...setShot('geno-flash',17,13,30,.82,f.facing*340,-55),moveName:'ジェノフラッシュ'};
+ }
+ if(f.id==='link'||f.id==='toon-link'||f.id==='dark-link'){
+  if(direction==='neutral')return {...setShot('hero-arrow',9,7,10,1.35,f.facing*650,-16),moveName:'勇者の弓'};
+  if(direction==='side')return {...setShot('hero-boomerang',8,6,13,1.05,f.facing*510,-35),returning:true,moveName:'ブーメラン'};
+  if(direction==='up'){f.vy=-760;f.jumps=2;f.grounded=false;f.invul=Math.max(f.invul,.16);setMelee(f,'smash','up');f.attack.damage*=.8;return null;}
+  return {...setShot('hero-bomb',12,9,18,1.5,f.facing*365,-120),kind:'bomb',moveName:'爆弾'};
+ }
+ if(f.id==='samus'){
+  if(direction==='neutral')return {...setShot('samus-charge-shot',14,10,16,1.15,f.facing*610,0),moveName:'チャージショット'};
+  if(direction==='side')return {...setShot('samus-missile',10,8,13,1.55,f.facing*380,-10),kind:'seeker',moveName:'ミサイル'};
+  if(direction==='up'){f.vy=-790;f.jumps=2;f.grounded=false;f.invul=Math.max(f.invul,.2);return setShot('samus-screw',8,6,28,.5,f.facing*180,-360);}
+  return {...setShot('samus-bomb',8,6,15,1.1,0,100),kind:'bomb',moveName:'ボム'};
+ }
+ if(f.id==='yoshi'){
+  if(direction==='neutral')return {...setShot('yoshi-egg',10,7,15,1.05,f.facing*410,-240),moveName:'たまご投げ'};
+  if(direction==='side'){f.vx=f.facing*590;f.vy-=25;f.invul=Math.max(f.invul,.12);setMelee(f,'smash','side');f.attack.damage*=.82;return null;}
+  if(direction==='up'){f.vy=-690;f.jumps=2;f.grounded=false;f.invul=Math.max(f.invul,.14);return setShot('yoshi-wing-flutter',4,3,18,.45,0,-120);}
+  f.vy=610;f.grounded=false;return {...setShot('yoshi-ground-pound',12,10,30,.42,0,180),kind:'field'};
+ }
+ if(f.id==='meta-knight'){
+  if(direction==='neutral')return {...setShot('meta-tornado',9,6,30,.8,0,0),kind:'field',moveName:'マッハトルネイド'};
+  if(direction==='side'){f.vx=f.facing*660;f.vy-=25;f.invul=Math.max(f.invul,.1);setMelee(f,'air','side');f.attack.moveName='ドリルラッシュ';return null;}
+  if(direction==='up'){f.vy=-840;f.jumps=2;f.grounded=false;f.invul=Math.max(f.invul,.12);setMelee(f,'air','up');f.attack.moveName='シャトルループ';return null;}
+  f.x=clamp(f.x-f.facing*125,65,1215);f.invul=Math.max(f.invul,.42);return null;
+ }
+ if(f.id==='toad'){
+  if(direction==='neutral')return {...setShot('toad-turnip',9,6,13,.95,f.facing*490,-190),moveName:'カブ投げ'};
+  if(direction==='side'){f.vx=f.facing*690;f.vy-=35;setMelee(f,'dash','side');return null;}
+  if(direction==='up'){f.vy=-835;f.jumps=2;f.grounded=false;return null;}
+  return {...setShot('toad-spore',8,5,36,.62,0,0),kind:'field',moveName:'スポアバースト'};
+ }
  if(f.id==='goku'){
   if(direction==='neutral')return setShot('kamehameha',14,10,19,1.05,f.facing*640,0);
   if(direction==='side'){f.vx=f.facing*690;f.vy-=90;f.invul=Math.max(f.invul,.16);setMelee(f,'smash','side');return null;}
