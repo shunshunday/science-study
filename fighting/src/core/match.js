@@ -94,6 +94,18 @@ export function updateMatch(state,inputs,dt){
  if(state.finished)return;
  if(state.hitstop>0){state.hitstop=Math.max(0,state.hitstop-dt);return;}
  state.elapsed+=dt;if(state.remaining>0)state.remaining=Math.max(0,state.remaining-dt);
+ const topStocks=Math.max(0,...state.players.map(p=>p.stocks));
+ for(const f of state.players){
+  if(f.id==='lucario'){
+   const deficit=Math.max(0,topStocks-f.stocks);
+   f.auraMultiplier=f.formId==='auraless'?1.12:Math.min(1.42,1+Math.min(.28,f.damage/430)+deficit*.06);
+  }else f.auraMultiplier=1;
+  if(f.id==='agumon'&&(f.formId||'base')==='base'){
+   const gained=Math.max(0,f.dealt-(f._evolutionDamageSeen||0));
+   f._evolutionDamageSeen=f.dealt;
+   f.evolutionMeter=Math.min(100,(f.evolutionMeter||0)+gained*2.2+dt*.6);
+  }
+ }
  for(const f of state.players){
   if(f.speedBoost>0){f.speedBoost=Math.max(0,f.speedBoost-dt);}
   const input=inputFor(f,inputs,state,dt);
