@@ -228,24 +228,24 @@ function step(dt){
  updateMatch(game,inputs,dt);
  for(let i=0;i<game.players.length;i++){
   const f=game.players[i],old=before[i];if(!old)continue;
-  if(!f._introSoundPlayed&&old.animClock===0&&old.introTimer>0){sound.play('intro');f._introSoundPlayed=true;}
-  if(f.tauntTimer>old.tauntTimer)sound.play('taunt');
-  if(f.grounded&&!old.grounded)sound.play('land');
-  if(f.ledge>0&&old.ledge<=0)sound.play('ledge');
-  if(f.spawnTimer>old.spawnTimer)sound.play('respawn');
-  if(f.throwTimer>old.throwTimer)sound.play('throw');
-  if(f.pummelTimer>old.pummelTimer)sound.play('pummel');
-  if(f.downed&&!old.downed)sound.play('downed');
-  if(f.attack&&f.attack!==old.attack)sound.play(f.attack.kind==='smash'||f.attack.kind==='jab3'?'smash':'attack',Math.min(1.2,(f.attack.damage||5)/14));
-  if(f.specialTimer>0&&old.special<=0)sound.play('special');
-  if(f.finalSmashTimer>old.finalSmash){sound.play('special',1.2);renderer.flash=Math.max(renderer.flash||0,1);}
-  if(f.damage>old.damage+.1)sound.play('hit',Math.min(1.2,(f.damage-old.damage)/12));
-  if(f.stocks<old.stocks)sound.play('ko',1.15);
-  if(f.dodge>old.dodge)sound.play('dodge');
-  if(f.jumps>old.jumps)sound.play('jump',.75);
-  if(f.grabbing>=0&&old.grabbing<0)sound.play('grab');
-  if(f.shield>0&&old.shield<=0)sound.play('guard');
-  if(f.fsMeter>=100&&old.fsMeter<100)sound.play('ready');
+  if(!f._introSoundPlayed&&old.animClock===0&&old.introTimer>0){sound.play('intro',1,f.id);f._introSoundPlayed=true;}
+  if(f.tauntTimer>old.tauntTimer)sound.play('taunt',1,f.id);
+  if(f.grounded&&!old.grounded)sound.play('land',1,f.id);
+  if(f.ledge>0&&old.ledge<=0)sound.play('ledge',1,f.id);
+  if(f.spawnTimer>old.spawnTimer)sound.play('respawn',1,f.id);
+  if(f.throwTimer>old.throwTimer)sound.play('throw',1,f.id);
+  if(f.pummelTimer>old.pummelTimer)sound.play('pummel',1,f.id);
+  if(f.downed&&!old.downed)sound.play('downed',1,f.id);
+  if(f.attack&&f.attack!==old.attack)sound.play(f.attack.kind==='smash'||f.attack.kind==='jab3'?'smash':'attack',Math.min(1.2,(f.attack.damage||5)/14),f.id);
+  if(f.specialTimer>0&&old.special<=0)sound.play('special',1,f.id);
+  if(f.finalSmashTimer>old.finalSmash){sound.play('special',1.2,f.id);renderer.flash=Math.max(renderer.flash||0,1);}
+  if(f.damage>old.damage+.1)sound.play('hit',Math.min(1.2,(f.damage-old.damage)/12),f.id);
+  if(f.stocks<old.stocks)sound.play('ko',1.15,f.id);
+  if(f.dodge>old.dodge)sound.play('dodge',1,f.id);
+  if(f.jumps>old.jumps)sound.play('jump',.75,f.id);
+  if(f.grabbing>=0&&old.grabbing<0)sound.play('grab',1,f.id);
+  if(f.shield>0&&old.shield<=0)sound.play('guard',1,f.id);
+  if(f.fsMeter>=100&&old.fsMeter<100)sound.play('ready',1,f.id);
  }
  if(game.finished&&game.winner&&!game._winSoundPlayed){sound.play('win');game._winSoundPlayed=true;}
  if(online&&host){snapshotClock+=dt;if(snapshotClock>=.04){snapshotClock=0;net.snapshot(makeSnapshot());}}
