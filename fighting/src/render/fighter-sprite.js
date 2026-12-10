@@ -35,7 +35,7 @@ function drawBack(c,v,state,pose){
   if(v.prop.includes('bolt'))poly(c,[[57,49],[64,43],[61,51],[68,54],[59,58]],'#f5d74e');
  }
  if(v.wings||v.species==='bird'||v.species==='bat-creature'||v.species==='dragon'){
-  const spread=state==='jump'||state==='fall'||state==='special'?10:0;
+  const spread=state==='jump'||state==='fall'||state.startsWith('special-')?10:0;
   poly(c,[[22,42],[5,33-spread],[10,49],[3,59],[23,58]],v.light);
   poly(c,[[49,42],[66,33-spread],[62,50],[69,59],[49,58]],v.color);
   line(c,[[22,43],[10,53],[22,55]],v.accent,2);line(c,[[49,43],[62,53],[50,55]],v.accent,2);
@@ -251,7 +251,7 @@ function drawFace(c,v){
  if(v.prop==='mustache'||v.prop==='angular-moustache')poly(c,[[28,29],[35,32],[36,29],[43,32],[48,28],[43,35],[36,34],[30,35]],'#4d3327',null);
 }
 function drawParticles(c,v,state,phase){
- if(state==='special'||state==='smash'){
+ if(state.startsWith('special-')||state.startsWith('smash')){
   const pulse=phase<.5?phase*2:1-(phase-.5)*2;
   ellipse(c,36,44,21+pulse*7,23+pulse*7,null,v.accent,2);
   for(let i=0;i<4;i++){const a=phase*Math.PI*2+i*Math.PI/2;ellipse(c,36+Math.cos(a)*26,44+Math.sin(a)*20,2,2,v.light,null);}
@@ -306,14 +306,14 @@ export class FighterSpriteRenderer{
   const w=70*size,h=88*size;
   ctx.save();ctx.imageSmoothingEnabled=false;
   ctx.globalAlpha=f.alive?1:Math.max(.12,(f.koTimer||0)/.9);
-  ctx.translate(f.x,f.y);ctx.scale(f.facing<0?-1:1,1);
-  ctx.drawImage(this.buffer,-w/2,-h+8,w,h);
+  ctx.translate(f.x,f.y+f.h/2);ctx.scale(f.facing<0?-1:1,1);
+  ctx.drawImage(this.buffer,-w/2,-h+16,w,h);
   ctx.globalAlpha=1;ctx.restore();
  }
  drawPortrait(ctx,f,x,y,size,elapsed=0){
   const r=this.renderBuffer(f,elapsed);if(!r)return;
   ctx.save();ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(this.buffer,8,2,56,72,x,y,size,size*1.12);
+  ctx.drawImage(this.buffer,4,0,64,80,x,y,size,size*1.12);
   ctx.restore();
  }
 }
