@@ -1,5 +1,7 @@
 const patterns={
  menu:[[540,.035,0,.06,'triangle']],
+ intro:[[220,.09,170,.08,'sine'],[420,.12,230,.07,'triangle']],
+ taunt:[[380,.07,150,.07,'triangle'],[560,.1,-90,.05,'sine']],
  jump:[[320,.07,90,.1,'triangle']],
  attack:[[190,.055,-55,.08,'square']],
  smash:[[125,.12,110,.16,'sawtooth'],[420,.045,-160,.12,'triangle']],
