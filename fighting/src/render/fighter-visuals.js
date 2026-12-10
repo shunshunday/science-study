@@ -270,9 +270,30 @@ function mix(hex,other,ratio){
  const a=[1,3,5].map(n=>parseInt(hex.slice(n,n+2),16)),b=[1,3,5].map(n=>parseInt(other.slice(n,n+2),16));
  return '#'+a.map((v,i)=>Math.round(v*(1-ratio)+b[i]*ratio).toString(16).padStart(2,'0')).join('');
 }
+function moveEffect(name,fallback){
+ const n=String(name||'').toLowerCase();
+ if(/電撃|雷|サンダー|ボルト|スパーク|thunder|lightning|volt|electric|shock/.test(n))return 'electric';
+ if(/炎|火炎|ファイア|フレイム|ブレス|火球|烈火|fire|flame|blaze|breath|burn/.test(n))return 'fire';
+ if(/氷|冷気|ブリザード|フリーズ|アイス|ice|freeze|blizzard|frost/.test(n))return 'ice';
+ if(/斬|剣|ソード|ブレード|カッター|slash|sword|blade|cut/.test(n))return 'slash';
+ if(/ビーム|レーザー|砲|ミサイル|ロケット|ショット|blast|beam|laser|cannon|missile|rocket|shot/.test(n))return 'plasma';
+ if(/波動|オーラ|念力|サイコ|テレポート|瞬間移動|psi|psychic|aura|teleport|magic/.test(n))return 'psychic';
+ if(/竜巻|旋風|風|エア|ウィンド|wind|tornado|gust|air/.test(n))return 'wind';
+ if(/葉|リーフ|花|ツタ|植物|nature|leaf|vine|flower|plant/.test(n))return 'nature';
+ if(/爆発|爆弾|ボム|バースト|bomb|explosion|explode|burst/.test(n))return 'explosion';
+ if(/スター|星|流星|star|meteor/.test(n))return 'star';
+ if(/ハート|愛|ラブ|heart|love/.test(n))return 'heart';
+ if(/音|歌|メロディ|ミュージック|music|song|melody/.test(n))return 'music';
+ if(/影|闇|ダーク|シャドウ|dark|shadow|chaos/.test(n))return 'dark';
+ if(/光|聖|ホーリー|ライト|light|holy/.test(n))return 'light';
+ if(/毒|スライム|グー|goo|poison|slime/.test(n))return 'goo';
+ return fallback||'impact';
+}
 export const VISUALS=Object.fromEntries(FIGHTERS.map((d,i)=>{
  const v={...fallback(d,i),...(design[d.id]||{})};
- return [d.id,{...v,id:d.id,archetype:d.archetype,rig:{...(rigByArchetype[d.archetype]||rigByArchetype.brawler),...(rigOverrides[d.id]||{})},motion:{...(motionByArchetype[d.archetype]||motionByArchetype.brawler),...(motionOverrides[d.id]||{})},blinkOffset:(i%13)*.23,fx:fxOverrides[d.id]||fxByArchetype[d.archetype]||'impact',color:d.color,light:mix(d.color,'#ffffff',.42),shade:mix(d.color,'#10182b',.48),accent:identityAccent[d.id]||palette[i%palette.length],size:v.size||1}];
+ const fx=fxOverrides[d.id]||fxByArchetype[d.archetype]||'impact';
+ const moves=d.moves||[];
+ return [d.id,{...v,id:d.id,archetype:d.archetype,rig:{...(rigByArchetype[d.archetype]||rigByArchetype.brawler),...(rigOverrides[d.id]||{})},motion:{...(motionByArchetype[d.archetype]||motionByArchetype.brawler),...(motionOverrides[d.id]||{})},specialFx:{neutral:moveEffect(moves[0],fx),side:moveEffect(moves[1],fx),up:moveEffect(moves[2],fx),down:moveEffect(moves[3],fx)},blinkOffset:(i%13)*.23,fx,color:d.color,light:mix(d.color,'#ffffff',.42),shade:mix(d.color,'#10182b',.48),accent:identityAccent[d.id]||palette[i%palette.length],size:v.size||1}];
 }));
 function generatedAltGear(v,variant){
  const machine=['robot','armor','robot-hero','toy-robot','mech-pilot'];
