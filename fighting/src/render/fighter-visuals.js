@@ -1,4 +1,5 @@
 import {FIGHTERS,fighter} from '../catalog/fighters.js';
+import {getFormDefinition} from '../catalog/fighter-forms.js';
 
 // Hand-authored silhouette/feature descriptors. This is data, not recolored copies.
 const design = {
@@ -78,7 +79,8 @@ const design = {
  'dante':{species:'hunter',head:'silver-hair',gear:'red-coat',mark:'belt',prop:'twin-pistols'},
  'balloon-fighter':{species:'balloon',head:'pilot-cap',gear:'blue-flight-suit',mark:'twin-balloons',prop:'air-pump',wings:true},
  'scizor':{species:'insect',head:'metal-pincers',gear:'red-metal',mark:'yellow-eyes',prop:'claw-arms'},
- 'sans':{species:'skeleton',head:'skull',gear:'blue-hoodie',mark:'one-blue-eye',prop:'slippers',gloves:false}
+ 'sans':{species:'skeleton',head:'skull',gear:'blue-hoodie',mark:'one-blue-eye',prop:'slippers',gloves:false},
+ 'nega-shantae':{species:'dancer',head:'purple-ponytail',hair:'black',gear:'dark-harem',mark:'red-aura',prop:'dark-flame',size:1}
 };
 
 const missingVisualDesigns=FIGHTERS.filter(d=>!design[d.id]);
@@ -112,7 +114,7 @@ const identityAccent={
  agumon:'#e9a13f',tetromino:'#e5d1f0',sukapon:'#d94b4b','black-mage':'#e3c35c',
  heracross:'#d9c75a',goomba:'#8a6548',patamon:'#8fc5e7',vegeta:'#d8dce5',
  'dark-link':'#b7444a',dante:'#a64d4d','balloon-fighter':'#d94b4b',
- scizor:'#d9c64c',sans:'#5d86b7'
+ scizor:'#d9c64c',sans:'#5d86b7','nega-shantae':'#a85dc0'
 };
 const fxByArchetype={aerial:'wind',brawler:'impact',zoner:'arcane',heavy:'quake',rush:'speed',sword:'slash',engineer:'tech',trickster:'chaos',beast:'nature',gunner:'plasma',support:'light'};
 const motionByArchetype={
@@ -292,6 +294,7 @@ function moveEffect(name,fallback){
  if(/毒|スライム|グー|goo|poison|slime/.test(n))return 'goo';
  return fallback||'impact';
 }
+fxOverrides['nega-shantae']='dark';
 export const VISUALS=Object.fromEntries(FIGHTERS.map((d,i)=>{
  const v={...fallback(d,i),...(design[d.id]||{})};
  const fx=fxOverrides[d.id]||fxByArchetype[d.archetype]||'impact';
@@ -318,12 +321,22 @@ for(const d of FIGHTERS){
  }
  if(!ALT_LABELS[d.id])ALT_LABELS[d.id]=[d.name,'クラシック','シャドウ','スター'];
 }
-export function visual(id,variant=0){
- const v=VISUALS[id]||VISUALS[FIGHTERS[0].id];
- if(!variant)return v;
- const look=ALT_LOOKS[id]?.[variant-1]||{};
- const tint=look.color||['#e7edf8','#f0b16a','#a990e8'][(FIGHTERS.findIndex(f=>f.id===id)+variant)%3];
- const color=look.color||mix(v.color,tint,.42);
- return {...v,...look,color,light:mix(color,'#ffffff',.42),shade:mix(color,'#10182b',.48),accent:look.accent||mix(v.accent,tint,.25),variant};
+export function visual(id,variant=0,formId='base'){
+ const base=VISUALS[id]||VISUALS[FIGHTERS[0].id];
+ let v=base;
+ if(variant){
+  const look=ALT_LOOKS[id]?.[variant-1]||{};
+  const tint=look.color||['#e7edf8','#f0b16a','#a990e8'][(FIGHTERS.findIndex(f=>f.id===id)+variant)%3];
+  const color=look.color||mix(base.color,tint,.42);
+  v={...base,...look,color,light:mix(color,'#ffffff',.42),shade:mix(color,'#10182b',.48),accent:look.accent||mix(base.accent,tint,.25),variant};
+ }
+ const form=getFormDefinition(id,formId);
+ if(!form)return {...v,formId:'base'};
+ const visual=form.visual||{},color=visual.color||v.color;
+ const fx=visual.fx||v.fx;
+ const specialFx=fx==='impact'?{neutral:'impact',side:'impact',up:'impact',down:'impact'}:v.specialFx;
+ return {...v,...visual,formId,formLabel:form.label,formDescription:form.description,
+  color,light:visual.light||mix(color,'#ffffff',.42),shade:visual.shade||mix(color,'#10182b',.48),
+  accent:visual.accent||v.accent,fx,specialFx};
 }
 export function variantLabel(id,variant){return (ALT_LABELS[id]||[FIGHTERS.find(f=>f.id===id)?.name||'Fighter','ALT B','ALT C','ALT D'])[variant]||'ALT '+String(variant+1);}
