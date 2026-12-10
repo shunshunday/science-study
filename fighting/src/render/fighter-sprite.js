@@ -577,6 +577,120 @@ function drawFace(c,v,elapsed=0){
  c.fillStyle='#5a3036';c.fillRect(34,31,9,2);
  if(v.prop==='mustache'||v.prop==='angular-moustache')poly(c,[[28,29],[35,32],[36,29],[43,32],[48,28],[43,35],[36,34],[30,35]],'#4d3327',null);
 }
+function drawFaceIdentity(c,v,elapsed=0){
+ const id=v.id,ink='#292631',skin='#f2c9a9',blue='#65d8ff',red='#d94c4c';
+ const brow=(x1,y1,x2,y2,color=ink,width=2)=>line(c,[[x1,y1],[x2,y2]],color,width);
+ const pupil=(x,y,color='#fff4d9')=>ellipse(c,x,y,1.15,1.4,color,null);
+ const cheek=(x,y,color='#d96c72')=>ellipse(c,x,y,2.4,1.4,color,null);
+ if(['mario','luigi','dr-mario'].includes(id)){
+  brow(26,17,33,16,id==='luigi'?'#68422f':ink,2);brow(39,16,46,17,id==='luigi'?'#68422f':ink,2);
+  if(id==='dr-mario'){ellipse(c,29,22,5,5,null,'#d9e5ed',1.3);ellipse(c,43,22,5,5,null,'#d9e5ed',1.3);line(c,[[34,22],[38,22]],'#d9e5ed',1.2);}
+  else {pupil(30,22);pupil(43,22);cheek(23,29,'#e99a87');cheek(49,29,'#e99a87');}
+ }
+ if(id==='ness'||id==='lucas'){
+  brow(26,17,33,18,'#76513b',1.6);brow(40,18,47,17,'#76513b',1.6);
+  ellipse(c,36,26,1.6,1.8,'#d99c78',null);
+  for(const x of [25,29,43,47])ellipse(c,x,29,1,1,'#bd7665',null);
+  if(id==='lucas'){brow(27,15,34,14,'#a16b3c',1.5);brow(40,14,46,15,'#a16b3c',1.5);}
+ }
+ if(id==='peach'||id==='chun-li'||id==='shantae'||id==='nega-shantae'||id==='ashley'){
+  const eye=id==='ashley'?'#a83650':'#4d3543';
+  for(const x of [28,44]){
+   line(c,[[x-3,20],[x,18],[x+3,20]],eye,1.4);
+   ellipse(c,x,22,1.7,2.8,eye,null);ellipse(c,x+.5,22,0.7,1.2,'#fff4e4',null);
+  }
+  line(c,[[33,32],[36,33],[39,32]],id==='ashley'?'#8f3548':'#a64c65',1.3);
+  cheek(24,30,'#e98d9d');cheek(48,30,'#e98d9d');
+  if(id==='chun-li'){brow(27,16,33,15,'#25283b',1.5);brow(40,15,46,16,'#25283b',1.5);}
+  if(id==='shantae'||id==='nega-shantae'){line(c,[[30,34],[36,36],[42,34]],id==='shantae'?'#8b3f62':'#5b2c65',1.5);}
+ }
+ if(id==='marth'||id==='link'||id==='toon-link'||id==='dark-link'){
+  brow(26,17,33,16,id==='dark-link'?'#6b2939':'#463a35',1.7);brow(40,16,47,17,id==='dark-link'?'#6b2939':'#463a35',1.7);
+  ellipse(c,30,22,1.7,2.5,id==='dark-link'?'#c94752':'#527db2',null);
+  ellipse(c,43,22,1.7,2.5,id==='dark-link'?'#c94752':'#527db2',null);
+  if(id==='marth'){line(c,[[33,31],[36,32],[39,31]],'#9c5a5a',1.2);}
+ }
+ if(id==='ganondorf'){
+  brow(25,17,34,20,'#3c2639',3);brow(39,20,48,17,'#3c2639',3);
+  c.fillStyle='#db454c';c.fillRect(28,22,5,2);c.fillRect(40,22,5,2);
+  line(c,[[49,20],[46,29],[50,32]],'#7b3947',1.5);
+ }
+ if(id==='wario'||id==='waluigi'){
+  brow(25,17,34,19,'#4b302c',2.5);brow(39,19,48,17,'#4b302c',2.5);
+  ellipse(c,29,22,2.2,2.8,'#25212b',null);ellipse(c,43,22,2.2,2.8,'#25212b',null);
+  line(c,[[30,37],[36,39],[43,36]],'#5a2630',2);
+  for(const x of [25,47])cheek(x,30,'#c97e72');
+ }
+ if(id==='captain-falcon'||id==='mach-rider'||id==='saki'){
+  rounded(c,23,18,27,8,2,id==='saki'?'#263e62':'#1a2b40','#a7dce8',1);
+  c.fillStyle='#bffaff';c.fillRect(27,20,18,2);
+  if(id==='captain-falcon')c.fillStyle='#e9c24e';
+ }
+ if(id==='snake'){
+  brow(26,17,34,17,'#4c463a',2.4);brow(39,17,47,18,'#4c463a',2.4);
+  line(c,[[27,30],[30,32],[33,30],[36,32],[39,30],[42,32],[45,30]],'#765c49',1.4);
+  line(c,[[24,25],[28,24]],'#b19a79',1);
+ }
+ if(id==='ryu'||id==='evil-ryu'||id==='little-mac'){
+  brow(25,17,34,19,id==='evil-ryu'?'#53252e':'#47352f',2.8);brow(39,19,48,17,id==='evil-ryu'?'#53252e':'#47352f',2.8);
+  c.fillStyle=id==='evil-ryu'?'#f14e5c':'#382b27';c.fillRect(29,22,4,2);c.fillRect(41,22,4,2);
+  if(id==='ryu'||id==='evil-ryu')line(c,[[46,24],[49,29],[46,32]],'#a96e5b',1.3);
+  else {for(const x of [25,29,43,47])ellipse(c,x,30,1,1,'#b77768',null);line(c,[[32,34],[36,35],[40,34]],'#6a3836',1.4);}
+ }
+ if(id==='goku'||id==='vegeta'){
+  brow(25,17,34,20,'#302a2c',3);brow(39,20,48,17,'#302a2c',3);
+  c.fillStyle='#211f26';c.fillRect(29,22,4,2);c.fillRect(41,22,4,2);
+  line(c,[[31,33],[36,34],[41,33]],'#7a3b39',1.4);
+  if(id==='goku'){cheek(23,29,'#d28e71');cheek(49,29,'#d28e71');}
+  else{line(c,[[31,18],[36,21],[41,18]],'#2b2529',2);}
+ }
+ if(id==='dante'||id==='phoenix-wright'){
+  brow(25,16,34,17,'#493c38',2);brow(39,17,48,16,'#493c38',2);
+  if(id==='phoenix-wright'){line(c,[[31,34],[36,36],[42,34]],'#8c4444',1.6);pupil(30,22);pupil(43,22);}
+  else {line(c,[[44,23],[47,27],[44,30]],'#a55e56',1.2);}
+ }
+ if(id==='tingle'){
+  ellipse(c,29,22,3.1,3.5,'#fff7e8',null);ellipse(c,43,22,3.1,3.5,'#fff7e8',null);
+  ellipse(c,30,22,1.2,2,'#25242a',null);ellipse(c,44,22,1.2,2,'#25242a',null);
+  cheek(23,30,'#e56e75');cheek(49,30,'#e56e75');ellipse(c,36,28,2.2,2.2,'#e3a47f',null);
+ }
+ if(id==='sans'){
+  ellipse(c,42,21,3.4,4.2,blue,null);ellipse(c,42,21,1.4,2.3,'#fff8d7',null);
+  ellipse(c,30,21,3.4,4.2,'#161b2b',null);
+  c.fillStyle='#30303b';c.fillRect(28,29,17,5);c.fillStyle='#f3f0df';
+  for(let x=29;x<44;x+=4)c.fillRect(x,29,2,3);
+  c.fillStyle='#3d9ce6';c.fillRect(44,27,2,3);
+ }
+ if(id==='fox'||id==='falco'||id==='krystal'){
+  brow(26,17,33,16,id==='falco'?'#243047':'#4b3a2f',1.5);
+  brow(40,16,47,17,id==='falco'?'#243047':'#4b3a2f',1.5);
+  ellipse(c,36,29,3.2,2.1,'#e7d5b7',null);
+  c.fillStyle='#302a2b';c.fillRect(34,28,4,2);
+  line(c,[[29,33],[36,35],[43,33]],'#6c463c',1.3);
+ }
+ if(id==='bowser'||id==='ridley'||id==='agumon'){
+  c.fillStyle=id==='bowser'?'#db4b40':'#2a252c';
+  c.fillRect(27,19,6,2);c.fillRect(40,19,6,2);
+  ellipse(c,28,22,1.6,2.2,'#f6f0dc',null);ellipse(c,44,22,1.6,2.2,'#f6f0dc',null);
+  if(id==='agumon'){ellipse(c,36,30,2,2,'#342b2a',null);line(c,[[31,34],[41,34]],'#603d36',1);}
+  else if(id==='bowser'){poly(c,[[31,31],[36,36],[42,31]],'#5b292f',null);}
+ }
+ if(id==='donkey-kong'||id==='banjo-kazooie'||id==='crash'||id==='knuckles'){
+  brow(25,17,34,18,'#342a27',2);brow(39,18,48,17,'#342a27',2);
+  ellipse(c,36,27,5,3.5,'#f0e1ca',null);
+  ellipse(c,34,27,1.1,1,'#322b2d',null);ellipse(c,38,27,1.1,1,'#322b2d',null);
+  if(id==='crash'){line(c,[[31,34],[36,36],[42,33]],'#743a31',1.5);}
+ }
+ if(id==='mewtwo'||id==='lucario'){
+  c.fillStyle=id==='mewtwo'?'#5d4b78':'#263b69';c.fillRect(27,21,7,2);c.fillRect(40,21,7,2);
+  c.fillStyle=id==='mewtwo'?'#e2c9f7':'#d2eff8';c.fillRect(29,22,3,2);c.fillRect(42,22,3,2);
+ }
+ if(id==='mega-man'||id==='rob'||id==='bomberman'||id==='sukapon'){
+  c.fillStyle=id==='rob'?'#e8494c':'#8be9f3';c.fillRect(27,22,7,3);c.fillRect(40,22,7,3);
+  c.fillStyle='#f5f6ef';c.fillRect(29,22,2,1);c.fillRect(42,22,2,1);
+ }
+ if(id==='mario'||id==='luigi'||id==='dr-mario'){} // Their moustache and cap details are composed in separate passes.
+}
 function drawSignatureDetails(c,v,state,phase){
  const id=v.id;
  if(id==='mario'||id==='dr-mario'||id==='luigi'){
@@ -1319,6 +1433,7 @@ export class FighterSpriteRenderer{
   drawBodyIdentity(c,v,state,phase);
   drawHeadWithRig(c,v,state,phase,rig);
   drawFace(c,v,elapsed);
+  drawFaceIdentity(c,v,elapsed);
   drawSignatureDetails(c,v,state,phase);
   drawFormDetails(c,v,state,phase);
   drawProp(c,v,state,phase,{weapon:motion[6],armFront:motion[3]});
@@ -1341,8 +1456,16 @@ export class FighterSpriteRenderer{
  }
  drawPortrait(ctx,f,x,y,size,elapsed=0){
   const r=this.renderBuffer(f,elapsed);if(!r)return;
+  const v=r.v,h=size*1.12;
   ctx.save();ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(this.buffer,4*PIXEL_SCALE,0,64*PIXEL_SCALE,80*PIXEL_SCALE,x,y,size,size*1.12);
+  const g=ctx.createLinearGradient(x,y,x+size,y+h);
+  g.addColorStop(0,v.shade||'#202a42');g.addColorStop(.6,v.color||'#53657d');g.addColorStop(1,'#111a2b');
+  ctx.fillStyle=g;ctx.fillRect(x,y,size,h);
+  ctx.globalAlpha=.28;ctx.fillStyle=v.accent||'#d7e6f4';
+  ctx.fillRect(x+2,y+3,Math.max(2,size*.16),h-6);ctx.fillRect(x+size*.76,y+5,Math.max(2,size*.12),h-10);
+  ctx.globalAlpha=1;
+  ctx.drawImage(this.buffer,4*PIXEL_SCALE,0,64*PIXEL_SCALE,68*PIXEL_SCALE,x,y,size,h);
+  ctx.strokeStyle='rgba(237,246,255,.48)';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,size-1,h-1);
   ctx.restore();
  }
 }
