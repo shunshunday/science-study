@@ -15,7 +15,6 @@ function special(f,input){
  const d=fighter(f.id),direction=input.up?'up':input.down?'down':(input.left||input.right)?'side':'neutral';
  f.specialTimer=.58;f.specialClock=0;f.specialDirection=direction;
  f.specialCd=direction==='up'?1.0:1.25;
- f.specialAnim={direction,life:.52,duration:.52};
  if(direction==='up'){
   f.vy=-680*d.speed;f.jumps=2;f.grounded=false;f.ledge=0;f.invul=Math.max(f.invul,.28);
   if(d.archetype==='trickster'||d.archetype==='aerial')f.vx+=f.facing*220;
@@ -39,18 +38,18 @@ export function updateFighter(f,input,dt,platforms){
  f.animClock=(f.animClock||0)+dt;
  if(f.specialTimer>0){f.specialTimer=Math.max(0,f.specialTimer-dt);f.specialClock=(f.specialClock||0)+dt;}
  if(f.landTimer>0){f.landTimer=Math.max(0,f.landTimer-dt);f.landClock=(f.landClock||0)+dt;}
- f.attackCd=Math.max(0,f.attackCd-dt);f.specialCd=Math.max(0,f.specialCd-dt);f.stun=Math.max(0,f.stun-dt);f.invul=Math.max(0,f.invul-dt);f.shield=Math.max(0,f.shield-dt);f.dodge=Math.max(0,f.dodge-dt);f.comboTimer=Math.max(0,f.comboTimer-dt);f.drop=Math.max(0,f.drop-dt);f.coyote=Math.max(0,f.coyote-dt);f.hitTimer=Math.max(0,(f.hitTimer||0)-dt);f.launchTimer=Math.max(0,(f.launchTimer||0)-dt);f.landTimer=Math.max(0,(f.landTimer||0)-dt);f.spawnTimer=Math.max(0,(f.spawnTimer||0)-dt);f.doubleJumpTimer=Math.max(0,(f.doubleJumpTimer||0)-dt);f.dashTimer=Math.max(0,(f.dashTimer||0)-dt);f.crouchTimer=Math.max(0,(f.crouchTimer||0)-dt);if(f.specialAnim){f.specialAnim.life-=dt;if(f.specialAnim.life<=0)f.specialAnim=null;}
+ f.attackCd=Math.max(0,f.attackCd-dt);f.specialCd=Math.max(0,f.specialCd-dt);f.stun=Math.max(0,f.stun-dt);f.invul=Math.max(0,f.invul-dt);f.shield=Math.max(0,f.shield-dt);f.dodge=Math.max(0,f.dodge-dt);f.comboTimer=Math.max(0,f.comboTimer-dt);f.drop=Math.max(0,f.drop-dt);f.coyote=Math.max(0,f.coyote-dt);
  if(f.attack){f.attack.age+=dt;f.attack.life-=dt;if(f.attack.life<=0)f.attack=null;}
  const pressed=k=>!!input[k]&&!f.prev?.[k],oldX=f.x,oldY=f.y,wasGrounded=f.grounded;
  if(f.stun<=0){
   if(pressed('jump')){
-   if(input.down&&f.grounded){f.drop=.28;f.crouchTimer=.18;f.y+=10;f.grounded=false;f.coyote=0;}
-   else if(f.grounded||f.coyote>0||f.jumps<2){f.vy=-630*d.speed;f.grounded=false;f.coyote=0;f.ledge=0;f.jumps++;if(f.jumps===2){f.vy*=.93;f.doubleJumpTimer=.26;}}
+   if(input.down&&f.grounded){f.drop=.28;f.y+=10;f.grounded=false;f.coyote=0;}
+   else if(f.grounded||f.coyote>0||f.jumps<2){f.vy=-630*d.speed;f.grounded=false;f.coyote=0;f.ledge=0;f.jumps++;if(f.jumps===2)f.vy*=.93;}
   }
   if(input.shield){f.shield=Math.min(.16,f.shield+dt);f.vx*=Math.pow(.015,dt);}
   if(pressed('dodge')&&f.dodge<=0){f.dodge=.25;f.invul=Math.max(f.invul,.25);f.vx=(input.left?-1:input.right?1:f.facing)*565;}
   const dir=input.left?-1:input.right?1:0;
-  if(dir){f.facing=dir;if(input.dash)f.dashTimer=.16;f.vx+=dir*(f.grounded?2200:1200)*dt*d.speed*(f.speedBoost>0?1.35:1);f.vx=clamp(f.vx,-(input.dash?485:340)*d.speed,(input.dash?485:340)*d.speed);}
+  if(dir){f.facing=dir;f.vx+=dir*(f.grounded?2200:1200)*dt*d.speed*(f.speedBoost>0?1.35:1);f.vx=clamp(f.vx,-(input.dash?485:340)*d.speed,(input.dash?485:340)*d.speed);}
   else f.vx*=Math.pow(f.grounded?.0004:.35,dt);
   if(pressed('punch')&&f.attackCd<=0){setMelee(f,'jab',input.up?'up':input.down?'down':'side');f.combo=Math.min(3,f.combo+1);f.comboTimer=.8;}
   if(pressed('kick')&&f.attackCd<=0){setMelee(f,input.up||input.down?'smash':'tilt',input.up?'up':input.down?'down':'side');f.combo=0;}
@@ -66,7 +65,6 @@ export function updateFighter(f,input,dt,platforms){
   }
  }
  if(!wasGrounded&&f.grounded){f.landTimer=.18;f.landClock=0;}
- if(!wasGrounded&&f.grounded)f.landTimer=.16;
  if(!f.grounded&&f.vy>0&&f.y>390&&f.y<550&&(f.x<145||f.x>1135)&&f.ledge<=0){f.ledge=.5;f.y=390;f.vy=0;f.invul=.2;}
  f.x=clamp(f.x,-430,1710);
  if(f.damage>0)f.damage=clamp(f.damage,0,999);
