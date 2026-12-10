@@ -54,7 +54,7 @@ function resolveGrabs(state){
    const spec=movesetFor(holder.id).pummel;target.invul=0;
    hitFighter(target,{damage:spec.damage,base:spec.base,angle:.36},holder);
    target.grabbedBy=holder.slot;target.grabbedTimer=Math.max(target.grabbedTimer,.6);
-   holder.pummelCooldown=spec.interval;holder.grabCommand='';
+   holder.pummelCooldown=spec.interval;holder.pummelTimer=.2;holder.pummelClock=0;holder.grabCommand='';
    state.effects.push({type:'hit',x:target.x,y:target.y-10,color:fighter(holder.id).color,life:.22,max:.22});
   }else if(holder.grabCommand==='throw'){
    const direction=holder.grabThrowDirection||'forward',spec=movesetFor(holder.id).throws[direction]||movesetFor(holder.id).throws.forward;
@@ -199,7 +199,7 @@ export function updateMatch(state,inputs,dt){
  }
 }
 export function resetTraining(state){
- for(const f of state.players){f.damage=0;f.stun=0;f.invul=.3;f.vx=0;f.vy=0;f.x=250+(f.slot%3)*390;f.y=350;f.alive=true;f.stocks=Math.max(1,f.stocks);f.attack=null;}
+ for(const f of state.players){f.damage=0;f.stun=0;f.invul=.3;f.vx=0;f.vy=0;f.x=250+(f.slot%3)*390;f.y=350;f.alive=true;f.stocks=Math.max(1,f.stocks);f.attack=null;f.fsMeter=0;f.finalSmashTimer=0;f.tauntTimer=0;f.grabAttempt=0;f.grabbing=-1;f.grabbedBy=-1;f.grabbedTimer=0;f.grabCommand='';f.throwTimer=0;f.pummelTimer=0;}
  state.projectiles=[];state.items=[];state.finished=false;state.winner=null;
 }
 export function addTargets(state,count=10){
