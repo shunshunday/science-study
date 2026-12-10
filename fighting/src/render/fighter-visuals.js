@@ -88,6 +88,45 @@ function fallback(d,i){
 }
 const palette = ['#f2c15d','#6ed4c8','#e59ac0','#9b91e8'];
 const fxByArchetype={aerial:'wind',brawler:'impact',zoner:'arcane',heavy:'quake',rush:'speed',sword:'slash',engineer:'tech',trickster:'chaos',beast:'nature',gunner:'plasma',support:'light'};
+const motionByArchetype={
+ aerial:{idleBob:1.25,idleLean:-.03,backArm:-.08,frontArm:-.08},
+ brawler:{idleBob:.65,idleLean:.03,backArm:.22,frontArm:-.28},
+ zoner:{idleBob:.45,idleLean:-.02,backArm:-.05,frontArm:-.35,weaponReady:-.22},
+ heavy:{idleBob:.35,idleLean:.08,backArm:.35,frontArm:-.42,weaponReady:.08},
+ rush:{idleBob:1.1,idleLean:-.16,backArm:-.18,frontArm:-.25},
+ sword:{idleBob:.5,idleLean:-.04,backArm:.12,frontArm:-.35,weaponReady:-.62},
+ engineer:{idleBob:.35,idleLean:0,backArm:.08,frontArm:-.22,weaponReady:-.1},
+ trickster:{idleBob:.85,idleLean:.08,backArm:.32,frontArm:-.08},
+ beast:{idleBob:.6,idleLean:.04,backArm:.28,frontArm:-.18},
+ gunner:{idleBob:.35,idleLean:-.08,backArm:-.08,frontArm:-.45,weaponReady:-.2},
+ support:{idleBob:.6,idleLean:0,backArm:.05,frontArm:-.3,weaponReady:-.35}
+};
+const motionOverrides={
+ mario:{idleBob:1.35,idleLean:-.02,backArm:.25,frontArm:-.24},
+ 'donkey-kong':{idleBob:.35,idleLean:.08,backArm:.55,frontArm:-.5},
+ link:{idleBob:.55,idleLean:-.03,backArm:.18,frontArm:-.45,weaponReady:-.65},
+ samus:{idleBob:.28,idleLean:-.08,backArm:.15,frontArm:-.52,weaponReady:-.3},
+ yoshi:{idleBob:1.2,idleLean:0,backArm:.12,frontArm:-.12},
+ kirby:{idleBob:1.8,idleLean:0,backArm:.0,frontArm:0},
+ fox:{idleBob:.55,idleLean:-.12,backArm:-.08,frontArm:-.42,weaponReady:-.25},
+ pikachu:{idleBob:1.55,idleLean:-.08,backArm:.08,frontArm:-.12},
+ luigi:{idleBob:.8,idleLean:-.06,backArm:.12,frontArm:-.2},
+ 'captain-falcon':{idleBob:.35,idleLean:-.08,backArm:.42,frontArm:-.38},
+ bowser:{idleBob:.3,idleLean:.1,backArm:.52,frontArm:-.48},
+ marth:{idleBob:.4,idleLean:-.06,backArm:.08,frontArm:-.48,weaponReady:-.7},
+ ganondorf:{idleBob:.25,idleLean:.13,backArm:.5,frontArm:-.55},
+ mewtwo:{idleBob:.55,idleLean:-.08,backArm:.12,frontArm:-.62,weaponReady:-.25},
+ 'meta-knight':{idleBob:.5,idleLean:-.1,backArm:.32,frontArm:-.62,weaponReady:-.75},
+ snake:{idleBob:.25,idleLean:-.12,backArm:-.2,frontArm:-.62,weaponReady:-.25},
+ sonic:{idleBob:.85,idleLean:-.22,backArm:-.38,frontArm:-.2},
+ lucario:{idleBob:.55,idleLean:-.08,backArm:.38,frontArm:-.48},
+ rob:{idleBob:.2,idleLean:0,backArm:.08,frontArm:-.3},
+ 'little-mac':{idleBob:.35,idleLean:-.12,backArm:-.75,frontArm:-.9},
+ 'banjo-kazooie':{idleBob:.65,idleLean:-.02,backArm:.2,frontArm:-.2},
+ 'black-mage':{idleBob:.4,idleLean:-.08,backArm:-.2,frontArm:-.4,weaponReady:-.6},
+ sans:{idleBob:.25,idleLean:.12,backArm:.2,frontArm:.08,weaponReady:.12},
+ dante:{idleBob:.45,idleLean:-.08,backArm:-.2,frontArm:-.55,weaponReady:-.2}
+};
 const fxOverrides={
  mario:'fire','donkey-kong':'quake',link:'slash',samus:'plasma',yoshi:'nature',kirby:'star',fox:'plasma',pikachu:'electric',
  luigi:'wind',ness:'psychic','captain-falcon':'fire',jigglypuff:'music',peach:'heart',bowser:'fire','ice-climbers':'ice','dr-mario':'light',
@@ -145,7 +184,7 @@ function mix(hex,other,ratio){
 }
 export const VISUALS=Object.fromEntries(FIGHTERS.map((d,i)=>{
  const v={...fallback(d,i),...(design[d.id]||{})};
- return [d.id,{...v,archetype:d.archetype,rig:{...(rigByArchetype[d.archetype]||rigByArchetype.brawler),...(rigOverrides[d.id]||{})},fx:fxOverrides[d.id]||fxByArchetype[d.archetype]||'impact',color:d.color,light:mix(d.color,'#ffffff',.42),shade:mix(d.color,'#10182b',.48),accent:palette[i%palette.length],size:v.size||1}];
+ return [d.id,{...v,id:d.id,archetype:d.archetype,rig:{...(rigByArchetype[d.archetype]||rigByArchetype.brawler),...(rigOverrides[d.id]||{})},motion:{...(motionByArchetype[d.archetype]||motionByArchetype.brawler),...(motionOverrides[d.id]||{})},blinkOffset:(i%13)*.23,fx:fxOverrides[d.id]||fxByArchetype[d.archetype]||'impact',color:d.color,light:mix(d.color,'#ffffff',.42),shade:mix(d.color,'#10182b',.48),accent:palette[i%palette.length],size:v.size||1}];
 }));
 export function visual(id,variant=0){
  const v=VISUALS[id]||VISUALS[FIGHTERS[0].id];
