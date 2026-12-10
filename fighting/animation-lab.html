@@ -20,7 +20,7 @@ footer{padding:16px;color:#8ea1c4;text-align:center;font-size:11px}
 <body>
 <header><h1>CHARACTER ANIMATION LAB</h1><div class="toolbar">
  <label>アニメーション <select id="pose">
-  <option value="idle">待機</option><option value="walk">歩行</option><option value="run">走行</option><option value="dash">ダッシュ</option><option value="jump">ジャンプ</option><option value="doubleJump">2段ジャンプ</option><option value="fall">落下</option><option value="land">着地</option><option value="jab">弱攻撃</option><option value="strong">強攻撃</option><option value="strong-up">上強攻撃</option><option value="strong-down">下強攻撃</option><option value="smash">横スマッシュ</option><option value="smash-up">上スマッシュ</option><option value="smash-down">下スマッシュ</option><option value="special">必殺技（ニュートラル）</option><option value="special-side">横必殺技</option><option value="special-up">上必殺技</option><option value="special-down">下必殺技</option><option value="guard">ガード</option><option value="dodge">回避</option><option value="hurt">被弾</option><option value="launch">吹っ飛び</option><option value="ledge">崖つかまり</option><option value="respawn">復帰時出現</option><option value="victory">勝利ポーズ</option><option value="ko">撃墜</option>
+  <option value="idle">待機</option><option value="walk">歩行</option><option value="run">走行</option><option value="dash">ダッシュ</option><option value="jump">ジャンプ</option><option value="doubleJump">2段ジャンプ</option><option value="fall">落下</option><option value="land">着地</option><option value="jab">弱攻撃</option><option value="air">空中攻撃</option><option value="air-up">空中上攻撃</option><option value="air-down">空中下攻撃</option><option value="strong">強攻撃</option><option value="strong-up">上強攻撃</option><option value="strong-down">下強攻撃</option><option value="smash">横スマッシュ</option><option value="smash-up">上スマッシュ</option><option value="smash-down">下スマッシュ</option><option value="special">必殺技（ニュートラル）</option><option value="special-side">横必殺技</option><option value="special-up">上必殺技</option><option value="special-down">下必殺技</option><option value="guard">ガード</option><option value="dodge">回避</option><option value="hurt">被弾</option><option value="launch">吹っ飛び</option><option value="ledge">崖つかまり</option><option value="respawn">復帰時出現</option><option value="victory">勝利ポーズ</option><option value="ko">撃墜</option>
  </select></label>
  <label>カラー <select id="variant"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label>
  <input id="search" placeholder="キャラクターを検索">
@@ -46,9 +46,9 @@ function setPose(f,t){
  if(p==='doubleJump'){f.grounded=false;f.vy=-480;f.jumps=2;}
  if(p==='fall'){f.grounded=false;f.vy=390;}
  if(p==='land'){f.landTimer=.18;f.landClock=t%.18;}
- if(['jab','strong','strong-up','strong-down','smash','smash-up','smash-down'].includes(p)){
-  const kind=p==='jab'?'jab':p.startsWith('smash')?'smash':'tilt',dir=p.endsWith('-up')?'up':p.endsWith('-down')?'down':'side';
-  const life=kind==='jab'?.19:kind==='smash'?.38:.26;f.attack={kind,dir,life,maxLife:life,age:t%life};
+ if(['jab','air','air-up','air-down','strong','strong-up','strong-down','smash','smash-up','smash-down'].includes(p)){
+  const kind=p==='jab'?'jab':p.startsWith('air')?'air':p.startsWith('smash')?'smash':'tilt',dir=p.endsWith('-up')?'up':p.endsWith('-down')?'down':'side';
+  const life=kind==='jab'?.19:kind==='smash'?.38:.26;f.attack={kind,dir,life,maxLife:life,age:t%life};if(kind==='air'){f.grounded=false;f.vy=-75;}
  }
  if(p.startsWith('special')){f.specialTimer=.58;f.specialClock=t%.58;f.specialDirection=p==='special-side'?'side':p==='special-up'?'up':p==='special-down'?'down':'neutral';}
  if(p==='guard')f.shield=.15;
