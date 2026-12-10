@@ -27,6 +27,16 @@ function limbBack(c,x,y,len,width,angle,color){
  c.save();c.translate(x,y);c.rotate(angle);rounded(c,0,-width/2,len,width,3,color,INK,2);c.restore();
 }
 function drawBack(c,v,state,pose,motion){
+ if(v.id==='ice-climbers'&&(v.formId||'base')==='base'){
+  // Draw Nana behind the lead climber so the pair reads as two separate fighters.
+  c.save();c.globalAlpha=.95;
+  ellipse(c,18,22,11,10,'#d6e7f2',INK,1.5);
+  rounded(c,9,29,19,24,5,'#9bb5cf',INK,1.5);
+  rounded(c,11,48,8,15,3,'#7799bd',INK,1);rounded(c,20,48,8,15,3,'#7799bd',INK,1);
+  poly(c,[[7,19],[10,8],[18,12],[26,8],[29,20]],'#e9ecf1',INK,1.2);
+  ellipse(c,14,22,1.5,2,INK,null);ellipse(c,21,22,1.5,2,INK,null);
+  c.restore();
+ }
  if(v.tail||v.prop.includes('tail')){
   let pts=[[40,58],[52,62],[59,69],[54,74],[47,69],[39,68]];
   if(v.species==='mouse')pts=[[40,56],[52,55],[60,47],[65,50],[56,60],[43,64]];
@@ -805,16 +815,7 @@ function drawSignatureDetails(c,v,state,phase){
 }
 function drawFormDetails(c,v,state,phase){
  const form=v.formId||'base',pulse=Math.sin(phase*Math.PI*2);
- if(v.id==='ice-climbers'&&form==='base'){
-  // The standard pair is drawn as two overlapping climbers; solo forms omit this companion.
-  c.save();c.globalAlpha=.92;
-  ellipse(c,18,22,11,10,'#d6e7f2',INK,1.5);
-  rounded(c,9,29,19,24,5,'#9bb5cf',INK,1.5);
-  rounded(c,11,48,8,15,3,'#7799bd',INK,1);rounded(c,20,48,8,15,3,'#7799bd',INK,1);
-  poly(c,[[7,19],[10,8],[18,12],[26,8],[29,20]],'#e9ecf1',INK,1.2);
-  ellipse(c,14,22,1.5,2,INK,null);ellipse(c,21,22,1.5,2,INK,null);
-  c.restore();
- }
+
  if(form==='popo-solo'||form==='nana-solo'){
   const hood=form==='popo-solo'?'#6b9ecb':'#d987b0',trim=form==='popo-solo'?'#e5eff7':'#fff0f5';
   poly(c,[[18,15],[22,4],[36,0],[50,5],[54,17],[47,24],[25,24]],hood,INK,1.5);
@@ -1219,8 +1220,8 @@ const secondaryPoseTuning={
  'dark-link':{bob:.44,lean:-.1,back:.14,front:-.58,reach:-.24,weapon:-.78,curl:-.26},
  dante:{bob:.52,lean:-.08,back:-.26,front:-.54,reach:-.3,weapon:-.82,curl:-.24},
  'balloon-fighter':{bob:.92,lean:-.1,back:.02,front:-.2,reach:-.26,weapon:-.22,wing:3,curl:-.45},
- scizor:{bob:.32,lean:.1,back:.7,front:-.7,reach:-.42,weapon:-.5,curl:.06}
-
+ scizor:{bob:.32,lean:.1,back:.7,front:-.7,reach:-.42,weapon:-.5,curl:.06},
+ 'nega-shantae':{bob:.78,lean:-.14,back:.2,front:-.38,reach:-.28,weapon:-.3,curl:-.25}
 };
 for(const [id,tuning] of Object.entries(secondaryPoseTuning))CHARACTER_POSE_TRACKS[id]=buildSignatureTracks(tuning);
 const missingCharacterPoseProfiles=FIGHTERS.map(d=>d.id).filter(id=>!CHARACTER_POSE_TRACKS[id]);
