@@ -100,13 +100,52 @@ const fxOverrides={
  shantae:'arcane',agumon:'fire',tetromino:'grid',sukapon:'impact','black-mage':'arcane',heracross:'nature',goomba:'impact',
  patamon:'wind',vegeta:'ki','dark-link':'dark',dante:'dark','balloon-fighter':'wind',scizor:'metal',sans:'blue-magic'
 };
+const rigByArchetype={
+ aerial:{width:.91,height:1.04,head:1.08,torsoWidth:.88,torsoHeight:.92,armLength:.92,armWidth:.9,legLength:1.05,legWidth:.9,legSpread:1.05},
+ brawler:{width:1,height:1,head:1,torsoWidth:1.02,torsoHeight:1,armLength:1.02,armWidth:1.04,legLength:1,legWidth:1,legSpread:1},
+ zoner:{width:.94,height:1.02,head:1.02,torsoWidth:.94,torsoHeight:1.03,armLength:1,armWidth:.92,legLength:1,legWidth:.9,legSpread:1},
+ heavy:{width:1.12,height:1.02,head:.98,torsoWidth:1.16,torsoHeight:1.02,armLength:1.12,armWidth:1.22,legLength:1.08,legWidth:1.2,legSpread:1.15},
+ rush:{width:.92,height:1.04,head:1.02,torsoWidth:.9,torsoHeight:.94,armLength:.98,armWidth:.88,legLength:1.08,legWidth:.9,legSpread:1.02},
+ sword:{width:.98,height:1.03,head:.95,torsoWidth:.94,torsoHeight:1.02,armLength:1.07,armWidth:.88,legLength:1.04,legWidth:.9,legSpread:1},
+ engineer:{width:1.04,height:1.02,head:1.02,torsoWidth:1.12,torsoHeight:1.02,armLength:1.02,armWidth:1.16,legLength:1.02,legWidth:1.14,legSpread:1.1},
+ trickster:{width:.94,height:1.05,head:1.04,torsoWidth:.91,torsoHeight:.98,armLength:1.08,armWidth:.88,legLength:1.06,legWidth:.88,legSpread:1},
+ beast:{width:1.08,height:1,head:1.14,torsoWidth:1.08,torsoHeight:1,armLength:1.04,armWidth:1.12,legLength:1.02,legWidth:1.1,legSpread:1.12},
+ gunner:{width:.98,height:1.02,head:.98,torsoWidth:.96,torsoHeight:1.02,armLength:1.06,armWidth:.92,legLength:1.02,legWidth:.94,legSpread:1},
+ support:{width:.95,height:1.03,head:1.06,torsoWidth:.92,torsoHeight:.98,armLength:.96,armWidth:.9,legLength:1.04,legWidth:.92,legSpread:1}
+};
+const rigOverrides={
+ mario:{head:1.08,torsoWidth:1.08,torsoHeight:.95,armWidth:1.12,legLength:.92,legWidth:1.1},
+ 'donkey-kong':{width:1.18,height:1.08,head:1.08,torsoWidth:1.28,torsoHeight:1.12,armLength:1.3,armWidth:1.4,legLength:1.04,legWidth:1.35,legSpread:1.25},
+ link:{head:.94,torsoWidth:.9,torsoHeight:1.05,armLength:1.1,armWidth:.86,legLength:1.12,legWidth:.88,legSpread:.96},
+ samus:{width:1.1,height:1.08,head:.92,torsoWidth:1.18,torsoHeight:1.08,armLength:1.08,armWidth:1.25,legLength:1.06,legWidth:1.18,legSpread:1.12},
+ yoshi:{width:1.08,head:1.18,torsoWidth:1.12,torsoHeight:.9,armLength:.95,armWidth:1.06,legLength:.88,legWidth:1.1,legSpread:1.18},
+ kirby:{width:.82,height:.82,head:1.3,torsoWidth:1.18,torsoHeight:1.15,armLength:.72,armWidth:1.05,legLength:.72,legWidth:1.2,legSpread:1.3},
+ pikachu:{width:.86,height:.9,head:1.12,torsoWidth:.92,torsoHeight:.88,armLength:.78,armWidth:.9,legLength:.88,legWidth:1.0,legSpread:1.2},
+ luigi:{height:1.08,head:1.02,torsoWidth:.91,torsoHeight:1.02,armLength:1.05,legLength:1.14,legWidth:.9,legSpread:.96},
+ peach:{width:.96,height:1.02,head:1.05,torsoWidth:.82,torsoHeight:.95,armLength:.92,armWidth:.82,legLength:1.08,legWidth:.84,legSpread:.9},
+ bowser:{width:1.24,height:1.12,head:1.05,torsoWidth:1.32,torsoHeight:1.14,armLength:1.15,armWidth:1.36,legLength:1.02,legWidth:1.4,legSpread:1.28},
+ captain-falcon:{height:1.08,head:.94,torsoWidth:1.02,torsoHeight:1.1,armLength:1.1,armWidth:.98,legLength:1.12,legWidth:.95},
+ marth:{height:1.06,head:.91,torsoWidth:.9,torsoHeight:1.06,armLength:1.12,armWidth:.82,legLength:1.12,legWidth:.84},
+ ganondorf:{width:1.18,height:1.08,head:1.03,torsoWidth:1.22,torsoHeight:1.12,armLength:1.14,armWidth:1.28,legLength:1.08,legWidth:1.2,legSpread:1.18},
+ mewtwo:{width:.96,height:1.1,head:1.08,torsoWidth:.82,torsoHeight:1.1,armLength:1.08,armWidth:.78,legLength:1.12,legWidth:.82,legSpread:.92},
+ meta-knight:{width:.86,height:.88,head:1.12,torsoWidth:1.08,torsoHeight:.88,armLength:.9,armWidth:1.08,legLength:.82,legWidth:1.16,legSpread:1.18},
+ sonic:{width:.98,height:1.03,head:1.14,torsoWidth:.84,torsoHeight:.9,armLength:1.05,armWidth:.82,legLength:1.18,legWidth:.86,legSpread:1.02},
+ lucario:{height:1.06,head:1.1,torsoWidth:.9,torsoHeight:1.04,armLength:1.12,armWidth:.9,legLength:1.12,legWidth:.92,legSpread:1.02},
+ rob:{width:1.04,height:1.04,head:1.12,torsoWidth:1.22,torsoHeight:1.08,armLength:1.04,armWidth:1.18,legLength:1.06,legWidth:1.12,legSpread:1.2},
+ little-mac:{width:.9,height:.97,head:.94,torsoWidth:.9,torsoHeight:1.0,armLength:1.02,armWidth:1.1,legLength:1.0,legWidth:1.04,legSpread:.95},
+ ridley:{width:1.2,height:1.18,head:1.08,torsoWidth:1.02,torsoHeight:1.04,armLength:1.26,armWidth:1.08,legLength:1.18,legWidth:1.02,legSpread:1.16},
+ 'banjo-kazooie':{width:1.12,head:1.15,torsoWidth:1.12,torsoHeight:1.02,armLength:1.04,armWidth:1.15,legLength:.98,legWidth:1.16,legSpread:1.2},
+ 'little-mac':{width:.9,height:.96,head:.94,torsoWidth:.9,torsoHeight:1.0,armLength:1.02,armWidth:1.1,legLength:1.0,legWidth:1.04,legSpread:.95},
+ 'mr-game-watch':{width:.9,height:.96,head:1.04,torsoWidth:.84,torsoHeight:1.12,armLength:.86,armWidth:.72,legLength:1.0,legWidth:.7,legSpread:.88},
+ sans:{width:.88,height:.92,head:1.14,torsoWidth:.86,torsoHeight:.92,armLength:.86,armWidth:.82,legLength:.78,legWidth:.82,legSpread:.9}
+};
 function mix(hex,other,ratio){
  const a=[1,3,5].map(n=>parseInt(hex.slice(n,n+2),16)),b=[1,3,5].map(n=>parseInt(other.slice(n,n+2),16));
  return '#'+a.map((v,i)=>Math.round(v*(1-ratio)+b[i]*ratio).toString(16).padStart(2,'0')).join('');
 }
 export const VISUALS=Object.fromEntries(FIGHTERS.map((d,i)=>{
  const v={...fallback(d,i),...(design[d.id]||{})};
- return [d.id,{...v,archetype:d.archetype,fx:fxOverrides[d.id]||fxByArchetype[d.archetype]||'impact',color:d.color,light:mix(d.color,'#ffffff',.42),shade:mix(d.color,'#10182b',.48),accent:palette[i%palette.length],size:v.size||1}];
+ return [d.id,{...v,archetype:d.archetype,rig:{...(rigByArchetype[d.archetype]||rigByArchetype.brawler),...(rigOverrides[d.id]||{})},fx:fxOverrides[d.id]||fxByArchetype[d.archetype]||'impact',color:d.color,light:mix(d.color,'#ffffff',.42),shade:mix(d.color,'#10182b',.48),accent:palette[i%palette.length],size:v.size||1}];
 }));
 export function visual(id,variant=0){
  const v=VISUALS[id]||VISUALS[FIGHTERS[0].id];
