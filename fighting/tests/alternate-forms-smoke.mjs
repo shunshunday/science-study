@@ -28,6 +28,9 @@ for (const fighter of FIGHTERS) {
   assert.equal(new Set(labels).size,8, `Costume names must be unique for ${fighter.id}`);
 }
 
+const rigSignatures=FIGHTERS.map(fighter=>JSON.stringify(VISUALS[fighter.id].rig));
+assert.ok(new Set(rigSignatures).size>=70,'fighter rigs should be individually tuned rather than only species-shared');
+
 const expectedParents = [
   'ice-climbers',
   'marth',
