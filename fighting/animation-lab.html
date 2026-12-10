@@ -33,7 +33,7 @@ import {FighterSpriteRenderer} from './src/render/fighter-sprite.js';
 const grid=document.getElementById('grid'),pose=document.getElementById('pose'),variant=document.getElementById('variant'),search=document.getElementById('search'),count=document.getElementById('count');
 const sprites=new FighterSpriteRenderer();let cards=[],last=0;
 function makeActor(d,i){
- return {id:d.id,slot:i,variant:Number(variant.value),alive:true,koTimer:0,koClock:0,ledge:0,dodge:0,stun:0,shield:0,specialTimer:0,specialClock:0,specialDirection:'neutral',attack:null,grounded:true,landTimer:0,landClock:0,spawnTimer:0,victory:false,jumps:0,vx:0,vy:0,animClock:0,facing:1};
+ return {id:d.id,slot:i,variant:Number(variant.value),alive:true,koTimer:0,koClock:0,ledge:0,dodge:0,stun:0,hitClock:0,shield:0,specialTimer:0,specialClock:0,specialDirection:'neutral',attack:null,grounded:true,landTimer:0,landClock:0,spawnTimer:0,spawnClock:0,victory:false,jumps:0,vx:0,vy:0,animClock:0,facing:1};
 }
 function setPose(f,t){
  f.variant=Number(variant.value);f.animClock=t;f.grounded=true;f.vx=0;f.vy=0;f.alive=true;f.koTimer=0;f.koClock=0;
@@ -53,10 +53,10 @@ function setPose(f,t){
  if(p.startsWith('special')){f.specialTimer=.58;f.specialClock=t%.58;f.specialDirection=p==='special-side'?'side':p==='special-up'?'up':p==='special-down'?'down':'neutral';}
  if(p==='guard')f.shield=.15;
  if(p==='dodge')f.dodge=.25;
- if(p==='hurt')f.stun=.4;
- if(p==='launch'){f.stun=.8;f.vx=480;f.vy=-300;}
+ if(p==='hurt'){f.stun=.4;f.hitClock=t%.4;}
+ if(p==='launch'){f.stun=.8;f.hitClock=t%.8;f.vx=480;f.vy=-300;}
  if(p==='ledge')f.ledge=.5;
- if(p==='respawn')f.spawnTimer=.48;
+ if(p==='respawn'){f.spawnTimer=.48;f.spawnClock=t%.48;}
  if(p==='victory')f.victory=true;
  if(p==='ko'){f.alive=false;f.koTimer=.9;f.koClock=t%.9;}
 }
