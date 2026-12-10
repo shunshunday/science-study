@@ -332,14 +332,19 @@ const rigBySpecies={
 };
 for(const d of FIGHTERS)if(!rigOverrides[d.id]){
  const identity=design[d.id]||{},base=rigBySpecies[identity.species]||rigByArchetype[d.archetype]||rigByArchetype.brawler;
- const bulk=identity.bulk||1,size=identity.size||1;
+ const bulk=identity.bulk||1,size=identity.size||1,seed=stableFighterHash(d.id);
+ const bias=shift=>1+((((seed>>>shift)%13)-6)*.006);
  rigOverrides[d.id]={
-  width:base.width*size*(1+(bulk-1)*.32),height:base.height*size*(1+(bulk-1)*.12),
-  head:base.head*(identity.species==='armor'||identity.species==='robot'||identity.species==='robot-hero' ? .94 : 1),
-  torsoWidth:base.torsoWidth*(1+(bulk-1)*.55),torsoHeight:base.torsoHeight*(1+(bulk-1)*.28),
-  armLength:base.armLength*(identity.wings?1.05:1),armWidth:base.armWidth*(1+(bulk-1)*.4),
-  legLength:base.legLength*(identity.species==='limbless' ? .82 : 1),legWidth:base.legWidth*(1+(bulk-1)*.32),
-  legSpread:base.legSpread*(identity.tail||identity.wings?1.04:1)
+  width:base.width*size*(1+(bulk-1)*.32)*bias(0),
+  height:base.height*size*(1+(bulk-1)*.12)*bias(3),
+  head:base.head*(identity.species==='armor'||identity.species==='robot'||identity.species==='robot-hero' ? .94 : 1)*bias(6),
+  torsoWidth:base.torsoWidth*(1+(bulk-1)*.55)*bias(9),
+  torsoHeight:base.torsoHeight*(1+(bulk-1)*.28)*bias(12),
+  armLength:base.armLength*(identity.wings?1.05:1)*bias(15),
+  armWidth:base.armWidth*(1+(bulk-1)*.4)*bias(18),
+  legLength:base.legLength*(identity.species==='limbless' ? .82 : 1)*bias(21),
+  legWidth:base.legWidth*(1+(bulk-1)*.32)*bias(24),
+  legSpread:base.legSpread*(identity.tail||identity.wings?1.04:1)*bias(27)
  };
 }
 function mix(hex,other,ratio){
