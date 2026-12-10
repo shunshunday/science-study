@@ -11,7 +11,8 @@ function setMelee(f,kind,dir){
  const aura=f.id==='lucario'&&fm.aura!==false?(f.auraMultiplier||1):1;
  const damage=baseDamage*(fs.damage||fs.power||1)*aura;
  const reach=(kind==='jab'?42:kind==='smash'?76:58)*d.power*(fs.reach||1);
- f.attack={kind,dir,life:kind==='jab'?.19:kind==='smash'?.38:.26,maxLife:kind==='jab'?.19:kind==='smash'?.38:.26,age:0,damage,base:(kind==='smash'?11:kind==='jab'?4.5:7)*(fs.knockback||1)*aura,reach,angle:dir==='up'?1.25:dir==='down'?-1.2:.32,hit:new Set(),stun:isHeavy?.34:.18,formId:f.formId||'base',marthMode:fm.marthMode||null};
+ const angle=f.id==='marth'&&fm.marthMode==='spread'&&kind==='air'&&dir==='down'?-1.48:(dir==='up'?1.25:dir==='down'?-1.2:.32);
+ f.attack={kind,dir,life:kind==='jab'?.19:kind==='smash'?.38:.26,maxLife:kind==='jab'?.19:kind==='smash'?.38:.26,age:0,damage,base:(kind==='smash'?11:kind==='jab'?4.5:7)*(fs.knockback||1)*aura,reach,angle,hit:new Set(),stun:isHeavy?.34:.18,formId:f.formId||'base',marthMode:fm.marthMode||null};
  f.attackCd=kind==='jab'?.18:kind==='smash'?.62:.38;
 }
 function special(f,input){
@@ -124,6 +125,13 @@ export function attackBox(f){
  const a=f.attack;if(!a)return null;let x=f.x+f.facing*a.reach*.42,y=f.y-12,w=a.reach,h=60;
  if(a.dir==='up'){x=f.x;y=f.y-60;w=65;h=80;}
  if(a.dir==='down'){x=f.x;y=f.y+24;w=70;h=55;}
+ if(a.marthMode==='spread'){
+  // Spread stance covers more of the blade; the down-air is the meteor exception.
+  w*=1.13;h*=1.08;
+ }else if(a.marthMode==='centered'){
+  // Centered stance concentrates its active area toward the blade's outer half.
+  w*=.82;x+=f.facing*a.reach*.11;h*=.94;
+ }
  return {x:x-w/2,y:y-h/2,w,h};
 }
 export function tickProjectile(p,dt,fighters,stage){
