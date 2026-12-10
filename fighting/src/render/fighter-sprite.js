@@ -703,6 +703,80 @@ function drawSignatureDetails(c,v,state,phase){
   poly(c,[[21,18],[28,3],[43,6],[52,18],[47,24],[29,22]],'#8b3437',INK,1.5);
   line(c,[[20,38],[35,49],[50,38]],'#aeb9c7',2);c.fillStyle='#8e3138';c.fillRect(23,60,25,6);
  }
+
+ // Final roster-specific silhouettes: these eight fighters also receive
+ // unmistakable landmarks instead of relying on palette alone.
+ if(id==='yoshi'){
+  ellipse(c,36,51,13,16,'#f3eadb',INK,1.5);
+  poly(c,[[23,39],[29,34],[36,40],[43,34],[49,40],[45,47],[27,47]],'#d94d4d',INK,1.2);
+  ellipse(c,48,27,12,8,'#f3eadb',INK,1.2);
+  ellipse(c,47,25,1.5,2,INK,null);ellipse(c,54,26,1.5,2,INK,null);
+  rounded(c,22,76,13,7,3,'#e56d38',INK,1);rounded(c,39,76,13,7,3,'#e56d38',INK,1);
+ }
+ if(id==='kirby'){
+  ellipse(c,36,49,21,22,'#efa3bd',null);
+  ellipse(c,14,53,7,6,'#efa3bd',INK,1);ellipse(c,58,53,7,6,'#efa3bd',INK,1);
+  poly(c,[[33,39],[36,42],[39,39]],'#a94b72',null);
+  rounded(c,16,72,16,9,4,'#d94b55',INK,1.5);rounded(c,40,72,16,9,4,'#d94b55',INK,1.5);
+  c.fillStyle='#f7a9b7';c.fillRect(20,76,7,2);c.fillRect(44,76,7,2);
+ }
+ if(id==='mr-game-watch'){
+  // Preserve the flat, one-plane silhouette: no volume shading or rounded anatomy.
+  c.fillStyle='#111722';c.fillRect(25,39,22,28);c.fillRect(19,44,8,5);c.fillRect(45,44,8,5);
+  c.fillStyle='#e8edf2';c.fillRect(29,26,3,3);c.fillRect(40,26,3,3);
+  if(state==='jab'||state.startsWith('smash')||state.startsWith('special-')){
+   line(c,[[50,43],[61,30],[64,34]],'#202733',4);ellipse(c,64,29,5,5,'#202733',null);
+  }else{
+   line(c,[[50,48],[60,39]],'#202733',3);ellipse(c,61,37,4,4,'#202733',null);
+  }
+ }
+ if(id==='meta-knight'){
+  ellipse(c,36,20,16,15,'#6a7190',INK,2);
+  poly(c,[[20,17],[14,8],[26,10],[36,2],[46,10],[58,8],[52,18]],'#6a7190',INK,1.5);
+  rounded(c,23,17,26,7,3,'#202b49',INK,1);
+  c.fillStyle='#76e5ff';c.fillRect(27,19,6,2);c.fillRect(39,19,6,2);
+  poly(c,[[33,24],[36,29],[39,24]],'#e5c56d',INK,1);
+  poly(c,[[25,37],[36,42],[47,37],[52,70],[20,70]],'#433e68',INK,1.5);
+  line(c,[[36,43],[36,66]],'#d7c17c',2);
+ }
+ if(id==='tingle'){
+  poly(c,[[24,18],[29,-2],[36,9],[44,-2],[49,18]],'#3b9b58',INK,1.5);
+  poly(c,[[22,17],[36,12],[50,17],[47,23],[25,23]],'#3b9b58',INK,1.3);
+  ellipse(c,36,26,4,6,'#e1a87d',INK,1);
+  rounded(c,24,43,24,22,7,'#4caa64',INK,1.5);
+  rounded(c,27,60,18,5,2,'#d8bd54',INK,1);
+  ellipse(c,36,53,7,8,'#e0a3ad',INK,1);
+  c.fillStyle='#f2d56c';c.fillRect(31,61,10,2);
+ }
+ if(id==='klonoa'){
+  // Long rabbit ears, blue cap, cheek muzzle and wind-emblem vest.
+  poly(c,[[22,15],[26,6],[45,6],[52,16],[46,20],[26,20]],'#3d77b8',INK,1.4);
+  poly(c,[[27,9],[36,1],[45,9]],'#e7ca65',INK,1);
+  ellipse(c,36,21,3,3,'#e8cb68',INK,1);
+  ellipse(c,43,28,7,5,'#ead8c0',INK,1);
+  poly(c,[[24,39],[30,35],[36,41],[43,35],[49,39],[48,67],[24,67]],'#477ab7',INK,1.5);
+  poly(c,[[29,43],[36,50],[43,43],[40,57],[32,57]],'#e4c66c',INK,1);
+  line(c,[[22,53],[10,60],[17,67]],'#d84d4d',3);
+ }
+ if(id==='balloon-fighter'){
+  rounded(c,22,8,28,13,5,'#3b73a8',INK,1.5);
+  rounded(c,26,14,20,7,3,'#87d8e6',INK,1);
+  ellipse(c,27,18,2,2,'#e8e9de',null);ellipse(c,45,18,2,2,'#e8e9de',null);
+  poly(c,[[22,39],[29,34],[36,40],[43,34],[50,39],[47,67],[25,67]],'#397bb6',INK,1.5);
+  line(c,[[36,43],[36,65]],'#e7e9df',2);
+  rounded(c,22,68,13,8,2,'#d6e4ed',INK,1);rounded(c,37,68,13,8,2,'#d6e4ed',INK,1);
+ }
+ if(id==='sans'){
+  // Skull, blue zip hoodie, black shorts and oversized slippers read together.
+  poly(c,[[18,38],[26,33],[36,39],[46,33],[54,38],[50,66],[22,66]],'#4e78a7',INK,1.5);
+  poly(c,[[27,38],[36,45],[45,38],[42,64],[30,64]],'#83a8ce',INK,1);
+  line(c,[[36,45],[36,64]],'#d9e5f1',1.5);
+  ellipse(c,30,49,2,2,'#e8edf2',null);ellipse(c,42,49,2,2,'#e8edf2',null);
+  rounded(c,24,63,24,8,2,'#252a38',INK,1);
+  rounded(c,17,76,17,7,3,'#e7e4dc',INK,1);rounded(c,38,76,17,7,3,'#e7e4dc',INK,1);
+  c.fillStyle='#aab8c7';c.fillRect(21,79,8,1);c.fillRect(42,79,8,1);
+ }
+
  if(id==='agumon'){
   poly(c,[[26,15],[23,2],[35,10],[46,1],[48,18]],'#e69b45',INK,1.5);
   ellipse(c,36,51,11,8,'#f08a39',INK,1);poly(c,[[46,49],[57,43],[54,58],[46,57]],'#f09b4a',INK,1);
@@ -1005,7 +1079,46 @@ const secondaryPoseTuning={
  rayman:{bob:.95,lean:0,back:.22,front:-.1,reach:-.28,weapon:0,curl:-.48},
  bomberman:{bob:.45,lean:0,back:.2,front:-.2,reach:-.1,weapon:0},
  'chun-li':{bob:.45,lean:-.08,back:-.5,front:-.42,reach:-.3,weapon:0},
- sans:{bob:.25,lean:.12,back:.2,front:.08,reach:-.12,weapon:.18,curl:-.2}
+ sans:{bob:.25,lean:.12,back:.2,front:.08,reach:-.12,weapon:.18,curl:-.2},
+
+ 'ice-climbers':{bob:.55,lean:-.1,back:-.3,front:-.22,reach:-.2,weapon:-.72,curl:-.2},
+ 'dr-mario':{bob:.58,lean:.02,back:.35,front:-.28,reach:-.22,weapon:-.62},
+ 'mr-game-watch':{bob:.12,lean:0,back:.06,front:-.2,reach:-.08,weapon:.45},
+ rob:{bob:.28,lean:0,back:-.02,front:-.46,reach:-.15,weapon:-.62},
+ 'toon-link':{bob:.98,lean:-.08,back:.14,front:-.5,reach:-.22,weapon:-.78,curl:-.35},
+ 'duck-hunt':{bob:.82,lean:-.12,back:.22,front:-.28,reach:-.18,weapon:-.18,curl:-.3},
+ ristar:{bob:1.35,lean:-.1,back:.35,front:-.25,reach:-.46,weapon:-.08,curl:-.65},
+ toad:{bob:1.05,lean:-.08,back:-.2,front:-.18,reach:-.3,weapon:-.02,curl:-.45},
+ waluigi:{bob:.82,lean:.18,back:.5,front:-.46,reach:-.34,weapon:-.12,curl:-.2},
+ 'evil-ryu':{bob:.32,lean:.1,back:-.62,front:-.56,reach:-.3,weapon:-.16,curl:-.12},
+ 'mach-rider':{bob:.2,lean:-.2,back:-.1,front:-.48,reach:-.2,weapon:-.48,curl:-.15},
+ krystal:{bob:.62,lean:-.06,back:.12,front:-.55,reach:-.22,weapon:-.78,curl:-.3},
+ saki:{bob:.3,lean:-.13,back:-.22,front:-.52,reach:-.12,weapon:-.68,curl:-.1},
+ gooey:{bob:.64,lean:.02,back:.25,front:-.1,reach:-.32,weapon:-.12,curl:-.72},
+ weegee:{bob:.34,lean:.16,back:.28,front:.02,reach:-.1,weapon:.18,curl:-.2},
+ porky:{bob:.14,lean:.24,back:.52,front:-.56,reach:.12,weapon:-.42,curl:-.05},
+ shadow:{bob:.42,lean:-.2,back:-.22,front:-.52,reach:-.26,weapon:-.12,curl:-.42},
+ geno:{bob:.72,lean:-.04,back:-.16,front:-.42,reach:-.2,weapon:-.82,curl:-.28},
+ snivy:{bob:1.02,lean:-.15,back:-.12,front:-.12,reach:-.36,weapon:-.02,curl:-.6},
+ 'phoenix-wright':{bob:.24,lean:-.12,back:.12,front:-.42,reach:-.12,weapon:-.24,curl:-.12},
+ ashley:{bob:.62,lean:-.1,back:.02,front:-.42,reach:-.16,weapon:-.85,curl:-.25},
+ 'petey-piranha':{bob:.24,lean:.22,back:.68,front:-.58,reach:.12,weapon:-.04,curl:.12},
+ tingle:{bob:1.42,lean:.1,back:.48,front:-.16,reach:-.12,weapon:-.32,curl:-.3},
+ crash:{bob:1.48,lean:-.2,back:.12,front:-.34,reach:-.46,weapon:-.12,curl:-.55},
+ klonoa:{bob:1.08,lean:-.1,back:-.12,front:-.18,reach:-.34,weapon:-.32,wing:3,curl:-.4},
+ agumon:{bob:.68,lean:.07,back:.32,front:-.24,reach:-.24,weapon:-.12,curl:.1},
+ tetromino:{bob:.14,lean:0,back:.32,front:-.32,reach:-.16,weapon:-.2,curl:0},
+ sukapon:{bob:.62,lean:0,back:.42,front:-.22,reach:-.22,weapon:-.12,curl:-.22},
+ 'black-mage':{bob:.22,lean:-.1,back:-.06,front:-.42,reach:-.16,weapon:-.92,curl:-.12},
+ heracross:{bob:.42,lean:.12,back:.48,front:-.54,reach:-.42,weapon:-.08,curl:.08},
+ goomba:{bob:.32,lean:.22,back:.12,front:-.14,reach:-.16,weapon:-.04,curl:-.2},
+ patamon:{bob:1.22,lean:-.08,back:.12,front:-.12,reach:-.3,weapon:-.12,wing:7,curl:-.56},
+ vegeta:{bob:.3,lean:-.14,back:-.58,front:-.54,reach:-.32,weapon:-.18,curl:-.1},
+ 'dark-link':{bob:.44,lean:-.1,back:.14,front:-.58,reach:-.24,weapon:-.78,curl:-.26},
+ dante:{bob:.52,lean:-.08,back:-.26,front:-.54,reach:-.3,weapon:-.82,curl:-.24},
+ 'balloon-fighter':{bob:.92,lean:-.1,back:.02,front:-.2,reach:-.26,weapon:-.22,wing:3,curl:-.45},
+ scizor:{bob:.32,lean:.1,back:.7,front:-.7,reach:-.42,weapon:-.5,curl:.06}
+
 };
 for(const [id,tuning] of Object.entries(secondaryPoseTuning))CHARACTER_POSE_TRACKS[id]=buildSignatureTracks(tuning);
 
