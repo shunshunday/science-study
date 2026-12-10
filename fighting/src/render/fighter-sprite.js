@@ -302,7 +302,7 @@ function drawParticles(c,v,state,phase){
    c.beginPath();c.strokeStyle=color;c.lineWidth=2;c.arc(35,44,25+pulse*5,-1.1,.8);c.stroke();
   }else if(fx==='tech'||fx==='plasma'||fx==='metal'){
    ellipse(c,36,45,23+pulse*5,26+pulse*5,null,'#b7f6ff',2);
-   for(let i=0;i<6;i++){const x=12+(i*11+Math.floor(phase*5))%50,y=14+(i*17)%58;rect(c,x,y,3,3,i%2?color:'#f4ffff',null);}
+   for(let i=0;i<6;i++){const x=12+(i*11+Math.floor(phase*5))%50,y=14+(i*17)%58;c.fillStyle=i%2?color:'#f4ffff';c.fillRect(x,y,3,3);}
   }else if(fx==='nature'||fx==='goo'){
    for(let i=0;i<5;i++){const x=10+i*12,y=18+(i%3)*13;poly(c,[[x,y],[x+7,y-4],[x+5,y+4],[x,y+7]],i%2?'#b7e888':'#73c77e',null);}
    ellipse(c,36,46,25,25,null,'#9de5ab',2);
