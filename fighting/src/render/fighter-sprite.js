@@ -621,7 +621,7 @@ function drawProp(c,v,pose,phase,motion){
  const armAngle=motion?.armFront??0,handX=51+Math.cos(armAngle)*23,handY=42+Math.sin(armAngle)*23;
  c.save();c.translate(handX-51,handY-42);
  if(p.includes('sword')||p==='thin-sword'||p==='gold-sword'||p==='dark-sword'){
-  const swing=motion?.weapon??(pose==='jab'||pose.startsWith('strong')||pose.startsWith('smash')||pose.startsWith('special-')?-.8:pose==='run'?.18:0);
+  const swing=motion?.weapon??(pose==='jab'||pose.startsWith('strong')||pose.startsWith('smash')||pose.startsWith('special-')?-.8:pose==='run' ? .18 : 0);
   c.save();c.translate(51,42);c.rotate(swing-.25);
   poly(c,[[0,3],[5,-1],[8,-34],[4,-39],[0,-32]],'#d8edf7',INK,1.5);c.fillStyle=v.accent;c.fillRect(-2,0,12,4);c.fillStyle='#eee0a6';c.fillRect(3,-4,3,9);c.restore();
  }
@@ -973,7 +973,7 @@ function drawFaceExpression(c,v,state,phase){
    ellipse(c,43,21,3.5,4.5,'#75e4ff',null);ellipse(c,43,21,1.4,2.2,white,null);
   }else{
    line(c,[[30,33],[36,36],[43,33]],'#8d4651',2);
-   cheek(23,29,'#e58e86');cheek(49,29,'#e58e86');
+   ellipse(c,23,29,2.4,1.4,'#e58e86',null);ellipse(c,49,29,2.4,1.4,'#e58e86',null);
   }
  }
  if(id==='sonic'||id==='shadow'){
@@ -1331,7 +1331,7 @@ function drawWeaponTrail(c,v,state,phase,progress=0){
  const isStaff=p==='staff'||p==='crystal-staff',isHammer=p.includes('hammer'),isClaw=p==='claws'||p==='claw-arms';
  const active=state==='jab'||state==='jab2'||state==='jab3'||state==='rapid'||state==='dash-attack'||state.startsWith('strong')||state.startsWith('smash')||state.startsWith('air')||state.startsWith('special-')||state==='getup-attack'||state==='ledge-attack';
  if(!active||(!isSword&&!isStaff&&!isHammer&&!isClaw))return;
- const power=state.startsWith('smash')||state==='jab3'?1.25:state==='rapid'?.55:1;
+ const power=(state.startsWith('smash')||state==='jab3') ? 1.25 : state==='rapid' ? .55 : 1;
  const angle=-1.05+Math.max(0,Math.min(1,progress))*1.55+(phase*.08);
  c.save();c.translate(51,42);c.rotate(angle);
  c.globalAlpha=.5*power;c.lineCap='round';c.strokeStyle=isSword?'#e5f7ff':isStaff?'#c7f3ff':isHammer?'#ffe0a0':v.accent;c.lineWidth=isSword?4:isHammer?6:3;
@@ -1627,9 +1627,9 @@ function buildSignatureTracks(p){
   [0,l*.25,b*.65,f*.65,0,0,w*.25,1,wing*.2]
  ];
  const special=(dir)=>[
-  [0,l,b*.95,f*.45,dir==='up'?.1:0,dir==='down'?.1:0,w*.25,1,wing*.25],
+  [0,l,b*.95,f*.45,dir==='up' ? .1 : 0,dir==='down' ? .1 : 0,w*.25,1,wing*.25],
   [dir==='up'?-2:dir==='down'?2:-1,l-.08,b*.5,f+r*.55,-.18,.12,w*.65,.98,wing*.65],
-  [dir==='up'?-5:dir==='down'?4:-2,l-.16,b*.2,f+r,w*.3,-.18,w,dir==='up'?.92:dir==='down'?.95:1,wing+Math.abs(c)*8],
+  [dir==='up'?-5:dir==='down'?4:-2,l-.16,b*.2,f+r,w*.3,-.18,w,dir==='up' ? .92 : dir==='down' ? .95 : 1,wing+Math.abs(c)*8],
   [0,l*.35,b*.75,f*.65,0,0,w*.25,1,wing*.2]
  ];
  const walk=[
@@ -1964,7 +1964,7 @@ export class FighterSpriteRenderer{
  }
  draw(ctx,f,elapsed){
   const result=this.renderBuffer(f,elapsed);if(!result)return;
-  const v=result.v,size=v.size*(f.stun>0?.98:1);
+  const v=result.v,size=v.size*(f.stun>0 ? .98 : 1);
   const w=70*size,h=88*size;
   ctx.save();ctx.imageSmoothingEnabled=false;
   ctx.globalAlpha=f.alive?1:Math.max(.12,(f.koTimer||0)/.9);
