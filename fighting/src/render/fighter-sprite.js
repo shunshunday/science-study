@@ -284,7 +284,7 @@ export class FighterSpriteRenderer{
    limb(c,15,47,21,15,-.22,v.color);limb(c,57,47,21,15,.22,v.color);
   }else{
    const armSwing=run?wave*.58:state==='jump'?-.38:state==='fall'?.5:0;
-   const frontAngle=state==='jab'?(attackProgress<.24?-.52:attackProgress<.72?.02:.48):state==='strong'?(attackProgress<.35?-.82:attackProgress<.78?-.12:.48):state==='smash'?(attackProgress<.5?-1.42:attackProgress<.82?-.05:.58):state==='special'?(f.specialDirection==='up'?-1.72:f.specialDirection==='down'?.82:f.specialDirection==='side'?.12:-.92):state==='guard'?-.8:state==='hurt'?.5:state==='land'?.25:armSwing;
+   const frontAngle=state==='jab'?(attackProgress<.24?-.52:attackProgress<.72?.02:.48):state.startsWith('strong')?(f.attack?.dir==='up'?-1.65:f.attack?.dir==='down'?1.18:(attackProgress<.35?-.82:attackProgress<.78?-.12:.48)):state.startsWith('smash')?(f.attack?.dir==='up'?-2.05:f.attack?.dir==='down'?1.55:(attackProgress<.5?-1.42:attackProgress<.82?-.05:.58)):state.startsWith('special-')?(f.specialDirection==='up'?-1.72:f.specialDirection==='down'?.82:f.specialDirection==='side'?.12:-.92):state==='guard'?-.8:state==='hurt'?.5:state==='land'?.25:armSwing;
    limb(c,20,43,22,10,Math.PI+armSwing,v.shade);
    limb(c,51,42,23,11,frontAngle,v.color);
   }
