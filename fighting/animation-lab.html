@@ -73,14 +73,20 @@ function renderCards(){
   const base=document.createElement('option');base.value='base';base.textContent='通常形態';formPicker.append(base);
   formsForFighter(d.id).forEach(form=>{const option=document.createElement('option');option.value=form.id;option.textContent=form.label;formPicker.append(option);});
   const note=document.createElement('div');note.className='form-note';
-  const updateForm=()=>{const f=formsForFighter(d.id).find(x=>x.id===formPicker.value);note.textContent=f?.description||'標準のキャラクター形態';item.actor.formId=formPicker.value;type.textContent=d.archetype+' · '+d.world+' · '+variantLabel(d.id,Number(variant.value))+' · '+formLabel(d.id,formPicker.value);};
+  const moves=document.createElement('div');moves.className='moves';
   const item={d,cv,actor:makeActor(d,i)};
+  const updateForm=()=>{
+   const form=formsForFighter(d.id).find(x=>x.id===formPicker.value);
+   note.textContent=form?.description||'標準のキャラクター形態';
+   item.actor.formId=formPicker.value;
+   type.textContent=d.archetype+' · '+d.world+' · '+variantLabel(d.id,Number(variant.value))+' · '+formLabel(d.id,formPicker.value);
+   moves.textContent=(form?.moves||d.moves).join(' / ');
+  };
   formPicker.value='base';formPicker.addEventListener('change',updateForm);updateForm();
-  const moves=document.createElement('div');moves.className='moves';moves.textContent=d.moves.join(' / ');
   card.append(cv,name,type,formPicker,note,moves);grid.append(card);
   item.updateForm=updateForm;cards.push(item);
  });
- count.textContent=cards.length+' / '+FIGHTERS.length;
+ const formCount=FIGHTERS.reduce((n,d)=>n+formsForFighter(d.id).length,0);\n count.textContent=cards.length+' fighters · '+formCount+' selectable forms';
 }
 function frame(now){
  const t=now/1000;
