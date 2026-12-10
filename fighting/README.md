@@ -1,6 +1,6 @@
 # FIGHTING — All-Star Arena
 
-This is a browser platform-fighter project built with the roster size, stage count, and mode breadth of Super Smash Bros. Crusade v0.9.6 as a reference: 77 fighter slots, 78 stage slots, and up to 6 players. The fighter and stage names are reference data; all game code, procedural Canvas artwork, animations, stage geometry, and effects in this repository are independently implemented. It does not extract or bundle the original game's sprites, audio, music, or source code.
+This is a browser platform-fighter project built with the roster size, stage count, and mode breadth of Super Smash Bros. Crusade v0.9.6 as a reference: 78 fighter slots, 78 stage slots, and up to 6 players. The fighter and stage names are reference data; all game code, procedural Canvas artwork, animations, stage geometry, and effects in this repository are independently implemented. It does not extract or bundle the original game's sprites, audio, music, or source code.
 
 ## Architecture
 
@@ -10,7 +10,7 @@ fighting/
 ├── README.md
 ├── src/
 │   ├── main.js
-│   ├── catalog/ (77 reference fighters, 78 reference stages with independent gameplay implementation)
+│   ├── catalog/ (78 reference fighter profiles, 78 reference stages with independent gameplay implementation)
 │   ├── core/ (physics, match rules, items, hazards)
 │   ├── ai/ (CPU levels 1–9)
 │   ├── render/ (Canvas renderer)
@@ -44,7 +44,7 @@ The relay uses host-run simulation and client input forwarding for casual matche
 
 - `src/render/fighter-visuals.js` contains individual silhouette, outfit, headgear, weapon, wing, tail, and species descriptors for the full roster.
 - `src/render/fighter-animation.js` maps simulation state to 30 named clips, including walk/run/dash, double jump, aerial and directional ground attacks, four special directions, launch, respawn, victory, and KO.
-- `src/render/fighter-sprite.js` draws crisp low-resolution pixel-art sprites with articulated limbs, signature weapons, species-specific silhouettes, and per-character FX families. The same renderer is used in matches, portraits, and character select.
+- `src/render/fighter-sprite.js` draws crisp low-resolution pixel-art sprites with articulated limbs, signature weapons, species-specific silhouettes, and per-character FX families. The same renderer is used in matches, portraits, and character select. The form catalog includes Solo Climbers, Marth playstyles, Classic Game & Watch, Auraless Lucario, Smash Mega Man/Little Mac, Shantae transformations, and Greymon.
 - `animation-lab.html` is a roster-wide preview page for inspecting poses and palette variants.
 
 Open `/fighting/animation-lab.html` to inspect all fighters' animation states. These sprites are procedural original artwork, not extracted sprite sheets from Crusade or other games.
