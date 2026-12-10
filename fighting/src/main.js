@@ -74,18 +74,24 @@ function renderRoster(){
  const activeSlots=selectionSlots();
  const slot=activeSlots.find(s=>s.slot===selectedSlot)||activeSlots.find(s=>s.kind!=='cpu')||activeSlots[0];
  const search=el('fighter-search').value.toLowerCase(),filter=el('fighter-filter').value;let shown=0,lastWorld='';
- const seriesOrder=[...new Set(FIGHTERS.map(d=>d.world))];
- const ordered=[...FIGHTERS].sort((a,b)=>seriesOrder.indexOf(a.world)-seriesOrder.indexOf(b.world)||FIGHTERS.indexOf(a)-FIGHTERS.indexOf(b));
+ const worldCounts=FIGHTERS.reduce((a,d)=>(a[d.world]=(a[d.world]||0)+1,a),{});
+ const seriesOrder=[...new Set(FIGHTERS.map(d=>d.world))].filter(w=>worldCounts[w]>=2);
+ const ordered=[...FIGHTERS].sort((a,b)=>{
+  const ga=seriesOrder.includes(a.world)?seriesOrder.indexOf(a.world):seriesOrder.length;
+  const gb=seriesOrder.includes(b.world)?seriesOrder.indexOf(b.world):seriesOrder.length;
+  return ga-gb||FIGHTERS.indexOf(a)-FIGHTERS.indexOf(b);
+ });
  for(const d of ordered){
   const unlocked=unlockedFighter(d),haystack=(d.name+' '+d.title+' '+d.world+' '+d.archetype).toLowerCase();
   if(filter==='starter'&&d.unlockAt>0)continue;
   if(filter==='unlock'&&unlocked)continue;
   if(['aerial','brawler','zoner','heavy','sword','rush','engineer','trickster','beast','gunner','support'].includes(filter)&&d.archetype!==filter)continue;
   if(search&&!haystack.includes(search))continue;
-  if(d.world!==lastWorld){
-   lastWorld=d.world;
+  const worldGroup=seriesOrder.includes(d.world)?d.world:'GUEST SERIES';
+  if(worldGroup!==lastWorld){
+   lastWorld=worldGroup;
    const heading=document.createElement('div');heading.className='fighter-series-heading';
-   const label=document.createElement('span');label.textContent=d.world.toUpperCase();
+   const label=document.createElement('span');label.textContent=worldGroup.toUpperCase();
    const rule=document.createElement('i');heading.append(label,rule);root.append(heading);
   }
   const chosen=activeSlots.filter(s=>s.fighterId===d.id);
