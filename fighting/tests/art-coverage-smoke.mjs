@@ -6,7 +6,7 @@ const fighters = read('../src/catalog/fighters.js');
 const sprite = read('../src/render/fighter-sprite.js');
 const renderer = read('../src/render/renderer.js');
 const physics = read('../src/core/physics.js');
-const stages = read('../catalog/stages.js');
+const stages = read('../src/catalog/stages.js');
 const css = read('../styles.css');
 
 const seed = fighters.match(/const seed = \[([\s\S]*?)\n\];\nconst moveSets/);
