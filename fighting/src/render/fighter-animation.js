@@ -1,8 +1,14 @@
 export function animationState(f){
  if(!f.alive)return f.koTimer>0?'ko':'hidden';
+ if(f.finalSmashTimer>0)return 'final-smash';
+ if(f.throwTimer>0)return 'throw';
+ if(f.grabbing>=0)return f.grabCommand==='pummel'?'pummel':'grabbing';
+ if(f.grabbedBy>=0)return 'grabbed';
+ if(f.tauntTimer>0)return 'taunt-'+(f.tauntIndex===0?'up':f.tauntIndex===2?'down':'side');
  if(f.ledge>0)return 'ledge';
  if(f.dodge>0)return 'dodge';
  if(f.spawnTimer>0)return 'respawn';
+ if(f.introTimer>0)return 'intro';
  if(f.victory)return 'victory';
  if(f.stun>0)return Math.hypot(f.vx||0,f.vy||0)>330?'launch':'hurt';
  if(f.shield>0)return 'guard';
@@ -25,6 +31,8 @@ export function animationState(f){
  return 'idle';
 }
 const clips={
+ intro:{fps:12,frames:9},'taunt-up':{fps:8,frames:7},'taunt-side':{fps:8,frames:7},'taunt-down':{fps:8,frames:7},
+ grabbing:{fps:9,frames:4},grabbed:{fps:4,frames:3},pummel:{fps:18,frames:4},throw:{fps:20,frames:8},'final-smash':{fps:14,frames:12},
  idle:{fps:5,frames:4},walk:{fps:8,frames:4},run:{fps:12,frames:6},dash:{fps:15,frames:4},
  jump:{fps:8,frames:3},doubleJump:{fps:14,frames:4},fall:{fps:5,frames:2},land:{fps:14,frames:3},respawn:{fps:12,frames:5},
  jab:{fps:21,frames:4},strong:{fps:19,frames:5},smash:{fps:18,frames:7},
@@ -33,7 +41,7 @@ const clips={
  guard:{fps:7,frames:3},dodge:{fps:16,frames:4},
  hurt:{fps:9,frames:6},launch:{fps:10,frames:6},ledge:{fps:5,frames:2},victory:{fps:7,frames:5},ko:{fps:10,frames:9}
 };
-const looping=new Set(['idle','walk','run','dash','jump','fall','guard','ledge']);
+const looping=new Set(['idle','walk','run','dash','jump','fall','guard','ledge','grabbing','grabbed']);
 export function animationFrame(f,state,elapsed){
  const clip=clips[state]||clips.idle;
  let clock=f.animClock??elapsed;
@@ -45,6 +53,11 @@ export function animationFrame(f,state,elapsed){
  if(state==='dodge')clock=.25-(f.dodge||0);
  if(state==='ko')clock=f.koClock??clock;
  if(state==='victory')clock=f.victoryClock??clock;
+ if(state==='intro')clock=f.introClock??0;
+ if(state.startsWith('taunt-'))clock=f.tauntClock??0;
+ if(state==='final-smash')clock=f.finalSmashClock??0;
+ if(state==='throw')clock=f.throwClock??0;
+ if(state==='grabbing'||state==='grabbed'||state==='pummel')clock=f.grabClock??clock;
  const raw=Math.max(0,clock)*clip.fps;
  const frame=looping.has(state)?Math.floor(raw)%clip.frames:Math.min(clip.frames-1,Math.floor(raw));
  const phase=looping.has(state)?raw%clip.frames:Math.min(raw,clip.frames-1);
