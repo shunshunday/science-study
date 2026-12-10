@@ -364,6 +364,9 @@ export class Renderer{
    }else if(style==='radiant-judgment'){
     c.strokeStyle='#fff3bd';c.lineWidth=4;c.beginPath();c.arc(0,0,r*.95,Math.PI,Math.PI*2);c.stroke();c.strokeStyle=p.color||'#fff';c.lineWidth=3;c.beginPath();c.ellipse(0,r*.2,r*1.1,r*.48,0,0,Math.PI*2);c.stroke();
     for(let i=0;i<12;i++){const a=i*Math.PI/6;c.beginPath();c.moveTo(Math.cos(a)*r*.55,Math.sin(a)*r*.55);c.lineTo(Math.cos(a)*r*1.2,Math.sin(a)*r*1.2);c.stroke();}
+   }else if(style==='limit-break'){
+    c.strokeStyle=p.color||'#fff';c.lineWidth=4;c.beginPath();c.arc(0,0,r*1.28,-.9,2.3);c.stroke();
+    c.strokeStyle='#fff';c.lineWidth=2;for(let i=0;i<12;i++){const a=i*Math.PI/6+(p.life||0)*2;c.beginPath();c.moveTo(Math.cos(a)*r*.62,Math.sin(a)*r*.62);c.lineTo(Math.cos(a)*r*(1.15+(i%3)*.1),Math.sin(a)*r*(1.15+(i%3)*.1));c.stroke();}
    }else{
     c.strokeStyle=p.color||'#fff';c.lineWidth=4;c.beginPath();c.arc(0,0,r*1.28,-.9,2.3);c.stroke();
     c.strokeStyle='#fff';c.lineWidth=2;for(let i=0;i<12;i++){const a=i*Math.PI/6+(p.life||0)*2;c.beginPath();c.moveTo(Math.cos(a)*r*.62,Math.sin(a)*r*.62);c.lineTo(Math.cos(a)*r*(1.15+(i%3)*.1),Math.sin(a)*r*(1.15+(i%3)*.1));c.stroke();}
