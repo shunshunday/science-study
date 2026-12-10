@@ -34,6 +34,8 @@ export class Renderer{
    c.fillStyle='#17243a';c.font='bold 15px sans-serif';c.textAlign='center';c.fillText('★',t.x,t.y+5);
   }
   for(const f of state.players){
+   f.victory=!!(state.finished&&state.winner&&state.winner.slot===f.slot);
+   if(f.victory)f.victoryClock=state.visualElapsed||0;
    if(!f.alive&&!(f.koTimer>0))continue;
    c.save();c.globalAlpha=f.alive?1:Math.max(.15,f.koTimer/.9);
    c.fillStyle='rgba(5,12,24,.28)';c.beginPath();c.ellipse(f.x,f.y+34,22,5,0,0,Math.PI*2);c.fill();
