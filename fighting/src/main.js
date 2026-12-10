@@ -164,6 +164,10 @@ function renderRoster(){
  const d=slot?fighter(slot.fighterId):null,detail=el('fighter-detail');
  const selectedForm=slot?.formId||'base',formInfo=formsForFighter(slot?.fighterId||'').find(form=>form.id===selectedForm);
  detail.innerHTML=d?'<strong>'+d.name+' — '+d.title+'</strong><br><b>形態：</b>'+formLabel(d.id,selectedForm)+(formInfo?'<br><span>'+formInfo.description+'</span>':'')+'<br><b>タイプ：</b>'+d.archetype+'　<b>パッシブ：</b>'+d.passive+'<br><b>必殺技：</b> N '+(formInfo?.moves||d.moves)[0]+' ／ 横 '+(formInfo?.moves||d.moves)[1]+' ／ 上 '+(formInfo?.moves||d.moves)[2]+' ／ 下 '+(formInfo?.moves||d.moves)[3]:'ファイターを選択してください';
+ if(document.activeElement===document.body){
+  const selected=root.querySelector('.fighter-card.selected:not(.locked)');
+  if(selected)selected.focus({preventScroll:true});
+ }
 }
 el('fighter-search').addEventListener('input',renderRoster);
 el('fighter-filter').addEventListener('change',renderRoster);
