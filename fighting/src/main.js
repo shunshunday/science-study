@@ -157,9 +157,11 @@ function applySnapshot(s){
  if(s.finished&&!game.finished){game.finished=true;game.winner=game.players.find(f=>f.slot===s.winnerSlot)||null;finishMatch();}
 }
 function loop(now){
- if(!game)return;const dt=Math.min(.034,(now-lastTime)/1000||.016);lastTime=now;step(dt);renderer.draw(game);
+ if(!game)return;const dt=Math.min(.034,(now-lastTime)/1000||.016);lastTime=now;step(dt);
+ if(game.finished)game.visualElapsed=(game.visualElapsed||0)+dt;
+ renderer.draw(game);
  el('game-clock').textContent=fmtTime(game.rules.time>0?game.remaining:game.elapsed);
- if(!game.finished)frameId=requestAnimationFrame(loop);
+ if(!game.finished||game.visualElapsed<.85)frameId=requestAnimationFrame(loop);
 }
 function fmtTime(t){t=Math.max(0,Math.floor(t));return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');}
 function finishMatch(){
