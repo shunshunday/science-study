@@ -1,4 +1,5 @@
 import {fighter} from '../catalog/fighters.js';
+import {formLabel} from '../catalog/fighter-forms.js';
 import {FighterSpriteRenderer} from './fighter-sprite.js';
 
 
@@ -277,11 +278,18 @@ export class Renderer{
    this.sprites.drawPortrait(c,f,x+9,y+9,57,state.elapsed);
    const nameY=y+12,nameX=x+74,nameW=w-83;
    c.beginPath();c.moveTo(nameX+9,nameY);c.lineTo(nameX+nameW,nameY);c.lineTo(nameX+nameW-8,nameY+20);c.lineTo(nameX,nameY+20);c.closePath();c.fillStyle='#e5edf6';c.fill();
-   c.textAlign='left';c.font='900 10px sans-serif';c.fillStyle='#152239';c.fillText(d.name,nameX+7,nameY+14,Math.max(36,nameW-14));
+   const formName=f.formId&&f.formId!=='base'?' · '+formLabel(f.id,f.formId):'';
+   c.textAlign='left';c.font='900 9px sans-serif';c.fillStyle='#152239';c.fillText(d.name+formName,nameX+7,nameY+14,Math.max(36,nameW-14));
    const damage=Math.floor(f.damage),damageColor=damage>=130?'#ff5b63':damage>=80?'#ffd06d':'#f7f8fb';
    c.font='900 37px Impact,Arial Narrow,sans-serif';c.lineWidth=4;c.strokeStyle='#0b1422';c.lineJoin='round';c.strokeText(damage+'%',nameX+6,y+62,Math.max(70,nameW-9));c.fillStyle=damageColor;c.fillText(damage+'%',nameX+6,y+62,Math.max(70,nameW-9));
    c.font='bold 9px sans-serif';c.fillStyle='#c8d4e3';c.fillText('KO '+f.kos,nameX+8,y+77);
-   const stocks=Math.max(0,Math.min(8,f.stocks));for(let k=0;k<stocks;k++){const sx=x+15+k*12,sy=y+86;c.fillStyle='#f6e7bf';c.beginPath();c.arc(sx,sy,4.2,0,Math.PI*2);c.fill();c.fillStyle=team;c.beginPath();c.arc(sx,sy,2,0,Math.PI*2);c.fill();}
+   if(f.id==='agumon'&&(f.formId||'base')==='base'){
+    const meter=Math.max(0,Math.min(100,f.evolutionMeter||0)),mx=nameX+7,my=y+83,mw=Math.max(42,nameW-16);
+    c.font='bold 7px sans-serif';c.fillStyle='#e7d7a8';c.fillText('DIGIVOLVE',mx,my-2);
+    c.fillStyle='rgba(255,255,255,.18)';c.fillRect(mx,my,mw,3);
+    c.fillStyle=meter>=100?'#f3d06b':'#79d6c6';c.fillRect(mx,my,mw*meter/100,3);
+   }
+   const stocks=Math.max(0,Math.min(8,f.stocks));for(let k=0;k<stocks;k++){const sx=x+15+k*12,sy=y+(f.id==='agumon'&&(f.formId||'base')==='base'?91:86);c.fillStyle='#f6e7bf';c.beginPath();c.arc(sx,sy,4.2,0,Math.PI*2);c.fill();c.fillStyle=team;c.beginPath();c.arc(sx,sy,2,0,Math.PI*2);c.fill();}
    if(!f.alive&&f.stocks<=0){c.fillStyle='#ff6e7b';c.font='900 10px sans-serif';c.fillText('OUT',x+w-34,y+82);}
    c.restore();
   });
