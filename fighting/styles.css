@@ -182,3 +182,6 @@ footer{display:flex;justify-content:space-between;padding:15px 0;border-top:1px 
  #screen-select .player-select{grid-template-columns:56px minmax(0,1fr);min-height:108px}
  #screen-select .player-select-portrait{width:56px;height:70px}
 }
+#screen-select .fighter-card:focus-visible{outline:3px solid #fff0a8;outline-offset:1px;z-index:2;box-shadow:0 0 0 2px #17243a,0 0 14px #f3d36f}
+#screen-select .player-select.editing{outline:2px solid #fff0a8;outline-offset:1px;filter:brightness(1.12)}
+#screen-select .player-select-heading{display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.22);border-bottom:1px solid #ffffff36}
