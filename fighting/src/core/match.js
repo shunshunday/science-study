@@ -98,6 +98,8 @@ function updateShots(state,dt){
    const target=state.players.filter(f=>f.alive&&f.slot!==p.owner).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
    if(target){p.vx=clamp(p.vx+Math.sign(target.x-p.x)*350*dt,-510,510);p.vy=clamp(p.vy+Math.sign(target.y-p.y)*260*dt,-300,300);}
   }
+  if(!tickProjectile(p,dt,state.players,{floor:state.stage.layout[0].y}))continue;
+  if((p.age||0)<(p.startup||0))continue;
   if(p.kind==='ice-blizzard'){
    const radius=p.pullRadius||116;
    for(const target of state.players){
@@ -110,8 +112,6 @@ function updateShots(state,dt){
     }
    }
   }
-  if(!tickProjectile(p,dt,state.players,{floor:state.stage.layout[0].y}))continue;
-  if((p.age||0)<(p.startup||0))continue;
   for(const f of state.players){
    if(!f.alive||f.slot===p.owner||p.hit?.has(f.slot))continue;
    const d=Math.hypot(f.x-p.x,f.y-18-p.y);
