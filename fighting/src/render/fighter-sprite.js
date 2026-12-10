@@ -1,6 +1,7 @@
 import {FIGHTERS,fighter} from '../catalog/fighters.js';
 import {visual} from './fighter-visuals.js';
 import {animationState,animationFrame} from './fighter-animation.js';
+import {movesetFor} from '../catalog/fighter-movesets.js';
 
 const W=72,H=92,PIXEL_SCALE=1,INK='#182235',WHITE='#f7f5e9';
 const rounded=(c,x,y,w,h,r,fill,stroke=INK,lw=2)=>{
@@ -1667,7 +1668,7 @@ export class FighterSpriteRenderer{
   const c=this.b,v=visual(f.id,f.variant||0,f.formId||'base'),state=animationState(f),clip=animationFrame(f,state,elapsed),frame=clip.frame,phase=clip.phase;
   c.clearRect(0,0,W,H);if(state==='hidden')return null;
   const samplePhase=v.id==='mr-game-watch'&&v.formId==='classic'?Math.floor(phase/3)*3:phase;
-  const motion=samplePose(state,samplePhase,clip.frames,v.id),rig=v.rig||{},style=v.motion||{};
+  const motion=samplePose(state,samplePhase,clip.frames,v.id),rig=v.rig||{},style={...(v.motion||{}),...movesetFor(v.id).presentation.motion};
   if(state==='idle'){
    motion[0]+=style.idleBob||0;motion[1]+=style.idleLean||0;motion[2]+=style.backArm||0;motion[3]+=style.frontArm||0;motion[6]+=style.weaponReady||0;
   }
@@ -1687,6 +1688,22 @@ export class FighterSpriteRenderer{
   if(state.startsWith('special-')){
    motion[1]+=style.specialLean||0;motion[3]+=style.specialReach||0;motion[6]+=style.weaponStrike||0;
   }
+  if(state==='intro'){
+   motion[0]-=Math.sin(Math.min(1,phase/clip.frames)*Math.PI)*2.4;motion[1]-=.22;motion[2]-=.65;motion[3]+=.45;motion[8]=8;
+  }
+  if(state.startsWith('taunt-')){
+   motion[0]+=Math.sin(phase*.72)*1.3;
+   if(state==='taunt-up'){motion[2]-=.8;motion[3]-=1.05;motion[1]-=.12;}
+   else if(state==='taunt-down'){motion[2]+=.55;motion[3]+=.55;motion[1]+=.18;}
+   else{motion[2]+=.35;motion[3]-=.72;motion[1]-=.08;}
+  }
+  if(state==='grabbing'||state==='grabbed'||state==='pummel'){
+   motion[1]+=.12;motion[2]-=.5;motion[3]-=.7;
+   if(state==='grabbed'){motion[7]=.94;motion[1]-=.1;}
+   if(state==='pummel'){motion[3]-=.85;motion[1]-=.18;}
+  }
+  if(state==='throw'){motion[1]-=.36;motion[2]-=.5;motion[3]-=1.0;motion[6]-=.7;}
+  if(state==='final-smash'){motion[0]+=Math.sin(phase*.7)*1.4;motion[1]-=.28;motion[2]-=.8;motion[3]-=.9;motion[8]=13;}
   if(state==='guard'){
    motion[1]+=(style.idleLean||0)*.35;motion[2]+=(style.backArm||0)*.55;motion[3]+=(style.frontArm||0)*.6;
   }
@@ -1717,6 +1734,15 @@ export class FighterSpriteRenderer{
   drawFormDetails(c,v,state,phase);
   drawProp(c,v,state,phase,{weapon:motion[6],armFront:motion[3]});
   drawParticles(c,v,state,phase);
+  if(state==='intro'){
+   const t=Math.min(1,phase/clip.frames),r=16+t*26;c.globalAlpha=.42*(1-t*.45);c.strokeStyle=v.light;c.lineWidth=2;c.beginPath();c.ellipse(36,50,r,r*1.25,0,0,Math.PI*2);c.stroke();c.globalAlpha=1;
+  }
+  if(state.startsWith('taunt-')){
+   const pulse=3+Math.sin(phase*1.3)*2;c.fillStyle=v.light;c.globalAlpha=.85;c.fillRect(56,18-pulse,3,3);c.fillRect(12,29+pulse,2,2);c.globalAlpha=1;
+  }
+  if(state==='final-smash'){
+   const pulse=26+Math.sin(phase*.72)*5;c.globalAlpha=.58;c.strokeStyle=v.accent;c.lineWidth=3;c.beginPath();c.ellipse(36,48,pulse,pulse*1.28,0,0,Math.PI*2);c.stroke();c.strokeStyle=v.light;c.lineWidth=1.5;c.beginPath();c.ellipse(36,48,pulse*.72,pulse*.92,0,0,Math.PI*2);c.stroke();c.globalAlpha=1;
+  }
   if(state==='guard'){ellipse(c,36,43,30,37,null,'#b4edff',2);ellipse(c,36,43,27,34,null,'#6fcde6',1);}
   if(state==='respawn'){ellipse(c,36,48,26,36,null,'#b6f4ff',2);}
   if(state==='ko'){c.globalAlpha=.55;poly(c,[[13,12],[56,15],[59,26],[15,28]],'#b6c4d8',null);c.globalAlpha=1;}
