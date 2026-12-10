@@ -513,6 +513,12 @@ export class FighterSpriteRenderer{
   const motion=samplePose(state,phase,clip.frames),rig=v.rig||{},style=v.motion||{};
   if(state==='idle'){motion[0]+=style.idleBob||0;motion[1]+=style.idleLean||0;motion[2]+=style.backArm||0;motion[3]+=style.frontArm||0;motion[6]+=style.weaponReady||0;}
   if(state==='walk'||state==='run'||state==='dash'){motion[1]+=style.runLean||0;motion[6]+=style.weaponReady*.35||0;}
+  if(state==='jab'||state.startsWith('strong')||state.startsWith('air')){motion[1]+=style.attackLean||0;motion[3]+=style.attackReach||0;motion[6]+=style.weaponStrike||0;}
+  if(state.startsWith('smash')){motion[1]+=style.smashLean||style.attackLean||0;motion[3]+=style.attackReach||0;motion[6]+=style.weaponStrike||0;}
+  if(state.startsWith('special-')){motion[1]+=style.specialLean||0;motion[3]+=style.specialReach||0;motion[6]+=style.weaponStrike||0;}
+  if(state==='doubleJump'||state==='air-up'||state==='air-down'){motion[1]+=style.airCurl||0;}
+  if(state==='dodge'){motion[1]+=style.dodgeTilt||0;}
+  if(state==='launch'||state==='hurt'){motion[1]+=style.hitLean||0;}
   const attackProgress=f.attack?Math.min(1,f.attack.age/(f.attack.maxLife||.3)):0;
   const specialProgress=f.specialTimer>0?Math.min(1,(f.specialClock||0)/.58):0;
   const bob=motion[0],lean=motion[1],squash=motion[7]||1;
