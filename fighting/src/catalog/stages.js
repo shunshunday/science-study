@@ -184,7 +184,7 @@ const specialLayouts={
  "Whomp's Fortress":layouts[19],
  "Luigi's Mansion":layouts[16],
  "Flower Garden":layouts[20],
- "Super Happy Tree":layouts[24]
+ "Super Happy Tree":layouts[23]
 };
 const themePalettes={
  sky:[['#17334f','#60b7cf'],['#263b66','#8ac8e6'],['#35446f','#d09bc4']],
