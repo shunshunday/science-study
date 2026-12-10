@@ -30,6 +30,13 @@ function special(f,input){
  if(f.id==='agumon'&&direction==='down'&&(f.formId||'base')==='base'&&f.evolutionMeter>=100){
   f.formId='greymon';f.formTimer=8;f.formReturnTo='base';f.evolutionMeter=0;f._evolutionDamageSeen=f.dealt;f.invul=Math.max(f.invul,.45);return null;
  }
+ if(f.id==='agumon'&&fm.digivolution==='greymon'){
+  if(direction==='up'){f.vy=-720;f.jumps=2;f.grounded=false;f.invul=Math.max(f.invul,.18);return null;}
+  if(direction==='side'){f.vx=f.facing*510;setMelee(f,'smash','side');return null;}
+  if(direction==='down')return setShot('greymon-quake',12,9,38,.7,0,0);
+  return setShot('mega-flame',11,7,17,1.15,f.facing*455,-18);
+ }
+
  if(f.id==='mega-man'&&fm.moveset==='mega-smash'){
   if(direction==='up'){f.vy=-760;f.jumps=2;f.grounded=false;return null;}
   if(direction==='side')return setShot('sticky-bomb',10,5,12,1.8,f.facing*390,-20);
@@ -80,6 +87,7 @@ export function updateFighter(f,input,dt,platforms){
  if(f.attack){f.attack.age+=dt;f.attack.life-=dt;if(f.attack.life<=0)f.attack=null;}
  const pressed=k=>!!input[k]&&!f.prev?.[k],oldX=f.x,oldY=f.y,wasGrounded=f.grounded;
  if(f.stun<=0){
+  if(f.id==='shantae'&&fm.shantaeForm==='harpy'&&!f.grounded&&input.jump){f.vy=clamp(f.vy,-260,135);f.vx*=.995;}
   if(pressed('jump')){
    if(input.down&&f.grounded){f.drop=.28;f.y+=10;f.grounded=false;f.coyote=0;}
    else if(f.grounded||f.coyote>0||f.jumps<2){f.vy=-630*d.speed*(fs.jump||1)*(fs.speed||1);f.grounded=false;f.coyote=0;f.ledge=0;f.jumps++;if(f.jumps===2)f.vy*=.93;}
