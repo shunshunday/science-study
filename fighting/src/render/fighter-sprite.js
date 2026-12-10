@@ -2,7 +2,7 @@ import {fighter} from '../catalog/fighters.js';
 import {visual} from './fighter-visuals.js';
 import {animationState,animationFrame} from './fighter-animation.js';
 
-const W=72,H=92,INK='#182235',WHITE='#f7f5e9';
+const W=72,H=92,PIXEL_SCALE=.5,INK='#182235',WHITE='#f7f5e9';
 const rounded=(c,x,y,w,h,r,fill,stroke=INK,lw=2)=>{
  c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.lineWidth=lw;c.strokeStyle=stroke;c.stroke();}
 };
@@ -355,8 +355,8 @@ function drawParticles(c,v,state,phase){
 }
 export class FighterSpriteRenderer{
  constructor(){
-  this.buffer=document.createElement('canvas');this.buffer.width=W;this.buffer.height=H;
-  this.b=this.buffer.getContext('2d',{alpha:true});this.b.imageSmoothingEnabled=false;
+  this.buffer=document.createElement('canvas');this.buffer.width=Math.round(W*PIXEL_SCALE);this.buffer.height=Math.round(H*PIXEL_SCALE);
+  this.b=this.buffer.getContext('2d',{alpha:true});this.b.imageSmoothingEnabled=false;this.b.scale(PIXEL_SCALE,PIXEL_SCALE);
  }
  renderBuffer(f,elapsed){
   const c=this.b,v=visual(f.id,f.variant||0),state=animationState(f),clip=animationFrame(f,state,elapsed),frame=clip.frame,phase=clip.phase;
@@ -403,7 +403,7 @@ export class FighterSpriteRenderer{
  drawPortrait(ctx,f,x,y,size,elapsed=0){
   const r=this.renderBuffer(f,elapsed);if(!r)return;
   ctx.save();ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(this.buffer,4,0,64,80,x,y,size,size*1.12);
+  ctx.drawImage(this.buffer,4*PIXEL_SCALE,0,64*PIXEL_SCALE,80*PIXEL_SCALE,x,y,size,size*1.12);
   ctx.restore();
  }
 }
