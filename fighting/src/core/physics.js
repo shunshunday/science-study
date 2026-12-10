@@ -2,17 +2,18 @@ import {fighter} from '../catalog/fighters.js';
 import {clamp,rectsOverlap} from './math.js';
 
 export function createFighter(slot,def,kind='cpu',level=5,team=slot%2,stocks=3){
- return {slot,id:def.id,kind,level,team,x:250+(slot%3)*390,y:300-Math.floor(slot/3)*55,vx:0,vy:0,w:42,h:66,damage:0,stocks,kos:0,dealt:0,falling:false,grounded:false,coyote:.08,jumps:0,facing:slot%2? -1:1,stun:0,invul:1.2,shield:0,dodge:0,ledge:0,drop:0,attack:null,attackCd:0,specialCd:0,combo:0,comboTimer:0,respawn:0,lastHitBy:-1,variant:0,alive:true};
+ return {slot,id:def.id,kind,level,team,x:250+(slot%3)*390,y:300-Math.floor(slot/3)*55,vx:0,vy:0,w:42,h:66,damage:0,stocks,kos:0,dealt:0,falling:false,grounded:false,coyote:.08,jumps:0,facing:slot%2? -1:1,stun:0,invul:1.2,shield:0,dodge:0,ledge:0,drop:0,attack:null,attackCd:0,specialCd:0,combo:0,comboTimer:0,respawn:0,lastHitBy:-1,variant:0,alive:true,animClock:0,landTimer:0,landClock:0,specialTimer:0,specialClock:0,koTimer:0,koClock:0};
 }
 function setMelee(f,kind,dir){
  const d=fighter(f.id),isHeavy=kind==='smash';
  const damage=kind==='jab'?4.5:kind==='tilt'?8.5:kind==='air'?7.2:kind==='smash'?15.5:10;
  const reach=(kind==='jab'?42:kind==='smash'?76:58)*d.power;
- f.attack={kind,dir,life:kind==='jab'?.19:kind==='smash'?.38:.26,age:0,damage,base:kind==='smash'?11:kind==='jab'?4.5:7,reach,angle:dir==='up'?1.25:dir==='down'?-1.2:.32,hit:new Set(),stun:isHeavy?.34:.18};
+ f.attack={kind,dir,life:kind==='jab'?.19:kind==='smash'?.38:.26,maxLife:kind==='jab'?.19:kind==='smash'?.38:.26,age:0,damage,base:kind==='smash'?11:kind==='jab'?4.5:7,reach,angle:dir==='up'?1.25:dir==='down'?-1.2:.32,hit:new Set(),stun:isHeavy?.34:.18};
  f.attackCd=kind==='jab'?.18:kind==='smash'?.62:.38;
 }
 function special(f,input){
  const d=fighter(f.id),direction=input.up?'up':input.down?'down':(input.left||input.right)?'side':'neutral';
+ f.specialTimer=.58;f.specialClock=0;f.specialDirection=direction;
  f.specialCd=direction==='up'?1.0:1.25;
  if(direction==='up'){
   f.vy=-680*d.speed;f.jumps=2;f.grounded=false;f.ledge=0;f.invul=Math.max(f.invul,.28);
@@ -32,11 +33,14 @@ function special(f,input){
  return shot;
 }
 export function updateFighter(f,input,dt,platforms){
- if(!f.alive){f.respawn-=dt;if(f.respawn<=0&&f.stocks>0){f.alive=true;f.x=250+(f.slot%3)*390;f.y=300;f.vx=0;f.vy=0;f.damage=0;f.jumps=0;f.invul=1.4;f.attack=null;}return null;}
+ if(!f.alive){f.animClock=(f.animClock||0)+dt;f.koClock=(f.koClock||0)+dt;f.koTimer=Math.max(0,(f.koTimer||0)-dt);f.respawn-=dt;if(f.respawn<=0&&f.stocks>0){f.alive=true;f.x=250+(f.slot%3)*390;f.y=300;f.vx=0;f.vy=0;f.damage=0;f.jumps=0;f.invul=1.4;f.attack=null;f.koTimer=0;f.landTimer=0;f.specialTimer=0;}return null;}
  const d=fighter(f.id);
+ f.animClock=(f.animClock||0)+dt;
+ if(f.specialTimer>0){f.specialTimer=Math.max(0,f.specialTimer-dt);f.specialClock=(f.specialClock||0)+dt;}
+ if(f.landTimer>0){f.landTimer=Math.max(0,f.landTimer-dt);f.landClock=(f.landClock||0)+dt;}
  f.attackCd=Math.max(0,f.attackCd-dt);f.specialCd=Math.max(0,f.specialCd-dt);f.stun=Math.max(0,f.stun-dt);f.invul=Math.max(0,f.invul-dt);f.shield=Math.max(0,f.shield-dt);f.dodge=Math.max(0,f.dodge-dt);f.comboTimer=Math.max(0,f.comboTimer-dt);f.drop=Math.max(0,f.drop-dt);f.coyote=Math.max(0,f.coyote-dt);
  if(f.attack){f.attack.age+=dt;f.attack.life-=dt;if(f.attack.life<=0)f.attack=null;}
- const pressed=k=>!!input[k]&&!f.prev?.[k],oldX=f.x,oldY=f.y;
+ const pressed=k=>!!input[k]&&!f.prev?.[k],oldX=f.x,oldY=f.y,wasGrounded=f.grounded;
  if(f.stun<=0){
   if(pressed('jump')){
    if(input.down&&f.grounded){f.drop=.28;f.y+=10;f.grounded=false;f.coyote=0;}
@@ -60,6 +64,7 @@ export function updateFighter(f,input,dt,platforms){
    f.y=p.y-f.h/2;f.vy=0;f.grounded=true;f.jumps=0;f.coyote=.1;break;
   }
  }
+ if(!wasGrounded&&f.grounded){f.landTimer=.18;f.landClock=0;}
  if(!f.grounded&&f.vy>0&&f.y>390&&f.y<550&&(f.x<145||f.x>1135)&&f.ledge<=0){f.ledge=.5;f.y=390;f.vy=0;f.invul=.2;}
  f.x=clamp(f.x,-430,1710);
  if(f.damage>0)f.damage=clamp(f.damage,0,999);
@@ -77,7 +82,7 @@ export function hitFighter(target,attack,attacker){
   const direction=Math.sign(target.x-attacker.x)||attacker.facing;
   target.vx=Math.cos(attack.angle??.32)*knock*direction;
   target.vy=-Math.sin(attack.angle??.32)*knock-80;
-  target.stun=Math.min(.65,.12+knock*.006);target.grounded=false;target.jumps=Math.max(target.jumps,1);
+  target.stun=Math.min(.65,.12+knock*.006);target.hitFlash=.12;target.grounded=false;target.jumps=Math.max(target.jumps,1);
   target.invul=.13;
  }
  attacker.dealt+=damage;
@@ -102,4 +107,4 @@ export function tickProjectile(p,dt,fighters,stage){
 export function isKO(f,blast){
  return f.alive&&(f.x<blast.left||f.x>blast.right||f.y<blast.top||f.y>blast.bottom);
 }
-export function knockOut(f){f.stocks--;f.alive=false;f.respawn=1.45;f.attack=null;f.damage=0;f.vx=0;f.vy=0;f.shield=0;f.ledge=0;return true;}
+export function knockOut(f){f.stocks--;f.alive=false;f.respawn=1.45;f.koTimer=.9;f.koClock=0;f.attack=null;f.damage=0;f.vx=0;f.vy=0;f.shield=0;f.ledge=0;f.specialTimer=0;return true;}
