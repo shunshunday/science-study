@@ -58,10 +58,10 @@ The artwork is procedural original Canvas work and is not a sprite rip or extrac
 
 - 77 fighter IDs with 77 visual profiles.
 - 77 rig profiles and 77 idle/animation personality profiles.
-- 30 animation clips and 30 shared pose tracks; 28 fighters have additional hand-authored keyframe profiles.
+- 30 animation clips and 30 shared pose tracks; 40 fighters have character-specific pose profiles, including 28 hand-authored keyframe sets and 12 parameter-built profiles based on individually tuned stance and strike values.
 - 77 rig profiles and 77 individual motion profiles; 77 alternate-look sets with 3 looks each (231 records).
 - 308 direction-specific special-effect slots (77 fighters × 4 move directions), with 73 fighters receiving at least one effect category different from their base fallback.
-- An expanded mock-Canvas harness sampled every clip frame at 4 sub-frame positions across 77 fighters × 4 variants: 193,424 state samples, 1,160,544 mirrored/scaled sprite draws, and 9,240 portrait checks.
+- An expanded mock-Canvas harness sampled every clip frame at 8 sub-frame positions across 77 fighters × 4 variants: 386,848 state samples, 2,321,088 mirrored/scaled sprite draws, and 9,240 portrait checks.
 - The same harness rendered all 78 stages at 3 viewports with 6 fighters, items, projectiles, target markers, hit effects and HUD: 234 stage draws.
 - Total: 2,718,642 mocked render passes and 608,896,642 mocked Canvas API operations, with zero state mismatches and zero thrown errors. This validates code paths under a mocked Canvas API, not the visual pixels or real-browser output.
 - A real Chrome/browser screenshot pass and frame-by-frame comparison against Crusade is still required. The current code-path tests cannot establish indistinguishability or visual fidelity.
