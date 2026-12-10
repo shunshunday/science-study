@@ -30,6 +30,7 @@ footer{padding:16px;color:#8ea1c4;text-align:center;font-size:11px}
 <script type="module">
 import {FIGHTERS} from './src/catalog/fighters.js';
 import {FighterSpriteRenderer} from './src/render/fighter-sprite.js';
+import {variantLabel} from './src/render/fighter-visuals.js';
 const grid=document.getElementById('grid'),pose=document.getElementById('pose'),variant=document.getElementById('variant'),search=document.getElementById('search'),count=document.getElementById('count');
 const sprites=new FighterSpriteRenderer();let cards=[],last=0;
 function makeActor(d,i){
@@ -66,7 +67,7 @@ function renderCards(){
   const card=document.createElement('article');card.className='card';
   const cv=document.createElement('canvas');cv.width=90;cv.height=108;
   const name=document.createElement('div');name.className='name';name.textContent=d.name;
-  const type=document.createElement('div');type.className='type';type.textContent=d.archetype+' · '+d.world;
+  const type=document.createElement('div');type.className='type';type.textContent=d.archetype+' · '+d.world+' · '+variantLabel(d.id,Number(variant.value));
   const moves=document.createElement('div');moves.className='moves';moves.textContent=d.moves.join(' / ');
   card.append(cv,name,type,moves);grid.append(card);
   cards.push({d,cv,actor:makeActor(d,i)});
@@ -83,7 +84,7 @@ function frame(now){
  requestAnimationFrame(frame);
 }
 pose.addEventListener('change',()=>{cards.forEach(x=>{x.actor.animClock=0;});});
-variant.addEventListener('change',()=>cards.forEach(x=>x.actor.variant=Number(variant.value)));
+variant.addEventListener('change',()=>{cards.forEach(x=>{x.actor.variant=Number(variant.value);const label=x.cv.parentElement.querySelector('.type');if(label)label.textContent=x.d.archetype+' · '+x.d.world+' · '+variantLabel(x.d.id,Number(variant.value));});});
 search.addEventListener('input',renderCards);
 renderCards();requestAnimationFrame(frame);
 </script>
