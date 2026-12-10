@@ -38,11 +38,15 @@ for(const def of FIGHTERS){
   assert.ok(set.throws[direction].damage>0,def.id+' missing '+direction+' throw');
  }
  const fin=finalSmashSpec(def.id);
- assert.ok(fin.name&&fin.effect&&fin.damage>=27&&fin.charge===100,def.id+' missing final smash');
+ assert.ok(fin.name&&fin.effect&&fin.effectFamily&&fin.damage>=27&&fin.charge===100,def.id+' missing final smash');
  for(const direction of directions)assert.ok(specialSpec(def.id,direction).name);
  assert.ok(attackSpec(def.id,'air','side').damage>0);
 }
 
+const finalSmashNames=FIGHTERS.map(def=>finalSmashSpec(def.id).name);
+assert.equal(new Set(finalSmashNames).size,78,'every fighter should have a named Final Smash');
+const finalSmashFamilies=FIGHTERS.map(def=>finalSmashSpec(def.id).effectFamily);
+assert.ok(new Set(finalSmashFamilies).size>=10,'Final Smash should use fighter-specific special effect families');
 const effectFamilies=FIGHTERS.flatMap(def=>movesetFor(def.id).specials.map(move=>move.effect));
 assert.ok(new Set(effectFamilies).size>=10,'special move catalog should use a broad range of named effect families');
 const motionSignatures=FIGHTERS.map(def=>JSON.stringify(movesetFor(def.id).presentation.motion));
@@ -70,7 +74,7 @@ for(const [id,spec] of Object.entries(CHARACTER_FINAL_SMASHES)){
 for(const token of ['fsMeter','finalSmashTimer','grabAttempt','grabbedBy','pummelCooldown','throwTimer','attackSpec','grabBox','jab2','jab3','hitAt','downedOnLanding','getupTimer'])assert.ok(physics.includes(token),'physics missing '+token);
 for(const token of ['resolveGrabs','pummel','holder.grabCommand','state.projectiles','repeatReady','damageScale'])assert.ok(match.includes(token),'match missing '+token);
 for(const token of ['taunt-up','final-smash','movesetFor'])assert.ok(sprite.includes(token),'sprite renderer missing '+token);
-for(const token of ['final-smash','signature-beam','signature-area','fsMeter'])assert.ok(renderer.includes(token),'renderer missing '+token);
+for(const token of ['final-smash','signature-beam','signature-area','fsMeter','effectFamily','drawSignatureMark'])assert.ok(renderer.includes(token),'renderer missing '+token);
 for(const token of ["grab:['KeyO']","taunt:['Digit1']","finalSmash:['KeyP']"])assert.ok(main.includes(token),'keyboard mapping missing '+token);
 
 console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, 78 individually tuned movement signatures, 25 Final Smash effect families including 14 character signatures, eight new character-specific special sets, get-up actions, network-safe hit windows and move-specific effect families.');
