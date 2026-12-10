@@ -4,7 +4,7 @@ import {clamp,rectsOverlap} from './math.js';
 import {attackSpec,specialSpec,finalSmashSpec,movesetFor} from '../catalog/fighter-movesets.js';
 
 export function createFighter(slot,def,kind='cpu',level=5,team=slot%2,stocks=3){
- return {slot,id:def.id,kind,level,team,x:250+(slot%3)*390,y:300-Math.floor(slot/3)*55,vx:0,vy:0,w:42,h:66,damage:0,stocks,kos:0,dealt:0,falling:false,grounded:false,coyote:.08,jumps:0,facing:slot%2? -1:1,stun:0,invul:1.2,shield:0,dodge:0,ledge:0,drop:0,attack:null,attackCd:0,specialCd:0,combo:0,comboTimer:0,respawn:0,lastHitBy:-1,variant:0,formId:'base',auraMultiplier:1,evolutionMeter:0,formTimer:0,formReturnTo:'base',alive:true,animClock:0,landTimer:0,landClock:0,specialTimer:0,specialClock:0,koTimer:0,koClock:0,spawnTimer:0,spawnClock:0,hitClock:0,dashTimer:0,fsMeter:0,finalSmashTimer:0,finalSmashClock:0,tauntTimer:0,tauntClock:0,tauntIndex:0,introTimer:.68,introClock:0,grabCooldown:0,grabAttempt:0,grabbing:-1,grabbedBy:-1,grabbedTimer:0,grabEscape:0,grabCommand:'',grabThrowDirection:'forward',pummelCooldown:0,pummelTimer:0,pummelClock:0,throwTimer:0,throwClock:0,turnTimer:0,turnClock:0,skidTimer:0,skidClock:0,dodgeType:'spot',crouching:false,crawling:false};
+ return {slot,id:def.id,kind,level,team,x:250+(slot%3)*390,y:300-Math.floor(slot/3)*55,vx:0,vy:0,w:42,h:66,damage:0,stocks,kos:0,dealt:0,falling:false,grounded:false,coyote:.08,jumps:0,facing:slot%2? -1:1,stun:0,invul:1.2,shield:0,dodge:0,ledge:0,drop:0,attack:null,attackCd:0,specialCd:0,combo:0,comboTimer:0,respawn:0,lastHitBy:-1,variant:0,formId:'base',auraMultiplier:1,evolutionMeter:0,formTimer:0,formReturnTo:'base',alive:true,animClock:0,landTimer:0,landClock:0,specialTimer:0,specialClock:0,koTimer:0,koClock:0,spawnTimer:0,spawnClock:0,hitClock:0,dashTimer:0,fsMeter:0,finalSmashTimer:0,finalSmashClock:0,tauntTimer:0,tauntClock:0,tauntIndex:0,introTimer:.68,introClock:0,grabCooldown:0,grabAttempt:0,grabbing:-1,grabbedBy:-1,grabbedTimer:0,grabEscape:0,grabCommand:'',grabThrowDirection:'forward',pummelCooldown:0,pummelTimer:0,pummelClock:0,throwTimer:0,throwClock:0,turnTimer:0,turnClock:0,skidTimer:0,skidClock:0,dodgeType:'spot',dodgeClock:0,crouching:false,crawling:false};
 }
 function setMelee(f,kind,dir){
  const d=fighter(f.id),fs=formStats(f.id,f.formId),fm=formMechanics(f.id,f.formId);
@@ -141,7 +141,7 @@ export function updateFighter(f,input,dt,platforms){
  f.grabCooldown=Math.max(0,(f.grabCooldown||0)-dt);f.pummelCooldown=Math.max(0,(f.pummelCooldown||0)-dt);
  if(f.specialTimer>0){f.specialTimer=Math.max(0,f.specialTimer-dt);f.specialClock=(f.specialClock||0)+dt;}
  if(f.landTimer>0){f.landTimer=Math.max(0,f.landTimer-dt);f.landClock=(f.landClock||0)+dt;}
- f.attackCd=Math.max(0,f.attackCd-dt);f.specialCd=Math.max(0,f.specialCd-dt);f.stun=Math.max(0,f.stun-dt);f.invul=Math.max(0,f.invul-dt);f.shield=Math.max(0,f.shield-dt);f.dodge=Math.max(0,f.dodge-dt);f.comboTimer=Math.max(0,f.comboTimer-dt);f.drop=Math.max(0,f.drop-dt);f.coyote=Math.max(0,f.coyote-dt);
+ f.attackCd=Math.max(0,f.attackCd-dt);f.specialCd=Math.max(0,f.specialCd-dt);f.stun=Math.max(0,f.stun-dt);f.invul=Math.max(0,f.invul-dt);f.shield=Math.max(0,f.shield-dt);f.dodge=Math.max(0,f.dodge-dt);if(f.dodge>0)f.dodgeClock=(f.dodgeClock||0)+dt;f.comboTimer=Math.max(0,f.comboTimer-dt);f.drop=Math.max(0,f.drop-dt);f.coyote=Math.max(0,f.coyote-dt);
  if(f.attack){f.attack.age+=dt;f.attack.life-=dt;if(f.attack.life<=0)f.attack=null;}
  if(f.grabAttempt>0)f.grabAttempt=Math.max(0,f.grabAttempt-dt);
  const pressed=k=>(f.introTimer||0)<=0&&!!input[k]&&!f.prev?.[k],oldX=f.x,oldY=f.y,wasGrounded=f.grounded,facingAtInput=f.facing;
@@ -171,9 +171,9 @@ export function updateFighter(f,input,dt,platforms){
   }
   if(input.shield&&(f.introTimer||0)<=0){f.shield=Math.min(.16,f.shield+dt);f.vx*=Math.pow(.015,dt);}
   if(pressed('dodge')&&f.dodge<=0){
-   if(!f.grounded){f.dodgeType='air';f.dodge=.31;f.invul=Math.max(f.invul,.22);f.vx=(input.left?-1:input.right?1:0)*420;f.vy=input.up?-230:input.down?240:0;}
-   else if(input.left||input.right){const rollDir=input.left?-1:1;f.dodgeType='roll';f.dodge=.36;f.invul=Math.max(f.invul,.31);f.vx=rollDir*690;f.facing=rollDir;}
-   else{f.dodgeType='spot';f.dodge=.24;f.invul=Math.max(f.invul,.24);f.vx=0;}
+   if(!f.grounded){f.dodgeType='air';f.dodge=.31;f.dodgeClock=0;f.invul=Math.max(f.invul,.22);f.vx=(input.left?-1:input.right?1:0)*420;f.vy=input.up?-230:input.down?240:0;}
+   else if(input.left||input.right){const rollDir=input.left?-1:1;f.dodgeType='roll';f.dodge=.36;f.dodgeClock=0;f.invul=Math.max(f.invul,.31);f.vx=rollDir*690;f.facing=rollDir;}
+   else{f.dodgeType='spot';f.dodge=.24;f.dodgeClock=0;f.invul=Math.max(f.invul,.24);f.vx=0;}
   }
   const dir=input.left?-1:input.right?1:0;
   f.crouching=!!(f.grounded&&input.down&&!f.attack&&f.dodge<=0);
@@ -200,7 +200,7 @@ export function updateFighter(f,input,dt,platforms){
   if(pressed('jump')){f.ledge=0;f.vy=-610;f.vx=-f.facing*260;f.invul=.6;}
   else if((pressed('punch')||pressed('kick'))&&f.attackCd<=0){
    setMelee(f,pressed('kick')?'smash':'jab','side');f.attack.ledge=true;f.ledge=0;f.y-=18;f.vx=f.facing*245;f.invul=Math.max(f.invul,.22);
-  }else if(pressed('dodge')){f.ledge=0;f.dodgeType='roll';f.dodge=.28;f.invul=Math.max(f.invul,.34);f.vx=f.facing*390;f.y-=12;}
+  }else if(pressed('dodge')){f.ledge=0;f.dodgeType='roll';f.dodge=.28;f.dodgeClock=0;f.invul=Math.max(f.invul,.34);f.vx=f.facing*390;f.y-=12;}
   else if(input.left||input.right){f.ledge=0;f.x+=(input.left?-1:1)*28;f.y-=12;f.invul=Math.max(f.invul,.34);}
  }
  f.vy=clamp(f.vy+1580*dt,-1000,1100);f.x+=f.vx*dt;f.y+=f.vy*dt;
