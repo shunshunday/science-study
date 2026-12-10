@@ -111,6 +111,7 @@ function updateShots(state,dt){
    }
   }
   if(!tickProjectile(p,dt,state.players,{floor:state.stage.layout[0].y}))continue;
+  if((p.age||0)<(p.startup||0))continue;
   for(const f of state.players){
    if(!f.alive||f.slot===p.owner||p.hit?.has(f.slot))continue;
    const d=Math.hypot(f.x-p.x,f.y-18-p.y);
