@@ -19,6 +19,48 @@ function sceneKind(stage){
 function pixelCloud(c,x,y,s=1,a=.28){
  c.save();c.globalAlpha=a;c.fillStyle='#fff';c.fillRect(x+5*s,y,20*s,5*s);c.fillRect(x,y+5*s,34*s,7*s);c.fillRect(x+8*s,y+12*s,20*s,4*s);c.restore();
 }
+function drawSignatureMark(c,p){
+ const kind=p.effect||'impact',r=Math.max(9,p.r||16),color=p.color||'#fff';
+ c.save();c.globalAlpha=.9;c.lineCap='round';c.lineJoin='round';c.strokeStyle='#fff';c.fillStyle=color;c.lineWidth=2;
+ if(kind==='fire'){
+  for(let i=0;i<5;i++){const x=(i-2)*r*.42;c.beginPath();c.moveTo(x,r*.45);c.lineTo(x-r*.1,-r*.05);c.lineTo(x+r*.08,-r*.7);c.lineTo(x+r*.24,-r*.18);c.stroke();}
+ }else if(kind==='ice'){
+  for(let i=0;i<4;i++){const a=i*Math.PI/4;c.beginPath();c.moveTo(-Math.cos(a)*r*.8,-Math.sin(a)*r*.8);c.lineTo(Math.cos(a)*r*.8,Math.sin(a)*r*.8);c.stroke();}
+  c.strokeStyle='#d8f7ff';c.beginPath();c.arc(0,0,r*.75,0,Math.PI*2);c.stroke();
+ }else if(kind==='electric'){
+  c.strokeStyle='#fff5a2';c.lineWidth=3;c.beginPath();c.moveTo(-r,-r*.55);c.lineTo(-r*.15,-r*.12);c.lineTo(-r*.55,r*.2);c.lineTo(r*.6,r*.65);c.lineTo(r*.08,r*.1);c.lineTo(r,r*.05);c.stroke();
+ }else if(kind==='slash'){
+  c.strokeStyle='#fff';c.lineWidth=4;c.beginPath();c.arc(0,0,r*1.05,-1.05,.8);c.stroke();c.strokeStyle=color;c.lineWidth=2;c.beginPath();c.arc(0,0,r*1.25,-.95,.65);c.stroke();
+ }else if(kind==='psychic'){
+  for(let i=0;i<3;i++){c.beginPath();c.ellipse(0,0,r*(.5+i*.25),r*(.24+i*.1),i*.45,0,Math.PI*2);c.stroke();}
+ }else if(kind==='wind'){
+  for(let i=0;i<3;i++){c.beginPath();c.ellipse(0,0,r*(.55+i*.22),r*(.32+i*.15),i*.6,-1.1,1.8);c.stroke();}
+ }else if(kind==='nature'){
+  for(let i=0;i<4;i++){const x=(i-1.5)*r*.38;c.beginPath();c.ellipse(x,Math.sin(i)*r*.2,r*.16,r*.42,(i%2?-.6:.6),0,Math.PI*2);c.fill();c.stroke();}
+ }else if(kind==='star'){
+  for(let i=0;i<5;i++){const a=i*Math.PI*2/5,x=Math.cos(a)*r*.85,y=Math.sin(a)*r*.75;c.beginPath();c.moveTo(x-3,y);c.lineTo(x,y-6);c.lineTo(x+3,y);c.lineTo(x,y+6);c.closePath();c.fill();}
+ }else if(kind==='explosion'){
+  c.lineWidth=3;for(let i=0;i<10;i++){const a=i*Math.PI/5;c.beginPath();c.moveTo(Math.cos(a)*r*.25,Math.sin(a)*r*.25);c.lineTo(Math.cos(a)*r*1.15,Math.sin(a)*r*1.15);c.stroke();}
+ }else if(kind==='dark'){
+  c.strokeStyle='#38234e';c.lineWidth=4;c.beginPath();c.arc(0,0,r*.95,0,Math.PI*2);c.stroke();
+  for(let i=0;i<7;i++){const a=i*Math.PI*2/7;c.beginPath();c.moveTo(Math.cos(a)*r*.5,Math.sin(a)*r*.5);c.lineTo(Math.cos(a)*r*1.25,Math.sin(a)*r*1.25);c.stroke();}
+ }else if(kind==='light'){
+  c.strokeStyle='#fff5c4';for(let i=0;i<8;i++){const a=i*Math.PI/4;c.beginPath();c.moveTo(Math.cos(a)*r*.42,Math.sin(a)*r*.42);c.lineTo(Math.cos(a)*r*1.2,Math.sin(a)*r*1.2);c.stroke();}
+ }else if(kind==='water'){
+  for(let i=0;i<3;i++){c.beginPath();c.ellipse(0,(i-1)*r*.28,r*(.8-i*.12),r*.17,0,.05,Math.PI-.05);c.stroke();}
+ }else if(kind==='music'){
+  c.fillStyle='#fff0bd';c.font='bold '+Math.round(r*.75)+'px sans-serif';c.fillText('♪',-r*.65,r*.4);c.fillText('♫',r*.15,-r*.25);
+ }else if(kind==='metal'){
+  c.strokeStyle='#e7f0f5';c.lineWidth=3;c.beginPath();c.moveTo(-r*.8,-r*.35);c.lineTo(-r*.35,-r*.8);c.lineTo(r*.4,-r*.8);c.lineTo(r*.8,-r*.25);c.lineTo(r*.65,r*.5);c.lineTo(0,r*.8);c.lineTo(-r*.7,r*.45);c.closePath();c.stroke();
+ }else if(kind==='heart'){
+  c.fillStyle='#ff9dbd';for(let i=0;i<3;i++){const x=(i-1)*r*.45,y=(i%2)*r*.2;c.beginPath();c.arc(x-r*.12,y, r*.16,Math.PI,0);c.arc(x+r*.12,y,r*.16,Math.PI,0);c.lineTo(x,y+r*.48);c.closePath();c.fill();}
+ }else if(kind==='poison'){
+  c.strokeStyle='#b7ed9b';for(let i=0;i<5;i++){const x=(i-2)*r*.35,y=(i%2?-.3:.3)*r;c.beginPath();c.arc(x,y,r*(.12+(i%3)*.03),0,Math.PI*2);c.stroke();}
+ }else{
+  c.strokeStyle=color;c.lineWidth=2;c.beginPath();c.arc(0,0,r*.9,-.8,1.8);c.stroke();
+ }
+ c.restore();
+}
 function drawPixelBackdrop(c,stage,time){
  const kind=sceneKind(stage);c.save();
  if(kind==='nature'){
@@ -533,6 +575,7 @@ export class Renderer{
   }else{
    const r=p.r||12;orb(r,'#fff',p.color||'#7ecde3');
   }
+  if(p.kind.startsWith('signature-'))drawSignatureMark(c,p);
   c.restore();
  }
  drawItem(c,item){
