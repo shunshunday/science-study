@@ -202,7 +202,7 @@ function step(dt){
  if(online&&!host){net.input(currentInput(mySlot));return;}
  const inputs={};
  for(const f of game.players){if(f.kind==='cpu')continue;inputs[f.slot]=online?(f.slot===mySlot?currentInput(f.slot):(remoteInputs[f.slot]||{})):currentInput(f.slot);}
- const before=game.players.map(f=>({slot:f.slot,attack:f.attack,special:f.specialTimer,finalSmash:f.finalSmashTimer,damage:f.damage,stocks:f.stocks,grounded:f.grounded,jumps:f.jumps,dodge:f.dodge,grabbing:f.grabbing,fsMeter:f.fsMeter}));
+ const before=game.players.map(f=>({slot:f.slot,attack:f.attack,special:f.specialTimer,finalSmash:f.finalSmashTimer,damage:f.damage,stocks:f.stocks,grounded:f.grounded,shield:f.shield,jumps:f.jumps,dodge:f.dodge,grabbing:f.grabbing,fsMeter:f.fsMeter}));
  updateMatch(game,inputs,dt);
  for(let i=0;i<game.players.length;i++){
   const f=game.players[i],old=before[i];if(!old)continue;
@@ -212,8 +212,9 @@ function step(dt){
   if(f.damage>old.damage+.1)sound.play('hit',Math.min(1.2,(f.damage-old.damage)/12));
   if(f.stocks<old.stocks)sound.play('ko',1.15);
   if(f.dodge>old.dodge)sound.play('dodge');
-  if(f.jumps>old.jumps&&!old.grounded)sound.play('jump',.75);
+  if(f.jumps>old.jumps)sound.play('jump',.75);
   if(f.grabbing>=0&&old.grabbing<0)sound.play('grab');
+  if(f.shield>0&&old.shield<=0)sound.play('guard');
   if(f.fsMeter>=100&&old.fsMeter<100)sound.play('ready');
  }
  if(game.finished&&game.winner)sound.play('win');
