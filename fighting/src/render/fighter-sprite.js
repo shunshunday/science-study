@@ -1663,13 +1663,17 @@ function buildSignatureTracks(p){
  const respawn=[[2,l-.08,b*.2,f*.2,-.2,.2,w*.1,.86,wing+2],[-2,l-.16,b*.5,f*.5,-.1,.1,w*.2,.92,wing+4],[0,l-.08,b*.7,f*.7,0,0,w*.1,1,wing]];
  const victory=[[0,l-.12,b*.2,f*.4,-.1,.08,w*.2,1,wing*.3],[-1,l-.2,b*.75,f+r*.85,-.25,.18,w*.75,.96,wing+2],[-2,l-.16,b*.2,f+r,-.18,.12,w,1.03,wing+1],[0,l*.2,b*.65,f*.65,0,0,w*.2,1,wing*.2]];
  const ko=[[1,l+.2,b*.05,f*.05,.1,-.1,w*.1,1.02,wing*.2],[3,l+.3,b*-.4,f*-.4,.5,-.4,w*.1,.84,wing],[5,l+.4,b*-.6,f*-.6,.7,-.6,w*.1,.75,wing]];
+ const downed=[[7,l+.3,b*.05,f*.05,.7,-.7,w*.12,.68,wing*.1],[7,l+.32,b*.02,f*.02,.8,-.8,w*.12,.66,wing*.1],[7,l+.3,b*.05,f*.05,.7,-.7,w*.12,.68,wing*.1]];
+ const getup=[[6,l+.25,b*.1,f*.1,.55,-.55,w*.12,.72,wing*.2],[4,l+.18,b*.25,f*.35,.35,-.3,w*.1,.82,wing*.3],[2,l+.1,b*.55,f*.6,.15,-.12,w*.1,.92,wing*.4],[0,l*.3,b*.7,f*.7,0,0,w*.1,1,wing*.2],[0,l*.2,b*.75,f*.75,0,0,w*.1,1,wing*.2]];
+ const getupAttack=[[5,l+.18,b*.15,f*.2,.5,-.5,w*.15,.8,wing*.3],[2,l-.08,b*.1,f+r*1.05,-.2,.15,w*.75,.96,wing*.5],[0,l-.1,b*.05,f+r*1.25,.2,-.12,w,1.02,wing*.6],[0,l*.2,b*.7,f*.7,0,0,w*.1,1,wing*.2]];
+ const getupRoll=[[6,l+.38,b*.3,f*.3,-.7,.72,w*.08,.65,wing*.2],[5,l+.42,b*.1,f*.15,-.95,.9,w*.08,.62,wing*.3],[3,l+.25,b*.4,f*.4,-.5,.45,w*.08,.78,wing*.3],[1,l+.1,b*.7,f*.7,.1,-.1,w*.08,.95,wing*.2],[0,l*.2,b*.75,f*.75,0,0,w*.1,1,wing*.2]];
  return {
   idle,walk,run,dash,jump,doubleJump,fall,land,jab,jab2,jab3,smash,
   'dash-attack':dashAttack,'strong':jab2,'strong-up':tauntUp,'strong-down':tauntDown,
   'smash-up':smash,'smash-down':smash,'air':jab2,'air-up':tauntUp,'air-down':tauntDown,
   'special-neutral':special('neutral'),'special-side':special('side'),'special-up':special('up'),'special-down':special('down'),
   crouch,crawl,turnaround,skid,'spot-dodge':spotDodge,roll,'air-dodge':airDodge,'ledge-attack':ledgeAttack,
-  grabbing,grabbed,pummel,throw:throwPose,'final-smash':finalSmash,intro,
+  grabbing,grabbed,pummel,throw:throwPose,'final-smash':finalSmash,intro,downed,getup,'getup-attack':getupAttack,'getup-roll':getupRoll,
   'taunt-up':tauntUp,'taunt-side':tauntSide,'taunt-down':tauntDown,guard,dodge:spotDodge,hurt,launch,ledge,respawn,victory,ko
  };
 }
@@ -1820,6 +1824,10 @@ export class FighterSpriteRenderer{
    motion[1]+=(style.airCurl||0)*.55;motion[2]+=(style.backArm||0)*.16;motion[3]+=(style.frontArm||0)*.16;
   }
   if(state==='land'){motion[1]+=(style.idleLean||0)*.3;motion[7]=Math.min(motion[7]||1,.96);}
+  if(state==='downed'){motion[0]+=8;motion[1]+=.92;motion[7]=Math.min(motion[7]||1,.68);motion[2]+=.7;motion[3]-=.7;}
+  if(state==='getup'){motion[0]+=4;motion[1]+=.26;motion[7]=Math.min(motion[7]||1,.84);}
+  if(state==='getup-attack'){motion[1]-=.3;motion[3]-=1.0;motion[6]-=.5;}
+  if(state==='getup-roll'){motion[1]+=.55;motion[7]=Math.min(motion[7]||1,.72);}
   if(state==='crouch'){motion[0]+=4;motion[1]+=.2;motion[7]=Math.min(motion[7]||1,.76);motion[4]+=.18;motion[5]+=.18;}
   if(state==='crawl'){motion[0]+=4;motion[1]+=.18;motion[7]=Math.min(motion[7]||1,.72);motion[2]+=.45;motion[3]-=.35;motion[4]+=.12;motion[5]-=.12;}
   if(state==='turnaround'){motion[1]+=.16;motion[2]-=.75;motion[3]+=.72;motion[6]+=.18;}
