@@ -12,3 +12,70 @@ footer{display:flex;justify-content:space-between;padding:15px 0;border-top:1px 
 
 .player-select{display:flex;flex-wrap:wrap;align-items:center;gap:7px}.player-select b{flex:1 1 100%}.player-select button{background:#263754;border:1px solid #536987;color:#fff;border-radius:5px;padding:5px 8px;font-size:10px}.player-select button.active{border-color:var(--cyan);color:var(--cyan)}.fighter-detail{margin-top:10px;padding:12px 14px;background:#0f1a30;border:1px solid #344a6b;border-radius:8px;color:#cad7ec;font-size:11px;line-height:1.7}.fighter-detail strong{font-size:14px;color:#fff}.fighter-detail b{color:var(--cyan)}
 .lab-link{display:inline-flex;align-items:center;gap:6px;margin:-12px 0 16px;color:#78e7df;font-size:11px;font-weight:800;text-decoration:none;letter-spacing:.4px}.lab-link:hover{color:#c6fff8;text-decoration:underline}.fighter-portrait{image-rendering:pixelated;}
+
+/* Crusade-style character select: dense portrait tiles, series bands and player tokens. */
+#screen-select .section-head{margin:8px 0 16px}
+#screen-select .section-head h2{font-size:32px;letter-spacing:1px;text-transform:uppercase}
+#screen-select .lab-link{margin:-7px 0 10px}
+#screen-select .select-players{grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin-bottom:10px}
+#screen-select .player-select{position:relative;min-width:0;min-height:72px;padding:7px;background:linear-gradient(160deg,#182943,#0b1425);border:1px solid #60718b;border-top:3px solid #83cbdc;border-radius:0;box-shadow:inset 0 1px rgba(255,255,255,.1);gap:5px}
+#screen-select .player-select:nth-child(2){border-top-color:#ed7184}
+#screen-select .player-select:nth-child(3){border-top-color:#e4c467}
+#screen-select .player-select:nth-child(4){border-top-color:#89c77b}
+#screen-select .player-select:nth-child(5){border-top-color:#b794e5}
+#screen-select .player-select:nth-child(6){border-top-color:#e69e5d}
+#screen-select .player-select b{font:900 10px/1.2 system-ui,sans-serif;letter-spacing:1px;color:#f4f6fb;margin:0}
+#screen-select .player-select select{min-width:0;max-width:100%;width:calc(50% - 3px);padding:5px 4px;background:#07111f;border:1px solid #536783;border-radius:0;font-size:9px}
+#screen-select .player-select button{padding:5px 7px;border:1px solid #667995;border-radius:0;background:#233653;font-size:9px}
+#screen-select .roster-tools{margin:8px 0;gap:6px}
+#screen-select .roster-tools input,#screen-select .roster-tools select{border-radius:0;padding:8px 9px}
+#screen-select .fighter-roster{grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;max-height:51vh;padding:4px;background:rgba(5,11,22,.55);border:1px solid #3a4d6a;overflow:auto;align-content:start}
+#screen-select .fighter-series-heading{grid-column:1/-1;display:flex;align-items:center;gap:9px;padding:4px 5px 2px;margin-top:3px;color:#97c8dd;font:900 9px/1 system-ui,sans-serif;letter-spacing:2px;text-shadow:0 1px #000}
+#screen-select .fighter-series-heading i{height:1px;flex:1;background:linear-gradient(90deg,#617d9d,transparent)}
+#screen-select .fighter-card{position:relative;min-width:0;min-height:100px;height:100px;padding:4px 3px 3px;gap:2px;overflow:hidden;border:1px solid #4b5d78;border-radius:0;background:linear-gradient(145deg,#1d2d45,#101b2d);transition:border-color .1s,background .1s}
+#screen-select .fighter-card:hover{transform:none;border-color:#dbe9f6;background:#2a3b57;z-index:1}
+#screen-select .fighter-card.selected{border:2px solid #f5d36d;background:linear-gradient(145deg,#43536b,#18283b);box-shadow:inset 0 0 0 1px #fff2b0}
+#screen-select .fighter-card.used:not(.selected){border-color:#8bb8d7}
+#screen-select .fighter-card.locked{opacity:.58;filter:grayscale(.85)}
+#screen-select .fighter-swatch{height:3px;width:100%;flex:0 0 3px;border-radius:0;margin:0}
+#screen-select .fighter-portrait{display:block;width:63px;height:68px;max-width:100%;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 2px 2px #0009)}
+#screen-select .fighter-card strong{max-width:100%;font-size:9px;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#screen-select .fighter-card small{max-width:100%;font-size:7px;line-height:1.05;color:#adbed4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+#screen-select .fighter-token-stack{position:absolute;left:3px;top:7px;display:flex;gap:2px;z-index:2;flex-direction:column}
+#screen-select .fighter-token{display:inline-flex;align-items:center;justify-content:center;min-width:19px;height:14px;padding:0 3px;color:#091522;background:#f5d36d;border:1px solid #fff4c4;font:900 8px/1 system-ui,sans-serif;font-style:normal;box-shadow:0 1px 3px #0009}
+#screen-select .fighter-token:nth-child(2){background:#77d5ee}
+#screen-select .fighter-token:nth-child(3){background:#f18a9d}
+#screen-select .fighter-token:nth-child(4){background:#a4d98b}
+#screen-select .fighter-detail{border-radius:0;border-color:#5a6e8a;background:linear-gradient(90deg,#111d31,#172641);padding:9px 12px}
+#screen-select .fighter-detail strong{font-size:13px}
+#screen-select .action-row{margin-top:12px}
+#screen-select .primary{border-radius:0;background:linear-gradient(180deg,#f3dc8c,#cba64f);color:#1a2430;box-shadow:0 2px 0 #7f6737;font-weight:1000}
+
+/* Stage select uses actual scene thumbnails rather than color-only cards. */
+#screen-stages .stage-roster{grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#screen-stages .stage-card{min-height:135px;padding:0;border-radius:0;border:1px solid #4e627e;background:#0c1728;display:flex;flex-direction:column;text-align:left}
+#screen-stages .stage-card:before{display:none}
+#screen-stages .stage-card .stage-thumb{display:block;width:100%;height:86px;object-fit:cover;image-rendering:pixelated;border-bottom:2px solid var(--a)}
+#screen-stages .stage-card b{padding:6px 8px 0;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#screen-stages .stage-card span{padding:0 8px 6px;margin-top:3px;font-size:8px;color:#aebfd6}
+#screen-stages .stage-card.selected{outline:2px solid #f4d16d;outline-offset:0;border-color:#f4d16d}
+#screen-stages .stage-card.locked{filter:grayscale(1);opacity:.54}
+
+/* Flush, squared game frame and larger in-match HUD viewport. */
+.game-screen{padding-top:4px}
+.arena{border-radius:0;border:2px solid #71849f;box-shadow:0 9px 28px #0009}
+.game-top{padding:0 2px 8px}
+.game-top #game-stage-name{font-weight:900;letter-spacing:1px}
+@media(max-width:1000px){
+ #screen-select .fighter-roster{grid-template-columns:repeat(9,minmax(0,1fr))}
+ #screen-select .select-players{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #screen-stages .stage-roster{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media(max-width:650px){
+ #screen-select .fighter-roster{grid-template-columns:repeat(4,minmax(0,1fr));max-height:48vh}
+ #screen-select .select-players{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #screen-select .fighter-card{height:96px;min-height:96px}
+ #screen-select .fighter-portrait{width:58px;height:62px}
+ #screen-stages .stage-roster{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #screen-stages .stage-card .stage-thumb{height:96px}
+}
