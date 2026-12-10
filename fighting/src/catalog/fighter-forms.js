@@ -2,11 +2,11 @@
 // Artwork is drawn by the project's own Canvas renderer; no original game sprites are bundled.
 export const FIGHTER_FORMS = {
  'ice-climbers': [
-  {id:'popo-solo',label:'ポポ単独',category:'solo-climber',description:'ポポ1人で戦う単独形態。コンボと撃墜力を強化。',stats:{power:1.22,speed:1.08,weight:.96},visual:{color:'#77a8d2',accent:'#f0eee5',head:'fur-hood',gear:'blue-parka',species:'climber'}},
-  {id:'nana-solo',label:'ナナ単独',category:'solo-climber',description:'ナナ1人で戦う単独形態。軽量で動きやすい。',stats:{power:1.16,speed:1.13,weight:.86},visual:{color:'#d58db3',accent:'#f4e5ed',head:'pink-hood',gear:'pink-parka',species:'climber'}}
+  {id:'popo-solo',label:'ポポ単独',category:'solo-climber',description:'ポポ1人で戦う単独形態。コンボと撃墜力を強化。',stats:{power:1.22,speed:1.08,weight:.96},mechanics:{soloClimber:true,climber:'popo'},visual:{color:'#77a8d2',accent:'#f0eee5',head:'fur-hood',gear:'blue-parka',species:'climber'}},
+  {id:'nana-solo',label:'ナナ単独',category:'solo-climber',description:'ナナ1人で戦う単独形態。軽量で動きやすい。',stats:{power:1.16,speed:1.13,weight:.86},mechanics:{soloClimber:true,climber:'nana'},visual:{color:'#d58db3',accent:'#f4e5ed',head:'pink-hood',gear:'pink-parka',species:'climber'}}
  ],
  marth: [
-  {id:'spread',label:'Spread Marth',category:'marth-playstyle',description:'剣の中間距離を中心に、安定した威力と攻撃範囲を持つ形態。',stats:{damage:1.02,reach:1.1,knockback:.96},mechanics:{marthMode:'spread'},visual:{accent:'#b9d0ec'}},
+  {id:'spread',label:'Spread Marth',category:'marth-playstyle',description:'剣の中間距離を中心に、安定した威力と攻撃範囲を持つ形態。',stats:{damage:1.1,reach:1,knockback:1},mechanics:{marthMode:'spread',tipper:false},visual:{accent:'#b9d0ec'}},
   {id:'centered',label:'Centered Marth',category:'marth-playstyle',description:'剣先を正確に当てることを重視した形態。',stats:{damage:1.08,reach:.94,knockback:1.08},mechanics:{marthMode:'centered'},visual:{accent:'#e6d39a'}}
  ],
  'mr-game-watch': [
@@ -16,10 +16,10 @@ export const FIGHTER_FORMS = {
   {id:'auraless',label:'Auraless Lucario',category:'aura-playstyle',description:'オーラ蓄積による威力変動をなくし、一定の攻撃力で戦う形態。',stats:{power:1.12},mechanics:{aura:false,fixedPower:1.12},visual:{accent:'#c4d2de',fx:'impact'}}
  ],
  'mega-man': [
-  {id:'smash',label:'Smash Mega Man',category:'moveset-form',description:'Smash系の特殊技構成。メタルブレード、クラッシュボム、ラッシュコイル、リーフシールドを使う。',stats:{speed:1.02},mechanics:{moveset:'mega-smash'},visual:{color:'#2876bf',accent:'#a9e7f0',gear:'blue-armor',prop:'arm-cannon'}}
+  {id:'smash',label:'Smash Mega Man',category:'moveset-form',description:'Smash系の特殊技構成。メタルブレード、クラッシュボム、ラッシュコイル、リーフシールドを使う。',moves:['Metal Blade','Crash Bomber','Rush Coil','Leaf Shield'],stats:{speed:1.02},mechanics:{moveset:'mega-smash'},visual:{color:'#2876bf',accent:'#a9e7f0',gear:'blue-armor',prop:'arm-cannon'}}
  ],
  'little-mac': [
-  {id:'smash',label:'Smash Little Mac',category:'moveset-form',description:'Straight Lunge、Jolt Haymaker、Rising Uppercut、Slip Counterを使う形態。',stats:{speed:1.06,power:.98},mechanics:{moveset:'mac-smash'},visual:{color:'#30945b',accent:'#ebcf62',gear:'boxing-kit',prop:'boxing-gloves'}}
+  {id:'smash',label:'Smash Little Mac',category:'moveset-form',description:'Straight Lunge、Jolt Haymaker、Rising Uppercut、Slip Counterを使う形態。',moves:['Straight Lunge','Jolt Haymaker','Rising Uppercut','Slip Counter'],stats:{speed:1.06,power:.98},mechanics:{moveset:'mac-smash'},visual:{color:'#30945b',accent:'#ebcf62',gear:'boxing-kit',prop:'boxing-gloves'}}
  ],
  shantae: [
   {id:'monkey',label:'Monkey Form',category:'shantae-transform',description:'小柄で素早い。高いジャンプと素早い近接攻撃を得る。',stats:{speed:1.24,power:.9,weight:.86,jump:1.22},mechanics:{shantaeForm:'monkey'},visual:{species:'ape',color:'#a66d45',accent:'#eac79e',head:'monkey',hair:'brown',gear:'monkey-fur',prop:'tail',tail:true,size:.9}},
@@ -27,7 +27,7 @@ export const FIGHTER_FORMS = {
   {id:'harpy',label:'Harpy Form',category:'shantae-transform',description:'翼で空中移動しやすい飛行形態。地上の重量と耐久は低め。',stats:{speed:1.08,power:.94,weight:.88,jump:1.26},mechanics:{shantaeForm:'harpy'},visual:{species:'dancer',color:'#8c4f91',accent:'#d9b6e8',head:'harpy-feathers',gear:'harpy-feathers',prop:'wings',wings:true,size:1.02}}
  ],
  agumon: [
-  {id:'greymon',label:'Greymon',category:'digivolution',description:'アグモンが進化した重量級形態。攻撃力と装甲を大きく強化。',stats:{speed:.9,power:1.42,weight:1.42,jump:.9},mechanics:{digivolution:'greymon'},visual:{species:'dragon',color:'#d8793a',accent:'#f2d7a0',head:'greymon-crest',gear:'orange-dino-armor',prop:'claws',tail:true,wings:false,size:1.14}}
+  {id:'greymon',label:'Greymon',category:'digivolution',description:'アグモンが進化した重量級形態。攻撃力と装甲を大きく強化。',moves:['Pepper Breath','Claw Uppercut','Mega Flame','Tail Sweep'],stats:{speed:.9,power:1.42,weight:1.42,jump:.9},mechanics:{digivolution:'greymon'},visual:{species:'dragon',color:'#d8793a',accent:'#f2d7a0',head:'greymon-crest',gear:'orange-dino-armor',prop:'claws',tail:true,wings:false,size:1.14}}
  ]
 };
 
