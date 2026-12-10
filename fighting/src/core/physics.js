@@ -22,10 +22,11 @@ function special(f,input){
  f.specialCd=direction==='up'?1.0:1.25;
  const setShot=(kind,damage,base,r,life,vx=f.facing*460,vy=0)=>({owner:f.slot,x:f.x+f.facing*35,y:f.y-24,vx,vy,life,r,damage,base,angle:.3,color:d.color,kind,hit:new Set()});
  if(f.id==='ice-climbers'&&fm.soloClimber){
-  if(direction==='up'){f.vy=-760*d.speed*(fs.jump||1);f.jumps=2;f.grounded=false;f.invul=Math.max(f.invul,.22);return null;}
+  if(direction==='up'){f.vy=-760*d.speed*(fs.jump||1);f.jumps=2;f.grounded=false;f.invul=Math.max(f.invul,.22);f.vx+=f.facing*80;return null;}
   if(direction==='side'){f.vx=f.facing*625*d.speed;f.vy-=65;setMelee(f,'tilt','side');return null;}
-  if(direction==='down'){f.shield=Math.max(f.shield,.4);return setShot('ice-blizzard',9,6,34,.55,0,0);}
-  return setShot('ice-shard',8.5,5.5,11,.9,f.facing*520,-24);
+  if(direction==='down'){f.shield=Math.max(f.shield,.4);return {...setShot('ice-blizzard',9,6,34,.72,0,0),pullRadius:116};}
+  f.specialCd=.72;
+  return setShot('ice-shard',8.5,5.5,11,.9,f.facing*570,-24);
  }
  if(f.id==='agumon'&&direction==='down'&&(f.formId||'base')==='base'&&f.evolutionMeter>=100){
   f.formId='greymon';f.formTimer=8;f.formReturnTo='base';f.evolutionMeter=0;f._evolutionDamageSeen=f.dealt;f.invul=Math.max(f.invul,.45);return null;
