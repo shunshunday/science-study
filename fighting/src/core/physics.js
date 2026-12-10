@@ -2,7 +2,7 @@ import {fighter} from '../catalog/fighters.js';
 import {clamp,rectsOverlap} from './math.js';
 
 export function createFighter(slot,def,kind='cpu',level=5,team=slot%2,stocks=3){
- return {slot,id:def.id,kind,level,team,x:250+(slot%3)*390,y:300-Math.floor(slot/3)*55,vx:0,vy:0,w:42,h:66,damage:0,stocks,kos:0,dealt:0,falling:false,grounded:false,coyote:.08,jumps:0,facing:slot%2? -1:1,stun:0,invul:1.2,shield:0,dodge:0,ledge:0,drop:0,attack:null,attackCd:0,specialCd:0,combo:0,comboTimer:0,respawn:0,lastHitBy:-1,variant:0,alive:true,animClock:0,landTimer:0,landClock:0,specialTimer:0,specialClock:0,koTimer:0,koClock:0,spawnTimer:0,spawnClock:0,hitClock:0};
+ return {slot,id:def.id,kind,level,team,x:250+(slot%3)*390,y:300-Math.floor(slot/3)*55,vx:0,vy:0,w:42,h:66,damage:0,stocks,kos:0,dealt:0,falling:false,grounded:false,coyote:.08,jumps:0,facing:slot%2? -1:1,stun:0,invul:1.2,shield:0,dodge:0,ledge:0,drop:0,attack:null,attackCd:0,specialCd:0,combo:0,comboTimer:0,respawn:0,lastHitBy:-1,variant:0,alive:true,animClock:0,landTimer:0,landClock:0,specialTimer:0,specialClock:0,koTimer:0,koClock:0,spawnTimer:0,spawnClock:0,hitClock:0,dashTimer:0};
 }
 function setMelee(f,kind,dir){
  const d=fighter(f.id),isHeavy=kind==='smash';
@@ -49,7 +49,7 @@ export function updateFighter(f,input,dt,platforms){
   if(input.shield){f.shield=Math.min(.16,f.shield+dt);f.vx*=Math.pow(.015,dt);}
   if(pressed('dodge')&&f.dodge<=0){f.dodge=.25;f.invul=Math.max(f.invul,.25);f.vx=(input.left?-1:input.right?1:f.facing)*565;}
   const dir=input.left?-1:input.right?1:0;
-  if(dir){f.facing=dir;f.vx+=dir*(f.grounded?2200:1200)*dt*d.speed*(f.speedBoost>0?1.35:1);f.vx=clamp(f.vx,-(input.dash?485:340)*d.speed,(input.dash?485:340)*d.speed);}
+  if(dir){f.facing=dir;if(input.dash)f.dashTimer=.14;f.vx+=dir*(f.grounded?2200:1200)*dt*d.speed*(f.speedBoost>0?1.35:1);f.vx=clamp(f.vx,-(input.dash?485:340)*d.speed,(input.dash?485:340)*d.speed);}
   else f.vx*=Math.pow(f.grounded?.0004:.35,dt);
   if(pressed('punch')&&f.attackCd<=0){setMelee(f,'jab',input.up?'up':input.down?'down':'side');f.combo=Math.min(3,f.combo+1);f.comboTimer=.8;}
   if(pressed('kick')&&f.attackCd<=0){setMelee(f,input.up||input.down?'smash':'tilt',input.up?'up':input.down?'down':'side');f.combo=0;}
