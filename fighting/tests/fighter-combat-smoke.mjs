@@ -60,8 +60,16 @@ const physics=read('../src/core/physics.js');
 const match=read('../src/core/match.js');
 const sprite=read('../src/render/fighter-sprite.js');
 const renderer=read('../src/render/renderer.js');
+const animationSource=read('../src/render/fighter-animation.js');
 const main=read('../src/main.js');
+assert.ok(animationSource.includes('const timed='),'animation clips must use move-specific timing');
+assert.ok(animationSource.includes('f.specialDuration'),'special animation duration must use each move profile');
+assert.ok(animationSource.includes('f.finalSmashDuration'),'Final Smash animation must use its character duration');
+assert.ok(physics.includes('startup:move.windup'),'special projectiles must use startup frames');
+assert.ok(physics.includes('if(p.age<(p.startup||0))return p.life>0;'),'projectile motion must wait until startup completes');
+assert.ok(match.includes('if((p.age||0)<(p.startup||0))continue;'),'projectile hitboxes must respect startup frames');
 assert.ok(main.includes('hitAt:undefined'),'online snapshots must omit non-serializable hit timing maps');
+for(const token of ['if(signature.role===\'mobility\'','if(signature.role===\'rush\''])assert.ok(physics.includes(token),'missing per-role special behavior '+token);
 for(const token of ['mewtwo-shadow-ball','mewtwo-confusion','geno-beam','geno-flash','hero-arrow','hero-boomerang','hero-bomb','samus-charge-shot','samus-missile','samus-screw','yoshi-egg','meta-tornado','toad-turnip'])assert.ok(physics.includes(token),'missing dedicated character special '+token);
 for(const token of ['mewtwo-shadow-ball','mewtwo-confusion','geno-beam','geno-flash','hero-arrow','hero-boomerang','hero-bomb','samus-charge-shot','samus-missile','samus-screw','yoshi-egg','meta-tornado','toad-turnip'])assert.ok(renderer.includes(token),'missing dedicated character projectile drawing '+token);
 for(const style of ['sky-break','limit-break','star-cannon','titan-crash','lightning-combo','cross-slash','overdrive','phantom-parade','primal-roar','hyper-barrage','radiant-judgment','dragon-fist','final-explosion','super-sonic-rush','psystrike','geno-flash-cannon','final-judgment','pow-block','super-dragon','galaxia-darkness','giga-mac','maze-fever','brave-tornado','triforce-rush','zero-laser']){
