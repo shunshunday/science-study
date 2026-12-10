@@ -48,6 +48,18 @@ function updateShots(state,dt){
    const target=state.players.filter(f=>f.alive&&f.slot!==p.owner).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
    if(target){p.vx=clamp(p.vx+Math.sign(target.x-p.x)*350*dt,-510,510);p.vy=clamp(p.vy+Math.sign(target.y-p.y)*260*dt,-300,300);}
   }
+  if(p.kind==='ice-blizzard'){
+   const radius=p.pullRadius||116;
+   for(const target of state.players){
+    if(!target.alive||target.slot===p.owner)continue;
+    const dx=p.x-target.x,dy=(p.y+18)-target.y,dist=Math.hypot(dx,dy);
+    if(dist>0&&dist<radius){
+     const pull=260*(1-dist/radius)*dt;
+     target.vx+=dx/dist*pull;
+     target.vy+=dy/dist*pull*.55;
+    }
+   }
+  }
   if(!tickProjectile(p,dt,state.players,{floor:state.stage.layout[0].y}))continue;
   for(const f of state.players){
    if(!f.alive||f.slot===p.owner||p.hit?.has(f.slot))continue;
@@ -58,7 +70,7 @@ function updateShots(state,dt){
    }
   }
  }
- state.projectiles=state.projectiles.filter(p=>p.life>0&&(!p.hit||p.hit.size===0));
+ state.projectiles=state.projectiles.filter(p=>p.life>0&&(p.kind==='ice-blizzard'||!p.hit||p.hit.size===0));
 }
 function updateItems(state,dt){
  if(state.rules.items==='off')return;
