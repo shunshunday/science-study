@@ -131,10 +131,7 @@ export function attackBox(f){
  const a=f.attack;if(!a)return null;let x=f.x+f.facing*a.reach*.42,y=f.y-12,w=a.reach,h=60;
  if(a.dir==='up'){x=f.x;y=f.y-60;w=65;h=80;}
  if(a.dir==='down'){x=f.x;y=f.y+24;w=70;h=55;}
- if(a.marthMode==='spread'){
-  // Spread stance covers more of the blade; the down-air is the meteor exception.
-  w*=1.13;h*=1.08;
- }else if(a.marthMode==='centered'){
+ if(a.marthMode==='centered'){
   // Centered stance concentrates its active area toward the blade's outer half.
   w*=.82;x+=f.facing*a.reach*.11;h*=.94;
  }
