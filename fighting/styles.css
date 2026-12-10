@@ -202,3 +202,10 @@ footer{display:flex;justify-content:space-between;padding:15px 0;border-top:1px 
  #screen-select .player-select-name{font-size:10px}
  #screen-select .player-select-title{font-size:7px}
 }
+
+@media(min-width:1051px){
+ #screen-select .fighter-roster{max-height:52vh;min-height:350px}
+ #screen-select .fighter-card,#screen-select .fighter-card.selected{height:58px;min-height:58px;padding:1px 2px}
+ #screen-select .fighter-portrait{width:40px;height:37px}
+ #screen-select .fighter-card strong{font-size:7px}
+}
