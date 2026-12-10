@@ -78,7 +78,7 @@ function renderCards(){
   formPicker.value='base';formPicker.addEventListener('change',updateForm);updateForm();
   const moves=document.createElement('div');moves.className='moves';moves.textContent=d.moves.join(' / ');
   card.append(cv,name,type,formPicker,note,moves);grid.append(card);
-  cards.push(item);
+  item.updateForm=updateForm;cards.push(item);
  });
  count.textContent=cards.length+' / '+FIGHTERS.length;
 }
@@ -92,7 +92,7 @@ function frame(now){
  requestAnimationFrame(frame);
 }
 pose.addEventListener('change',()=>{cards.forEach(x=>{x.actor.animClock=0;});});
-variant.addEventListener('change',()=>{cards.forEach(x=>{x.actor.variant=Number(variant.value);const label=x.cv.parentElement.querySelector('.type');if(label)label.textContent=x.d.archetype+' · '+x.d.world+' · '+variantLabel(x.d.id,Number(variant.value));});});
+variant.addEventListener('change',()=>{cards.forEach(x=>{x.actor.variant=Number(variant.value);if(x.updateForm)x.updateForm();});});
 search.addEventListener('input',renderCards);
 renderCards();requestAnimationFrame(frame);
 </script>
