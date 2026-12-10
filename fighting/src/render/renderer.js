@@ -376,7 +376,7 @@ export class Renderer{
  }
  drawShot(c,p){
   c.save();
-  const kind=p.fxKind||kind;
+  const kind=p.fxKind||p.kind;
   const dir=p.vx<0?-1:1;
   c.translate(p.x,p.y);c.scale(dir,1);
   c.fillStyle=p.color||'#fff';c.shadowColor=p.color||'#fff';c.shadowBlur=18;
