@@ -79,16 +79,117 @@ const names=[
  "Mementos"
 ]
 const layouts=[
- [{x:110,y:410,w:740,h:24},{x:280,y:305,w:150,h:15},{x:530,y:305,w:150,h:15}],
- [{x:100,y:430,w:760,h:24},{x:180,y:345,w:170,h:15},{x:610,y:345,w:170,h:15},{x:390,y:260,w:180,h:15}],
- [{x:170,y:420,w:620,h:24},{x:350,y:330,w:260,h:15}],
- [{x:100,y:440,w:760,h:24},{x:150,y:345,w:130,h:15},{x:680,y:345,w:130,h:15},{x:390,y:270,w:180,h:15}]
+ // Battlefield / central three-platform diamond
+ [{x:80,y:440,w:1120,h:24},{x:230,y:345,w:180,h:16},{x:550,y:300,w:180,h:16},{x:870,y:345,w:180,h:16}],
+ // Final Destination / flat long arena
+ [{x:80,y:455,w:1120,h:25}],
+ // Training Room / wide lower floor and raised center
+ [{x:80,y:455,w:1120,h:25},{x:400,y:350,w:480,h:17}],
+ // Split twin islands
+ [{x:80,y:455,w:1120,h:25},{x:210,y:345,w:260,h:17},{x:810,y:345,w:260,h:17}],
+ // Four staggered floating platforms
+ [{x:80,y:455,w:1120,h:25},{x:170,y:360,w:180,h:16},{x:450,y:300,w:180,h:16},{x:730,y:300,w:180,h:16},{x:1010,y:360,w:100,h:16}],
+ // Rising staircase
+ [{x:80,y:455,w:1120,h:25},{x:180,y:375,w:170,h:16},{x:410,y:325,w:170,h:16},{x:640,y:275,w:170,h:16},{x:870,y:225,w:170,h:16}],
+ // Descending staircase
+ [{x:80,y:455,w:1120,h:25},{x:170,y:245,w:170,h:16},{x:400,y:295,w:170,h:16},{x:630,y:345,w:170,h:16},{x:860,y:395,w:170,h:16}],
+ // Central tower
+ [{x:80,y:455,w:1120,h:25},{x:190,y:355,w:180,h:16},{x:910,y:355,w:180,h:16},{x:480,y:300,w:320,h:18},{x:535,y:215,w:210,h:16}],
+ // Wide high crossbar
+ [{x:80,y:455,w:1120,h:25},{x:190,y:345,w:210,h:16},{x:445,y:270,w:390,h:18},{x:880,y:345,w:210,h:16}],
+ // Narrow floating islands
+ [{x:80,y:455,w:1120,h:25},{x:180,y:330,w:130,h:16},{x:390,y:285,w:130,h:16},{x:600,y:250,w:130,h:16},{x:810,y:285,w:130,h:16},{x:1020,y:330,w:100,h:16}],
+ // Lower bridge with two high ledges
+ [{x:80,y:470,w:1120,h:24},{x:230,y:310,w:200,h:16},{x:850,y:310,w:200,h:16}],
+ // Four-pillar arena
+ [{x:80,y:455,w:1120,h:25},{x:230,y:360,w:150,h:16},{x:470,y:315,w:150,h:16},{x:710,y:315,w:150,h:16},{x:950,y:360,w:150,h:16}],
+ // High outer ledges with central lower platform
+ [{x:80,y:455,w:1120,h:25},{x:150,y:280,w:220,h:16},{x:910,y:280,w:220,h:16},{x:510,y:365,w:260,h:16}],
+ // Three narrow tiers
+ [{x:80,y:455,w:1120,h:25},{x:160,y:365,w:280,h:16},{x:500,y:290,w:280,h:16},{x:840,y:365,w:280,h:16}],
+ // Long bridge / one low central island
+ [{x:80,y:465,w:1120,h:22},{x:350,y:335,w:580,h:16}],
+ // Offset triple ledges
+ [{x:80,y:455,w:1120,h:25},{x:150,y:310,w:220,h:16},{x:545,y:355,w:190,h:16},{x:910,y:310,w:220,h:16}]
 ];
-export const STAGES=names.map((name,i)=>({
- id:'stage-'+String(i+1).padStart(2,'0'),name,world:['Sky','Sea','Forge','Arcane','Wild','Space'][i%6],
- layout:layouts[i%layouts.length].map((p,j)=>({...p,...(j===0?{x:80,w:1120}:{})})),hazard:['none','moving-platform','wind','falling-rocks','energy-sweep','rise-water'][i%6],
- hazardEvery:4.4+(i%5)*.7,unlockAt:i<12?0:900+(i-12)*125,
- palette:[['#17334f','#60b7cf'],['#1b4260','#56c2d8'],['#512e31','#f28b4d'],['#28294c','#ae9ce8'],['#244a3a','#83c88a'],['#182b45','#8eaae5']][i%6]
-}));
+const specialLayouts={
+ "Battlefield":layouts[0],
+ "Final Destination":layouts[1],
+ "Training Room":layouts[2],
+ "Meta Crystal":layouts[7],
+ "Mushroom Kingdom":layouts[4],
+ "Bowser's Castle":layouts[11],
+ "100m":layouts[8],
+ "Rice Beach":layouts[14],
+ "Forest Maze":layouts[5],
+ "Burned Tower":layouts[13],
+ "Distortion World":layouts[9],
+ "Flatzone C":layouts[10],
+ "Shinjuku Station":layouts[12],
+ "Green Hill Zone":layouts[4],
+ "Casino Night Zone":layouts[8],
+ "Ice Cap Zone":layouts[7],
+ "Suzaku Castle":layouts[11],
+ "Pac-Maze":layouts[9],
+ "Kongo Jungle":layouts[5],
+ "Yoshi's Story":layouts[0],
+ "Hyrule Castle":layouts[11],
+ "Hyrule Temple":layouts[7],
+ "Dream Land":layouts[0],
+ "Fountain of Dreams":layouts[3],
+ "Saffron City":layouts[12],
+ "Pokémon Stadium":layouts[2],
+ "Great Fox":layouts[14],
+ "Magicant":layouts[9],
+ "Onett":layouts[12],
+ "Big Blue":layouts[14],
+ "Castle Siege":layouts[11],
+ "Smashville":layouts[3],
+ "Summit":layouts[5],
+ "Balloon Fight":layouts[6],
+ "Mementos":layouts[12]
+};
+const themePalettes={
+ sky:[['#17334f','#60b7cf'],['#263b66','#8ac8e6'],['#35446f','#d09bc4']],
+ water:[['#123b59','#4ca5ca'],['#1d526e','#7cc5d1'],['#315c85','#a7d9e8']],
+ forge:[['#512e31','#f28b4d'],['#592b35','#d86a45'],['#422735','#e7a15d']],
+ dream:[['#28294c','#ae9ce8'],['#44345f','#d7a6d5'],['#252f5d','#80bce0']],
+ nature:[['#244a3a','#83c88a'],['#31573a','#b0d579'],['#285768','#89bfaa']],
+ space:[['#182b45','#8eaae5'],['#171e42','#776ed0'],['#293553','#adbad7']],
+ city:[['#29394e','#9bbac8'],['#353b5d','#d39a8a'],['#253d4d','#80b4be']],
+ castle:[['#2b334b','#9aadc8'],['#46364b','#bc8a85'],['#323c56','#7c9fc0']]
+};
+function stageTheme(name){
+ const n=name.toLowerCase();
+ if(/jungle|forest|flower|garden|green hill|yoshi|tree|leaf|kongo|japes|dinosaur/.test(n))return 'nature';
+ if(/castle|temple|tower|fortress|siege|hollow|hyrule|palace|dragon/.test(n))return 'castle';
+ if(/city|station|street|district|new donk|sewers|wario|shinjuku|file city|onett|court|nairobi/.test(n))return 'city';
+ if(/space|planet|galaxy|sector|fox|great fox|outer space|star|plane|big blue/.test(n))return 'space';
+ if(/sea|ocean|beach|island|summit|water|lake|ice cap/.test(n))return 'water';
+ if(/bowser|volcano|lava|forge|burned|fire|nether|devil/.test(n))return 'forge';
+ if(/dream|magic|arcane|distortion|subcon|magicant|pac|tetris|q\*bert|flatzone/.test(n))return 'dream';
+ return 'sky';
+}
+function stageLayout(name,i){
+ const base=specialLayouts[name]||layouts[(i*7+Math.floor(i/4))%layouts.length];
+ const groundY=base[0].y+((i%5)-2)*3;
+ return base.map((p,j)=>{
+  if(j===0)return {...p,x:80,y:groundY,w:1120};
+  const wave=Math.sin((i+1)*(j+2)*.61);
+  const drift=Math.round(wave*24);
+  const lift=Math.round(Math.cos((i+2)*(j+1)*.43)*12);
+  return {...p,x:Math.max(96,Math.min(1120-p.w,p.x+drift)),y:Math.max(180,Math.min(410,p.y+lift)),w:Math.max(105,Math.min(420,p.w+((i+j)%3-1)*12))};
+ });
+}
+export const STAGES=names.map((name,i)=>{
+ const theme=stageTheme(name),paletteSet=themePalettes[theme]||themePalettes.sky;
+ return {
+  id:'stage-'+String(i+1).padStart(2,'0'),name,world:({sky:'Sky',water:'Sea',forge:'Forge',dream:'Arcane',nature:'Wild',space:'Space',city:'City',castle:'Castle'}[theme]||'Sky'),
+  theme,layout:stageLayout(name,i),hazard:['none','moving-platform','wind','falling-rocks','energy-sweep','rise-water'][i%6],
+  hazardEvery:4.2+(i%7)*.55,unlockAt:i<12?0:900+(i-12)*125,
+  palette:paletteSet[(i+Math.floor(i/8))%paletteSet.length],
+  accent:[['#f5d879','#93d9e8'],['#f6a96c','#e4e9f3'],['#b5e68b','#f3b2d2']][i%3]
+ };
+});
 export const STAGE_BY_ID=Object.fromEntries(STAGES.map(s=>[s.id,s]));
 export function stage(id){return STAGE_BY_ID[id]||STAGES[0];}
