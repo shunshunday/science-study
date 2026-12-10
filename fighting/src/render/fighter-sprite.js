@@ -1679,6 +1679,11 @@ export class FighterSpriteRenderer{
    motion[1]+=(style.airCurl||0)*.55;motion[2]+=(style.backArm||0)*.16;motion[3]+=(style.frontArm||0)*.16;
   }
   if(state==='land'){motion[1]+=(style.idleLean||0)*.3;motion[7]=Math.min(motion[7]||1,.96);}
+  if(state==='crouch'){motion[0]+=4;motion[1]+=.2;motion[7]=Math.min(motion[7]||1,.76);motion[4]+=.18;motion[5]+=.18;}
+  if(state==='crawl'){motion[0]+=4;motion[1]+=.18;motion[7]=Math.min(motion[7]||1,.72);motion[2]+=.45;motion[3]-=.35;motion[4]+=.12;motion[5]-=.12;}
+  if(state==='turnaround'){motion[1]+=.16;motion[2]-=.75;motion[3]+=.72;motion[6]+=.18;}
+  if(state==='skid'){motion[1]-=.34;motion[2]+=.65;motion[3]+=.35;motion[4]=-.5;motion[5]=.65;motion[7]=Math.min(motion[7]||1,.93);}
+  if(state==='ledge-attack'){motion[1]-=.32;motion[2]-=.55;motion[3]-=.95;motion[6]-=.4;motion[7]=.94;}
   if(state==='jab'||state==='dash-attack'||state.startsWith('strong')||state.startsWith('air')){
    motion[1]+=style.attackLean||0;motion[3]+=style.attackReach||0;motion[6]+=style.weaponStrike||0;
   }
@@ -1716,6 +1721,9 @@ export class FighterSpriteRenderer{
   if(state==='guard'){
    motion[1]+=(style.idleLean||0)*.35;motion[2]+=(style.backArm||0)*.55;motion[3]+=(style.frontArm||0)*.6;
   }
+  if(state==='spot-dodge'){motion[1]+=.42;motion[2]+=.7;motion[3]-=.72;motion[7]=.86;}
+  if(state==='roll'){motion[1]+=.72;motion[2]+=.1;motion[3]-=.12;motion[7]=.82;}
+  if(state==='air-dodge'){motion[1]-=.2;motion[2]+=.85;motion[3]-=.85;motion[4]=-.6;motion[5]=.7;}
   if(state==='dodge'){motion[1]+=style.dodgeTilt||0;motion[2]+=(style.backArm||0)*.25;motion[3]+=(style.frontArm||0)*.25;}
   if(state==='launch'||state==='hurt'){motion[1]+=style.hitLean??style.attackLean??0;motion[2]+=(style.backArm||0)*.2;motion[3]+=(style.frontArm||0)*.2;}
   if(state==='victory'){
@@ -1760,7 +1768,8 @@ export class FighterSpriteRenderer{
   if(state==='guard'){ellipse(c,36,43,30,37,null,'#b4edff',2);ellipse(c,36,43,27,34,null,'#6fcde6',1);}
   if(state==='respawn'){ellipse(c,36,48,26,36,null,'#b6f4ff',2);}
   if(state==='ko'){c.globalAlpha=.55;poly(c,[[13,12],[56,15],[59,26],[15,28]],'#b6c4d8',null);c.globalAlpha=1;}
-  if(state==='ledge'){line(c,[[15,66],[25,70],[40,71],[51,67]],v.light,3);}
+  if(state==='ledge'||state==='ledge-attack'){line(c,[[15,66],[25,70],[40,71],[51,67]],v.light,3);}
+  if(state==='crouch'||state==='crawl'){c.globalAlpha=.18;c.fillStyle=v.shade;c.fillRect(16,72,40,3);c.globalAlpha=1;}
   c.restore();return {state,frame,v};
  }
  draw(ctx,f,elapsed){
