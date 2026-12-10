@@ -1,24 +1,32 @@
 import {fighter} from '../catalog/fighters.js';
 import {formStats,formMechanics} from '../catalog/fighter-forms.js';
 import {clamp,rectsOverlap} from './math.js';
+import {attackSpec,specialSpec,finalSmashSpec,movesetFor} from '../catalog/fighter-movesets.js';
 
 export function createFighter(slot,def,kind='cpu',level=5,team=slot%2,stocks=3){
- return {slot,id:def.id,kind,level,team,x:250+(slot%3)*390,y:300-Math.floor(slot/3)*55,vx:0,vy:0,w:42,h:66,damage:0,stocks,kos:0,dealt:0,falling:false,grounded:false,coyote:.08,jumps:0,facing:slot%2? -1:1,stun:0,invul:1.2,shield:0,dodge:0,ledge:0,drop:0,attack:null,attackCd:0,specialCd:0,combo:0,comboTimer:0,respawn:0,lastHitBy:-1,variant:0,formId:'base',auraMultiplier:1,evolutionMeter:0,formTimer:0,formReturnTo:'base',alive:true,animClock:0,landTimer:0,landClock:0,specialTimer:0,specialClock:0,koTimer:0,koClock:0,spawnTimer:0,spawnClock:0,hitClock:0,dashTimer:0};
+ return {slot,id:def.id,kind,level,team,x:250+(slot%3)*390,y:300-Math.floor(slot/3)*55,vx:0,vy:0,w:42,h:66,damage:0,stocks,kos:0,dealt:0,falling:false,grounded:false,coyote:.08,jumps:0,facing:slot%2? -1:1,stun:0,invul:1.2,shield:0,dodge:0,ledge:0,drop:0,attack:null,attackCd:0,specialCd:0,combo:0,comboTimer:0,respawn:0,lastHitBy:-1,variant:0,formId:'base',auraMultiplier:1,evolutionMeter:0,formTimer:0,formReturnTo:'base',alive:true,animClock:0,landTimer:0,landClock:0,specialTimer:0,specialClock:0,koTimer:0,koClock:0,spawnTimer:0,spawnClock:0,hitClock:0,dashTimer:0,fsMeter:0,finalSmashTimer:0,finalSmashClock:0,tauntTimer:0,tauntClock:0,tauntIndex:0,introTimer:.68,introClock:0,grabCooldown:0,grabAttempt:0,grabbing:-1,grabbedBy:-1,grabbedTimer:0,grabEscape:0,grabCommand:'',grabThrowDirection:'forward',pummelCooldown:0};
 }
 function setMelee(f,kind,dir){
- const d=fighter(f.id),isHeavy=kind==='smash',fs=formStats(f.id,f.formId),fm=formMechanics(f.id,f.formId);
- const baseDamage=kind==='jab'?4.5:kind==='tilt'?8.5:kind==='air'?7.2:kind==='smash'?15.5:10;
+ const d=fighter(f.id),fs=formStats(f.id,f.formId),fm=formMechanics(f.id,f.formId);
+ const spec=attackSpec(f.id,kind,dir);
  const aura=f.id==='lucario'&&fm.aura!==false?(f.auraMultiplier||1):1;
- const damage=baseDamage*(fs.damage||fs.power||1)*aura;
- const reach=(kind==='jab'?42:kind==='smash'?76:58)*d.power*(fs.reach||1);
- const angle=f.id==='marth'&&fm.marthMode==='spread'&&kind==='air'&&dir==='down'?-1.48:(dir==='up'?1.25:dir==='down'?-1.2:.32);
- f.attack={kind,dir,life:kind==='jab'?.19:kind==='smash'?.38:.26,maxLife:kind==='jab'?.19:kind==='smash'?.38:.26,age:0,damage,base:(kind==='smash'?11:kind==='jab'?4.5:7)*(fs.knockback||1)*aura,reach,angle,hit:new Set(),stun:isHeavy?.34:.18,formId:f.formId||'base',marthMode:fm.marthMode||null};
- f.attackCd=kind==='jab'?.18:kind==='smash'?.62:.38;
+ const power=fs.damage||fs.power||1;
+ const life=spec.windup+spec.active+spec.recovery;
+ f.attack={
+  kind,dir,moveKey:kind==='jab'?'jab':kind==='dash'?'dash':kind==='tilt'?(dir==='up'?'utilt':dir==='down'?'dtilt':'ftilt'):kind==='smash'?(dir==='up'?'usmash':dir==='down'?'dsmash':'fsmash'):kind==='air'?(dir==='up'?'uair':dir==='down'?'dair':dir==='back'?'bair':'nair'):'ftilt',
+  moveName:spec.label,life,maxLife:life,age:0,windup:spec.windup,active:spec.active,recovery:spec.recovery,
+  damage:spec.damage*power*aura,base:spec.base*(fs.knockback||1)*aura,reach:spec.reach*d.power*(fs.reach||1),
+  angle:spec.angle,hitHeight:spec.hitHeight,hit:new Set(),stun:kind==='smash'?.34:.18,
+  formId:f.formId||'base',marthMode:fm.marthMode||null
+ };
+ f.attackCd=Math.max(.16,spec.windup+spec.active+spec.recovery*.62);
+ f.attackAction=f.attack.moveKey;
 }
+
 function special(f,input){
  const d=fighter(f.id),direction=input.up?'up':input.down?'down':(input.left||input.right)?'side':'neutral';
  const fs=formStats(f.id,f.formId),fm=formMechanics(f.id,f.formId);
- f.specialTimer=.58;f.specialClock=0;f.specialDirection=direction;
+ f.specialTimer=.58;f.specialClock=0;f.specialDirection=direction;f.specialMoveName=specialSpec(f.id,direction).name;
  f.specialCd=direction==='up'?1.0:1.25;
  const setShot=(kind,damage,base,r,life,vx=f.facing*460,vy=0)=>({owner:f.slot,fighterId:f.id,direction,x:f.x+f.facing*35,y:f.y-24,vx,vy,life,r,damage,base,angle:.3,color:d.color,kind,hit:new Set()});
  if(f.id==='goku'){
@@ -101,12 +109,10 @@ function special(f,input){
  if(direction==='side'&&(d.archetype==='rush'||d.archetype==='trickster'||d.archetype==='brawler')){
   f.vx=f.facing*(580+80*d.speed*(fs.speed||1));f.vy-=75;f.invul=Math.max(f.invul,.14);return null;
  }
- const shot={owner:f.slot,fighterId:f.id,direction,x:f.x+f.facing*35,y:f.y-24,vx:f.facing*460,vy:0,life:1.35,r:14,damage:(direction==='neutral'?11:13)*(fs.damage||fs.power||1)*(f.id==='lucario'&&fm.aura!==false?(f.auraMultiplier||1):1),base:(direction==='neutral'?8:9)*(fs.knockback||1),angle:.3,color:d.color,kind:d.archetype,hit:new Set()};
- if(direction==='down'){f.shield=Math.max(f.shield,.7);shot.kind='field';shot.vx=0;shot.r=34;shot.life=.35;}
- if(d.archetype==='gunner'){shot.kind='laser';shot.damage=9;shot.vx*=1.3;}
- if(d.archetype==='zoner'){shot.kind='seeker';shot.vx*=.7;shot.life=1.8;}
- if(d.archetype==='engineer'){shot.kind='mine';shot.vy=-140;shot.vx*=.55;}
- if(d.archetype==='heavy'){shot.damage=16;shot.base=12;shot.r=19;}
+ const signature=specialSpec(f.id,direction);
+ const shot={owner:f.slot,fighterId:f.id,direction,x:f.x+f.facing*35,y:f.y-24,vx:f.facing*(signature.speed||460),vy:0,life:signature.life,r:signature.radius,damage:signature.damage*(fs.damage||fs.power||1)*(f.id==='lucario'&&fm.aura!==false?(f.auraMultiplier||1):1),base:signature.base*(fs.knockback||1),angle:signature.angle,color:d.color,kind:signature.role==='beam'?'signature-beam':signature.role==='rush'?'signature-rush':signature.role==='trap'?'signature-trap':signature.role==='guard'?'signature-guard':'signature-area',effect:signature.effect,moveName:signature.name,hit:new Set()};
+ if(direction==='down'&&signature.role==='guard'){f.shield=Math.max(f.shield,.7);shot.kind='field';shot.vx=0;shot.r=Math.max(30,signature.radius);shot.life=.45;}
+ if(direction==='down'&&signature.role!=='guard'&&signature.role!=='mobility'){shot.vx*=.35;shot.vy=-110;}
  return shot;
 }
 export function updateFighter(f,input,dt,platforms){
@@ -124,13 +130,35 @@ export function updateFighter(f,input,dt,platforms){
   f._formShapeId=formKey;
  }else{f.w=bodyW;f.h=bodyH;}
  f.spawnTimer=Math.max(0,(f.spawnTimer||0)-dt);
+ if(f.introTimer>0){f.introTimer=Math.max(0,f.introTimer-dt);f.introClock=(f.introClock||0)+dt;}
+ if(f.tauntTimer>0){f.tauntTimer=Math.max(0,f.tauntTimer-dt);f.tauntClock=(f.tauntClock||0)+dt;}
+ if(f.finalSmashTimer>0){f.finalSmashTimer=Math.max(0,f.finalSmashTimer-dt);f.finalSmashClock=(f.finalSmashClock||0)+dt;}
+ f.grabCooldown=Math.max(0,(f.grabCooldown||0)-dt);f.pummelCooldown=Math.max(0,(f.pummelCooldown||0)-dt);
  if(f.specialTimer>0){f.specialTimer=Math.max(0,f.specialTimer-dt);f.specialClock=(f.specialClock||0)+dt;}
  if(f.landTimer>0){f.landTimer=Math.max(0,f.landTimer-dt);f.landClock=(f.landClock||0)+dt;}
  f.attackCd=Math.max(0,f.attackCd-dt);f.specialCd=Math.max(0,f.specialCd-dt);f.stun=Math.max(0,f.stun-dt);f.invul=Math.max(0,f.invul-dt);f.shield=Math.max(0,f.shield-dt);f.dodge=Math.max(0,f.dodge-dt);f.comboTimer=Math.max(0,f.comboTimer-dt);f.drop=Math.max(0,f.drop-dt);f.coyote=Math.max(0,f.coyote-dt);
  if(f.attack){f.attack.age+=dt;f.attack.life-=dt;if(f.attack.life<=0)f.attack=null;}
+ if(f.grabAttempt>0)f.grabAttempt=Math.max(0,f.grabAttempt-dt);
  const pressed=k=>!!input[k]&&!f.prev?.[k],oldX=f.x,oldY=f.y,wasGrounded=f.grounded;
+ if(f.grabbedBy>=0){
+  f.vx=0;f.vy=0;f.grabbedTimer=Math.max(0,(f.grabbedTimer||0)-dt);
+  if(pressed('jump')||pressed('punch')||pressed('kick'))f.grabEscape=(f.grabEscape||0)+1;
+  f.prev={...input};return null;
+ }
+ if(f.grabbing>=0){
+  if(pressed('punch'))f.grabCommand='pummel';
+  if(pressed('kick')||pressed('grab')){f.grabCommand='throw';f.grabThrowDirection=input.up?'up':input.down?'down':input.left||input.right?(input.left=== (f.facing>0)?'back':'forward'):'forward';}
+  f.vx=0;f.vy=0;f.prev={...input};return null;
+ }
  if(f.stun<=0){
   if(f.id==='shantae'&&fm.shantaeForm==='harpy'&&!f.grounded&&input.jump){f.vy=clamp(f.vy,-260,135);f.vx*=.995;}
+  if(pressed('taunt')){f.tauntIndex=input.up?0:input.down?2:1;f.tauntTimer=.9;f.tauntClock=0;f.tauntName=movesetFor(f.id).presentation.taunts[f.tauntIndex];}
+  if(pressed('grab')&&f.grabCooldown<=0){f.grabAttempt=.14;f.grabCooldown=.48;f.grabCommand='';}
+  if(pressed('finalSmash')&&(f.fsMeter||0)>=100){
+   const fin=finalSmashSpec(f.id);f.fsMeter=0;f.finalSmashTimer=fin.duration;f.finalSmashClock=0;f.finalSmashName=fin.name;f.finalSmashEffect=fin.effect;f.invul=Math.max(f.invul,.7);
+   const finalShot={owner:f.slot,fighterId:f.id,direction:'side',x:f.x+f.facing*40,y:f.y-20,vx:f.facing*570,vy:0,life:.9,r:fin.radius,damage:fin.damage,base:fin.base,angle:.28,color:fin.color,kind:'final-smash',effect:fin.effect,moveName:fin.name,hit:new Set()};
+   f.prev={...input};return finalShot;
+  }
   if(pressed('jump')){
    if(input.down&&f.grounded){f.drop=.28;f.y+=10;f.grounded=false;f.coyote=0;}
    else if(f.grounded||f.coyote>0||f.jumps<2){f.vy=-630*d.speed*(fs.jump||1)*(fs.speed||1);f.grounded=false;f.coyote=0;f.ledge=0;f.jumps++;if(f.jumps===2)f.vy*=.93;}
@@ -140,8 +168,8 @@ export function updateFighter(f,input,dt,platforms){
   const dir=input.left?-1:input.right?1:0;
   if(dir){f.facing=dir;if(input.dash)f.dashTimer=.14;f.vx+=dir*(f.grounded?2200:1200)*dt*d.speed*(fs.speed||1)*(f.speedBoost>0?1.35:1);f.vx=clamp(f.vx,-(input.dash?485:340)*d.speed*(fs.speed||1),(input.dash?485:340)*d.speed*(fs.speed||1));}
   else f.vx*=Math.pow(f.grounded?.0004:.35,dt);
-  if(pressed('punch')&&f.attackCd<=0){setMelee(f,f.grounded?'jab':'air',input.up?'up':input.down?'down':'side');f.combo=Math.min(3,f.combo+1);f.comboTimer=.8;}
-  if(pressed('kick')&&f.attackCd<=0){setMelee(f,f.grounded?(input.up||input.down?'smash':'tilt'):'air',input.up?'up':input.down?'down':'side');f.combo=0;}
+  if(pressed('punch')&&f.attackCd<=0){const kind=f.grounded?(Math.abs(f.vx)>250?'dash':input.up||input.down?'tilt':'jab'):'air';setMelee(f,kind,input.up?'up':input.down?'down':'side');f.combo=Math.min(3,f.combo+1);f.comboTimer=.8;}
+  if(pressed('kick')&&f.attackCd<=0){const kind=f.grounded?(input.up||input.down?'smash':'tilt'):'air';setMelee(f,kind,input.up?'up':input.down?'down':input.left&&f.facing>0||input.right&&f.facing<0?'back':'side');f.combo=0;}
   if(pressed('special')&&f.specialCd<=0&&!f.shield){const p=special(f,input);if(p)return p;}
  }else f.vx*=Math.pow(.5,dt);
  if(f.ledge>0){f.vx=0;f.vy=0;f.ledge-=dt;if(pressed('jump')){f.ledge=0;f.vy=-610;f.vx=-f.facing*260;f.invul=.6;}}
@@ -160,11 +188,11 @@ export function updateFighter(f,input,dt,platforms){
  f.prev={...input};return null;
 }
 export function hitFighter(target,attack,attacker){
- if(!target.alive||target.invul>0||target.dodge>0)return false;
+ if(!target.alive||target.invul>0||target.dodge>0||target.grabbedBy>=0)return false;
  if(target.team===attacker.team&&target.team!==-1)return false;
  const blocked=target.shield>0;
  let damage=attack.damage;
- if(blocked){damage*=.16;target.shield=Math.max(0,target.shield-.22);target.vx*=.55;target.vy-=25;}
+ if(blocked){damage*=.16;target.shield=Math.max(0,target.shield-.22);target.vx*=.55;target.vy-=25;target.fsMeter=Math.min(100,(target.fsMeter||0)+damage*.45);}
  else{
   target.damage=clamp(target.damage+damage,0,999);
   const targetForm=formStats(target.id,target.formId),weight=targetForm.weight||1;
@@ -173,20 +201,25 @@ export function hitFighter(target,attack,attacker){
   target.vx=Math.cos(attack.angle??.32)*knock*direction;
   target.vy=-Math.sin(attack.angle??.32)*knock-80;
   target.stun=Math.min(.65,.12+knock*.006);target.hitClock=0;target.hitFlash=.12;target.grounded=false;target.jumps=Math.max(target.jumps,1);
-  target.invul=.13;
+  target.invul=.13;target.fsMeter=Math.min(100,(target.fsMeter||0)+damage*.82);
  }
- attacker.dealt+=damage;
+ attacker.dealt+=damage;attacker.fsMeter=Math.min(100,(attacker.fsMeter||0)+damage*.34);
  return true;
 }
 export function attackBox(f){
- const a=f.attack;if(!a)return null;let x=f.x+f.facing*a.reach*.42,y=f.y-12,w=a.reach,h=60;
- if(a.dir==='up'){x=f.x;y=f.y-60;w=65;h=80;}
- if(a.dir==='down'){x=f.x;y=f.y+24;w=70;h=55;}
+ const a=f.attack;if(!a||a.age<a.windup||a.age>a.windup+a.active)return null;
+ const back=a.dir==='back',face=f.facing*(back?-1:1);let x=f.x+face*a.reach*.45,y=f.y-12,w=a.reach,h=a.hitHeight||60;
+ if(a.dir==='up'){x=f.x;y=f.y-58;w=a.reach*.9;h=a.hitHeight||78;}
+ if(a.dir==='down'){x=f.x;y=f.y+24;w=a.reach*.95;h=a.hitHeight||55;}
  if(a.marthMode==='centered'){
   // Centered stance concentrates its active area toward the blade's outer half.
   w*=.82;x+=f.facing*a.reach*.11;h*=.94;
  }
  return {x:x-w/2,y:y-h/2,w,h};
+}
+export function grabBox(f){
+ if(!f||!f.alive||f.grabAttempt<=0||f.grabbing>=0)return null;
+ return {x:f.x+f.facing*24-20,y:f.y-24,w:44,h:48};
 }
 export function tickProjectile(p,dt,fighters,stage){
  p.life-=dt;
@@ -201,4 +234,4 @@ export function tickProjectile(p,dt,fighters,stage){
 export function isKO(f,blast){
  return f.alive&&(f.x<blast.left||f.x>blast.right||f.y<blast.top||f.y>blast.bottom);
 }
-export function knockOut(f){f.stocks--;f.alive=false;f.respawn=1.45;f.koTimer=.9;f.koClock=0;f.attack=null;f.damage=0;f.vx=0;f.vy=0;f.shield=0;f.ledge=0;f.specialTimer=0;return true;}
+export function knockOut(f){f.stocks--;f.alive=false;f.respawn=1.45;f.koTimer=.9;f.koClock=0;f.attack=null;f.damage=0;f.vx=0;f.vy=0;f.shield=0;f.ledge=0;f.specialTimer=0;f.grabbedBy=-1;f.grabbing=-1;f.grabAttempt=0;f.fsMeter=0;return true;}
