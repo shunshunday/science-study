@@ -27,6 +27,7 @@ const clips={
  guard:{fps:7,frames:3},dodge:{fps:16,frames:4},
  hurt:{fps:9,frames:3},ledge:{fps:5,frames:2},ko:{fps:10,frames:6}
 };
+const looping=new Set(['idle','walk','run','dash','jump','fall','guard','ledge']);
 export function animationFrame(f,state,elapsed){
  const clip=clips[state]||clips.idle;
  let clock=f.animClock??elapsed;
@@ -34,6 +35,8 @@ export function animationFrame(f,state,elapsed){
  if(state.startsWith('special-'))clock=f.specialClock??clock;
  if(state==='land')clock=f.landClock??clock;
  if(state==='ko')clock=f.koClock??clock;
- return {state,frame:Math.min(clip.frames-1,Math.floor(Math.max(0,clock)*clip.fps)%clip.frames),phase:(Math.max(0,clock)*clip.fps)%clip.frames,frames:clip.frames};
+ const raw=Math.max(0,clock)*clip.fps;
+ const frame=looping.has(state)?Math.floor(raw)%clip.frames:Math.min(clip.frames-1,Math.floor(raw));
+ return {state,frame,phase:raw%clip.frames,frames:clip.frames,complete:!looping.has(state)&&frame===clip.frames-1};
 }
 export const ANIMATION_CLIPS=clips;
