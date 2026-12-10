@@ -336,6 +336,25 @@ function drawBodyIdentity(c,v,state,phase){
   c.fillStyle=id==='dante'?'#8c3239':'#c6d0df';c.fillRect(25,39,22,28);line(c,[[27,41],[45,65]],'#e5e9f0',2);
   if(id==='vegeta'){rounded(c,25,40,22,13,3,'#aabccd',INK,1);c.fillStyle='#e8e5db';c.fillRect(29,46,14,3);}
  }
+ if(id==='goku'){
+  // Orange gi panels over a deep-blue undershirt, with wrist wraps and the tied sash.
+  poly(c,[[20,39],[29,35],[36,42],[43,35],[52,39],[48,69],[24,69]],'#e88732',INK,1.5);
+  poly(c,[[27,38],[36,46],[45,38],[42,53],[30,53]],'#244e9b',INK,1.2);
+  line(c,[[25,41],[31,50],[36,47],[42,50],[48,41]],'#f5b45b',2);
+  c.fillStyle='#2f62bd';c.fillRect(23,63,26,4);poly(c,[[42,63],[54,68],[49,72],[42,68]],'#2f62bd',INK,1);
+  rounded(c,16,47,8,7,2,'#2b55a7',INK,1);rounded(c,48,47,8,7,2,'#2b55a7',INK,1);
+  c.fillStyle='#e9a45a';c.fillRect(20,40,4,6);c.fillRect(48,40,4,6);
+ }
+ if(id==='vegeta'){
+  // White Saiyan battle armor over the blue body suit, with separate shoulder shells.
+  poly(c,[[21,39],[29,34],[36,41],[43,34],[51,39],[48,68],[24,68]],'#426b9e',INK,1.5);
+  poly(c,[[26,39],[36,46],[46,39],[43,62],[29,62]],'#e7e8e2',INK,1.4);
+  poly(c,[[25,38],[17,35],[13,43],[21,49],[29,44]],'#e8e9e3',INK,1.4);
+  poly(c,[[47,38],[55,35],[59,43],[51,49],[43,44]],'#e8e9e3',INK,1.4);
+  poly(c,[[31,44],[36,50],[41,44]],'#b5c5d5',INK,1);
+  c.fillStyle='#d6b34d';c.fillRect(32,58,8,3);
+  rounded(c,15,47,8,8,2,'#dce3e8',INK,1);rounded(c,49,47,8,8,2,'#dce3e8',INK,1);
+ }
  if(id==='tetromino'){for(let i=0;i<4;i++)c.fillRect(24+(i%2)*11,43+Math.floor(i/2)*11,10,10);}
  if(id==='nega-shantae'){
   poly(c,[[22,38],[29,34],[36,41],[43,34],[50,38],[48,68],[24,68]],'#382744',INK,1.5);
@@ -396,6 +415,16 @@ function drawHead(c,v,pose,phase){
  if(h.includes('spike')||h.includes('swoop')||h.includes('hair')||h.includes('tuft')||h.includes('ponytail')||h.includes('bun')||h==='red-dread'){
   const hair=v.hair==='gold'?'#f1d675':v.hair==='purple'?'#8050a8':v.hair==='red'?'#c94f4c':v.hair==='dark'?'#2b3146':v.hair==='brown'?'#6d432e':v.color;
   for(let i=0;i<5;i++)poly(c,[[22+i*6,13],[17+i*6,1-(i%2)*4],[29+i*6,9]],hair);
+ }
+ if(v.id==='goku'){
+  const hair='#202129';
+  poly(c,[[20,16],[19,7],[27,10],[25,-3],[34,8],[38,-7],[42,9],[51,-4],[49,12],[59,5],[54,18],[44,16],[37,20],[29,16]],hair,INK,1.4);
+  poly(c,[[23,9],[21,3],[27,8]],'#464754',null);poly(c,[[38,8],[39,0],[43,8]],'#464754',null);
+ }
+ if(v.id==='vegeta'){
+  const hair='#202129';
+  poly(c,[[21,16],[22,6],[29,0],[34,8],[37,-7],[42,7],[49,0],[53,11],[50,17],[43,14],[36,22],[30,14]],hair,INK,1.4);
+  poly(c,[[29,8],[34,3],[36,11],[40,4],[45,10],[40,16],[36,22],[32,15]],'#343540',null);
  }
  if(v.ears||h.includes('ears')||h==='long-ears'||h==='short-ears'||h==='twin-tail'){
   const earH=h==='long-ears'?28:h==='short-ears'?14:20;
