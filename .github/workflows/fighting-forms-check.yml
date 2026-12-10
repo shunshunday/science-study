@@ -31,3 +31,5 @@ jobs:
         run: node fighting/tests/alternate-forms-smoke.mjs
       - name: Run fighter art coverage test
         run: node fighting/tests/art-coverage-smoke.mjs
+      - name: Run complete roster combat test
+        run: node fighting/tests/fighter-combat-smoke.mjs
