@@ -19,6 +19,8 @@ for(const def of FIGHTERS){
   assert.ok(attack,def.id+' missing '+key);
   assert.ok(attack.damage>0&&attack.reach>0,def.id+' invalid '+key+' damage/reach');
   assert.ok(attack.windup>0&&attack.active>0&&attack.recovery>0,def.id+' invalid '+key+' frame timing');
+  assert.equal(attack.hitboxProfile?.length,4,def.id+' '+key+' should have a four-stage hitbox path');
+  assert.deepEqual(attack.hitboxProfile.map(frame=>frame.at),[0,.24,.68,1],def.id+' '+key+' hitbox phases should be ordered');
  }
  const covered=FIGHTER_ANIMATION_COVERAGE[def.id]||[];
  for(const state of Object.keys(ANIMATION_CLIPS))assert.ok(covered.includes(state),def.id+' missing character-authored animation track '+state);
@@ -47,6 +49,10 @@ const finalSmashNames=FIGHTERS.map(def=>finalSmashSpec(def.id).name);
 assert.equal(new Set(finalSmashNames).size,78,'every fighter should have a named Final Smash');
 const finalSmashFamilies=FIGHTERS.map(def=>finalSmashSpec(def.id).effectFamily);
 assert.ok(new Set(finalSmashFamilies).size>=10,'Final Smash should use fighter-specific special effect families');
+for(const key of normalKeys){
+ const profiles=FIGHTERS.map(def=>JSON.stringify(movesetFor(def.id).attacks[key].hitboxProfile));
+ assert.ok(new Set(profiles).size>=70,'fighter-specific hitbox paths should differ for '+key);
+}
 const effectFamilies=FIGHTERS.flatMap(def=>movesetFor(def.id).specials.map(move=>move.effect));
 assert.ok(new Set(effectFamilies).size>=10,'special move catalog should use a broad range of named effect families');
 const motionSignatures=FIGHTERS.map(def=>JSON.stringify(movesetFor(def.id).presentation.motion));
