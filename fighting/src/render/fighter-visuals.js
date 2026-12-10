@@ -376,21 +376,34 @@ function generatedAltGear(v,variant){
  const machine=['robot','armor','robot-hero','toy-robot','mech-pilot'];
  const beast=['ape','gorilla','bearbird','fox','wolf','hedgehog','dragon','dino','turtle','beetle','insect','rabbit','echidna','duckdog'];
  const human=['human','child','hero','doctor','princess','fighter-woman','tall-human','martial','soldier','knight','mage','elf','climber','rider','bomber','hunter','puppet','ghost-human','boxer','demon'];
- if(machine.includes(v.species))return ['power-suit','white-armor','dark-armor'][variant];
- if(beast.includes(v.species))return ['fur','winter-parka','tribal-armor'][variant];
- if(human.includes(v.species))return ['racing-suit','white-armor','dark-armor'][variant];
+ const index=((variant%3)+3)%3;
+ if(machine.includes(v.species))return ['power-suit','white-armor','dark-armor'][index];
+ if(beast.includes(v.species))return ['fur','winter-parka','tribal-armor'][index];
+ if(human.includes(v.species))return ['racing-suit','white-armor','dark-armor'][index];
  return v.gear;
 }
+const extendedAltThemes=[
+ {blend:'#edf1e8',accent:'#df6b58',mark:'gold-trim',fx:'light',hair:'gold',label:'クラシック'},
+ {blend:'#25324c',accent:'#a879db',mark:'red-eyes',fx:'dark',hair:'purple',label:'シャドウ'},
+ {blend:'#c8a655',accent:'#72b6d1',mark:'glow',fx:'plasma',hair:'white',label:'スター'},
+ {blend:'#d66d83',accent:'#f0d6e5',mark:'rose-mark',fx:'heart',hair:'rose',label:'サクラ'},
+ {blend:'#6794af',accent:'#d8f3ec',mark:'crystal',fx:'ice',hair:'silver',label:'アイス'},
+ {blend:'#849453',accent:'#e0cf74',mark:'leaf-mark',fx:'nature',hair:'green',label:'フォレスト'},
+ {blend:'#33333e',accent:'#e4e0b8',mark:'chrome',fx:'metal',hair:'black',label:'クローム'}
+];
 for(const d of FIGHTERS){
- if(!ALT_LOOKS[d.id]){
-  const v=VISUALS[d.id];
-  ALT_LOOKS[d.id]=[
-   {color:mix(v.color,'#edf1e8',.58),accent:'#df6b58',gear:generatedAltGear(v,0),mark:'gold-trim',fx:'light',hair:'gold'},
-   {color:mix(v.color,'#25324c',.62),accent:'#a879db',gear:generatedAltGear(v,1),mark:'red-eyes',fx:'dark',hair:'purple'},
-   {color:mix(v.color,'#c8a655',.5),accent:'#72b6d1',gear:generatedAltGear(v,2),mark:'glow',fx:'plasma',hair:'white'}
-  ];
+ const v=VISUALS[d.id];
+ ALT_LOOKS[d.id]=ALT_LOOKS[d.id]||[];
+ while(ALT_LOOKS[d.id].length<7){
+  const index=ALT_LOOKS[d.id].length,theme=extendedAltThemes[index];
+  ALT_LOOKS[d.id].push({
+   color:mix(v.color,theme.blend,.58),accent:theme.accent,gear:generatedAltGear(v,index),
+   mark:theme.mark,fx:theme.fx,hair:theme.hair
+  });
  }
- if(!ALT_LABELS[d.id])ALT_LABELS[d.id]=[d.name,'クラシック','シャドウ','スター'];
+ ALT_LABELS[d.id]=ALT_LABELS[d.id]||[d.name];
+ const labels=ALT_LABELS[d.id];
+ while(labels.length<8)labels.push(extendedAltThemes[labels.length-1]?.label||'COLOR '+labels.length);
 }
 export function visual(id,variant=0,formId='base'){
  const base=VISUALS[id]||VISUALS[FIGHTERS[0].id];
@@ -413,4 +426,4 @@ export function visual(id,variant=0,formId='base'){
   color,light:visual.light||mix(color,'#ffffff',.42),shade:visual.shade||mix(color,'#10182b',.48),
   accent:visual.accent||v.accent,fx,specialFx};
 }
-export function variantLabel(id,variant){return (ALT_LABELS[id]||[FIGHTERS.find(f=>f.id===id)?.name||'Fighter','ALT B','ALT C','ALT D'])[variant]||'ALT '+String(variant+1);}
+export function variantLabel(id,variant){return (ALT_LABELS[id]||[FIGHTERS.find(f=>f.id===id)?.name||'Fighter','クラシック','シャドウ','スター','サクラ','アイス','フォレスト','クローム'])[variant]||'ALT '+String(variant+1);}
