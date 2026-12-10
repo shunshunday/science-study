@@ -199,6 +199,16 @@ const motionOverrides={
  tetromino:{idleBob:.12,idleLean:0,backArm:0,frontArm:0,attackLean:-.05,attackReach:-.08},
  sukapon:{idleBob:.85,idleLean:0,backArm:.2,frontArm:-.2,attackLean:-.16,attackReach:-.18}
 };
+function stableFighterHash(id){
+ let h=2166136261;for(let i=0;i<id.length;i++){h^=id.charCodeAt(i);h=Math.imul(h,16777619);}
+ return h>>>0;
+}
+for(const d of FIGHTERS){
+ const h=stableFighterHash(d.id);
+ if(!motionOverrides[d.id]){
+  motionOverrides[d.id]={idleBob:.35+(h%11)*.075,idleLean:(((h>>>4)%9)-4)*.028,backArm:(((h>>>8)%13)-6)*.075,frontArm:(((h>>>12)%13)-6)*.07,attackLean:(((h>>>16)%9)-4)*.045,attackReach:(((h>>>20)%9)-4)*.06,weaponReady:(((h>>>24)%9)-4)*.055,weaponStrike:(((h>>>5)%9)-4)*.06,smashLean:(((h>>>9)%9)-4)*.065,specialLean:(((h>>>14)%9)-4)*.055,airCurl:(((h>>>18)%9)-4)*.06,dodgeTilt:(((h>>>22)%9)-4)*.06};
+ }
+}
 const fxOverrides={
  mario:'fire','donkey-kong':'quake',link:'slash',samus:'plasma',yoshi:'nature',kirby:'star',fox:'plasma',pikachu:'electric',
  luigi:'wind',ness:'psychic','captain-falcon':'fire',jigglypuff:'music',peach:'heart',bowser:'fire','ice-climbers':'ice','dr-mario':'light',
@@ -252,6 +262,10 @@ const rigOverrides={
  'mr-game-watch':{width:.9,height:.96,head:1.04,torsoWidth:.84,torsoHeight:1.12,armLength:.86,armWidth:.72,legLength:1.0,legWidth:.7,legSpread:.88},
  sans:{width:.88,height:.92,head:1.14,torsoWidth:.86,torsoHeight:.92,armLength:.86,armWidth:.82,legLength:.78,legWidth:.82,legSpread:.9}
 };
+for(const d of FIGHTERS)if(!rigOverrides[d.id]){
+ const h=stableFighterHash(d.id);
+ rigOverrides[d.id]={width:.97+(h%7)*.01,height:.97+((h>>>3)%7)*.01,head:.96+((h>>>6)%9)*.01,torsoWidth:.97+((h>>>10)%7)*.01,torsoHeight:.97+((h>>>13)%7)*.01,armLength:.96+((h>>>16)%9)*.01,armWidth:.96+((h>>>19)%9)*.01,legLength:.97+((h>>>22)%7)*.01,legWidth:.96+((h>>>25)%8)*.01,legSpread:.96+((h>>>28)%8)*.01};
+}
 function mix(hex,other,ratio){
  const a=[1,3,5].map(n=>parseInt(hex.slice(n,n+2),16)),b=[1,3,5].map(n=>parseInt(other.slice(n,n+2),16));
  return '#'+a.map((v,i)=>Math.round(v*(1-ratio)+b[i]*ratio).toString(16).padStart(2,'0')).join('');
@@ -260,6 +274,26 @@ export const VISUALS=Object.fromEntries(FIGHTERS.map((d,i)=>{
  const v={...fallback(d,i),...(design[d.id]||{})};
  return [d.id,{...v,id:d.id,archetype:d.archetype,rig:{...(rigByArchetype[d.archetype]||rigByArchetype.brawler),...(rigOverrides[d.id]||{})},motion:{...(motionByArchetype[d.archetype]||motionByArchetype.brawler),...(motionOverrides[d.id]||{})},blinkOffset:(i%13)*.23,fx:fxOverrides[d.id]||fxByArchetype[d.archetype]||'impact',color:d.color,light:mix(d.color,'#ffffff',.42),shade:mix(d.color,'#10182b',.48),accent:identityAccent[d.id]||palette[i%palette.length],size:v.size||1}];
 }));
+function generatedAltGear(v,variant){
+ const machine=['robot','armor','robot-hero','toy-robot','mech-pilot'];
+ const beast=['ape','gorilla','bearbird','fox','wolf','hedgehog','dragon','dino','turtle','beetle','insect','rabbit','echidna','duckdog'];
+ const human=['human','child','hero','doctor','princess','fighter-woman','tall-human','martial','soldier','knight','mage','elf','climber','rider','bomber','hunter','puppet','ghost-human','boxer','demon'];
+ if(machine.includes(v.species))return ['power-suit','white-armor','dark-armor'][variant];
+ if(beast.includes(v.species))return ['fur','winter-parka','tribal-armor'][variant];
+ if(human.includes(v.species))return ['racing-suit','white-armor','dark-armor'][variant];
+ return v.gear;
+}
+for(const d of FIGHTERS){
+ if(!ALT_LOOKS[d.id]){
+  const v=VISUALS[d.id];
+  ALT_LOOKS[d.id]=[
+   {color:mix(v.color,'#edf1e8',.58),accent:'#df6b58',gear:generatedAltGear(v,0),mark:'gold-trim',fx:'light',hair:'gold'},
+   {color:mix(v.color,'#25324c',.62),accent:'#a879db',gear:generatedAltGear(v,1),mark:'red-eyes',fx:'dark',hair:'purple'},
+   {color:mix(v.color,'#c8a655',.5),accent:'#72b6d1',gear:generatedAltGear(v,2),mark:'glow',fx:'plasma',hair:'white'}
+  ];
+ }
+ if(!ALT_LABELS[d.id])ALT_LABELS[d.id]=[d.name,'クラシック','シャドウ','スター'];
+}
 export function visual(id,variant=0){
  const v=VISUALS[id]||VISUALS[FIGHTERS[0].id];
  if(!variant)return v;
