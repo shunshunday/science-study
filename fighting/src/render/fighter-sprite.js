@@ -2,7 +2,7 @@ import {fighter} from '../catalog/fighters.js';
 import {visual} from './fighter-visuals.js';
 import {animationState,animationFrame} from './fighter-animation.js';
 
-const W=72,H=92,PIXEL_SCALE=.5,INK='#182235',WHITE='#f7f5e9';
+const W=72,H=92,PIXEL_SCALE=1,INK='#182235',WHITE='#f7f5e9';
 const rounded=(c,x,y,w,h,r,fill,stroke=INK,lw=2)=>{
  c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.lineWidth=lw;c.strokeStyle=stroke;c.stroke();}
 };
@@ -26,7 +26,7 @@ function limb(c,x,y,len,width,angle,color,hand=true){
 function limbBack(c,x,y,len,width,angle,color){
  c.save();c.translate(x,y);c.rotate(angle);rounded(c,0,-width/2,len,width,3,color,INK,2);c.restore();
 }
-function drawBack(c,v,state,pose){
+function drawBack(c,v,state,pose,motion){
  if(v.tail||v.prop.includes('tail')){
   let pts=[[40,58],[52,62],[59,69],[54,74],[47,69],[39,68]];
   if(v.species==='mouse')pts=[[40,56],[52,55],[60,47],[65,50],[56,60],[43,64]];
@@ -36,7 +36,7 @@ function drawBack(c,v,state,pose){
   if(v.prop.includes('bolt'))poly(c,[[57,49],[64,43],[61,51],[68,54],[59,58]],'#f5d74e');
  }
  if(v.wings||v.prop==='bird-wing'||v.prop==='bat-wings'||v.species==='bird'||v.species==='bat-creature'||v.species==='dragon'){
-  const spread=state==='jump'||state==='doubleJump'||state==='fall'||state.startsWith('special-')?10:0;
+  const spread=motion?.wing??(state==='jump'||state==='doubleJump'||state==='fall'||state.startsWith('special-')?10:0);
   const flap=(state==='idle'||state==='walk'||state==='run')?Math.sin(pose*1.2)*4:spread;
   poly(c,[[22,42],[5,33-flap],[10,49-flap*.25],[3,59+flap*.4],[23,58]],v.light);
   poly(c,[[49,42],[66,33-flap],[62,50-flap*.25],[69,59+flap*.4],[49,58]],v.color);
@@ -47,23 +47,30 @@ function drawBack(c,v,state,pose){
   line(c,[[22,39],[34,50],[46,39]],v.light,2);
  }
 }
-function drawLegs(c,v,pose,phase,scale){
- const run=['walk','run','dash'].includes(pose),air=['jump','fall'].includes(pose),hurt=pose==='hurt';
- const swing=run?Math.sin(phase*Math.PI/3)*(pose==='walk'?.34:pose==='dash'?.82:.62):0;
- const tuck=pose==='doubleJump'?-1.1:air?-.7:pose==='dodge'?.65:pose==='ledge'?.92:pose==='launch'?-1.05:pose==='land'?.48:pose==='ko'?.9:pose==='victory'?-.38:0;
- const x1=v.species==='puff'||v.species==='orb'||v.species==='block'?22:25;
- const x2=v.species==='puff'||v.species==='orb'||v.species==='block'?43:44;
- const col=v.species==='robot'||v.species==='armor'?'#45536a':v.species==='puff'?'#cf4e68':v.accent;
- limbBack(c,x1,68,16,9,tuck+swing,col);
- limbBack(c,x2,68,16,9,tuck-swing,col);
- if(v.species==='puff'||v.species==='orb'){
-  ellipse(c,x1+13,75,10,5,v.accent);ellipse(c,x2+13,75,10,5,v.accent);
- }else if(v.species==='robot'||v.species==='armor'||v.species==='toy-robot'){
-  rounded(c,x1+8,72,12,7,2,'#7d8b9e');rounded(c,x2+8,72,12,7,2,'#7d8b9e');
- }else{
-  rounded(c,x1+8,73,12,6,2,v.gear==='boxing-kit'?'#f0d35e':v.accent);
-  rounded(c,x2+8,73,12,6,2,v.gear==='boxing-kit'?'#f0d35e':v.accent);
- }
+function drawLegs(c,v,pose,phase,motion){
+ const x1=['puff','orb','block','blob','star'].includes(v.species)?22:25;
+ const x2=['puff','orb','block','blob','star'].includes(v.species)?43:44;
+ const base=v.species==='blob'||v.species==='limbless'?0:Math.PI/2;
+ const backOffset=motion?.legs?.[0]??0,frontOffset=motion?.legs?.[1]??0;
+ const len=v.species==='tiny-space'||v.species==='puff'||v.species==='orb'?11:16;
+ const width=v.species==='heavy-human'||v.species==='ape'||v.species==='turtle'?11:8;
+ const col=v.species==='robot'||v.species==='armor'||v.species==='toy-robot'?'#45536a':v.species==='puff'?'#cf4e68':v.accent;
+ const drawLeg=(x,offset,front)=>{
+  const angle=base+offset;
+  limbBack(c,x,66,len,width,angle,front?v.color:v.shade);
+  const fx=x+Math.cos(angle)*len,fy=66+Math.sin(angle)*len;
+  if(v.species==='puff'||v.species==='orb'||v.species==='blob'){
+   ellipse(c,fx+2,fy,8,4,v.accent);
+  }else if(v.species==='robot'||v.species==='armor'||v.species==='toy-robot'){
+   rounded(c,fx-3,fy-2,12,7,2,'#7d8b9e');
+   c.fillStyle='#c6d6df';c.fillRect(fx,fy-1,5,2);
+  }else{
+   const boot=v.mark==='red-shoes'?'#d64c46':v.mark==='white-boots'?'#e8e8e0':v.gear==='boxing-kit'?'#f0d35e':v.shade;
+   rounded(c,fx-3,fy-3,13,7,2,boot,INK,1.5);
+   c.fillStyle=v.light;c.fillRect(fx,fy-2,5,1);
+  }
+ };
+ drawLeg(x1,backOffset,false);drawLeg(x2,frontOffset,true);
 }
 function drawBody(c,v,pose,phase){
  const bulky=['heavy-human','ape','turtle','armor','mech-pilot','plant-monster','demon','echidna','boxer'].includes(v.species);
@@ -233,10 +240,10 @@ function drawGear(c,v,pose,phase){
  if(v.mark==='gold-trim'){c.strokeStyle='#f2d46a';c.lineWidth=3;c.strokeRect(20,36,32,29);}
  if(v.mark==='aura'){ellipse(c,36,47,22,25,null,v.accent,3);}
 }
-function drawProp(c,v,pose,phase){
+function drawProp(c,v,pose,phase,motion){
  const p=v.prop;
  if(p.includes('sword')||p==='thin-sword'||p==='gold-sword'||p==='dark-sword'){
-  const swing=pose==='jab'||pose.startsWith('strong')||pose.startsWith('smash')||pose.startsWith('special-')?-.8:pose==='run'?.18:0;
+  const swing=motion?.weapon??(pose==='jab'||pose.startsWith('strong')||pose.startsWith('smash')||pose.startsWith('special-')?-.8:pose==='run'?.18:0);
   c.save();c.translate(49,49);c.rotate(swing-.25);
   poly(c,[[0,3],[5,-1],[8,-34],[4,-39],[0,-32]],'#d8edf7',INK,1.5);c.fillStyle=v.accent;c.fillRect(-2,0,12,4);c.fillStyle='#eee0a6';c.fillRect(3,-4,3,9);c.restore();
  }
@@ -356,6 +363,45 @@ function drawParticles(c,v,state,phase){
  }
  if(state==='victory'){for(let i=0;i<3;i++){const x=16+i*20,y=8+(i%2)*5;poly(c,[[x,y-4],[x+2,y-1],[x+6,y],[x+2,y+2],[x,y+6],[x-2,y+2],[x-6,y],[x-2,y-1]],'#ffe08b',null);}}
 }
+const POSE_TRACKS={
+ idle:[[0,0,.12,-.08,0,0,0,1,0],[1,-.02,.02,-.02,.03,-.03,.01,1.015,1],[0,0,-.08,.1,0,0,0,1,0],[-1,.02,.05,-.02,-.03,.03,-.01,.985,-1]],
+ walk:[[0,.04,.42,-.28,-.42,.36,.12,1,0],[1,.02,.18,-.08,-.18,.16,.06,1.02,0],[0,-.04,-.24,.38,.34,-.42,-.09,1,0],[-1,-.02,-.4,.18,.46,-.28,-.12,.985,0]],
+ run:[[0,.16,.82,-.75,-.88,.62,.24,1.02,0],[-2,.08,.42,-.24,-.5,.32,.14,1.04,0],[0,-.12,-.42,.84,.72,-.86,-.2,.98,0],[2,-.16,-.82,.46,.9,-.5,-.25,.96,0],[0,.08,-.25,.72,.5,-.72,-.1,1.03,0],[-1,.14,.7,-.72,-.78,.7,.2,1.02,0]],
+ dash:[[1,-.24,1.05,-.92,-1.05,.72,.32,.92,0],[0,-.3,.85,-.75,-.9,.55,.25,.94,0],[-1,-.25,.62,-.5,-.6,.35,.18,.97,0],[0,-.18,1.05,-.92,-1.05,.72,.32,.92,0]],
+ jump:[[-2,-.12,.65,-.48,-.72,.62,-.18,.97,8],[-5,-.18,.88,-.72,-.95,.72,-.25,.94,12],[-3,-.1,.72,-.54,-.75,.6,-.18,.98,7]],
+ doubleJump:[[-5,-.2,1.15,-.9,-1.1,.82,-.4,.92,15],[-8,-.28,1.25,-1.02,-1.25,.92,-.46,.9,18],[-4,-.16,.92,-.76,-.86,.72,-.3,.95,12],[0,-.08,.55,-.35,-.6,.48,-.16,1,6]],
+ fall:[[1,.1,.9,-.78,.85,-.82,.12,1,6],[2,.16,1.05,-.92,1.05,-.95,.18,1.02,8]],
+ land:[[2,.12,-.25,.3,-.7,.65,.12,.84,0],[1,.05,-.05,.08,-.35,.32,.04,.91,0],[0,0,.08,-.08,0,0,0,1,0]],
+ jab:[[0,-.04,-.35,.18,-.1,.1,-.12,1,0],[0,-.12,-.82,-.28,-.18,.12,-.35,1,0],[1,.18,.16,-1.35,.22,-.12,-1.02,1.03,0],[0,.06,.12,-.2,.05,-.02,-.2,1,0]],
+ strong:[[0,-.08,-.65,-.3,-.16,.1,-.38,1,0],[-1,-.13,-.9,-.58,-.22,.16,-.55,1,0],[1,.22,.12,-1.52,.22,-.18,-1.18,1.02,0],[0,.1,.28,-.75,.1,-.1,-.55,1,0],[0,0,.08,-.12,0,0,0,1,0]],
+ 'strong-up':[[0,-.08,-.35,.05,-.18,.1,-.15,1,0],[-2,-.16,-.8,-.42,-.15,.12,-.25,1,0],[-5,-.2,-1.4,-1.1,-.45,.35,-.6,.97,0],[-2,-.1,-.8,-.45,-.15,.12,-.2,1,0],[0,0,.08,-.08,0,0,0,1,0]],
+ 'strong-down':[[0,.06,-.2,.12,.1,-.12,.05,1,0],[2,.12,-.75,.3,.55,-.45,.25,.98,0],[5,.2,-1.1,.7,.95,-.85,.55,.94,0],[2,.12,-.45,.3,.45,-.35,.2,.98,0],[0,0,.08,-.08,0,0,0,1,0]],
+ smash:[[0,-.08,-.6,-.8,-.1,.1,-.65,1,0],[-2,-.17,-1.2,-1.05,-.2,.18,-1.0,1,0],[-4,-.25,-1.45,-1.2,-.35,.3,-1.3,.98,0],[-2,.25,.2,-1.65,.2,-.1,-1.55,1.06,0],[2,.2,.55,-.65,.6,-.55,-.55,1.02,0],[1,.06,.25,-.22,.25,-.2,-.2,1,0],[0,0,.08,-.08,0,0,0,1,0]],
+ 'smash-up':[[0,-.06,-.4,-.5,0,0,-.3,1,0],[-2,-.2,-1.2,-1.25,-.1,.1,-.9,1,0],[-5,-.28,-1.6,-1.7,-.35,.2,-1.4,.96,0],[-6,-.32,-1.7,-1.9,-.5,.3,-1.55,.95,0],[-2,-.12,-.8,-.6,-.1,.1,-.4,1,0],[0,0,.08,-.08,0,0,0,1,0],[0,0,.08,-.08,0,0,0,1,0]],
+ 'smash-down':[[0,.08,-.25,.12,0,0,.1,1,0],[2,.18,-.8,.5,.2,-.2,.35,.98,0],[5,.25,-1.1,1.2,.65,-.65,.95,.92,0],[7,.3,-1.4,1.5,.9,-.8,1.2,.88,0],[3,.16,-.65,.55,.5,-.4,.4,.96,0],[0,0,.08,-.08,0,0,0,1,0],[0,0,.08,-.08,0,0,0,1,0]],
+ air:[[0,-.1,.95,-1.05,-.65,.7,-.5,1,10],[-2,-.16,1.1,-1.3,-.8,.82,-.7,.96,12],[0,.08,-.45,.55,.75,-.8,.3,1,8],[1,.1,-.9,.9,.85,-.9,.4,1,10],[0,0,.08,-.08,0,0,0,1,0]],
+ 'air-up':[[0,-.15,.5,-.65,-.5,.45,-.3,1,8],[-3,-.22,-.85,-1.25,-.4,.35,-.8,.96,12],[-6,-.24,-1.3,-1.65,-.25,.2,-1.1,.94,15],[-1,-.12,-.35,-.8,-.1,.1,-.6,1,8],[0,0,.08,-.08,0,0,0,1,0]],
+ 'air-down':[[0,.12,-.3,.35,.2,-.1,.25,1,4],[2,.2,-.9,.9,.75,-.75,.85,.96,2],[4,.28,-1.2,1.25,1.3,-1.2,1.15,.92,0],[2,.16,-.45,.65,.7,-.6,.6,.98,0],[0,0,.08,-.08,0,0,0,1,0]],
+ 'special-neutral':[[0,-.1,-.5,-.55,0,0,-.25,1,0],[-2,-.16,-.95,-.9,-.12,.12,-.65,.98,0],[-3,-.18,-1.15,-1.25,-.18,.18,-.95,.96,0],[-1,-.08,-.55,-.65,0,0,-.5,1,0],[0,0,.08,-.08,0,0,0,1,0]],
+ 'special-side':[[0,-.1,-.5,.12,-.15,.1,.1,1,0],[-1,-.18,-.9,-.5,-.35,.25,-.45,.98,0],[-2,-.24,-.8,-1.4,-.6,.55,-1.05,.95,0],[-1,-.2,-.55,-1.1,-.45,.42,-.75,.96,0],[0,-.08,.1,-.4,0,0,-.25,1,0]],
+ 'special-up':[[0,-.18,.9,-.8,-.6,.5,-.35,.96,10],[-4,-.24,1.2,-1.2,-.95,.78,-.8,.92,14],[-7,-.28,1.35,-1.45,-1.1,.88,-1.1,.9,18],[-5,-.22,1.1,-1.05,-.8,.65,-.6,.94,15],[-1,-.1,.5,-.4,-.3,.25,-.2,1,5]],
+ 'special-down':[[0,.12,-.3,.35,.1,-.1,.2,1,0],[3,.2,-.8,.8,.6,-.5,.65,.96,0],[6,.28,-1.1,1.35,1.1,-1,.95,.9,0],[4,.2,-.65,.8,.7,-.65,.7,.94,0],[0,0,.08,-.08,0,0,0,1,0]],
+ guard:[[0,-.06,-.15,-.8,0,0,-.1,1,0],[0,-.08,-.2,-.88,0,0,-.12,1,0],[0,-.06,-.15,-.8,0,0,-.1,1,0]],
+ dodge:[[0,-.28,.45,-.55,-.65,.65,-.4,.95,0],[-2,-.5,.95,-.95,-.95,.9,-.7,.9,0],[-1,-.48,1.0,-.9,-.8,.8,-.65,.92,0],[0,-.18,.2,-.3,-.2,.2,-.2,1,0]],
+ hurt:[[0,.22,1.0,.6,.4,-.35,.4,.96,0],[1,.28,1.25,.85,.55,-.45,.55,.94,0],[0,.12,.5,.4,.2,-.2,.2,1,0]],
+ launch:[[-2,.55,1.4,1.25,.85,-.75,1.0,.94,0],[-4,.68,1.55,1.4,1.05,-.9,1.2,.9,0],[-3,.72,1.65,1.48,.9,-.8,1.25,.92,0],[0,.45,1.05,.9,.5,-.5,.75,.96,0]],
+ ledge:[[4,-.18,1.4,-1.2,.65,-.2,-.5,.94,0],[4,-.16,1.35,-1.18,.6,-.15,-.45,.94,0]],
+ respawn:[[-8,-.1,.5,-.45,-.6,.55,-.2,.82,8],[-5,-.08,.7,-.6,-.35,.32,-.3,.9,9],[-2,-.04,.4,-.2,-.15,.15,-.1,.96,4],[0,0,.08,-.08,0,0,0,1,0]],
+ victory:[[0,-.1,-.2,-1.1,-.1,.1,-.4,1,0],[-2,-.16,-.6,-1.4,-.3,.2,-.7,.98,0],[-4,-.2,-.8,-1.55,-.4,.25,-.9,.96,0],[-2,-.12,-.45,-.8,-.2,.15,-.3,1,0]],
+ ko:[[0,.45,1.4,.9,.5,-.4,.7,.96,0],[3,.72,1.6,1.2,.9,-.8,1.0,.9,0],[5,.82,1.7,1.3,1.2,-1.0,1.15,.86,0]]
+};
+const loopPoseStates=new Set(['idle','walk','run','dash','jump','fall','guard','ledge']);
+function samplePose(state,phase,clipFrames){
+ const frames=POSE_TRACKS[state]||POSE_TRACKS.idle;
+ const t=loopPoseStates.has(state)?((phase%Math.max(1,clipFrames))/Math.max(1,clipFrames))*frames.length:Math.max(0,Math.min(frames.length-1,(phase/Math.max(1,clipFrames-1))*(frames.length-1)));
+ const i=Math.min(frames.length-1,Math.floor(t)),j=loopPoseStates.has(state)?(i+1)%frames.length:Math.min(frames.length-1,i+1),mix=t-Math.floor(t);
+ return frames[i].map((value,index)=>value+(frames[j][index]-value)*mix);
+}
 export class FighterSpriteRenderer{
  constructor(){
   this.buffer=document.createElement('canvas');this.buffer.width=Math.round(W*PIXEL_SCALE);this.buffer.height=Math.round(H*PIXEL_SCALE);
@@ -364,28 +410,25 @@ export class FighterSpriteRenderer{
  renderBuffer(f,elapsed){
   const c=this.b,v=visual(f.id,f.variant||0),state=animationState(f),clip=animationFrame(f,state,elapsed),frame=clip.frame,phase=clip.phase;
   c.clearRect(0,0,W,H);if(state==='hidden')return null;
-  const run=state==='run'||state==='walk'||state==='dash',wave=Math.sin((f.animClock??elapsed)*Math.PI*(state==='dash'?3:state==='walk'?1.25:2));
+  const motion=samplePose(state,phase,clip.frames);
   const attackProgress=f.attack?Math.min(1,f.attack.age/(f.attack.maxLife||.3)):0;
   const specialProgress=f.specialTimer>0?Math.min(1,(f.specialClock||0)/.58):0;
-  const bob=state==='idle'?Math.sin((f.animClock??elapsed)*3.2)*1.2:run?Math.abs(wave)*2:state==='jump'||state==='doubleJump'?-2:state==='land'?2:state==='victory'?-1:0;
-  c.save();c.translate(0,bob);
-  const lean=state==='dodge'?-0.52:state==='hurt'?.20:state==='launch'?.62:state==='ko'?.85:state==='jump'||state==='doubleJump'?-.12:state==='fall'?.12:run?wave*.06:state==='victory'?-0.14:0;
+  const bob=motion[0],lean=motion[1],squash=motion[7]||1;
+  c.save();c.translate(36,78);c.scale(1,squash);c.translate(-36,-78);c.translate(0,bob);
   c.translate(36,58);c.rotate(lean);c.translate(-36,-58);
-  drawBack(c,v,state,phase);
+  drawBack(c,v,state,phase,{wing:motion[8]});
   if(v.species==='ape'||v.species==='gorilla'||v.species==='bearbird'){
    limb(c,15,47,21,15,-.22,v.color);limb(c,57,47,21,15,.22,v.color);
   }else{
-   const armSwing=run?wave*.58:state==='jump'||state==='doubleJump'?-.38:state==='fall'?.5:state==='launch'?.95:state==='victory'?-1.2:state==='respawn'?-1.05:0;
-   const frontAngle=state==='jab'?(attackProgress<.24?-.52:attackProgress<.72?.02:.48):state.startsWith('strong')?(f.attack?.dir==='up'?-1.65:f.attack?.dir==='down'?1.18:(attackProgress<.35?-.82:attackProgress<.78?-.12:.48)):state.startsWith('smash')?(f.attack?.dir==='up'?-2.05:f.attack?.dir==='down'?1.55:(attackProgress<.5?-1.42:attackProgress<.82?-.05:.58)):state.startsWith('special-')?(f.specialDirection==='up'?-1.72:f.specialDirection==='down'?.82:f.specialDirection==='side'?.12:-.92):state==='guard'?-1.05:state==='hurt'?.5:state==='launch'?1.35:state==='dodge'?.75:state==='ledge'?1.35:state==='respawn'?-1.05:state==='victory'?-1.2:state==='land'?.25:armSwing;
-   limb(c,20,43,22,10,Math.PI+armSwing,v.shade);
-   limb(c,51,42,23,11,frontAngle,v.color);
+   limb(c,20,43,22,10,Math.PI+motion[2],v.shade);
+   limb(c,51,42,23,11,motion[3],v.color);
   }
-  drawLegs(c,v,state,phase,1);
+  drawLegs(c,v,state,phase,{legs:[motion[4],motion[5]]});
   drawBody(c,v,state,phase);
   drawGear(c,v,state,phase);
   drawHead(c,v,state,phase);
   drawFace(c,v);
-  drawProp(c,v,state,phase);
+  drawProp(c,v,state,phase,{weapon:motion[6]});
   drawParticles(c,v,state,phase);
   if(state==='guard'){ellipse(c,36,43,30,37,null,'#b4edff',2);ellipse(c,36,43,27,34,null,'#6fcde6',1);}
   if(state==='respawn'){ellipse(c,36,48,26,36,null,'#b6f4ff',2);}
