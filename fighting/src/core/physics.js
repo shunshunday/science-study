@@ -141,7 +141,7 @@ export function updateFighter(f,input,dt,platforms){
  f.attackCd=Math.max(0,f.attackCd-dt);f.specialCd=Math.max(0,f.specialCd-dt);f.stun=Math.max(0,f.stun-dt);f.invul=Math.max(0,f.invul-dt);f.shield=Math.max(0,f.shield-dt);f.dodge=Math.max(0,f.dodge-dt);f.comboTimer=Math.max(0,f.comboTimer-dt);f.drop=Math.max(0,f.drop-dt);f.coyote=Math.max(0,f.coyote-dt);
  if(f.attack){f.attack.age+=dt;f.attack.life-=dt;if(f.attack.life<=0)f.attack=null;}
  if(f.grabAttempt>0)f.grabAttempt=Math.max(0,f.grabAttempt-dt);
- const pressed=k=>!!input[k]&&!f.prev?.[k],oldX=f.x,oldY=f.y,wasGrounded=f.grounded;
+ const pressed=k=>(f.introTimer||0)<=0&&!!input[k]&&!f.prev?.[k],oldX=f.x,oldY=f.y,wasGrounded=f.grounded,facingAtInput=f.facing;
  if(f.grabbedBy>=0){
   f.vx=0;f.vy=0;f.grabbedTimer=Math.max(0,(f.grabbedTimer||0)-dt);
   if(pressed('jump')||pressed('punch')||pressed('kick'))f.grabEscape=(f.grabEscape||0)+1;
@@ -166,13 +166,14 @@ export function updateFighter(f,input,dt,platforms){
    if(input.down&&f.grounded){f.drop=.28;f.y+=10;f.grounded=false;f.coyote=0;}
    else if(f.grounded||f.coyote>0||f.jumps<2){f.vy=-630*d.speed*(fs.jump||1)*(fs.speed||1);f.grounded=false;f.coyote=0;f.ledge=0;f.jumps++;if(f.jumps===2)f.vy*=.93;}
   }
-  if(input.shield){f.shield=Math.min(.16,f.shield+dt);f.vx*=Math.pow(.015,dt);}
+  if(input.shield&&(f.introTimer||0)<=0){f.shield=Math.min(.16,f.shield+dt);f.vx*=Math.pow(.015,dt);}
   if(pressed('dodge')&&f.dodge<=0){f.dodge=.25;f.invul=Math.max(f.invul,.25);f.vx=(input.left?-1:input.right?1:f.facing)*565;}
   const dir=input.left?-1:input.right?1:0;
-  if(dir){f.facing=dir;if(input.dash)f.dashTimer=.14;f.vx+=dir*(f.grounded?2200:1200)*dt*d.speed*(fs.speed||1)*(f.speedBoost>0?1.35:1);f.vx=clamp(f.vx,-(input.dash?485:340)*d.speed*(fs.speed||1),(input.dash?485:340)*d.speed*(fs.speed||1));}
+  const aerialBackInput=!f.grounded&&(pressed('punch')||pressed('kick'))&&((dir<0&&facingAtInput>0)||(dir>0&&facingAtInput<0));
+  if(dir&&(f.introTimer||0)<=0){if(!aerialBackInput)f.facing=dir;if(input.dash)f.dashTimer=.14;f.vx+=dir*(f.grounded?2200:1200)*dt*d.speed*(fs.speed||1)*(f.speedBoost>0?1.35:1);f.vx=clamp(f.vx,-(input.dash?485:340)*d.speed*(fs.speed||1),(input.dash?485:340)*d.speed*(fs.speed||1));}
   else f.vx*=Math.pow(f.grounded?.0004:.35,dt);
-  if(pressed('punch')&&f.attackCd<=0){const kind=f.grounded?(Math.abs(f.vx)>250?'dash':input.up||input.down?'tilt':'jab'):'air';setMelee(f,kind,input.up?'up':input.down?'down':'side');f.combo=Math.min(3,f.combo+1);f.comboTimer=.8;}
-  if(pressed('kick')&&f.attackCd<=0){const kind=f.grounded?(input.dash||input.up||input.down?'smash':'tilt'):'air';setMelee(f,kind,input.up?'up':input.down?'down':input.left&&f.facing>0||input.right&&f.facing<0?'back':'side');f.combo=0;}
+  if(pressed('punch')&&f.attackCd<=0){const kind=f.grounded?(Math.abs(f.vx)>250?'dash':input.up||input.down?'tilt':'jab'):'air';const attackDir=input.up?'up':input.down?'down':!f.grounded?(dir===0?'neutral':dir===-facingAtInput?'back':'side'):'side';setMelee(f,kind,attackDir);f.combo=Math.min(3,f.combo+1);f.comboTimer=.8;}
+  if(pressed('kick')&&f.attackCd<=0){const kind=f.grounded?(input.dash||input.up||input.down?'smash':'tilt'):'air';const attackDir=input.up?'up':input.down?'down':!f.grounded?(dir===0?'neutral':dir===-facingAtInput?'back':'side'):'side';setMelee(f,kind,attackDir);f.combo=0;}
   if(pressed('special')&&f.specialCd<=0&&!f.shield){const p=special(f,input);if(p)return p;}
  }else f.vx*=Math.pow(.5,dt);
  if(f.ledge>0){f.vx=0;f.vy=0;f.ledge-=dt;if(pressed('jump')){f.ledge=0;f.vy=-610;f.vx=-f.facing*260;f.invul=.6;}}
