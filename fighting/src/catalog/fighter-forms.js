@@ -3,8 +3,8 @@ import {FIGHTERS} from './fighters.js';
 // Artwork is drawn by the project's own Canvas renderer; no original game sprites are bundled.
 export const FIGHTER_FORMS = {
  'ice-climbers': [
-  {id:'popo-solo',label:'ポポ単独',category:'solo-climber',description:'ポポ1人で戦う単独形態。コンボと撃墜力を強化。',stats:{power:1.22,speed:1.08,weight:.96,hitboxWidth:1,hitboxHeight:1},mechanics:{soloClimber:true,climber:'popo'},visual:{color:'#77a8d2',accent:'#f0eee5',head:'fur-hood',gear:'blue-parka',species:'climber'}},
-  {id:'nana-solo',label:'ナナ単独',category:'solo-climber',description:'ナナ1人で戦う単独形態。軽量で動きやすい。',stats:{power:1.22,speed:1.08,weight:.86,hitboxWidth:1,hitboxHeight:1},mechanics:{soloClimber:true,climber:'nana'},visual:{color:'#d58db3',accent:'#f4e5ed',head:'pink-hood',gear:'pink-parka',species:'climber'}}
+  {id:'popo-solo',label:'ポポ単独',category:'solo-climber',description:'ポポ1人で戦う単独形態。連射しやすいIce Shot、吸い寄せるBlizzard、単独専用Condor復帰を使用。',moves:['Rapid Ice Shot','Squall Hammer','Condor','Blizzard Pull'],stats:{power:1.22,speed:1.08,weight:.96,hitboxWidth:1,hitboxHeight:1},mechanics:{soloClimber:true,climber:'popo'},visual:{color:'#77a8d2',accent:'#f0eee5',head:'fur-hood',gear:'blue-parka',species:'climber'}},
+  {id:'nana-solo',label:'ナナ単独',category:'solo-climber',description:'ナナ1人で戦う単独形態。ポポと同じ技・移動性能で、ナナだけ少し軽い。',moves:['Rapid Ice Shot','Squall Hammer','Condor','Blizzard Pull'],stats:{power:1.22,speed:1.08,weight:.86,hitboxWidth:1,hitboxHeight:1},mechanics:{soloClimber:true,climber:'nana'},visual:{color:'#d58db3',accent:'#f4e5ed',head:'pink-hood',gear:'pink-parka',species:'climber'}}
  ],
  marth: [
   {id:'spread',label:'Spread Marth',category:'marth-playstyle',description:'剣の中間距離を中心に、安定した威力と攻撃範囲を持つ形態。',stats:{damage:1.1,reach:1,knockback:1},mechanics:{marthMode:'spread',tipper:false},visual:{accent:'#b9d0ec'}},
