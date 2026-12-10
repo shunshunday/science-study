@@ -60,7 +60,7 @@ const characterProjectiles = [
   'mewtwo-shadow-ball','mewtwo-confusion','geno-beam','geno-flash',
   'hero-arrow','hero-boomerang','hero-bomb','samus-charge-shot',
   'samus-missile','samus-screw','yoshi-egg','meta-tornado',
-  'toad-turnip','toad-spore','sonic-spin'
+  'toad-turnip','toad-spore','spin-charge','spring-ring'
 ];
 for (const kind of characterProjectiles) {
   assert.ok(physics.includes("'" + kind + "'"), 'physics missing character projectile ' + kind);
@@ -80,7 +80,7 @@ for (const token of ['Digit[1-6]','ArrowLeft','ArrowRight']) {
 for (const token of ['intro','taunt','attack','smash','special','guard','dodge','grab','hit','ko','ready','win']) {
   assert.ok(sound.includes(token), 'sound bank missing event cue ' + token);
 }
-const braces = (css.match(/{/g) || []).length - (css.match(/}/g) || []).length;
+for (const theme of ['nature', 'castle', 'city', 'space', 'forge', 'water', 'dream']) {
   assert.ok(renderer.includes("kind==='" + theme + "'"), 'platform material theme missing: ' + theme);
 }
 const braces = (css.match(/{/g) || []).length - (css.match(/}/g) || []).length;
