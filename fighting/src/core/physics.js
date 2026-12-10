@@ -14,10 +14,10 @@ function setMelee(f,kind,dir){
  const life=spec.windup+spec.active+spec.recovery;
  f.crouching=false;f.crawling=false;
  f.attack={
-  kind,dir,moveKey:kind==='jab'?'jab':kind==='dash'?'dash':kind==='tilt'?(dir==='up'?'utilt':dir==='down'?'dtilt':'ftilt'):kind==='smash'?(dir==='up'?'usmash':dir==='down'?'dsmash':'fsmash'):kind==='air'?(dir==='up'?'uair':dir==='down'?'dair':dir==='back'?'bair':'nair'):'ftilt',
+  kind,dir,moveKey:kind.startsWith('jab')?kind:kind==='rapid'?'rapid':kind==='dash'?'dash':kind==='tilt'?(dir==='up'?'utilt':dir==='down'?'dtilt':'ftilt'):kind==='smash'?(dir==='up'?'usmash':dir==='down'?'dsmash':'fsmash'):kind==='air'?(dir==='up'?'uair':dir==='down'?'dair':dir==='back'?'bair':'nair'):'ftilt',
   moveName:spec.label,life,maxLife:life,age:0,windup:spec.windup,active:spec.active,recovery:spec.recovery,
   damage:spec.damage*power*aura,base:spec.base*(fs.knockback||1)*aura,reach:spec.reach*d.power*(fs.reach||1),
-  angle:spec.angle,hitHeight:spec.hitHeight,hit:new Set(),stun:kind==='smash'?.34:.18,
+  angle:spec.angle,hitHeight:spec.hitHeight,hit:new Set(),hitAt:new Map(),rehit:kind==='rapid'?.12:0,stun:kind==='smash'||kind==='jab3'?.34:.18,
   formId:f.formId||'base',marthMode:fm.marthMode||null
  };
  f.attackCd=Math.max(.16,spec.windup+spec.active+spec.recovery*.62);
@@ -191,8 +191,17 @@ export function updateFighter(f,input,dt,platforms){
    f.vx=clamp(f.vx,-maxSpeed*d.speed*(fs.speed||1),maxSpeed*d.speed*(fs.speed||1));
   }else if(f.dodge>0)f.vx*=.99;
   else f.vx*=Math.pow(f.grounded?.0004:.35,dt);
-  if(pressed('punch')&&f.attackCd<=0){const kind=f.grounded?(Math.abs(f.vx)>250?'dash':input.up||input.down?'tilt':'jab'):'air';const attackDir=input.up?'up':input.down?'down':!f.grounded?(dir===0?'neutral':dir===-facingAtInput?'back':'side'):'side';setMelee(f,kind,attackDir);f.combo=Math.min(3,f.combo+1);f.comboTimer=.8;}
-  if(pressed('kick')&&f.attackCd<=0){const kind=f.grounded?(input.dash||input.up||input.down?'smash':'tilt'):'air';const attackDir=input.up?'up':input.down?'down':!f.grounded?(dir===0?'neutral':dir===-facingAtInput?'back':'side'):'side';setMelee(f,kind,attackDir);f.combo=0;}
+  if(pressed('punch')&&f.attackCd<=0){
+   const grounded=f.grounded,fast=Math.abs(f.vx)>250,vertical=input.up||input.down;
+   const chain=grounded&&!fast&&!vertical&&f.comboTimer>0&&f.combo>0;
+   const jabStep=chain?Math.min(4,f.combo+1):1;
+   const kind=grounded?(fast?'dash':vertical?'tilt':jabStep===2?'jab2':jabStep===3?'jab3':jabStep>=4?'rapid':'jab'):'air';
+   const attackDir=input.up?'up':input.down?'down':!grounded?(dir===0?'neutral':dir===-facingAtInput?'back':'side'):'side';
+   setMelee(f,kind,attackDir);
+   if(kind.startsWith('jab')||kind==='rapid'){f.combo=kind==='rapid'?4:jabStep;f.comboTimer=kind==='jab3'||kind==='rapid'?.52:.8;}
+   else{f.combo=0;f.comboTimer=0;}
+  }
+  if(pressed('kick')&&f.attackCd<=0){const kind=f.grounded?(input.dash||input.up||input.down?'smash':'tilt'):'air';const attackDir=input.up?'up':input.down?'down':!f.grounded?(dir===0?'neutral':dir===-facingAtInput?'back':'side'):'side';setMelee(f,kind,attackDir);f.combo=0;f.comboTimer=0;}
   if(pressed('special')&&f.specialCd<=0&&!f.shield){const p=special(f,input);if(p)return p;}
  }else f.vx*=Math.pow(.5,dt);
  if(f.ledge>0){
@@ -238,14 +247,19 @@ export function hitFighter(target,attack,attacker){
 }
 export function attackBox(f){
  const a=f.attack;if(!a||a.age<a.windup||a.age>a.windup+a.active)return null;
- const back=a.dir==='back',face=f.facing*(back?-1:1);let x=f.x+face*a.reach*.45,y=f.y-12,w=a.reach,h=a.hitHeight||60;
- if(a.dir==='up'){x=f.x;y=f.y-58;w=a.reach*.9;h=a.hitHeight||78;}
- if(a.dir==='down'){x=f.x;y=f.y+24;w=a.reach*.95;h=a.hitHeight||55;}
+ const phase=clamp((a.age-a.windup)/Math.max(.001,a.active),0,1);
+ const reachPulse=.78+.34*Math.sin(Math.PI*phase);
+ const sizePulse=.9+.16*Math.sin(Math.PI*phase);
+ const back=a.dir==='back',face=f.facing*(back?-1:1);
+ let x=f.x+face*a.reach*(a.moveKey==='bair'?.42:.45)*reachPulse,y=f.y-12,w=a.reach*sizePulse,h=(a.hitHeight||60)*sizePulse;
+ if(a.dir==='up'){x=f.x;y=f.y-58-(1-phase)*5;w=a.reach*.9*sizePulse;h=(a.hitHeight||78)*sizePulse;}
+ if(a.dir==='down'){x=f.x;y=f.y+24+(1-phase)*5;w=a.reach*.95*sizePulse;h=(a.hitHeight||55)*sizePulse;}
+ if(a.moveKey==='dair'||a.moveKey==='dsmash'||a.moveKey==='dtilt'){y+=4*Math.sin(Math.PI*phase);}
+ if(a.moveKey==='uair'||a.moveKey==='usmash'||a.moveKey==='utilt'){y-=5*Math.sin(Math.PI*phase);}
  if(a.marthMode==='centered'){
-  // Centered stance concentrates its active area toward the blade's outer half.
   w*=.82;x+=f.facing*a.reach*.11;h*=.94;
  }
- return {x:x-w/2,y:y-h/2,w,h};
+ return {x:x-w/2,y:y-h/2,w,h,phase,damageScale:.92+.16*Math.sin(Math.PI*phase)};
 }
 export function grabBox(f){
  if(!f||!f.alive||f.grabAttempt<=0||f.grabbing>=0)return null;
