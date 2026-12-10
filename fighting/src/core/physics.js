@@ -229,7 +229,7 @@ export function updateFighter(f,input,dt,platforms){
   if(pressed('grab')&&f.grabCooldown<=0){f.grabAttempt=.14;f.grabCooldown=.48;f.grabCommand='';}
   if(pressed('finalSmash')&&(f.fsMeter||0)>=100){
    const fin=finalSmashSpec(f.id);f.fsMeter=0;f.finalSmashTimer=fin.duration;f.finalSmashClock=0;f.finalSmashDuration=fin.duration;f.finalSmashName=fin.name;f.finalSmashEffect=fin.effect;f.invul=Math.max(f.invul,.7);
-   const finalShot={owner:f.slot,fighterId:f.id,direction:'side',x:f.x+f.facing*40,y:f.y-20,vx:f.facing*570,vy:0,life:.9,r:fin.radius,damage:fin.damage,base:fin.base,angle:.28,color:fin.color,kind:'final-smash',effect:fin.effect,moveName:fin.name,startup:.18,active:.62,fxKind:'final-smash',hit:new Set()};
+   const finalShot={owner:f.slot,fighterId:f.id,direction:'side',x:f.x+f.facing*40,y:f.y-20,vx:f.facing*570,vy:0,life:.9,r:fin.radius,damage:fin.damage,base:fin.base,angle:.28,color:fin.color,kind:'final-smash',effect:fin.effect,effectFamily:fin.effectFamily,moveName:fin.name,startup:.18,active:.62,fxKind:'final-smash',hit:new Set()};
    f.prev={...input};return finalShot;
   }
   if(pressed('jump')){
