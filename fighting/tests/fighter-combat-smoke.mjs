@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {FIGHTERS} from '../src/catalog/fighters.js';
-import {FIGHTER_MOVESETS,movesetFor,attackSpec,specialSpec,finalSmashSpec} from '../src/catalog/fighter-movesets.js';
+import {FIGHTER_MOVESETS,movesetFor,attackSpec,specialSpec,finalSmashSpec,CHARACTER_FINAL_SMASHES} from '../src/catalog/fighter-movesets.js';
 import {ANIMATION_CLIPS} from '../src/render/fighter-animation.js';
 import {FIGHTER_ANIMATION_COVERAGE} from '../src/render/fighter-sprite.js';
 
@@ -55,8 +55,12 @@ const match=read('../src/core/match.js');
 const sprite=read('../src/render/fighter-sprite.js');
 const renderer=read('../src/render/renderer.js');
 const main=read('../src/main.js');
-for(const style of ['sky-break','limit-break','star-cannon','titan-crash','lightning-combo','cross-slash','overdrive','phantom-parade','primal-roar','hyper-barrage','radiant-judgment']){
+for(const style of ['sky-break','limit-break','star-cannon','titan-crash','lightning-combo','cross-slash','overdrive','phantom-parade','primal-roar','hyper-barrage','radiant-judgment','dragon-fist','final-explosion','super-sonic-rush','psystrike','geno-flash-cannon','final-judgment','pow-block','super-dragon','galaxia-darkness','giga-mac','maze-fever','brave-tornado','triforce-rush','zero-laser']){
  assert.ok(renderer.includes("style==='"+style+"'"),'renderer missing distinct Final Smash visual '+style);
+}
+for(const [id,spec] of Object.entries(CHARACTER_FINAL_SMASHES)){
+ assert.equal(finalSmashSpec(id).effect,spec.effect,'character Final Smash effect must be wired for '+id);
+ assert.equal(finalSmashSpec(id).name,spec.name,'character Final Smash title must be wired for '+id);
 }
 for(const token of ['fsMeter','finalSmashTimer','grabAttempt','grabbedBy','pummelCooldown','throwTimer','attackSpec','grabBox','jab2','jab3','hitAt'])assert.ok(physics.includes(token),'physics missing '+token);
 for(const token of ['resolveGrabs','pummel','holder.grabCommand','state.projectiles','repeatReady','damageScale'])assert.ok(match.includes(token),'match missing '+token);
@@ -64,4 +68,4 @@ for(const token of ['taunt-up','final-smash','movesetFor'])assert.ok(sprite.incl
 for(const token of ['final-smash','signature-beam','signature-area','fsMeter'])assert.ok(renderer.includes(token),'renderer missing '+token);
 for(const token of ["grab:['KeyO']","taunt:['Digit1']","finalSmash:['KeyP']"])assert.ok(main.includes(token),'keyboard mapping missing '+token);
 
-console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, 78 individually tuned movement signatures, and 11 distinct Final Smash effect families.');
+console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, 78 individually tuned movement signatures, and 25 Final Smash effect families including 14 character signatures.');
