@@ -43,8 +43,11 @@ The relay uses host-run simulation and client input forwarding for casual matche
 ## Character art and animation
 
 - `src/render/fighter-visuals.js` contains individual silhouette, outfit, headgear, weapon, wing, tail, and species descriptors for the full roster.
-- `src/render/fighter-animation.js` maps simulation state to idle, run, dash, jump, fall, landing, jab, strong attack, smash, special, guard, dodge, hurt, ledge, and KO clips.
-- `src/render/fighter-sprite.js` draws crisp low-resolution pixel-art sprites with articulated limbs and pose changes. The same renderer is used in matches, portraits, and character select.
+- `src/render/fighter-animation.js` maps simulation state to 30 named clips, including walk/run/dash, double jump, aerial and directional ground attacks, four special directions, launch, respawn, victory, and KO.
+- `src/render/fighter-sprite.js` draws crisp low-resolution pixel-art sprites with articulated limbs, signature weapons, species-specific silhouettes, and per-character FX families. The same renderer is used in matches, portraits, and character select.
 - `animation-lab.html` is a roster-wide preview page for inspecting poses and palette variants.
 
 Open `/fighting/animation-lab.html` to inspect all fighters' animation states. These sprites are procedural original artwork, not extracted sprite sheets from Crusade or other games.
+
+
+Detailed character-animation documentation: [CHARACTER-ANIMATION.md](./CHARACTER-ANIMATION.md).
