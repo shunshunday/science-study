@@ -48,7 +48,7 @@ function drawBack(c,v,state,pose){
 function drawLegs(c,v,pose,phase,scale){
  const run=['walk','run','dash'].includes(pose),air=['jump','fall'].includes(pose),hurt=pose==='hurt';
  const swing=run?Math.sin(phase*Math.PI/3)*(pose==='walk'?.34:pose==='dash'?.82:.62):0;
- const tuck=air?-0.7:pose==='land'?.48:pose==='ko'?.9:0;
+ const tuck=air?-0.7:pose==='doubleJump'?-1.1:pose==='land'?.48:pose==='ko'?.9:0;
  const x1=v.species==='puff'||v.species==='orb'||v.species==='block'?22:25;
  const x2=v.species==='puff'||v.species==='orb'||v.species==='block'?43:44;
  const col=v.species==='robot'||v.species==='armor'?'#45536a':v.species==='puff'?'#cf4e68':v.accent;
@@ -285,9 +285,11 @@ function drawParticles(c,v,state,phase){
   for(let i=0;i<3;i++){c.globalAlpha=.28-i*.07;rounded(c,4-i*5,42+i*4,16,5,2,v.light,null);}
   c.globalAlpha=1;
  }
- if(state==='hurt'){
+ if(state==='hurt'||state==='launch'){
   c.fillStyle='#fff4c4';c.fillRect(17,4,3,3);c.fillRect(53,10,3,3);
+  if(state==='launch'){c.strokeStyle='#fff0c4';c.lineWidth=2;c.beginPath();c.arc(36,45,26+(phase%2)*4,-2.4,-.2);c.stroke();}
  }
+ if(state==='victory'){for(let i=0;i<3;i++){const x=16+i*20,y=8+(i%2)*5;poly(c,[[x,y-4],[x+2,y-1],[x+6,y],[x+2,y+2],[x,y+6],[x-2,y+2],[x-6,y],[x-2,y-1]],'#ffe08b',null);}}
 }
 export class FighterSpriteRenderer{
  constructor(){
@@ -300,15 +302,15 @@ export class FighterSpriteRenderer{
   const run=state==='run'||state==='walk'||state==='dash',wave=Math.sin((f.animClock??elapsed)*Math.PI*(state==='dash'?3:state==='walk'?1.25:2));
   const attackProgress=f.attack?Math.min(1,f.attack.age/(f.attack.maxLife||.3)):0;
   const specialProgress=f.specialTimer>0?Math.min(1,(f.specialClock||0)/.58):0;
-  const bob=state==='idle'?Math.sin((f.animClock??elapsed)*3.2)*1.2:run?Math.abs(wave)*2:state==='jump'?-2:state==='land'?2:0;
+  const bob=state==='idle'?Math.sin((f.animClock??elapsed)*3.2)*1.2:run?Math.abs(wave)*2:state==='jump'||state==='doubleJump'?-2:state==='land'?2:state==='victory'?-1:0;
   c.save();c.translate(0,bob);
-  const lean=state==='dodge'?-0.52:state==='hurt'?.20:state==='ko'?.85:state==='jump'?-.12:state==='fall'?.12:run?wave*.06:0;
+  const lean=state==='dodge'?-0.52:state==='hurt'?.20:state==='launch'?.62:state==='ko'?.85:state==='jump'||state==='doubleJump'?-.12:state==='fall'?.12:run?wave*.06:state==='victory'?-0.14:0;
   c.translate(36,58);c.rotate(lean);c.translate(-36,-58);
   drawBack(c,v,state,phase);
   if(v.species==='ape'||v.species==='gorilla'||v.species==='bearbird'){
    limb(c,15,47,21,15,-.22,v.color);limb(c,57,47,21,15,.22,v.color);
   }else{
-   const armSwing=run?wave*.58:state==='jump'?-.38:state==='fall'?.5:0;
+   const armSwing=run?wave*.58:state==='jump'||state==='doubleJump'?-.38:state==='fall'?.5:state==='launch'?.95:state==='victory'?-1.2:state==='respawn'?-1.05:0;
    const frontAngle=state==='jab'?(attackProgress<.24?-.52:attackProgress<.72?.02:.48):state.startsWith('strong')?(f.attack?.dir==='up'?-1.65:f.attack?.dir==='down'?1.18:(attackProgress<.35?-.82:attackProgress<.78?-.12:.48)):state.startsWith('smash')?(f.attack?.dir==='up'?-2.05:f.attack?.dir==='down'?1.55:(attackProgress<.5?-1.42:attackProgress<.82?-.05:.58)):state.startsWith('special-')?(f.specialDirection==='up'?-1.72:f.specialDirection==='down'?.82:f.specialDirection==='side'?.12:-.92):state==='guard'?-.8:state==='hurt'?.5:state==='land'?.25:armSwing;
    limb(c,20,43,22,10,Math.PI+armSwing,v.shade);
    limb(c,51,42,23,11,frontAngle,v.color);
@@ -321,6 +323,7 @@ export class FighterSpriteRenderer{
   drawProp(c,v,state,phase);
   drawParticles(c,v,state,phase);
   if(state==='guard'){ellipse(c,36,43,30,37,null,'#b4edff',2);ellipse(c,36,43,27,34,null,'#6fcde6',1);}
+  if(state==='respawn'){ellipse(c,36,48,26,36,null,'#b6f4ff',2);}
   if(state==='ko'){c.globalAlpha=.55;poly(c,[[13,12],[56,15],[59,26],[15,28]],'#b6c4d8',null);c.globalAlpha=1;}
   if(state==='ledge'){line(c,[[15,66],[25,70],[40,71],[51,67]],v.light,3);}
   c.restore();return {state,frame,v};
