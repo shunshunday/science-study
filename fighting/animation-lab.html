@@ -20,7 +20,7 @@ footer{padding:16px;color:#8ea1c4;text-align:center;font-size:11px}
 <body>
 <header><h1>CHARACTER ANIMATION LAB</h1><div class="toolbar">
  <label>アニメーション <select id="pose">
-  <option value="idle">待機</option><option value="walk">歩行</option><option value="run">走行</option><option value="dash">ダッシュ</option><option value="jump">ジャンプ</option><option value="fall">落下</option><option value="jab">弱攻撃</option><option value="smash">スマッシュ</option><option value="special">必殺技</option><option value="guard">ガード</option><option value="dodge">回避</option><option value="hurt">被弾</option><option value="ledge">崖つかまり</option><option value="ko">撃墜</option>
+  <option value="idle">待機</option><option value="walk">歩行</option><option value="walk">歩行</option><option value="run">走行</option><option value="dash">ダッシュ</option><option value="jump">ジャンプ</option><option value="fall">落下</option><option value="jab">弱攻撃</option><option value="smash">スマッシュ</option><option value="special">必殺技（ニュートラル）</option><option value="special-side">横必殺技</option><option value="special-up">上必殺技</option><option value="special-down">下必殺技</option><option value="guard">ガード</option><option value="dodge">回避</option><option value="hurt">被弾</option><option value="ledge">崖つかまり</option><option value="ko">撃墜</option>
  </select></label>
  <label>カラー <select id="variant"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label>
  <input id="search" placeholder="キャラクターを検索">
@@ -39,12 +39,13 @@ function setPose(f,t){
  f.variant=Number(variant.value);f.animClock=t;f.grounded=true;f.vx=0;f.vy=0;f.alive=true;f.koTimer=0;f.koClock=0;
  f.ledge=0;f.dodge=0;f.stun=0;f.shield=0;f.specialTimer=0;f.specialClock=0;f.attack=null;f.landTimer=0;
  const p=pose.value;
- if(p==='walk'){f.vx=120;}if(p==='run'){f.vx=260;}
+ if(p==='walk'){f.vx=120;}if(p==='walk'){f.vx=100;}
+ if(p==='run'){f.vx=260;}
  if(p==='dash'){f.vx=510;}
  if(p==='jump'){f.grounded=false;f.vy=-440;}
  if(p==='fall'){f.grounded=false;f.vy=390;}
- if(p==='jab'||p==='smash'){const life=p==='jab'?.19:.38;f.attack={kind:p==='jab'?'jab':'smash',life,maxLife:life,age:t%life};}
- if(p==='special'){f.specialTimer=.6;f.specialClock=t%0.6;}
+ if(p==='jab'||p==='smash'||p==='smash-up'||p==='smash-down'){const life=p==='jab'?.19:.38;f.attack={kind:p==='jab'?'jab':'smash',dir:p==='smash-up'?'up':p==='smash-down'?'down':'side',life,maxLife:life,age:t%life};}
+ if(p.startsWith('special')){f.specialTimer=.6;f.specialClock=t%0.6;f.specialDirection=p==='special-side'?'side':p==='special-up'?'up':p==='special-down'?'down':'neutral';}
  if(p==='guard')f.shield=.15;
  if(p==='dodge')f.dodge=.25;
  if(p==='hurt')f.stun=.4;
