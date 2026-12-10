@@ -271,7 +271,7 @@ net.addEventListener('start',e=>{
  const cpuSlots=cfg.cpuSlots||[];
  for(let i=0;i<6&&n>0;i++)if(!occupied.has(i)){
   const saved=cpuSlots.find(p=>p.slot===i)||{fighterId:FIGHTERS[(i*11)%FIGHTERS.length].id,level:5,team:i%2,formId:'base'};
-  players.push({slot:i,kind:'cpu',level:saved.level||5,fighterId:saved.fighterId||FIGHTERS[(i*11)%FIGHTERS.length].id,variant:saved.variant||0,team:saved.team??i%2});n--;
+  players.push({slot:i,kind:'cpu',level:saved.level||5,fighterId:saved.fighterId||FIGHTERS[(i*11)%FIGHTERS.length].id,variant:saved.variant||0,formId:saved.formId||'base',team:saved.team??i%2});n--;
  }
  config={mode:'online',rules:cfg.rules,players,stageId:cfg.stageId||STAGES[0].id};
  startGame(config);
