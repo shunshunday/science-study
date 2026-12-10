@@ -1,6 +1,8 @@
 export function animationState(f){
  if(!f.alive)return f.koTimer>0?'ko':'hidden';
  if(f.finalSmashTimer>0)return 'final-smash';
+ if(f.downed)return 'downed';
+ if(f.getupTimer>0)return f.getupType==='attack'?'getup-attack':f.getupType==='roll'?'getup-roll':'getup';
  if(f.pummelTimer>0)return 'pummel';
  if(f.throwTimer>0)return 'throw';
  if(f.grabbing>=0)return 'grabbing';
@@ -43,6 +45,7 @@ export function animationState(f){
 const clips={
  intro:{fps:12,frames:9},'taunt-up':{fps:8,frames:7},'taunt-side':{fps:8,frames:7},'taunt-down':{fps:8,frames:7},
  crouch:{fps:5,frames:3},crawl:{fps:8,frames:4},turnaround:{fps:20,frames:3},skid:{fps:18,frames:4},
+ downed:{fps:4,frames:3},getup:{fps:12,frames:5},'getup-attack':{fps:18,frames:6},'getup-roll':{fps:17,frames:6},
  'spot-dodge':{fps:16,frames:4},roll:{fps:17,frames:6},'air-dodge':{fps:18,frames:6},'ledge-attack':{fps:20,frames:7},
  grabbing:{fps:9,frames:4},grabbed:{fps:4,frames:3},pummel:{fps:18,frames:4},throw:{fps:20,frames:8},'final-smash':{fps:14,frames:12},
  idle:{fps:5,frames:4},walk:{fps:8,frames:4},run:{fps:12,frames:6},dash:{fps:15,frames:4},
@@ -72,6 +75,8 @@ export function animationFrame(f,state,elapsed){
  if(state==='final-smash')clock=f.finalSmashClock??0;
  if(state==='throw')clock=f.throwClock??0;
  if(state==='pummel')clock=f.pummelClock??0;
+ if(state==='downed')clock=f.downedClock??0;
+ if(state.startsWith('getup'))clock=f.getupClock??0;
  if(state==='grabbing'||state==='grabbed')clock=f.grabClock??clock;
  const raw=Math.max(0,clock)*clip.fps;
  const frame=looping.has(state)?Math.floor(raw)%clip.frames:Math.min(clip.frames-1,Math.floor(raw));
