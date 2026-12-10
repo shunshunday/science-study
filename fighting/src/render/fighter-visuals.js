@@ -87,13 +87,26 @@ function fallback(d,i){
  return {species,head:['spikes','hood','helmet','cap','hair'][i%5],gear:archetype,mark:'sigil-'+(i%7),prop:archetype==='sword'?'sword':archetype==='gunner'?'blaster':'focus'};
 }
 const palette = ['#f2c15d','#6ed4c8','#e59ac0','#9b91e8'];
+const fxByArchetype={aerial:'wind',brawler:'impact',zoner:'arcane',heavy:'quake',rush:'speed',sword:'slash',engineer:'tech',trickster:'chaos',beast:'nature',gunner:'plasma',support:'light'};
+const fxOverrides={
+ mario:'fire','donkey-kong':'quake',link:'slash',samus:'plasma',yoshi:'nature',kirby:'star',fox:'plasma',pikachu:'electric',
+ luigi:'wind',ness:'psychic','captain-falcon':'fire',jigglypuff:'music',peach:'heart',bowser:'fire','ice-climbers':'ice','dr-mario':'light',
+ pichu:'electric',falco:'plasma',marth:'slash',ganondorf:'dark',mewtwo:'psychic','mr-game-watch':'ink','meta-knight':'wind',wario:'impact',
+ snake:'tech',lucas:'psychic',sonic:'speed',olimar:'nature',lucario:'aura',rob:'tech','toon-link':'slash','mega-man':'plasma',
+ 'little-mac':'impact','pac-man':'retro','duck-hunt':'retro',ryu:'ki',ridley:'plasma','banjo-kazooie':'nature',goku:'ki',ristar:'star',
+ toad:'nature',waluigi:'chaos','evil-ryu':'dark',tails:'wind',knuckles:'quake','mach-rider':'speed',bomberman:'explosion',
+ krystal:'ice',saki:'plasma',gooey:'goo','chun-li':'ki',weegee:'glitch',porky:'tech',rayman:'wind',shadow:'chaos',geno:'star',
+ snivy:'nature','phoenix-wright':'objection',ashley:'arcane','petey-piranha':'nature',tingle:'wind',crash:'impact',klonoa:'wind',
+ shantae:'arcane',agumon:'fire',tetromino:'grid',sukapon:'impact','black-mage':'arcane',heracross:'nature',goomba:'impact',
+ patamon:'wind',vegeta:'ki','dark-link':'dark',dante:'dark','balloon-fighter':'wind',scizor:'metal',sans:'blue-magic'
+};
 function mix(hex,other,ratio){
  const a=[1,3,5].map(n=>parseInt(hex.slice(n,n+2),16)),b=[1,3,5].map(n=>parseInt(other.slice(n,n+2),16));
  return '#'+a.map((v,i)=>Math.round(v*(1-ratio)+b[i]*ratio).toString(16).padStart(2,'0')).join('');
 }
 export const VISUALS=Object.fromEntries(FIGHTERS.map((d,i)=>{
  const v={...fallback(d,i),...(design[d.id]||{})};
- return [d.id,{...v,color:d.color,light:mix(d.color,'#ffffff',.42),shade:mix(d.color,'#10182b',.48),accent:palette[i%palette.length],size:v.size||1}];
+ return [d.id,{...v,archetype:d.archetype,fx:fxOverrides[d.id]||fxByArchetype[d.archetype]||'impact',color:d.color,light:mix(d.color,'#ffffff',.42),shade:mix(d.color,'#10182b',.48),accent:palette[i%palette.length],size:v.size||1}];
 }));
 export function visual(id,variant=0){
  const v=VISUALS[id]||VISUALS[FIGHTERS[0].id];
