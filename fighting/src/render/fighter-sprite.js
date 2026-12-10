@@ -245,7 +245,7 @@ function drawBodyIdentity(c,v,state,phase){
   if(id==='scizor'){for(const x of [22,50])poly(c,[[x,45],[x+7,40],[x+8,50],[x,53]],'#d8d8d4',INK,1);}
  }
  if(id==='ryu'||id==='goku'||id==='evil-ryu'||id==='vegeta'||id==='little-mac'){
-  const gi=id==='vegeta'?'#4f76a7':id==='little-mac'?'#3c9054':'#eee9dc';
+  const gi=id==='vegeta'?'#4f76a7':id==='little-mac'?'#3c9054':id==='goku'?'#e88732':'#eee9dc';
   poly(c,[[22,38],[30,34],[36,42],[42,34],[50,38],[48,66],[24,66]],gi,INK,1.6);
   line(c,[[36,43],[36,63]],'#a9afba',2);c.fillStyle=v.accent;c.fillRect(24,54,24,4);
   if(id==='vegeta'){rounded(c,24,42,24,13,3,'#9ab1c9',INK,1);c.fillStyle='#e6d8b2';c.fillRect(33,46,6,5);}
@@ -680,7 +680,15 @@ function drawSignatureDetails(c,v,state,phase){
  }
  if(id==='goku'||id==='vegeta'){
   for(let i=0;i<7;i++)poly(c,[[20+i*5,13],[14+i*5,-1-(i%2)*4],[28+i*5,8]],'#282631',INK,1);
-  c.fillStyle='#3c71b7';c.fillRect(23,59,26,4);line(c,[[25,42],[36,57],[47,42]],'#3f79c4',3);
+  if(id==='goku'){
+   poly(c,[[22,38],[29,34],[36,41],[43,34],[50,38],[48,67],[24,67]],'#e88732',INK,1.6);
+   poly(c,[[29,37],[36,45],[43,37],[40,47],[32,47]],'#315f9e',INK,1);
+   c.fillStyle='#315f9e';c.fillRect(23,59,26,5);c.fillRect(18,45,7,6);c.fillRect(47,45,7,6);
+   line(c,[[25,42],[36,57],[47,42]],'#315f9e',3);
+  }else{
+   c.fillStyle='#3c71b7';c.fillRect(23,59,26,4);
+   line(c,[[25,42],[36,57],[47,42]],'#3f79c4',3);
+  }
  }
  if(id==='ridley'){
   poly(c,[[18,44],[4,27],[9,57],[23,63]],'#875577',INK,1);poly(c,[[53,43],[68,27],[63,58],[49,63]],'#875577',INK,1);
@@ -1121,6 +1129,8 @@ const secondaryPoseTuning={
 
 };
 for(const [id,tuning] of Object.entries(secondaryPoseTuning))CHARACTER_POSE_TRACKS[id]=buildSignatureTracks(tuning);
+const missingCharacterPoseProfiles=["mario","donkey-kong","link","samus","yoshi","kirby","fox","pikachu","luigi","ness","captain-falcon","jigglypuff","peach","bowser","ice-climbers","dr-mario","pichu","falco","marth","ganondorf","mewtwo","mr-game-watch","meta-knight","wario","snake","lucas","sonic","olimar","lucario","rob","toon-link","mega-man","little-mac","pac-man","duck-hunt","ryu","ridley","banjo-kazooie","goku","ristar","toad","waluigi","evil-ryu","tails","knuckles","mach-rider","bomberman","krystal","saki","gooey","chun-li","weegee","porky","rayman","shadow","geno","snivy","phoenix-wright","ashley","petey-piranha","tingle","crash","klonoa","shantae","agumon","tetromino","sukapon","black-mage","heracross","goomba","patamon","vegeta","dark-link","dante","balloon-fighter","scizor","sans"].filter(id=>!CHARACTER_POSE_TRACKS[id]);
+if(missingCharacterPoseProfiles.length)throw new Error('Missing character-specific pose profiles: '+missingCharacterPoseProfiles.join(', '));
 
 const loopPoseStates=new Set(['idle','walk','run','dash','jump','fall','guard','ledge']);
 function samplePose(state,phase,clipFrames,fighterId){
