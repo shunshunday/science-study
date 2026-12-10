@@ -205,7 +205,7 @@ const characterFinalSmashes={
  samus:{name:'ゼロレーザー',effect:'zero-laser',damage:36,base:31,radius:66,duration:1.3}
 };
 export function finalSmashSpec(id){
- const base=movesetFor(id).finalSmash;
- return characterFinalSmashes[id]?{...base,...characterFinalSmashes[id]}:base;
+ const set=movesetFor(id),base=set.finalSmash,custom=characterFinalSmashes[id]||{};
+ return {...base,...custom,effectFamily:custom.effectFamily||set.specials[0]?.effect||'impact'};
 }
 export const CHARACTER_FINAL_SMASHES=Object.freeze(characterFinalSmashes);
