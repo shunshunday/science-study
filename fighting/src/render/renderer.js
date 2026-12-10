@@ -278,6 +278,8 @@ export class Renderer{
    c.save();c.globalAlpha=f.alive?1:Math.max(.15,f.koTimer/.9);
    c.fillStyle='rgba(5,12,24,.28)';c.beginPath();c.ellipse(f.x,f.y+34,22,5,0,0,Math.PI*2);c.fill();
    this.sprites.draw(c,f,state.elapsed);
+   if(f.specialTimer>0&&f.specialMoveName){c.save();c.globalAlpha=Math.min(1,f.specialTimer/.12);c.textAlign='center';c.font='900 12px sans-serif';c.lineWidth=3;c.strokeStyle='#10182a';c.strokeText(f.specialMoveName,f.x,f.y-f.h-13,170);c.fillStyle='#fff';c.fillText(f.specialMoveName,f.x,f.y-f.h-13,170);c.restore();}
+   if(f.finalSmashTimer>0&&f.finalSmashName){c.save();c.textAlign='center';c.font='900 17px sans-serif';c.lineWidth=4;c.strokeStyle='#111827';c.strokeText(f.finalSmashName,f.x,f.y-f.h-29,220);c.fillStyle='#ffe49b';c.fillText(f.finalSmashName,f.x,f.y-f.h-29,220);c.restore();}
    c.restore();
   }
   for(const e of state.effects)this.drawEffect(c,e);
@@ -336,6 +338,23 @@ export class Renderer{
   c.translate(p.x,p.y);c.scale(dir,1);
   c.fillStyle=p.color||'#fff';c.shadowColor=p.color||'#fff';c.shadowBlur=18;
   const orb=(r,core,halo)=>{const g=c.createRadialGradient(-r*.3,-r*.35,1,0,0,r);g.addColorStop(0,'#fff');g.addColorStop(.34,core);g.addColorStop(1,halo);c.fillStyle=g;c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fill();};
+  if(p.kind==='final-smash'){
+   const r=(p.r||48)*(1+Math.sin((p.life||0)*18)*.07);
+   c.globalAlpha=.24;c.fillStyle=p.color||'#fff';c.beginPath();c.arc(0,0,r*1.65,0,Math.PI*2);c.fill();c.globalAlpha=1;
+   c.strokeStyle=p.color||'#fff';c.lineWidth=4;c.beginPath();c.arc(0,0,r*1.3,-.9,2.3);c.stroke();
+   c.strokeStyle='#fff';c.lineWidth=2;for(let i=0;i<12;i++){const a=i*Math.PI/6+(p.life||0)*2;c.beginPath();c.moveTo(Math.cos(a)*r*.62,Math.sin(a)*r*.62);c.lineTo(Math.cos(a)*r*(1.15+(i%3)*.1),Math.sin(a)*r*(1.15+(i%3)*.1));c.stroke();}
+   orb(Math.max(18,r*.62),p.effect==='sky-break'?'#c6f5ff':p.effect==='titan-crash'?'#ffd58a':'#f5e8ff',p.color||'#71cce8');
+  }else if(p.kind==='signature-beam'){
+   const r=p.r||14;c.globalAlpha=.28;c.fillStyle=p.color||'#fff';c.fillRect(-105,-r*1.2,105,r*2.4);c.globalAlpha=.85;c.fillStyle=p.color||'#fff';c.fillRect(-90,-r*.38,90,r*.76);c.fillStyle='#fff';c.fillRect(-84,-2,84,4);orb(r,'#fff',p.color||'#6ecde8');
+  }else if(p.kind==='signature-rush'){
+   const r=p.r||17;c.globalAlpha=.4;c.strokeStyle=p.color||'#fff';c.lineWidth=5;for(let i=0;i<3;i++){c.beginPath();c.moveTo(-r*3,-r+i*r);c.lineTo(-r*.35,-r*.25+i*r*.48);c.stroke();}c.globalAlpha=1;orb(r*.75,'#fff',p.color||'#6ecde8');
+  }else if(p.kind==='signature-trap'){
+   const r=p.r||18;c.rotate((1.3-(p.life||0))*3);c.fillStyle=p.color||'#f3b76a';c.strokeStyle='#fff';c.lineWidth=2;c.beginPath();c.moveTo(0,-r);c.lineTo(r*.85,0);c.lineTo(0,r);c.lineTo(-r*.85,0);c.closePath();c.fill();c.stroke();c.fillStyle='#1a2638';c.fillRect(-3,-3,6,6);
+  }else if(p.kind==='signature-guard'){
+   const r=p.r||32;c.globalAlpha=.24;c.fillStyle=p.color||'#fff';c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fill();c.globalAlpha=1;c.strokeStyle=p.color||'#fff';c.lineWidth=3;c.beginPath();c.arc(0,0,r*.88,.2,Math.PI*1.8);c.stroke();c.beginPath();c.arc(0,0,r*.54,Math.PI,Math.PI*2);c.stroke();
+  }else if(p.kind==='signature-area'){
+   const r=p.r||26;c.globalAlpha=.22;c.fillStyle=p.color||'#fff';c.beginPath();c.arc(0,0,r,0,Math.PI*2);c.fill();c.globalAlpha=1;c.strokeStyle=p.color||'#fff';c.lineWidth=3;c.beginPath();c.arc(0,0,r*.9,0,Math.PI*2);c.stroke();for(let i=0;i<8;i++){const a=i*Math.PI/4;c.beginPath();c.moveTo(Math.cos(a)*r*.45,Math.sin(a)*r*.45);c.lineTo(Math.cos(a)*r*1.18,Math.sin(a)*r*1.18);c.stroke();}orb(r*.28,'#fff',p.color||'#6ecde8');
+  }
   if(p.kind==='kamehameha'){
    c.fillStyle='rgba(54,157,255,.46)';c.fillRect(-88,-13,88,26);c.fillStyle='#70dfff';c.fillRect(-92,-6,91,12);orb(19,'#83eaff','#1769dc');
    c.strokeStyle='#d6fbff';c.lineWidth=2;c.beginPath();c.arc(0,0,23,-1.1,1.1);c.stroke();
@@ -432,6 +451,12 @@ export class Renderer{
    const damage=Math.floor(f.damage),damageColor=damage>=130?'#ff5b63':damage>=80?'#ffd06d':'#f7f8fb';
    c.font='900 37px Impact,Arial Narrow,sans-serif';c.lineWidth=4;c.strokeStyle='#0b1422';c.lineJoin='round';c.strokeText(damage+'%',nameX+6,y+62,Math.max(70,nameW-9));c.fillStyle=damageColor;c.fillText(damage+'%',nameX+6,y+62,Math.max(70,nameW-9));
    c.font='bold 9px sans-serif';c.fillStyle='#c8d4e3';c.fillText('KO '+f.kos,nameX+8,y+77);
+   // Final-smash charge is visible for every fighter, not only when a special form is active.
+   const fsMeter=Math.max(0,Math.min(100,f.fsMeter||0)),fsX=x+w-8,fsY=y+30,fsH=47;
+   c.fillStyle='rgba(0,0,0,.58)';c.fillRect(fsX-1,fsY-1,5,fsH+2);
+   c.fillStyle='rgba(255,255,255,.2)';c.fillRect(fsX,fsY,3,fsH);
+   c.fillStyle=fsMeter>=100?'#ffe17a':'#61d9ed';c.fillRect(fsX,fsY+fsH*(1-fsMeter/100),3,fsH*fsMeter/100);
+   c.fillStyle=fsMeter>=100?'#ffe17a':'#a8c6d8';c.font='bold 6px sans-serif';c.textAlign='center';c.fillText('FS',fsX+1,fsY-3);
    if(f.id==='agumon'&&(f.formId||'base')==='base'){
     const meter=Math.max(0,Math.min(100,f.evolutionMeter||0)),mx=nameX+7,my=y+83,mw=Math.max(42,nameW-16);
     c.font='bold 7px sans-serif';c.fillStyle='#e7d7a8';c.fillText('DIGIVOLVE',mx,my-2);
