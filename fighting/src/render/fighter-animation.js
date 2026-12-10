@@ -25,11 +25,11 @@ export function animationState(f){
 const clips={
  idle:{fps:5,frames:4},walk:{fps:8,frames:4},run:{fps:12,frames:6},dash:{fps:15,frames:4},
  jump:{fps:8,frames:3},doubleJump:{fps:14,frames:4},fall:{fps:5,frames:2},land:{fps:14,frames:3},respawn:{fps:12,frames:5},
- jab:{fps:24,frames:4},strong:{fps:18,frames:5},smash:{fps:12,frames:6},
- 'special-neutral':{fps:12,frames:6},'special-side':{fps:15,frames:6},'special-up':{fps:14,frames:6},'special-down':{fps:11,frames:6},
- 'strong-up':{fps:17,frames:5},'strong-down':{fps:17,frames:5},'smash-up':{fps:12,frames:6},'smash-down':{fps:12,frames:6},
+ jab:{fps:24,frames:4},strong:{fps:18,frames:5},smash:{fps:16,frames:7},
+ 'special-neutral':{fps:12,frames:7},'special-side':{fps:15,frames:9},'special-up':{fps:14,frames:9},'special-down':{fps:11,frames:7},
+ 'strong-up':{fps:17,frames:5},'strong-down':{fps:17,frames:5},'smash-up':{fps:16,frames:7},'smash-down':{fps:16,frames:7},
  guard:{fps:7,frames:3},dodge:{fps:16,frames:4},
- hurt:{fps:9,frames:3},launch:{fps:10,frames:4},ledge:{fps:5,frames:2},victory:{fps:7,frames:5},ko:{fps:10,frames:6}
+ hurt:{fps:9,frames:6},launch:{fps:10,frames:6},ledge:{fps:5,frames:2},victory:{fps:7,frames:5},ko:{fps:10,frames:9}
 };
 const looping=new Set(['idle','walk','run','dash','jump','fall','guard','ledge']);
 export function animationFrame(f,state,elapsed){
@@ -45,6 +45,7 @@ export function animationFrame(f,state,elapsed){
  if(state==='victory')clock=f.victoryClock??clock;
  const raw=Math.max(0,clock)*clip.fps;
  const frame=looping.has(state)?Math.floor(raw)%clip.frames:Math.min(clip.frames-1,Math.floor(raw));
- return {state,frame,phase:raw%clip.frames,frames:clip.frames,complete:!looping.has(state)&&frame===clip.frames-1};
+ const phase=looping.has(state)?raw%clip.frames:Math.min(raw,clip.frames-1);
+ return {state,frame,phase,frames:clip.frames,complete:!looping.has(state)&&frame===clip.frames-1};
 }
 export const ANIMATION_CLIPS=clips;
