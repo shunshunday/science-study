@@ -4,7 +4,7 @@ import {clamp,rectsOverlap} from './math.js';
 import {attackSpec,specialSpec,finalSmashSpec,movesetFor} from '../catalog/fighter-movesets.js';
 
 export function createFighter(slot,def,kind='cpu',level=5,team=slot%2,stocks=3){
- return {slot,id:def.id,kind,level,team,x:250+(slot%3)*390,y:300-Math.floor(slot/3)*55,vx:0,vy:0,w:42,h:66,damage:0,stocks,kos:0,dealt:0,falling:false,grounded:false,coyote:.08,jumps:0,facing:slot%2? -1:1,stun:0,invul:1.2,shield:0,dodge:0,ledge:0,drop:0,attack:null,attackCd:0,specialCd:0,combo:0,comboTimer:0,respawn:0,lastHitBy:-1,variant:0,formId:'base',auraMultiplier:1,evolutionMeter:0,formTimer:0,formReturnTo:'base',alive:true,animClock:0,landTimer:0,landClock:0,specialTimer:0,specialClock:0,koTimer:0,koClock:0,spawnTimer:0,spawnClock:0,hitClock:0,dashTimer:0,fsMeter:0,finalSmashTimer:0,finalSmashClock:0,tauntTimer:0,tauntClock:0,tauntIndex:0,introTimer:.68,introClock:0,grabCooldown:0,grabAttempt:0,grabbing:-1,grabbedBy:-1,grabbedTimer:0,grabEscape:0,grabCommand:'',grabThrowDirection:'forward',pummelCooldown:0,pummelTimer:0,pummelClock:0,throwTimer:0,throwClock:0,turnTimer:0,turnClock:0,skidTimer:0,skidClock:0,dodgeType:'spot',dodgeClock:0,crouching:false,crawling:false};
+ return {slot,id:def.id,kind,level,team,x:250+(slot%3)*390,y:300-Math.floor(slot/3)*55,vx:0,vy:0,w:42,h:66,damage:0,stocks,kos:0,dealt:0,falling:false,grounded:false,coyote:.08,jumps:0,facing:slot%2? -1:1,stun:0,invul:1.2,shield:0,dodge:0,ledge:0,drop:0,attack:null,attackCd:0,specialCd:0,combo:0,comboTimer:0,respawn:0,lastHitBy:-1,variant:0,formId:'base',auraMultiplier:1,evolutionMeter:0,formTimer:0,formReturnTo:'base',alive:true,animClock:0,landTimer:0,landClock:0,specialTimer:0,specialClock:0,koTimer:0,koClock:0,spawnTimer:0,spawnClock:0,hitClock:0,dashTimer:0,fsMeter:0,finalSmashTimer:0,finalSmashClock:0,tauntTimer:0,tauntClock:0,tauntIndex:0,introTimer:.68,introClock:0,grabCooldown:0,grabAttempt:0,grabbing:-1,grabbedBy:-1,grabbedTimer:0,grabEscape:0,grabCommand:'',grabThrowDirection:'forward',pummelCooldown:0,pummelTimer:0,pummelClock:0,throwTimer:0,throwClock:0,turnTimer:0,turnClock:0,skidTimer:0,skidClock:0,dodgeType:'spot',dodgeClock:0,crouching:false,crawling:false,downed:false,downedTimer:0,downedClock:0,downedOnLanding:false,getupTimer:0,getupClock:0,getupType:'stand'};
 }
 function setMelee(f,kind,dir){
  const d=fighter(f.id),fs=formStats(f.id,f.formId),fm=formMechanics(f.id,f.formId);
@@ -180,6 +180,8 @@ export function updateFighter(f,input,dt,platforms){
  }else{f.w=bodyW;f.h=bodyH;}
  f.spawnTimer=Math.max(0,(f.spawnTimer||0)-dt);
  if(f.introTimer>0){f.introTimer=Math.max(0,f.introTimer-dt);f.introClock=(f.introClock||0)+dt;}
+ if(f.downed&&f.grounded){f.downedTimer=Math.max(0,(f.downedTimer||0)-dt);f.downedClock=(f.downedClock||0)+dt;}
+ if(f.getupTimer>0){f.getupTimer=Math.max(0,f.getupTimer-dt);f.getupClock=(f.getupClock||0)+dt;if(f.getupTimer===0)f.getupType='stand';}
  if(f.tauntTimer>0){f.tauntTimer=Math.max(0,f.tauntTimer-dt);f.tauntClock=(f.tauntClock||0)+dt;}
  if(f.finalSmashTimer>0){f.finalSmashTimer=Math.max(0,f.finalSmashTimer-dt);f.finalSmashClock=(f.finalSmashClock||0)+dt;}
  if(f.throwTimer>0){f.throwTimer=Math.max(0,f.throwTimer-dt);f.throwClock=(f.throwClock||0)+dt;}
@@ -199,6 +201,20 @@ export function updateFighter(f,input,dt,platforms){
   f.prev={...input};return null;
  }
  if(f.finalSmashTimer>0){f.vx*=Math.pow(.12,dt);f.vy*=Math.pow(.25,dt);f.prev={...input};return null;}
+ if(f.downed&&f.grounded){
+  f.vx*=Math.pow(.02,dt);f.vy=0;
+  if(pressed('punch')||pressed('kick')){
+   f.downed=false;f.downedTimer=0;f.getupTimer=.48;f.getupClock=0;f.getupType='attack';
+   setMelee(f,'jab3','side');f.attack.moveKey='getup-attack';f.attack.moveName='起き上がり攻撃';f.attack.damage*=.9;f.attack.base*=.9;
+  }else if(pressed('dodge')||pressed('left')||pressed('right')){
+   const rollDir=input.left?-1:input.right?1:-f.facing;
+   f.downed=false;f.downedTimer=0;f.getupTimer=.42;f.getupClock=0;f.getupType='roll';
+   f.vx=rollDir*430;f.facing=rollDir;f.invul=Math.max(f.invul,.24);
+  }else if(pressed('jump')||f.downedTimer<=0){
+   f.downed=false;f.downedTimer=0;f.getupTimer=.34;f.getupClock=0;f.getupType='stand';f.invul=Math.max(f.invul,.12);
+  }
+  f.prev={...input};return null;
+ }
  if(f.grabbing>=0){
   if(pressed('punch'))f.grabCommand='pummel';
   if(pressed('kick')||pressed('grab')){f.grabCommand='throw';f.grabThrowDirection=input.up?'up':input.down?'down':input.left||input.right?(input.left=== (f.facing>0)?'back':'forward'):'forward';}
@@ -268,7 +284,10 @@ export function updateFighter(f,input,dt,platforms){
    f.y=p.y-f.h/2;f.vy=0;f.grounded=true;f.jumps=0;f.coyote=.1;break;
   }
  }
- if(!wasGrounded&&f.grounded){f.landTimer=.18;f.landClock=0;}
+ if(!wasGrounded&&f.grounded){
+  f.landTimer=.18;f.landClock=0;
+  if(f.downedOnLanding){f.downed=true;f.downedTimer=.42;f.downedClock=0;f.downedOnLanding=false;f.attack=null;f.shield=0;}
+ }
  if(!f.grounded&&f.vy>0&&f.y>390&&f.y<550&&(f.x<145||f.x>1135)&&f.ledge<=0){f.ledge=.5;f.y=390;f.vy=0;f.invul=.2;}
  f.x=clamp(f.x,-430,1710);
  if(f.damage>0)f.damage=clamp(f.damage,0,999);
@@ -288,6 +307,7 @@ export function hitFighter(target,attack,attacker){
   target.vx=Math.cos(attack.angle??.32)*knock*direction;
   target.vy=-Math.sin(attack.angle??.32)*knock-80;
   target.stun=Math.min(.65,.12+knock*.006);target.hitClock=0;target.hitFlash=.12;target.grounded=false;target.jumps=Math.max(target.jumps,1);
+  if(knock>370){target.downedOnLanding=true;target.downed=false;target.getupTimer=0;}
   target.invul=.13;target.fsMeter=Math.min(100,(target.fsMeter||0)+damage*.82);
  }
  attacker.dealt+=damage;attacker.fsMeter=Math.min(100,(attacker.fsMeter||0)+damage*.34);
@@ -327,4 +347,4 @@ export function tickProjectile(p,dt,fighters,stage){
 export function isKO(f,blast){
  return f.alive&&(f.x<blast.left||f.x>blast.right||f.y<blast.top||f.y>blast.bottom);
 }
-export function knockOut(f){f.stocks--;f.alive=false;f.respawn=1.45;f.koTimer=.9;f.koClock=0;f.attack=null;f.damage=0;f.vx=0;f.vy=0;f.shield=0;f.ledge=0;f.specialTimer=0;f.grabbedBy=-1;f.grabbing=-1;f.grabAttempt=0;f.fsMeter=0;return true;}
+export function knockOut(f){f.stocks--;f.alive=false;f.respawn=1.45;f.koTimer=.9;f.koClock=0;f.attack=null;f.damage=0;f.vx=0;f.vy=0;f.shield=0;f.ledge=0;f.specialTimer=0;f.grabbedBy=-1;f.grabbing=-1;f.grabAttempt=0;f.fsMeter=0;f.downed=false;f.downedOnLanding=false;f.downedTimer=0;f.getupTimer=0;return true;}
