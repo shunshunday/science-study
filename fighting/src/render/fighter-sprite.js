@@ -413,6 +413,56 @@ function drawFace(c,v,elapsed=0){
  c.fillStyle='#5a3036';c.fillRect(34,31,9,2);
  if(v.prop==='mustache'||v.prop==='angular-moustache')poly(c,[[28,29],[35,32],[36,29],[43,32],[48,28],[43,35],[36,34],[30,35]],'#4d3327',null);
 }
+function drawSignatureDetails(c,v,state,phase){
+ const id=v.id;
+ if(id==='mario'||id==='dr-mario'||id==='luigi'){
+  const cap=id==='luigi'?'#369653':'#d9433f';
+  poly(c,[[20,16],[23,7],[42,4],[52,11],[56,17],[45,16],[37,13],[27,17]],cap,INK,1.5);
+  poly(c,[[20,16],[36,14],[55,17],[51,21],[25,20]],cap,INK,1.2);
+  ellipse(c,37,11,4.1,3.5,'#fff4e3',INK,1);
+  c.fillStyle=cap;c.font='bold 5px sans-serif';c.textAlign='center';c.fillText(id==='luigi'?'L':'M',37,13);
+ }
+ if(id==='link'||id==='toon-link'||id==='dark-link'){
+  const cap=id==='dark-link'?'#343344':'#3d9859';
+  poly(c,[[22,15],[27,6],[42,7],[51,14],[48,19],[36,16],[27,19]],cap,INK,1.3);
+  poly(c,[[27,14],[16,17],[8,29],[18,25],[31,18]],cap,INK,1.3);
+  poly(c,[[24,18],[17,25],[14,34],[22,29]],'#d6ad79',INK,1);
+ }
+ if(id==='pikachu'||id==='pichu'){
+  poly(c,[[24,13],[18,-3],[29,7]],v.color,INK,1.2);
+  poly(c,[[43,11],[56,-2],[51,16]],v.color,INK,1.2);
+  poly(c,[[20,1],[18,-3],[22,-1]],'#292b37',null);
+  poly(c,[[52,1],[56,-2],[54,3]],'#292b37',null);
+  ellipse(c,23,37,4.2,3.2,'#e45b51',null);ellipse(c,49,37,4.2,3.2,'#e45b51',null);
+  ellipse(c,36,29,1.5,1.5,INK,null);
+ }
+ if(id==='sonic'||id==='shadow'){
+  const q=id==='shadow'?'#262b39':'#278bc7';
+  poly(c,[[27,12],[12,7],[20,20],[8,25],[24,27]],q,INK,1.5);
+  poly(c,[[38,11],[54,3],[49,19],[65,24],[45,27]],q,INK,1.5);
+  poly(c,[[28,30],[39,30],[46,35],[38,39],[27,37]],'#f1d9b7',INK,1);
+ }
+ if(id==='samus'){
+  rounded(c,22,15,29,9,3,'#78d9e8','#1b3044',1.2);
+  c.fillStyle='#d9fbff';c.fillRect(26,18,20,2);
+ }
+ if(id==='captain-falcon'){
+  poly(c,[[24,12],[31,1],[40,8],[47,1],[51,15]],'#e6bf48',INK,1.5);
+  rounded(c,24,17,25,5,2,'#8bd9e7',INK,1);
+ }
+ if(id==='bowser'){
+  poly(c,[[23,15],[17,1],[31,8],[36,0],[42,8],[55,1],[49,18]],'#e7d9b5',INK,1.5);
+  ellipse(c,36,53,12,9,'#e4c59a',INK,1);
+ }
+ if(id==='fox'||id==='falco'||id==='krystal'){
+  poly(c,[[24,15],[17,1],[31,9]],v.color,INK,1.2);
+  poly(c,[[43,10],[56,0],[51,18]],v.color,INK,1.2);
+  poly(c,[[39,27],[53,30],[47,35],[36,34]],'#e7d0b2',INK,1);
+ }
+ if(id==='marth'){
+  for(let i=0;i<4;i++)poly(c,[[24+i*6,12],[20+i*6,1-(i%2)*3],[31+i*6,8]],'#416da5',INK,1);
+ }
+}
 function drawParticles(c,v,state,phase){
  const active=state.startsWith('special-')||state.startsWith('smash')||state.startsWith('strong')||state.startsWith('air')||state==='jab';
  const pulse=phase<.5?phase*2:1-(phase-.5)*2;
@@ -536,6 +586,7 @@ export class FighterSpriteRenderer{
   drawGear(c,v,state,phase);
   drawHeadWithRig(c,v,state,phase,rig);
   drawFace(c,v,elapsed);
+  drawSignatureDetails(c,v,state,phase);
   drawProp(c,v,state,phase,{weapon:motion[6],armFront:motion[3]});
   drawParticles(c,v,state,phase);
   if(state==='guard'){ellipse(c,36,43,30,37,null,'#b4edff',2);ellipse(c,36,43,27,34,null,'#6fcde6',1);}
