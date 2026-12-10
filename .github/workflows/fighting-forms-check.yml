@@ -27,6 +27,7 @@ jobs:
             node --input-type=module --check < "$file"
           done
           node --check fighting/server/server.js
+          sed -n '/<script type="module">/,/<\/script>/p' fighting/animation-lab.html | sed '1d;$d' | node --input-type=module --check
       - name: Run alternate-form smoke test
         run: node fighting/tests/alternate-forms-smoke.mjs
       - name: Run fighter art coverage test
