@@ -226,7 +226,7 @@ function showResults(){
  });
  const back=document.createElement('button');back.className='secondary';back.textContent='タイトルへ';back.addEventListener('click',()=>{if(frameId)cancelAnimationFrame(frameId);game=null;online=false;if(net.connected)net.leave();show('title');setStatus('LOCAL');});
  const change=document.createElement('button');change.className='secondary';change.textContent='キャラ変更';change.addEventListener('click',()=>{
-  game=null;if(online){onlineSelection=(currentRoom?.players||[]).map(p=>({slot:p.slot,kind:'online',level:0,fighterId:p.fighterId,variant:p.variant||0,team:p.slot%2}));const occupied=new Set(onlineSelection.map(p=>p.slot));const savedBots=currentRoom?.config?.cpuSlots||[];let n=currentRoom?.bots||0;for(let i=0;i<6&&n>0;i++)if(!occupied.has(i)){const saved=savedBots.find(x=>x.slot===i)||{};onlineSelection.push({slot:i,kind:'cpu',level:saved.level||5,fighterId:saved.fighterId||FIGHTERS[(i*9)%FIGHTERS.length].id,variant:saved.variant||0,formId:saved.formId||'base',team:saved.team??i%2});n--;}}
+  game=null;if(online){onlineSelection=(currentRoom?.players||[]).map(p=>({slot:p.slot,kind:'online',level:0,fighterId:p.fighterId,variant:p.variant||0,formId:p.formId||'base',team:p.slot%2}));const occupied=new Set(onlineSelection.map(p=>p.slot));const savedBots=currentRoom?.config?.cpuSlots||[];let n=currentRoom?.bots||0;for(let i=0;i<6&&n>0;i++)if(!occupied.has(i)){const saved=savedBots.find(x=>x.slot===i)||{};onlineSelection.push({slot:i,kind:'cpu',level:saved.level||5,fighterId:saved.fighterId||FIGHTERS[(i*9)%FIGHTERS.length].id,variant:saved.variant||0,formId:saved.formId||'base',team:saved.team??i%2});n--;}}
   selectedSlot=online?mySlot:0;renderFighterSelect();show('select');
  });
  actions.append(again,change,back);box.append(actions);overlay.append(box);overlay.classList.remove('hidden');
@@ -266,7 +266,7 @@ net.addEventListener('input',e=>{remoteInputs[e.detail.slot]=e.detail.input||{};
 net.addEventListener('snapshot',e=>{if(online&&!host)applySnapshot(e.detail.snapshot);});
 net.addEventListener('start',e=>{
  currentRoom={...currentRoom,players:e.detail.players||currentRoom.players,bots:e.detail.bots||0,config:e.detail.config||{}};
- const players=currentRoom.players.map(p=>({slot:p.slot,kind:'online',level:0,fighterId:p.fighterId,variant:p.variant,formId:p.formId||'base',team:p.slot%2}));
+ const players=currentRoom.players.map(p=>{const localChoice=onlineSelection.find(x=>x.slot===p.slot);return {slot:p.slot,kind:'online',level:0,fighterId:p.fighterId,variant:p.variant,formId:p.formId||localChoice?.formId||'base',team:p.slot%2};});
  const occupied=new Set(players.map(p=>p.slot));let n=currentRoom.bots;const cfg=currentRoom.config||{stageId:STAGES[0].id,rules:{mode:'ffa',stocks:3,time:300,items:'low',hazards:true}};
  const cpuSlots=cfg.cpuSlots||[];
  for(let i=0;i<6&&n>0;i++)if(!occupied.has(i)){
