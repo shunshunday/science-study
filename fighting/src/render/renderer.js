@@ -471,6 +471,7 @@ export class Renderer{
     c.strokeStyle='#fff';c.lineWidth=2;for(let i=0;i<12;i++){const a=i*Math.PI/6+(p.life||0)*2;c.beginPath();c.moveTo(Math.cos(a)*r*.62,Math.sin(a)*r*.62);c.lineTo(Math.cos(a)*r*(1.15+(i%3)*.1),Math.sin(a)*r*(1.15+(i%3)*.1));c.stroke();}
    }
    orb(Math.max(18,r*.48),style==='sky-break'?'#c6f5ff':style==='titan-crash'?'#ffd58a':style==='radiant-judgment'?'#fff0b8':'#f5e8ff',p.color||'#71cce8');
+   if(p.effectFamily)drawSignatureMark(c,{effect:p.effectFamily,color:p.color||'#fff',r:r*.9});
   }else if(kind==='signature-beam'){
    const r=p.r||14;c.globalAlpha=.28;c.fillStyle=p.color||'#fff';c.fillRect(-105,-r*1.2,105,r*2.4);c.globalAlpha=.85;c.fillStyle=p.color||'#fff';c.fillRect(-90,-r*.38,90,r*.76);c.fillStyle='#fff';c.fillRect(-84,-2,84,4);orb(r,'#fff',p.color||'#6ecde8');
   }else if(kind==='signature-rush'){
