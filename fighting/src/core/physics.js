@@ -29,7 +29,7 @@ function special(f,input){
  const fs=formStats(f.id,f.formId),fm=formMechanics(f.id,f.formId);
  f.specialTimer=.58;f.specialClock=0;f.specialDirection=direction;f.specialMoveName=specialSpec(f.id,direction).name;
  f.specialCd=direction==='up'?1.0:1.25;
- const setShot=(kind,damage,base,r,life,vx=f.facing*460,vy=0)=>({owner:f.slot,fighterId:f.id,direction,x:f.x+f.facing*35,y:f.y-24,vx,vy,life,r,damage,base,angle:.3,color:d.color,kind,hit:new Set()});
+ const setShot=(kind,damage,base,r,life,vx=f.facing*460,vy=0)=>({owner:f.slot,fighterId:f.id,direction,x:f.x+f.facing*35,y:f.y-24,vx,vy,life,r,damage,base,angle:.3,color:d.color,kind,fxKind:kind,hit:new Set()});
  if(f.id==='sonic'){
   if(direction==='neutral'){const shot=setShot('seeker',10,7,14,.95,f.facing*520,-24);shot.moveName='ホーミングアタック';return shot;}
   if(direction==='side'){f.vx=f.facing*790;f.vy-=65;f.invul=Math.max(f.invul,.12);setMelee(f,'smash','side');f.attack.damage*=.82;return null;}
