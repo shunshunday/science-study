@@ -63,6 +63,28 @@ function classifySpecial(name,archetype){
  for(const [role,re] of Object.entries(specialKeywords))if(re.test(name))return role;
  return archetype==='sword'?'rush':archetype==='heavy'?'area':archetype==='zoner'||archetype==='gunner'?'beam':archetype==='support'?'guard':'rush';
 }
+function classifyEffect(name,role,archetype){
+ const families=[
+  ['fire',/火|炎|ファイア|フレイム|ブレス|フレア|fire|flame|breath|flare/i],
+  ['ice',/氷|アイス|ブリザ|フリーズ|ice|freeze|blizzard/i],
+  ['electric',/電|雷|サンダー|ボルト|ボルテッカー|electric|lightning|thunder|volt/i],
+  ['slash',/斬|剣|ブレード|ソード|カッター|slash|blade|sword/i],
+  ['psychic',/念|波動|サイ|精神|重力|psychic|psy|mind|gravity/i],
+  ['wind',/風|旋風|竜巻|トルネード|wind|tornado|cyclone/i],
+  ['nature',/葉|草|種|つる|リーフ|leaf|vine|plant|nature/i],
+  ['star',/星|スタ|スター|star|cosmic|galaxy/i],
+  ['explosion',/爆|ボム|ボンバー|blast|bomb|explosion/i],
+  ['dark',/闇|ダーク|シャドウ|カオス|dark|shadow|chaos/i],
+  ['light',/光|聖|ライト|radiant|holy|light/i],
+  ['water',/水|波|ウォーター|water|wave|splash/i],
+  ['music',/歌|音|ミュージック|song|music|melody/i],
+  ['metal',/鋼|メタル|鉄|metal|iron|steel/i],
+  ['heart',/ハート|愛|癒|ヒール|heart|love|heal/i],
+  ['poison',/毒|ポイズン|poison|venom/i]
+ ];
+ for(const [family,re] of families)if(re.test(name))return family;
+ return ({beam:'plasma',rush:archetype==='sword'?'slash':'impact',mobility:'wind',guard:'light',trap:'explosion',area:'impact'}[role]||'impact');
+}
 function tuneAttack(id,archetype,key,base){
  const h=hash(id+':'+key),factor=1+((h% nine())-4)*.012;
  function nine(){return 9;}
@@ -102,7 +124,7 @@ function signatureMove(def,index){
   windup:round(.09+((seed>>>5)%7)*.018,3),
   active:round(.1+((seed>>>11)%8)*.018,3),
   recovery:round(.22+((seed>>>17)%9)*.025,3),
-  effect:['beam','rush','mobility','guard','trap','area'].includes(role)?role:'area'
+  effect:classifyEffect(name,role,def.archetype)
  };
 }
 function build(def){
