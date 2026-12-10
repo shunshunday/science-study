@@ -238,7 +238,7 @@ function step(dt){
   if(f.downed&&!old.downed)sound.play('downed');
   if(f.attack&&f.attack!==old.attack)sound.play(f.attack.kind==='smash'||f.attack.kind==='jab3'?'smash':'attack',Math.min(1.2,(f.attack.damage||5)/14));
   if(f.specialTimer>0&&old.special<=0)sound.play('special');
-  if(f.finalSmashTimer>old.finalSmash)sound.play('special',1.2);
+  if(f.finalSmashTimer>old.finalSmash){sound.play('special',1.2);renderer.flash=Math.max(renderer.flash||0,1);}
   if(f.damage>old.damage+.1)sound.play('hit',Math.min(1.2,(f.damage-old.damage)/12));
   if(f.stocks<old.stocks)sound.play('ko',1.15);
   if(f.dodge>old.dodge)sound.play('dodge');
