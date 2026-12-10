@@ -1326,6 +1326,20 @@ function drawFormDetails(c,v,state,phase){
  if(v.id==='lucario'&&form==='auraless')return;
  if(pulse>.93&&state==='idle'&&form==='greymon')ellipse(c,36,12,24,26,null,'#f4c779',1.2);
 }
+function drawWeaponTrail(c,v,state,phase,progress=0){
+ const p=v.prop||'',isSword=p.includes('sword')||p==='thin-sword'||p==='gold-sword'||p==='dark-sword';
+ const isStaff=p==='staff'||p==='crystal-staff',isHammer=p.includes('hammer'),isClaw=p==='claws'||p==='claw-arms';
+ const active=state==='jab'||state==='jab2'||state==='jab3'||state==='rapid'||state==='dash-attack'||state.startsWith('strong')||state.startsWith('smash')||state.startsWith('air')||state.startsWith('special-')||state==='getup-attack'||state==='ledge-attack';
+ if(!active||(!isSword&&!isStaff&&!isHammer&&!isClaw))return;
+ const power=state.startsWith('smash')||state==='jab3'?1.25:state==='rapid'?.55:1;
+ const angle=-1.05+Math.max(0,Math.min(1,progress))*1.55+(phase*.08);
+ c.save();c.translate(51,42);c.rotate(angle);
+ c.globalAlpha=.5*power;c.lineCap='round';c.strokeStyle=isSword?'#e5f7ff':isStaff?'#c7f3ff':isHammer?'#ffe0a0':v.accent;c.lineWidth=isSword?4:isHammer?6:3;
+ c.beginPath();c.arc(0,0,isSword?34:isHammer?28:27,-.78,.38);c.stroke();
+ c.globalAlpha=.8*power;c.strokeStyle='#fff';c.lineWidth=1.4;c.beginPath();c.arc(0,0,isSword?34:isHammer?28:27,-.65,-.22);c.stroke();
+ for(let i=0;i<3;i++){const a=-.62+i*.26,x=Math.cos(a)*(isSword?34:28),y=Math.sin(a)*(isSword?34:28);c.fillStyle=i===1?'#fff':v.light;c.fillRect(x-1,y-1,2,2);}
+ c.restore();
+}
 function drawParticles(c,v,state,phase){
  const active=state.startsWith('special-')||state.startsWith('smash')||state.startsWith('strong')||state.startsWith('air')||state==='jab';
  const pulse=phase<.5?phase*2:1-(phase-.5)*2;
@@ -1906,6 +1920,7 @@ export class FighterSpriteRenderer{
   drawSignatureDetails(c,v,state,phase);
   drawFormDetails(c,v,state,phase);
   drawProp(c,v,state,phase,{weapon:motion[6],armFront:motion[3]});
+  drawWeaponTrail(c,v,state,phase,attackProgress);
   drawParticles(c,v,state,phase);
   if(state==='intro'){
    const t=Math.min(1,phase/clip.frames),r=16+t*26;c.globalAlpha=.42*(1-t*.45);c.strokeStyle=v.light;c.lineWidth=2;c.beginPath();c.ellipse(36,50,r,r*1.25,0,0,Math.PI*2);c.stroke();c.globalAlpha=1;
