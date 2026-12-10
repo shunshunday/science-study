@@ -76,6 +76,8 @@ for (const token of ['value="7"','value="jab2"','value="jab3"','value="rapid"','
 for (const token of ['select-arcade-top','select-start-bar','select-players']) {
   assert.ok(selectHtml.includes(token), 'fighter select markup missing ' + token);
 }
+assert.ok(css.includes('repeat(14,minmax(0,1fr))'), 'desktop roster should use a fourteen-column grid');
+assert.ok(css.includes('grid-template-columns:repeat(6,minmax(0,1fr))'), 'desktop roster should provide six player panels');
 for (const token of ['select-arcade-top','fighter-roster','player-select','player-select-portrait']) {
   assert.ok(css.includes(token), 'fighter select styling missing ' + token);
 }
@@ -83,7 +85,9 @@ for (const token of ['Digit[1-6]','ArrowLeft','ArrowRight']) {
   assert.ok(main.includes(token), 'roster keyboard navigation missing ' + token);
 }
 assert.ok(sound.includes("play(name,intensity=1,signature=''"), 'sound bank should support per-fighter timbre');
+assert.ok(sound.includes('const pitch=.93+(seed%15)*.01'), 'sound pitch should vary by fighter identity');
 assert.ok(main.includes("sound.play('win',1,game.winner.id)"), 'winner sound should use the winning fighter identity');
+assert.ok(main.includes("renderer.flash=Math.max(renderer.flash||0,1)"), 'Final Smash activation should trigger a full-screen flash');
 for (const token of ['intro','taunt','attack','smash','special','guard','dodge','grab','hit','ko','ready','win','land','ledge','respawn','throw','pummel','downed']) {
   assert.ok(sound.includes(token), 'sound bank missing event cue ' + token);
 }
