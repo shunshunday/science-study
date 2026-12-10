@@ -332,9 +332,11 @@ function drawGear(c,v,pose,phase){
 }
 function drawProp(c,v,pose,phase,motion){
  const p=v.prop;
+ const armAngle=motion?.armFront??0,handX=51+Math.cos(armAngle)*23,handY=42+Math.sin(armAngle)*23;
+ c.save();c.translate(handX-51,handY-42);
  if(p.includes('sword')||p==='thin-sword'||p==='gold-sword'||p==='dark-sword'){
   const swing=motion?.weapon??(pose==='jab'||pose.startsWith('strong')||pose.startsWith('smash')||pose.startsWith('special-')?-.8:pose==='run'?.18:0);
-  c.save();c.translate(49,49);c.rotate(swing-.25);
+  c.save();c.translate(51,42);c.rotate(swing-.25);
   poly(c,[[0,3],[5,-1],[8,-34],[4,-39],[0,-32]],'#d8edf7',INK,1.5);c.fillStyle=v.accent;c.fillRect(-2,0,12,4);c.fillStyle='#eee0a6';c.fillRect(3,-4,3,9);c.restore();
  }
  if(p.includes('shield')){poly(c,[[12,43],[23,39],[25,60],[18,69],[11,60]],'#7cadd2');c.fillStyle=v.accent;c.fillRect(16,48,7,3);}
@@ -394,6 +396,7 @@ function drawProp(c,v,pose,phase,motion){
  if(p==='leaf-sprout'||p==='leaf-arms'||p==='leaf-tail'){poly(c,[[51,48],[60,31],[66,39],[60,51]],'#59ad67');poly(c,[[16,48],[7,34],[18,37],[24,50]],'#59ad67');}
  if(p==='claws'||p==='claw-arms'){for(let i=0;i<3;i++)poly(c,[[54+i*3,46],[60+i*3,42],[58+i*3,53]],'#e5e8d6');}
  if(p==='scarf'||p==='torn-headband'){poly(c,[[39,32],[56,36],[65,46],[54,42],[48,39]],'#d94e52');}
+ c.restore();
 }
 function drawFace(c,v){
  if(v.species==='robot'||v.species==='robot-hero'||v.species==='toy-robot'){
@@ -525,7 +528,7 @@ export class FighterSpriteRenderer{
   drawGear(c,v,state,phase);
   drawHeadWithRig(c,v,state,phase,rig);
   drawFace(c,v);
-  drawProp(c,v,state,phase,{weapon:motion[6]});
+  drawProp(c,v,state,phase,{weapon:motion[6],armFront:motion[3]});
   drawParticles(c,v,state,phase);
   if(state==='guard'){ellipse(c,36,43,30,37,null,'#b4edff',2);ellipse(c,36,43,27,34,null,'#6fcde6',1);}
   if(state==='respawn'){ellipse(c,36,48,26,36,null,'#b6f4ff',2);}
