@@ -37,7 +37,7 @@ const looping=new Set(['idle','walk','run','dash','jump','fall','guard','ledge']
 export function animationFrame(f,state,elapsed){
  const clip=clips[state]||clips.idle;
  let clock=f.animClock??elapsed;
- if(state==='jab'||state.startsWith('strong')||state.startsWith('smash'))clock=f.attack?.age??clock;
+ if(state==='jab'||state.startsWith('strong')||state.startsWith('smash')||state.startsWith('air'))clock=f.attack?.age??clock;
  if(state.startsWith('special-'))clock=f.specialClock??clock;
  if(state==='land')clock=f.landClock??clock;
  if(state==='hurt'||state==='launch')clock=f.hitClock??0;
