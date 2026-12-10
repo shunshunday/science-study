@@ -404,6 +404,13 @@ for(const d of FIGHTERS){
  ALT_LABELS[d.id]=ALT_LABELS[d.id]||[d.name];
  const labels=ALT_LABELS[d.id];
  while(labels.length<8)labels.push(extendedAltThemes[labels.length-1]?.label||'COLOR '+labels.length);
+ const usedLabels=new Set();
+ for(let i=0;i<labels.length;i++){
+  const base=String(labels[i]||'ALT '+(i+1));
+  let label=base,suffix=2;
+  while(usedLabels.has(label))label=base+' '+suffix++;
+  labels[i]=label;usedLabels.add(label);
+ }
 }
 export function visual(id,variant=0,formId='base'){
  const base=VISUALS[id]||VISUALS[FIGHTERS[0].id];
