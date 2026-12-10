@@ -334,8 +334,11 @@ export function visual(id,variant=0,formId='base'){
  if(!form)return {...v,formId:'base'};
  const visual=form.visual||{},color=visual.color||v.color;
  const fx=visual.fx||v.fx;
- const specialFx=fx==='impact'?{neutral:'impact',side:'impact',up:'impact',down:'impact'}:v.specialFx;
+ const specialFx=form.moves
+  ?{neutral:moveEffect(form.moves[0],fx),side:moveEffect(form.moves[1],fx),up:moveEffect(form.moves[2],fx),down:moveEffect(form.moves[3],fx)}
+  :fx==='impact'?{neutral:'impact',side:'impact',up:'impact',down:'impact'}:v.specialFx;
  return {...v,...visual,formId,formLabel:form.label,formDescription:form.description,
+  formMoves:form.moves||null,
   color,light:visual.light||mix(color,'#ffffff',.42),shade:visual.shade||mix(color,'#10182b',.48),
   accent:visual.accent||v.accent,fx,specialFx};
 }
