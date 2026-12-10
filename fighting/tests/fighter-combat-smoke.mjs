@@ -52,10 +52,13 @@ const match=read('../src/core/match.js');
 const sprite=read('../src/render/fighter-sprite.js');
 const renderer=read('../src/render/renderer.js');
 const main=read('../src/main.js');
+for(const style of ['sky-break','limit-break','star-cannon','titan-crash','lightning-combo','cross-slash','overdrive','phantom-parade','primal-roar','hyper-barrage','radiant-judgment']){
+ assert.ok(renderer.includes("style==='"+style+"'")||renderer.includes("style==='"+style+"'"),'renderer missing distinct Final Smash visual '+style);
+}
 for(const token of ['fsMeter','finalSmashTimer','grabAttempt','grabbedBy','pummelCooldown','throwTimer','attackSpec','grabBox'])assert.ok(physics.includes(token),'physics missing '+token);
 for(const token of ['resolveGrabs','pummel','holder.grabCommand','state.projectiles'])assert.ok(match.includes(token),'match missing '+token);
 for(const token of ['taunt-up','final-smash','movesetFor'])assert.ok(sprite.includes(token),'sprite renderer missing '+token);
 for(const token of ['final-smash','signature-beam','signature-area','fsMeter'])assert.ok(renderer.includes(token),'renderer missing '+token);
 for(const token of ["grab:['KeyO']","taunt:['Digit1']","finalSmash:['KeyP']"])assert.ok(main.includes(token),'keyboard mapping missing '+token);
 
-console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, and 78 individually tuned movement signatures.');
+console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, 78 individually tuned movement signatures, and 11 distinct Final Smash effect families.');
