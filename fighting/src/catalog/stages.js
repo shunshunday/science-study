@@ -172,7 +172,7 @@ const specialLayouts={
  "Second Sector":layouts[21],
  "Path to Glory":layouts[22],
  "Cross Road":layouts[23],
- "Cress":layouts[24],
+ "Cress":layouts[17],
  "Q*bert":layouts[17],
  "Snake":layouts[21],
  "Block World":layouts[17],
