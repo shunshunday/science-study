@@ -881,6 +881,28 @@ function drawFormDetails(c,v,state,phase){
  }
  if(v.id==='nega-shantae'&&form==='base'){
   for(let i=0;i<3;i++)poly(c,[[21+i*14,38],[24+i*14,30],[28+i*14,39]],'#a34a85',INK,1);
+  // Nega's attacks briefly borrow her animal silhouettes, then return to her
+  // base genie sprite on the next neutral frame.
+  const attackState=state==='jab'||state==='dash'||state==='smash'||state.startsWith('smash-')||state.startsWith('air')||state.startsWith('strong')||state.startsWith('special-');
+  if(attackState){
+   if(state==='jab'||state==='dash'||state==='special-side'){
+    poly(c,[[23,15],[18,1],[30,9]],'#7f4b95',INK,1.2);
+    poly(c,[[43,12],[57,-1],[51,17]],'#7f4b95',INK,1.2);
+    poly(c,[[44,58],[57,60],[66,69],[61,73],[52,68]],'#a85dc0',INK,1.2);
+   }else if(state.startsWith('air')||state==='special-up'){
+    poly(c,[[22,41],[5,20],[11,51],[2,67],[25,59]],'#9e72b2',INK,1.2);
+    poly(c,[[50,41],[67,20],[61,51],[70,67],[47,59]],'#714b91',INK,1.2);
+    for(let k=0;k<3;k++){line(c,[[24+k*2,67],[18+k*4,82]],'#d8b0e8',2);line(c,[[48-k*2,67],[54-k*4,82]],'#d8b0e8',2);}
+   }else if(state==='special-down'||state.startsWith('smash')){
+    poly(c,[[24,16],[14,8],[24,6],[31,15]],'#47324f',INK,1.2);
+    poly(c,[[48,16],[58,8],[48,6],[41,15]],'#47324f',INK,1.2);
+    poly(c,[[46,27],[57,31],[55,48],[49,56],[46,47]],'#a58aa9',INK,1.2);
+    poly(c,[[25,27],[15,31],[17,48],[23,56],[26,47]],'#a58aa9',INK,1.2);
+   }else{
+    ellipse(c,36,49,26,30,null,'#9d5cc4',2);
+    for(let k=0;k<4;k++)poly(c,[[18+k*12,32],[21+k*12,22],[24+k*12,33]],'#a65bc0',INK,1);
+   }
+  }
  }
  if(v.id==='lucario'&&form==='auraless')return;
  if(pulse>.93&&state==='idle'&&form==='greymon')ellipse(c,36,12,24,26,null,'#f4c779',1.2);
