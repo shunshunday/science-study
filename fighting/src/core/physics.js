@@ -49,15 +49,29 @@ function special(f,input){
   if(direction==='down'){f.shield=Math.max(f.shield,.65);return setShot('counter',7,8,25,.35,0,0);}
   f.vx=f.facing*410;setMelee(f,'smash','side');return null;
  }
+ if(f.id==='shantae'&&fm.shantaeForm==='monkey'){
+  if(direction==='neutral'){setMelee(f,'jab','side');return null;}
+  if(direction==='side'){f.vx=f.facing*650;f.vy-=40;f.invul=Math.max(f.invul,.12);setMelee(f,'tilt','side');return null;}
+  if(direction==='up'){f.vy=-825;f.jumps=2;f.grounded=false;f.invul=Math.max(f.invul,.12);return null;}
+  setMelee(f,'smash','down');return null;
+ }
  if(f.id==='shantae'&&fm.shantaeForm==='elephant'){
+  if(direction==='neutral'){setMelee(f,'smash','side');return null;}
   if(direction==='side'){f.vx=f.facing*430;f.invul=Math.max(f.invul,.16);setMelee(f,'smash','side');return null;}
-  if(direction==='down'){f.vy=720;setMelee(f,'smash','down');return null;}
+  if(direction==='up'){f.vy=-590;f.jumps=2;f.grounded=false;return null;}
+  f.vy=720;setMelee(f,'smash','down');return null;
  }
- if(f.id==='shantae'&&fm.shantaeForm==='monkey'&&direction==='up'){
-  f.vy=-825;f.jumps=2;f.grounded=false;f.invul=Math.max(f.invul,.12);return null;
+ if(f.id==='shantae'&&fm.shantaeForm==='harpy'){
+  if(direction==='neutral')return setShot('harpy-talon',8,5,8,.7,f.facing*760,-30);
+  if(direction==='side'){f.vx=f.facing*610;f.vy=-145;f.grounded=false;setMelee(f,'air','side');return null;}
+  if(direction==='up'){f.vy=-420;f.vx+=f.facing*120;f.grounded=false;f.invul=Math.max(f.invul,.12);return null;}
+  f.vy=650;f.grounded=false;setMelee(f,'air','down');return null;
  }
- if(f.id==='shantae'&&fm.shantaeForm==='harpy'&&direction==='up'){
-  f.vy=-420;f.vx+=f.facing*120;f.grounded=false;f.invul=Math.max(f.invul,.12);return null;
+ if(f.id==='nega-shantae'){
+  if(direction==='neutral')return setShot('dark-fire',10,7,13,.9,f.facing*500,-12);
+  if(direction==='side'){f.vx=f.facing*675;f.vy-=35;f.invul=Math.max(f.invul,.14);setMelee(f,'smash','side');return setShot('monkey-bullet',7,4,11,.55,f.facing*625,-10);}
+  if(direction==='up'){f.vy=-720;f.jumps=2;f.grounded=false;f.invul=Math.max(f.invul,.2);return null;}
+  f.shield=Math.max(f.shield,.65);return setShot('dark-curse',5,3,34,.5,0,0);
  }
  if(direction==='up'){
   f.vy=-680*d.speed*(fs.jump||1)*(fs.speed||1);f.jumps=2;f.grounded=false;f.ledge=0;f.invul=Math.max(f.invul,.28);
