@@ -13,11 +13,12 @@ export function animationState(f){
  if(!f.grounded)return f.vy< -80?'jump':'fall';
  if(f.landTimer>0)return 'land';
  if(Math.abs(f.vx)>390)return 'dash';
- if(Math.abs(f.vx)>58)return 'run';
+ if(Math.abs(f.vx)>190)return 'run';
+ if(Math.abs(f.vx)>48)return 'walk';
  return 'idle';
 }
 const clips={
- idle:{fps:5,frames:4},run:{fps:12,frames:6},dash:{fps:15,frames:4},
+ idle:{fps:5,frames:4},walk:{fps:8,frames:4},run:{fps:12,frames:6},dash:{fps:15,frames:4},
  jump:{fps:8,frames:3},fall:{fps:5,frames:2},land:{fps:14,frames:3},
  jab:{fps:24,frames:4},strong:{fps:18,frames:5},smash:{fps:12,frames:6},
  special:{fps:12,frames:6},guard:{fps:7,frames:3},dodge:{fps:16,frames:4},
