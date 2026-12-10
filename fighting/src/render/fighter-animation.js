@@ -2,7 +2,8 @@ export function animationState(f){
  if(!f.alive)return f.koTimer>0?'ko':'hidden';
  if(f.ledge>0)return 'ledge';
  if(f.dodge>0)return 'dodge';
- if(f.stun>0)return 'hurt';
+ if(f.spawnTimer>0)return 'respawn';
+ if(f.stun>0)return Math.hypot(f.vx||0,f.vy||0)>330?'launch':'hurt';
  if(f.shield>0)return 'guard';
  if(f.specialTimer>0)return 'special-'+(f.specialDirection||'neutral');
  if(f.attack){
@@ -11,7 +12,9 @@ export function animationState(f){
   if(f.attack.kind==='tilt'||f.attack.kind==='air')return dir==='up'?'strong-up':dir==='down'?'strong-down':'strong';
   return 'jab';
  }
+ if(!f.grounded&&f.jumps>=2&&f.vy<40)return 'doubleJump';
  if(!f.grounded)return f.vy< -80?'jump':'fall';
+ if(f.victory)return 'victory';
  if(f.landTimer>0)return 'land';
  if(Math.abs(f.vx)>390)return 'dash';
  if(Math.abs(f.vx)>190)return 'run';
@@ -20,12 +23,12 @@ export function animationState(f){
 }
 const clips={
  idle:{fps:5,frames:4},walk:{fps:8,frames:4},run:{fps:12,frames:6},dash:{fps:15,frames:4},
- jump:{fps:8,frames:3},fall:{fps:5,frames:2},land:{fps:14,frames:3},
+ jump:{fps:8,frames:3},doubleJump:{fps:14,frames:4},fall:{fps:5,frames:2},land:{fps:14,frames:3},respawn:{fps:12,frames:5},
  jab:{fps:24,frames:4},strong:{fps:18,frames:5},smash:{fps:12,frames:6},
  'special-neutral':{fps:12,frames:6},'special-side':{fps:15,frames:6},'special-up':{fps:14,frames:6},'special-down':{fps:11,frames:6},
  'strong-up':{fps:17,frames:5},'strong-down':{fps:17,frames:5},'smash-up':{fps:12,frames:6},'smash-down':{fps:12,frames:6},
  guard:{fps:7,frames:3},dodge:{fps:16,frames:4},
- hurt:{fps:9,frames:3},ledge:{fps:5,frames:2},ko:{fps:10,frames:6}
+ hurt:{fps:9,frames:3},launch:{fps:10,frames:4},ledge:{fps:5,frames:2},victory:{fps:7,frames:5},ko:{fps:10,frames:6}
 };
 const looping=new Set(['idle','walk','run','dash','jump','fall','guard','ledge']);
 export function animationFrame(f,state,elapsed){
