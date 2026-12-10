@@ -26,10 +26,13 @@ function setMelee(f,kind,dir){
 
 function special(f,input){
  const d=fighter(f.id),direction=input.up?'up':input.down?'down':(input.left||input.right)?'side':'neutral';
- const fs=formStats(f.id,f.formId),fm=formMechanics(f.id,f.formId);
- f.specialTimer=.58;f.specialClock=0;f.specialDirection=direction;f.specialMoveName=specialSpec(f.id,direction).name;
- f.specialCd=direction==='up'?1.0:1.25;
- const setShot=(kind,damage,base,r,life,vx=f.facing*460,vy=0)=>({owner:f.slot,fighterId:f.id,direction,x:f.x+f.facing*35,y:f.y-24,vx,vy,life,r,damage,base,angle:.3,color:d.color,kind,fxKind:kind,hit:new Set()});
+ const fs=formStats(f.id,f.formId),fm=formMechanics(f.id,f.formId),move=specialSpec(f.id,direction);
+ const moveDuration=move.windup+move.active+move.recovery;
+ f.specialTimer=moveDuration;f.specialClock=0;f.specialDuration=moveDuration;
+ f.specialWindup=move.windup;f.specialActive=move.active;f.specialRecovery=move.recovery;
+ f.specialDirection=direction;f.specialMoveName=move.name;
+ f.specialCd=Math.max(direction==='up'?1.0:1.1,moveDuration*.9+.55);
+ const setShot=(kind,damage,base,r,life,vx=f.facing*460,vy=0)=>({owner:f.slot,fighterId:f.id,direction,x:f.x+f.facing*35,y:f.y-24,vx,vy,life,r,damage,base,angle:.3,color:d.color,kind,fxKind:kind,effect:move.effect,startup:move.windup,active:move.active,moveName:move.name,hit:new Set()});
  if(f.id==='sonic'){
   if(direction==='neutral'){const shot=setShot('seeker',10,7,14,.95,f.facing*520,-24);shot.moveName='ホーミングアタック';return shot;}
   if(direction==='side'){f.vx=f.facing*790;f.vy-=65;f.invul=Math.max(f.invul,.12);setMelee(f,'smash','side');f.attack.damage*=.82;return null;}
@@ -159,7 +162,7 @@ function special(f,input){
   f.vx=f.facing*(580+80*d.speed*(fs.speed||1));f.vy-=75;f.invul=Math.max(f.invul,.14);return null;
  }
  const signature=specialSpec(f.id,direction);
- const shot={owner:f.slot,fighterId:f.id,direction,x:f.x+f.facing*35,y:f.y-24,vx:f.facing*(signature.speed||460),vy:0,life:signature.life,r:signature.radius,damage:signature.damage*(fs.damage||fs.power||1)*(f.id==='lucario'&&fm.aura!==false?(f.auraMultiplier||1):1),base:signature.base*(fs.knockback||1),angle:signature.angle,color:d.color,kind:signature.role==='beam'?'signature-beam':signature.role==='rush'?'signature-rush':signature.role==='trap'?'signature-trap':signature.role==='guard'?'signature-guard':'signature-area',effect:signature.effect,moveName:signature.name,hit:new Set()};
+ const shot={owner:f.slot,fighterId:f.id,direction,x:f.x+f.facing*35,y:f.y-24,vx:f.facing*(signature.speed||460),vy:0,life:signature.life,r:signature.radius,damage:signature.damage*(fs.damage||fs.power||1)*(f.id==='lucario'&&fm.aura!==false?(f.auraMultiplier||1):1),base:signature.base*(fs.knockback||1),angle:signature.angle,color:d.color,kind:signature.role==='beam'?'signature-beam':signature.role==='rush'?'signature-rush':signature.role==='trap'?'signature-trap':signature.role==='guard'?'signature-guard':'signature-area',fxKind:signature.role==='beam'?'signature-beam':signature.role==='rush'?'signature-rush':signature.role==='trap'?'signature-trap':signature.role==='guard'?'signature-guard':'signature-area',effect:signature.effect,moveName:signature.name,startup:signature.windup,active:signature.active,hit:new Set()};
  if(direction==='down'&&signature.role==='guard'){f.shield=Math.max(f.shield,.7);shot.kind='field';shot.vx=0;shot.r=Math.max(30,signature.radius);shot.life=.45;}
  if(direction==='down'&&signature.role!=='guard'&&signature.role!=='mobility'){shot.vx*=.35;shot.vy=-110;}
  return shot;
@@ -225,8 +228,8 @@ export function updateFighter(f,input,dt,platforms){
   if(pressed('taunt')){f.tauntIndex=input.up?0:input.down?2:1;f.tauntTimer=.9;f.tauntClock=0;f.tauntName=movesetFor(f.id).presentation.taunts[f.tauntIndex];}
   if(pressed('grab')&&f.grabCooldown<=0){f.grabAttempt=.14;f.grabCooldown=.48;f.grabCommand='';}
   if(pressed('finalSmash')&&(f.fsMeter||0)>=100){
-   const fin=finalSmashSpec(f.id);f.fsMeter=0;f.finalSmashTimer=fin.duration;f.finalSmashClock=0;f.finalSmashName=fin.name;f.finalSmashEffect=fin.effect;f.invul=Math.max(f.invul,.7);
-   const finalShot={owner:f.slot,fighterId:f.id,direction:'side',x:f.x+f.facing*40,y:f.y-20,vx:f.facing*570,vy:0,life:.9,r:fin.radius,damage:fin.damage,base:fin.base,angle:.28,color:fin.color,kind:'final-smash',effect:fin.effect,moveName:fin.name,hit:new Set()};
+   const fin=finalSmashSpec(f.id);f.fsMeter=0;f.finalSmashTimer=fin.duration;f.finalSmashClock=0;f.finalSmashDuration=fin.duration;f.finalSmashName=fin.name;f.finalSmashEffect=fin.effect;f.invul=Math.max(f.invul,.7);
+   const finalShot={owner:f.slot,fighterId:f.id,direction:'side',x:f.x+f.facing*40,y:f.y-20,vx:f.facing*570,vy:0,life:.9,r:fin.radius,damage:fin.damage,base:fin.base,angle:.28,color:fin.color,kind:'final-smash',effect:fin.effect,moveName:fin.name,startup:.18,active:.62,fxKind:'final-smash',hit:new Set()};
    f.prev={...input};return finalShot;
   }
   if(pressed('jump')){
@@ -334,6 +337,8 @@ export function grabBox(f){
  return {x:f.x+f.facing*24-20,y:f.y-24,w:44,h:48};
 }
 export function tickProjectile(p,dt,fighters,stage){
+ p.age=(p.age||0)+dt;
+ if(p.age<(p.startup||0))return p.life>0;
  p.life-=dt;
  if(p.kind==='seeker'){
   const target=fighters.filter(f=>f.alive&&f.slot!==p.owner).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
