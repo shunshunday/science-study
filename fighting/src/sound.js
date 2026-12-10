@@ -43,18 +43,19 @@ export class SoundBank{
   }
   if(this.context.state==='suspended')this.context.resume().catch(()=>{});
  }
- play(name,intensity=1){
+ play(name,intensity=1,signature=''){
   if(this.muted)return;
   this.unlock();
   if(!this.context||!this.master)return;
   const recipe=patterns[name];if(!recipe)return;
-  const now=this.context.currentTime;
+  let seed=0;for(let i=0;i<String(signature).length;i++)seed=(Math.imul(seed,31)+String(signature).charCodeAt(i))>>>0;
+  const pitch=.93+(seed%15)*.01,texture=(seed>>>5)%3,now=this.context.currentTime;
   const amp=Math.max(.15,Math.min(1,intensity));
   for(const [index,[frequency,duration,slide,volume,wave]] of recipe.entries()){
    const start=now+index*.035,osc=this.context.createOscillator(),gain=this.context.createGain();
-   osc.type=wave;
-   osc.frequency.setValueAtTime(Math.max(35,frequency),start);
-   osc.frequency.exponentialRampToValueAtTime(Math.max(35,frequency+slide),start+duration);
+   osc.type=texture===0?wave:texture===1&&wave==='triangle'?'sine':texture===2&&wave==='sine'?'triangle':wave;
+   osc.frequency.setValueAtTime(Math.max(35,frequency*pitch),start);
+   osc.frequency.exponentialRampToValueAtTime(Math.max(35,(frequency+slide)*pitch),start+duration);
    gain.gain.setValueAtTime(.0001,start);
    gain.gain.linearRampToValueAtTime(Math.max(.0001,volume*amp),start+.008);
    gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
