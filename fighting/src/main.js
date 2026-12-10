@@ -3,6 +3,7 @@ import {STAGES,stage} from './catalog/stages.js';
 import {createMatch,updateMatch,resetTraining,addTargets} from './core/match.js';
 import {Renderer} from './render/renderer.js';
 import {FighterSpriteRenderer} from './render/fighter-sprite.js';
+import {variantLabel} from './render/fighter-visuals.js';
 import {ArenaSocket} from './net/client.js';
 import {$,screen,toast} from './ui.js';
 
@@ -62,7 +63,7 @@ function renderFighterSelect(){
   FIGHTERS.filter(unlockedFighter).forEach(d=>{const opt=document.createElement('option');opt.value=d.id;opt.textContent=d.name;opt.selected=d.id===slot.fighterId;choose.append(opt);});
   choose.addEventListener('change',()=>{slot.fighterId=choose.value;if(currentMode==='online'&&slot.slot===mySlot)net.character(slot.fighterId,slot.variant||0);renderFighterSelect();});
   const active=document.createElement('button');active.textContent=selectedSlot===slot.slot?'選択中':'このPを編集';active.className=selectedSlot===slot.slot?'active':'';active.addEventListener('click',()=>{selectedSlot=slot.slot;renderFighterSelect();});
-  const colors=document.createElement('select');const colorLabels=slot.fighterId==='shantae'?['Shantae','Nega Shantae','フォームC','フォームD']:['カラーA','カラーB','カラーC','カラーD'];colorLabels.forEach((label,i)=>{const o=document.createElement('option');o.value=i;o.textContent=label;o.selected=(slot.variant||0)===i;colors.append(o);});colors.addEventListener('change',()=>{slot.variant=Number(colors.value);if(currentMode==='online'&&slot.slot===mySlot)net.character(slot.fighterId,slot.variant);});
+  const colors=document.createElement('select');[0,1,2,3].forEach(i=>{const o=document.createElement('option');o.value=i;o.textContent=variantLabel(slot.fighterId,i);o.selected=(slot.variant||0)===i;colors.append(o);});colors.addEventListener('change',()=>{slot.variant=Number(colors.value);if(currentMode==='online'&&slot.slot===mySlot)net.character(slot.fighterId,slot.variant);});
   if(slot.kind==='cpu'){const level=document.createElement('select');for(let lv=1;lv<=9;lv++){const o=document.createElement('option');o.value=lv;o.textContent='CPU Lv.'+lv;o.selected=Number(slot.level)===lv;level.append(o);}level.disabled=currentMode==='online'&&!host;level.addEventListener('change',()=>{slot.level=Number(level.value);});card.append(level);}
   card.append(title,active,choose,colors);container.append(card);
  });
