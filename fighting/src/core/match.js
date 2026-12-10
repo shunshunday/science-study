@@ -10,7 +10,7 @@ export function createMatch(config){
   const def=fighter(p.fighterId||FIGHTERS[i].id);
   const team=config.rules?.mode==='team'?(p.team??(i%2)):(100+(p.slot??i));
   const f=createFighter(p.slot??i,def,p.kind||'cpu',p.level||5,team,config.rules.stocks||3);
-  f.variant=p.variant||0;return f;
+  f.variant=p.variant||0;f.formId=p.formId||'base';return f;
  });
  const ai=new Map(players.filter(p=>p.kind==='cpu').map(p=>[p.slot,createCpu(p.level)]));
  const platforms=selected.layout.map((p,i)=>({...p,id:i,baseY:p.y,phase:i*.7}));
