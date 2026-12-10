@@ -4,7 +4,7 @@ import {FIGHTERS} from './fighters.js';
 export const FIGHTER_FORMS = {
  'ice-climbers': [
   {id:'popo-solo',label:'ポポ単独',category:'solo-climber',description:'ポポ1人で戦う単独形態。コンボと撃墜力を強化。',stats:{power:1.22,speed:1.08,weight:.96,hitboxWidth:1,hitboxHeight:1},mechanics:{soloClimber:true,climber:'popo'},visual:{color:'#77a8d2',accent:'#f0eee5',head:'fur-hood',gear:'blue-parka',species:'climber'}},
-  {id:'nana-solo',label:'ナナ単独',category:'solo-climber',description:'ナナ1人で戦う単独形態。軽量で動きやすい。',stats:{power:1.16,speed:1.13,weight:.86,hitboxWidth:1,hitboxHeight:1},mechanics:{soloClimber:true,climber:'nana'},visual:{color:'#d58db3',accent:'#f4e5ed',head:'pink-hood',gear:'pink-parka',species:'climber'}}
+  {id:'nana-solo',label:'ナナ単独',category:'solo-climber',description:'ナナ1人で戦う単独形態。軽量で動きやすい。',stats:{power:1.22,speed:1.08,weight:.86,hitboxWidth:1,hitboxHeight:1},mechanics:{soloClimber:true,climber:'nana'},visual:{color:'#d58db3',accent:'#f4e5ed',head:'pink-hood',gear:'pink-parka',species:'climber'}}
  ],
  marth: [
   {id:'spread',label:'Spread Marth',category:'marth-playstyle',description:'剣の中間距離を中心に、安定した威力と攻撃範囲を持つ形態。',stats:{damage:1.1,reach:1,knockback:1},mechanics:{marthMode:'spread',tipper:false},visual:{accent:'#b9d0ec'}},
@@ -37,9 +37,14 @@ const invalidFormParents=Object.keys(FIGHTER_FORMS).filter(id=>!fighterIds.has(i
 const formOptionIds=Object.values(FIGHTER_FORMS).flat().map(form=>form.id);
 const duplicateFormIds=formOptionIds.filter((id,index)=>formOptionIds.indexOf(id)!==index);
 const malformedMoveSets=Object.values(FIGHTER_FORMS).flat().filter(form=>form.moves&&form.moves.length!==4);
+const malformedVisuals=Object.values(FIGHTER_FORMS).flat().filter(form=>!form.visual||typeof form.visual!=='object');
+const invalidBodyScales=Object.values(FIGHTER_FORMS).flat().filter(form=>['hitboxWidth','hitboxHeight'].some(key=>form.stats?.[key]!==undefined&&(!Number.isFinite(form.stats[key])||form.stats[key]<=0)));
+
 if(invalidFormParents.length)throw new Error('Form parent missing from fighter roster: '+invalidFormParents.join(', '));
 if(duplicateFormIds.length)throw new Error('Duplicate fighter form IDs: '+duplicateFormIds.join(', '));
 if(malformedMoveSets.length)throw new Error('Form move sets must contain four directions: '+malformedMoveSets.map(form=>form.id).join(', '));
+if(malformedVisuals.length)throw new Error('Form visual profiles are missing: '+malformedVisuals.map(form=>form.id).join(', '));
+if(invalidBodyScales.length)throw new Error('Invalid transformed hitbox scales: '+invalidBodyScales.map(form=>form.id).join(', '));
 
 export function formsForFighter(fighterId){
  return FIGHTER_FORMS[fighterId]||[];
