@@ -47,8 +47,8 @@ function drawBack(c,v,state,pose){
 }
 function drawLegs(c,v,pose,phase,scale){
  const run=['walk','run','dash'].includes(pose),air=['jump','fall'].includes(pose),hurt=pose==='hurt';
- const swing=run?Math.sin(phase*Math.PI/3)*.7:0;
- const tuck=air?-0.7:pose==='ko'?.9:0;
+ const swing=run?Math.sin(phase*Math.PI/3)*(pose==='walk'?.34:pose==='dash'?.82:.62):0;
+ const tuck=air?-0.7:pose==='land'?.48:pose==='ko'?.9:0;
  const x1=v.species==='puff'||v.species==='orb'||v.species==='block'?22:25;
  const x2=v.species==='puff'||v.species==='orb'||v.species==='block'?43:44;
  const col=v.species==='robot'||v.species==='armor'?'#45536a':v.species==='puff'?'#cf4e68':v.accent;
@@ -272,8 +272,10 @@ export class FighterSpriteRenderer{
  renderBuffer(f,elapsed){
   const c=this.b,v=visual(f.id,f.variant||0),state=animationState(f),clip=animationFrame(f,state,elapsed),frame=clip.frame,phase=clip.phase;
   c.clearRect(0,0,W,H);if(state==='hidden')return null;
-  const run=state==='run'||state==='dash',wave=Math.sin((f.animClock??elapsed)*Math.PI*(state==='dash'?3:state==='walk'?1.25:2));
-  const bob=state==='idle'?Math.sin((f.animClock??elapsed)*3.2)*1.2:run?Math.abs(wave)*2:state==='jump'?-2:0;
+  const run=state==='run'||state==='walk'||state==='dash',wave=Math.sin((f.animClock??elapsed)*Math.PI*(state==='dash'?3:state==='walk'?1.25:2));
+  const attackProgress=f.attack?Math.min(1,f.attack.age/(f.attack.maxLife||.3)):0;
+  const specialProgress=f.specialTimer>0?Math.min(1,(f.specialClock||0)/.58):0;
+  const bob=state==='idle'?Math.sin((f.animClock??elapsed)*3.2)*1.2:run?Math.abs(wave)*2:state==='jump'?-2:state==='land'?2:0;
   c.save();c.translate(0,bob);
   const lean=state==='dodge'?-0.52:state==='hurt'?.20:state==='ko'?.85:state==='jump'?-.12:state==='fall'?.12:run?wave*.06:0;
   c.translate(36,58);c.rotate(lean);c.translate(-36,-58);
@@ -282,7 +284,7 @@ export class FighterSpriteRenderer{
    limb(c,15,47,21,15,-.22,v.color);limb(c,57,47,21,15,.22,v.color);
   }else{
    const armSwing=run?wave*.58:state==='jump'?-.38:state==='fall'?.5:0;
-   const frontAngle=state==='jab'?-0.1:state==='strong'||state==='smash'?-1.0:state==='special'?-1.3:state==='guard'?-.8:state==='hurt'?.5:armSwing;
+   const frontAngle=state==='jab'?(attackProgress<.24?-.52:attackProgress<.72?.02:.48):state==='strong'?(attackProgress<.35?-.82:attackProgress<.78?-.12:.48):state==='smash'?(attackProgress<.5?-1.42:attackProgress<.82?-.05:.58):state==='special'?(f.specialDirection==='up'?-1.72:f.specialDirection==='down'?.82:f.specialDirection==='side'?.12:-.92):state==='guard'?-.8:state==='hurt'?.5:state==='land'?.25:armSwing;
    limb(c,20,43,22,10,Math.PI+armSwing,v.shade);
    limb(c,51,42,23,11,frontAngle,v.color);
   }
