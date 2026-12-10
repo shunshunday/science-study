@@ -207,14 +207,14 @@ export function updateFighter(f,input,dt,platforms){
  if(f.downed&&f.grounded){
   f.vx*=Math.pow(.02,dt);f.vy=0;
   if(pressed('punch')||pressed('kick')){
-   f.downed=false;f.downedTimer=0;f.getupTimer=.48;f.getupClock=0;f.getupType='attack';
+   f.downed=false;f.downedTimer=0;f.getupTimer=.48;f.getupClock=0;f.getupDuration=.48;f.getupType='attack';
    setMelee(f,'jab3','side');f.attack.moveKey='getup-attack';f.attack.moveName='起き上がり攻撃';f.attack.damage*=.9;f.attack.base*=.9;
   }else if(pressed('dodge')||pressed('left')||pressed('right')){
    const rollDir=input.left?-1:input.right?1:-f.facing;
-   f.downed=false;f.downedTimer=0;f.getupTimer=.42;f.getupClock=0;f.getupType='roll';
+   f.downed=false;f.downedTimer=0;f.getupTimer=.42;f.getupClock=0;f.getupDuration=.42;f.getupType='roll';
    f.vx=rollDir*430;f.facing=rollDir;f.invul=Math.max(f.invul,.24);
   }else if(pressed('jump')||f.downedTimer<=0){
-   f.downed=false;f.downedTimer=0;f.getupTimer=.34;f.getupClock=0;f.getupType='stand';f.invul=Math.max(f.invul,.12);
+   f.downed=false;f.downedTimer=0;f.getupTimer=.34;f.getupClock=0;f.getupDuration=.34;f.getupType='stand';f.invul=Math.max(f.invul,.12);
   }
   f.prev={...input};return null;
  }
@@ -289,7 +289,7 @@ export function updateFighter(f,input,dt,platforms){
  }
  if(!wasGrounded&&f.grounded){
   f.landTimer=.18;f.landClock=0;
-  if(f.downedOnLanding){f.downed=true;f.downedTimer=.42;f.downedClock=0;f.downedOnLanding=false;f.attack=null;f.shield=0;}
+  if(f.downedOnLanding){f.downed=true;f.downedTimer=.42;f.downedClock=0;f.downedDuration=.42;f.downedOnLanding=false;f.attack=null;f.shield=0;}
  }
  if(!f.grounded&&f.vy>0&&f.y>390&&f.y<550&&(f.x<145||f.x>1135)&&f.ledge<=0){f.ledge=.5;f.y=390;f.vy=0;f.invul=.2;}
  f.x=clamp(f.x,-430,1710);
@@ -309,7 +309,7 @@ export function hitFighter(target,attack,attacker){
   const direction=Math.sign(target.x-attacker.x)||attacker.facing;
   target.vx=Math.cos(attack.angle??.32)*knock*direction;
   target.vy=-Math.sin(attack.angle??.32)*knock-80;
-  target.stun=Math.min(.65,.12+knock*.006);target.hitClock=0;target.hitFlash=.12;target.grounded=false;target.jumps=Math.max(target.jumps,1);
+  target.stun=Math.min(.65,.12+knock*.006);target.hitDuration=target.stun;target.hitClock=0;target.hitFlash=.12;target.grounded=false;target.jumps=Math.max(target.jumps,1);
   if(knock>370){target.downedOnLanding=true;target.downed=false;target.getupTimer=0;}
   target.invul=.13;target.fsMeter=Math.min(100,(target.fsMeter||0)+damage*.82);
  }
