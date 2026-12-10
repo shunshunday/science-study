@@ -17,10 +17,10 @@ export const FIGHTER_FORMS = {
   {id:'auraless',label:'Auraless Lucario',category:'aura-playstyle',description:'オーラ蓄積による威力変動をなくし、一定の攻撃力で戦う形態。',stats:{power:1.12},mechanics:{aura:false,fixedPower:1.12},visual:{accent:'#c4d2de',fx:'impact',mark:'none'}}
  ],
  'mega-man': [
-  {id:'smash',label:'Smash Mega Man',category:'moveset-form',description:'Smash系の特殊技構成。メタルブレード、クラッシュボム、ラッシュコイル、リーフシールドを使う。',moves:['Metal Blade','Crash Bomber','Rush Coil','Leaf Shield'],stats:{speed:1.02},mechanics:{moveset:'mega-smash'},visual:{color:'#2876bf',accent:'#a9e7f0',gear:'blue-armor',prop:'arm-cannon'}}
+  {id:'mega-man-smash',label:'Smash Mega Man',category:'moveset-form',description:'Smash系の特殊技構成。メタルブレード、クラッシュボム、ラッシュコイル、リーフシールドを使う。',moves:['Metal Blade','Crash Bomber','Rush Coil','Leaf Shield'],stats:{speed:1.02},mechanics:{moveset:'mega-smash'},visual:{color:'#2876bf',accent:'#a9e7f0',gear:'blue-armor',prop:'arm-cannon'}}
  ],
  'little-mac': [
-  {id:'smash',label:'Smash Little Mac',category:'moveset-form',description:'Straight Lunge、Jolt Haymaker、Rising Uppercut、Slip Counterを使う形態。',moves:['Straight Lunge','Jolt Haymaker','Rising Uppercut','Slip Counter'],stats:{speed:1.06,power:.98},mechanics:{moveset:'mac-smash'},visual:{color:'#30945b',accent:'#ebcf62',gear:'boxing-kit',prop:'boxing-gloves'}}
+  {id:'little-mac-smash',label:'Smash Little Mac',category:'moveset-form',description:'Straight Lunge、Jolt Haymaker、Rising Uppercut、Slip Counterを使う形態。',moves:['Straight Lunge','Jolt Haymaker','Rising Uppercut','Slip Counter'],stats:{speed:1.06,power:.98},mechanics:{moveset:'mac-smash'},visual:{color:'#30945b',accent:'#ebcf62',gear:'boxing-kit',prop:'boxing-gloves'}}
  ],
  shantae: [
   {id:'monkey',label:'Monkey Form',category:'shantae-transform',description:'小柄で素早い。高いジャンプ、壁蹴り、素早い近接攻撃を得る。',moves:['Monkey Paw','Monkey Bullet','Monkey Wall Kick','Monkey Slap'],stats:{speed:1.24,power:.9,weight:.86,jump:1.22},mechanics:{shantaeForm:'monkey'},visual:{species:'ape',color:'#a66d45',accent:'#eac79e',head:'monkey',hair:'brown',gear:'monkey-fur',prop:'tail',tail:true,size:.9}},
