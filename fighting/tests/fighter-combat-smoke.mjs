@@ -43,6 +43,8 @@ for(const def of FIGHTERS){
  assert.ok(attackSpec(def.id,'air','side').damage>0);
 }
 
+const effectFamilies=FIGHTERS.flatMap(def=>movesetFor(def.id).specials.map(move=>move.effect));
+assert.ok(new Set(effectFamilies).size>=10,'special move catalog should use a broad range of named effect families');
 const motionSignatures=FIGHTERS.map(def=>JSON.stringify(movesetFor(def.id).presentation.motion));
 assert.ok(new Set(motionSignatures).size>=70,'individual movement signatures should be distinct across the roster');
 
@@ -55,6 +57,7 @@ const match=read('../src/core/match.js');
 const sprite=read('../src/render/fighter-sprite.js');
 const renderer=read('../src/render/renderer.js');
 const main=read('../src/main.js');
+assert.ok(main.includes('hitAt:undefined'),'online snapshots must omit non-serializable hit timing maps');
 for(const token of ['mewtwo-shadow-ball','mewtwo-confusion','geno-beam','geno-flash','hero-arrow','hero-boomerang','hero-bomb','samus-charge-shot','samus-missile','samus-screw','yoshi-egg','meta-tornado','toad-turnip'])assert.ok(physics.includes(token),'missing dedicated character special '+token);
 for(const token of ['mewtwo-shadow-ball','mewtwo-confusion','geno-beam','geno-flash','hero-arrow','hero-boomerang','hero-bomb','samus-charge-shot','samus-missile','samus-screw','yoshi-egg','meta-tornado','toad-turnip'])assert.ok(renderer.includes(token),'missing dedicated character projectile drawing '+token);
 for(const style of ['sky-break','limit-break','star-cannon','titan-crash','lightning-combo','cross-slash','overdrive','phantom-parade','primal-roar','hyper-barrage','radiant-judgment','dragon-fist','final-explosion','super-sonic-rush','psystrike','geno-flash-cannon','final-judgment','pow-block','super-dragon','galaxia-darkness','giga-mac','maze-fever','brave-tornado','triforce-rush','zero-laser']){
@@ -70,4 +73,4 @@ for(const token of ['taunt-up','final-smash','movesetFor'])assert.ok(sprite.incl
 for(const token of ['final-smash','signature-beam','signature-area','fsMeter'])assert.ok(renderer.includes(token),'renderer missing '+token);
 for(const token of ["grab:['KeyO']","taunt:['Digit1']","finalSmash:['KeyP']"])assert.ok(main.includes(token),'keyboard mapping missing '+token);
 
-console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, 78 individually tuned movement signatures, 25 Final Smash effect families including 14 character signatures, eight new character-specific special sets, and get-up actions.');
+console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, 78 individually tuned movement signatures, 25 Final Smash effect families including 14 character signatures, eight new character-specific special sets, get-up actions, network-safe hit windows and move-specific effect families.');
