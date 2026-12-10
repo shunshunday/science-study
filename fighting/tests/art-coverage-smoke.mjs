@@ -8,7 +8,7 @@ const renderer = read('../src/render/renderer.js');
 const physics = read('../src/core/physics.js');
 const stages = read('../src/catalog/stages.js');
 const css = read('../styles.css');
-const selectHtml = read('../../index.html');
+const selectHtml = read('../index.html');
 const main = read('../src/main.js');
 const sound = read('../src/sound.js');
 
@@ -74,7 +74,7 @@ for (const token of ['select-arcade-top','select-start-bar','select-players']) {
 for (const token of ['select-arcade-top','fighter-roster','player-select','player-select-portrait']) {
   assert.ok(css.includes(token), 'fighter select styling missing ' + token);
 }
-for (const token of ['Digit1','Digit6','ArrowLeft','ArrowRight']) {
+for (const token of ['Digit[1-6]','ArrowLeft','ArrowRight']) {
   assert.ok(main.includes(token), 'roster keyboard navigation missing ' + token);
 }
 for (const token of ['intro','taunt','attack','smash','special','guard','dodge','grab','hit','ko','ready','win']) {
