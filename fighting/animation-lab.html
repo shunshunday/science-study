@@ -20,7 +20,7 @@ footer{padding:16px;color:#8ea1c4;text-align:center;font-size:11px}
 <body>
 <header><h1>CHARACTER ANIMATION LAB</h1><div class="toolbar">
  <label>アニメーション <select id="pose">
-  <option value="idle">待機</option><option value="walk">歩行</option><option value="run">走行</option><option value="dash">ダッシュ</option><option value="jump">ジャンプ</option><option value="doubleJump">2段ジャンプ</option><option value="fall">落下</option><option value="land">着地</option><option value="jab">弱攻撃</option><option value="air">空中攻撃</option><option value="air-up">空中上攻撃</option><option value="air-down">空中下攻撃</option><option value="strong">強攻撃</option><option value="strong-up">上強攻撃</option><option value="strong-down">下強攻撃</option><option value="smash">横スマッシュ</option><option value="smash-up">上スマッシュ</option><option value="smash-down">下スマッシュ</option><option value="special">必殺技（ニュートラル）</option><option value="special-side">横必殺技</option><option value="special-up">上必殺技</option><option value="special-down">下必殺技</option><option value="guard">ガード</option><option value="dodge">回避</option><option value="hurt">被弾</option><option value="launch">吹っ飛び</option><option value="ledge">崖つかまり</option><option value="respawn">復帰時出現</option><option value="victory">勝利ポーズ</option><option value="ko">撃墜</option>
+  <option value="idle">待機</option><option value="intro">登場</option><option value="taunt-up">上アピール</option><option value="taunt-side">横アピール</option><option value="taunt-down">下アピール</option><option value="walk">歩行</option><option value="run">走行</option><option value="dash">ダッシュ</option><option value="crouch">しゃがみ</option><option value="crawl">匍匐</option><option value="turnaround">振り向き</option><option value="skid">急停止</option><option value="jump">ジャンプ</option><option value="doubleJump">2段ジャンプ</option><option value="fall">落下</option><option value="land">着地</option><option value="jab">弱攻撃</option><option value="dash-attack">ダッシュ攻撃</option><option value="air">空中ニュートラル</option><option value="air-up">空中上攻撃</option><option value="air-down">空中下攻撃</option><option value="strong">強攻撃</option><option value="strong-up">上強攻撃</option><option value="strong-down">下強攻撃</option><option value="smash">横スマッシュ</option><option value="smash-up">上スマッシュ</option><option value="smash-down">下スマッシュ</option><option value="special">必殺技（ニュートラル）</option><option value="special-side">横必殺技</option><option value="special-up">上必殺技</option><option value="special-down">下必殺技</option><option value="grabbing">つかみ</option><option value="grabbed">つかまれ</option><option value="pummel">つかみ攻撃</option><option value="throw">投げ</option><option value="ledge-attack">崖攻撃</option><option value="final-smash">最後の切りふだ</option><option value="guard">ガード</option><option value="spot-dodge">その場回避</option><option value="roll">地上回避</option><option value="air-dodge">空中回避</option><option value="hurt">被弾</option><option value="launch">吹っ飛び</option><option value="ledge">崖つかまり</option><option value="respawn">復帰時出現</option><option value="victory">勝利ポーズ</option><option value="ko">撃墜</option>
  </select></label>
  <label>カラー <select id="variant"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label>
  <input id="search" placeholder="キャラクターを検索">
@@ -35,11 +35,11 @@ import {formsForFighter,formLabel} from './src/catalog/fighter-forms.js';
 const grid=document.getElementById('grid'),pose=document.getElementById('pose'),variant=document.getElementById('variant'),search=document.getElementById('search'),count=document.getElementById('count');
 const sprites=new FighterSpriteRenderer();let cards=[],last=0;
 function makeActor(d,i){
- return {id:d.id,slot:i,variant:Number(variant.value),formId:'base',alive:true,koTimer:0,koClock:0,ledge:0,dodge:0,stun:0,hitClock:0,shield:0,specialTimer:0,specialClock:0,specialDirection:'neutral',attack:null,grounded:true,landTimer:0,landClock:0,spawnTimer:0,spawnClock:0,victory:false,jumps:0,vx:0,vy:0,animClock:0,facing:1};
+ return {id:d.id,slot:i,variant:Number(variant.value),formId:'base',alive:true,koTimer:0,koClock:0,ledge:0,dodge:0,stun:0,hitClock:0,shield:0,specialTimer:0,specialClock:0,specialDirection:'neutral',attack:null,grounded:true,landTimer:0,landClock:0,spawnTimer:0,spawnClock:0,victory:false,jumps:0,vx:0,vy:0,animClock:0,facing:1,introTimer:0,introClock:0,tauntTimer:0,tauntClock:0,tauntIndex:0,finalSmashTimer:0,finalSmashClock:0,grabAttempt:0,grabbing:-1,grabbedBy:-1,grabbedTimer:0,pummelTimer:0,pummelClock:0,throwTimer:0,throwClock:0,turnTimer:0,turnClock:0,skidTimer:0,skidClock:0,dodge:0,dodgeClock:0,dodgeType:'spot',crouching:false,crawling:false};
 }
 function setPose(f,t){
  f.variant=Number(variant.value);f.animClock=t;f.grounded=true;f.vx=0;f.vy=0;f.alive=true;f.koTimer=0;f.koClock=0;
- f.ledge=0;f.dodge=0;f.stun=0;f.shield=0;f.specialTimer=0;f.specialClock=0;f.specialDirection='neutral';f.attack=null;f.landTimer=0;f.spawnTimer=0;f.victory=false;f.jumps=0;
+ f.ledge=0;f.dodge=0;f.dodgeClock=0;f.dodgeType='spot';f.stun=0;f.shield=0;f.specialTimer=0;f.specialClock=0;f.specialDirection='neutral';f.attack=null;f.landTimer=0;f.spawnTimer=0;f.victory=false;f.jumps=0;f.introTimer=0;f.tauntTimer=0;f.finalSmashTimer=0;f.grabbing=-1;f.grabbedBy=-1;f.pummelTimer=0;f.throwTimer=0;f.turnTimer=0;f.skidTimer=0;f.crouching=false;f.crawling=false;
  const p=pose.value;
  if(p==='walk')f.vx=110;
  if(p==='run')f.vx=260;
@@ -48,13 +48,27 @@ function setPose(f,t){
  if(p==='doubleJump'){f.grounded=false;f.vy=-480;f.jumps=2;}
  if(p==='fall'){f.grounded=false;f.vy=390;}
  if(p==='land'){f.landTimer=.18;f.landClock=t%.18;}
- if(['jab','air','air-up','air-down','strong','strong-up','strong-down','smash','smash-up','smash-down'].includes(p)){
-  const kind=p==='jab'?'jab':p.startsWith('air')?'air':p.startsWith('smash')?'smash':'tilt',dir=p.endsWith('-up')?'up':p.endsWith('-down')?'down':'side';
-  const life=kind==='jab'?.19:kind==='smash'?.38:.26;f.attack={kind,dir,life,maxLife:life,age:t%life};if(kind==='air'){f.grounded=false;f.vy=-75;}
+ if(['jab','dash-attack','ledge-attack','air','air-up','air-down','strong','strong-up','strong-down','smash','smash-up','smash-down'].includes(p)){
+  const kind=p==='jab'?'jab':p==='dash-attack'?'dash':p==='ledge-attack'?'jab':p.startsWith('air')?'air':p.startsWith('smash')?'smash':'tilt',dir=p.endsWith('-up')?'up':p.endsWith('-down')?'down':'side';
+  const life=kind==='jab'?.19:kind==='smash'?.38:.26;f.attack={kind,dir,life,maxLife:life,age:t%life,windup:.04,active:.12,ledge:p==='ledge-attack'};if(kind==='air'){f.grounded=false;f.vy=-75;}
  }
  if(p.startsWith('special')){f.specialTimer=.58;f.specialClock=t%.58;f.specialDirection=p==='special-side'?'side':p==='special-up'?'up':p==='special-down'?'down':'neutral';}
+ if(p==='intro'){f.introTimer=.68;f.introClock=t%.68;}
+ if(p==='taunt-up'||p==='taunt-side'||p==='taunt-down'){f.tauntTimer=.9;f.tauntClock=t%.9;f.tauntIndex=p==='taunt-up'?0:p==='taunt-down'?2:1;}
+ if(p==='grabbing')f.grabbing=1;
+ if(p==='grabbed')f.grabbedBy=1;
+ if(p==='pummel'){f.pummelTimer=.22;f.pummelClock=t%.22;f.grabbing=1;}
+ if(p==='throw'){f.throwTimer=.32;f.throwClock=t%.32;}
+ if(p==='final-smash'){f.finalSmashTimer=1.08;f.finalSmashClock=t%1.08;}
+ if(p==='crouch')f.crouching=true;
+ if(p==='crawl'){f.crouching=true;f.crawling=true;f.vx=45;}
+ if(p==='turnaround'){f.turnTimer=.12;f.turnClock=t%.12;}
+ if(p==='skid'){f.skidTimer=.16;f.skidClock=t%.16;}
+ if(p==='spot-dodge'){f.dodge=.24;f.dodgeType='spot';f.dodgeClock=t%.24;}
+ if(p==='roll'){f.dodge=.36;f.dodgeType='roll';f.dodgeClock=t%.36;f.vx=130;}
+ if(p==='air-dodge'){f.dodge=.31;f.dodgeType='air';f.dodgeClock=t%.31;f.grounded=false;}
  if(p==='guard')f.shield=.15;
- if(p==='dodge')f.dodge=.25;
+ if(p==='dodge'){f.dodge=.25;f.dodgeType='spot';}
  if(p==='hurt'){f.stun=.4;f.hitClock=t%.4;}
  if(p==='launch'){f.stun=.8;f.hitClock=t%.8;f.vx=480;f.vy=-300;}
  if(p==='ledge')f.ledge=.5;
