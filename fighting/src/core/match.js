@@ -1,6 +1,7 @@
 import {FIGHTERS,fighter} from '../catalog/fighters.js';
 import {STAGES,stage} from '../catalog/stages.js';
-import {createFighter,updateFighter,hitFighter,attackBox,tickProjectile,isKO,knockOut} from './physics.js';
+import {createFighter,updateFighter,hitFighter,attackBox,grabBox,tickProjectile,isKO,knockOut} from './physics.js';
+import {movesetFor} from '../catalog/fighter-movesets.js';
 import {cpuInput,createCpu} from '../ai/cpu.js';
 import {rectsOverlap,clamp} from './math.js';
 
@@ -19,6 +20,53 @@ export function createMatch(config){
 function inputFor(f,inputs,state,dt){
  if(f.kind==='cpu')return cpuInput(f,state.players,dt,state.ai.get(f.slot));
  return inputs[f.slot]||{};
+}
+function resolveGrabs(state){
+ for(const target of state.players){
+  if(target.grabbedBy<0)continue;
+  const holder=state.players.find(f=>f.slot===target.grabbedBy&&f.alive);
+  if(!holder||holder.grabbing!==target.slot||target.grabbedTimer<=0||target.grabEscape>=6){
+   target.grabbedBy=-1;target.grabbedTimer=0;target.grabEscape=0;
+   if(holder&&holder.grabbing===target.slot)holder.grabbing=-1;
+   continue;
+  }
+  target.x=holder.x+holder.facing*34;target.y=holder.y-3;target.vx=0;target.vy=0;target.facing=-holder.facing;
+ }
+ for(const holder of state.players){
+  if(!holder.alive)continue;
+  if(holder.grabAttempt>0&&holder.grabbing<0){
+   const box=grabBox(holder);
+   if(box){
+    const target=state.players.find(t=>t.alive&&t.slot!==holder.slot&&t.grabbedBy<0&&t.invul<=0&&
+     !(state.rules.mode==='team'&&t.team===holder.team)&&rectsOverlap(box,{x:t.x-t.w/2,y:t.y-t.h/2,w:t.w,h:t.h}));
+    if(target){
+     holder.grabbing=target.slot;holder.grabAttempt=0;holder.grabCommand='';
+     target.grabbedBy=holder.slot;target.grabbedTimer=movesetFor(holder.id).grab.duration;target.grabEscape=0;
+     state.effects.push({type:'grab',x:target.x,y:target.y,color:fighter(holder.id).color,life:.3,max:.3});
+     state.hitstop=Math.max(state.hitstop,.025);
+    }
+   }
+  }
+  if(holder.grabbing<0)continue;
+  const target=state.players.find(t=>t.slot===holder.grabbing&&t.grabbedBy===holder.slot);
+  if(!target){holder.grabbing=-1;holder.grabCommand='';continue;}
+  if(holder.grabCommand==='pummel'&&holder.pummelCooldown<=0){
+   const spec=movesetFor(holder.id).pummel;target.invul=0;
+   hitFighter(target,{damage:spec.damage,base:spec.base,angle:.36},holder);
+   target.grabbedBy=holder.slot;target.grabbedTimer=Math.max(target.grabbedTimer,.6);
+   holder.pummelCooldown=spec.interval;holder.grabCommand='';
+   state.effects.push({type:'hit',x:target.x,y:target.y-10,color:fighter(holder.id).color,life:.22,max:.22});
+  }else if(holder.grabCommand==='throw'){
+   const direction=holder.grabThrowDirection||'forward',spec=movesetFor(holder.id).throws[direction]||movesetFor(holder.id).throws.forward;
+   target.grabbedBy=-1;target.grabbedTimer=0;target.grabEscape=0;target.invul=0;
+   target.x=holder.x+(direction==='back'?-holder.facing:holder.facing)*30;
+   target.y=holder.y+(direction==='up'?-22:direction==='down'?24:-2);
+   hitFighter(target,{damage:spec.damage,base:spec.base,angle:spec.angle},holder);
+   target.invul=Math.max(target.invul,.18);holder.grabbing=-1;holder.grabCommand='';
+   state.effects.push({type:'hit',x:target.x,y:target.y,color:fighter(holder.id).color,life:.42,max:.42});
+   state.shake=Math.max(state.shake,4);state.hitstop=Math.max(state.hitstop,.04);
+  }
+ }
 }
 function attackResolve(state){
  for(const f of state.players){
@@ -70,7 +118,7 @@ function updateShots(state,dt){
    }
   }
  }
- state.projectiles=state.projectiles.filter(p=>p.life>0&&(p.kind==='ice-blizzard'||!p.hit||p.hit.size===0));
+ state.projectiles=state.projectiles.filter(p=>p.life>0&&(p.kind==='ice-blizzard'||p.kind==='final-smash'||p.kind==='signature-area'||p.kind==='signature-guard'||!p.hit||p.hit.size===0));
 }
 function updateItems(state,dt){
  if(state.rules.items==='off')return;
@@ -131,7 +179,7 @@ export function updateMatch(state,inputs,dt){
   const shot=updateFighter(f,input,dt,state.platforms);if(shot)state.projectiles.push(shot);
   if(f.krTimer>0){f.krTimer-=dt;f.damage=Math.min(999,f.damage+dt*1.1);}
  }
- attackResolve(state);updateShots(state,dt);updateItems(state,dt);updateHazards(state,dt);
+ resolveGrabs(state);attackResolve(state);updateShots(state,dt);updateItems(state,dt);updateHazards(state,dt);
  for(const f of state.players){
   if(!isKO(f,state.stage.blast||{left:-230,right:1510,top:-250,bottom:950}))continue;
   const last=state.players.find(x=>x.slot===f.lastHitBy);
@@ -141,6 +189,7 @@ export function updateMatch(state,inputs,dt){
  for(const e of state.effects)e.life-=dt;state.effects=state.effects.filter(e=>e.life>0);
  state.shake*=.88;
  const living=state.players.filter(f=>f.stocks>0);
+ for(const f of state.players){if(f.grabbing>=0&&!state.players.some(t=>t.slot===f.grabbing&&t.alive&&t.grabbedBy===f.slot))f.grabbing=-1;}
  if(state.mode==='targets'&&state.targets.every(t=>t.hp<=0)){state.finished=true;state.winner=state.players[0];}
  else if(state.mode!=='training'&&state.mode!=='targets'){
   if(state.rules.time>0&&state.remaining<=0){state.finished=true;state.winner=state.players.slice().sort((a,b)=>b.stocks-a.stocks||a.damage-b.damage)[0];}
