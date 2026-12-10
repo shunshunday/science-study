@@ -89,17 +89,17 @@ function fallback(d,i){
 const palette = ['#f2c15d','#6ed4c8','#e59ac0','#9b91e8'];
 const fxByArchetype={aerial:'wind',brawler:'impact',zoner:'arcane',heavy:'quake',rush:'speed',sword:'slash',engineer:'tech',trickster:'chaos',beast:'nature',gunner:'plasma',support:'light'};
 const motionByArchetype={
- aerial:{idleBob:1.25,idleLean:-.03,backArm:-.08,frontArm:-.08},
- brawler:{idleBob:.65,idleLean:.03,backArm:.22,frontArm:-.28},
- zoner:{idleBob:.45,idleLean:-.02,backArm:-.05,frontArm:-.35,weaponReady:-.22},
- heavy:{idleBob:.35,idleLean:.08,backArm:.35,frontArm:-.42,weaponReady:.08},
- rush:{idleBob:1.1,idleLean:-.16,backArm:-.18,frontArm:-.25},
- sword:{idleBob:.5,idleLean:-.04,backArm:.12,frontArm:-.35,weaponReady:-.62},
- engineer:{idleBob:.35,idleLean:0,backArm:.08,frontArm:-.22,weaponReady:-.1},
- trickster:{idleBob:.85,idleLean:.08,backArm:.32,frontArm:-.08},
- beast:{idleBob:.6,idleLean:.04,backArm:.28,frontArm:-.18},
- gunner:{idleBob:.35,idleLean:-.08,backArm:-.08,frontArm:-.45,weaponReady:-.2},
- support:{idleBob:.6,idleLean:0,backArm:.05,frontArm:-.3,weaponReady:-.35}
+ aerial:{idleBob:1.25,idleLean:-.03,backArm:-.08,frontArm:-.08,attackLean:-.1,airCurl:-.55,specialLean:-.2},
+ brawler:{idleBob:.65,idleLean:.03,backArm:.22,frontArm:-.28,attackLean:-.14,attackReach:-.18,smashLean:-.24,specialLean:-.12},
+ zoner:{idleBob:.45,idleLean:-.02,backArm:-.05,frontArm:-.35,weaponReady:-.22,attackLean:-.06,weaponStrike:-.42,specialLean:-.25},
+ heavy:{idleBob:.35,idleLean:.08,backArm:.35,frontArm:-.42,weaponReady:.08,attackLean:.12,attackReach:.2,smashLean:-.42,specialLean:.16},
+ rush:{idleBob:1.1,idleLean:-.16,backArm:-.18,frontArm:-.25,attackLean:-.2,attackReach:-.28,airCurl:-.5,dodgeTilt:-.35},
+ sword:{idleBob:.5,idleLean:-.04,backArm:.12,frontArm:-.35,weaponReady:-.62,attackLean:-.08,weaponStrike:-.5,smashLean:-.18,specialLean:-.15},
+ engineer:{idleBob:.35,idleLean:0,backArm:.08,frontArm:-.22,weaponReady:-.1,attackLean:-.04,weaponStrike:-.25,specialLean:-.3},
+ trickster:{idleBob:.85,idleLean:.08,backArm:.32,frontArm:-.08,attackLean:-.12,attackReach:-.1,airCurl:-.35,dodgeTilt:-.42},
+ beast:{idleBob:.6,idleLean:.04,backArm:.28,frontArm:-.18,attackLean:.12,attackReach:.18,smashLean:-.22,airCurl:.18},
+ gunner:{idleBob:.35,idleLean:-.08,backArm:-.08,frontArm:-.45,weaponReady:-.2,attackLean:-.1,weaponStrike:-.35,specialLean:-.28},
+ support:{idleBob:.6,idleLean:0,backArm:.05,frontArm:-.3,weaponReady:-.35,attackLean:-.05,weaponStrike:-.3,specialLean:-.28}
 };
 const motionOverrides={
  mario:{idleBob:1.35,idleLean:-.02,backArm:.25,frontArm:-.24},
