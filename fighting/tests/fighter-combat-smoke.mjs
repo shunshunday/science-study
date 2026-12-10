@@ -3,12 +3,13 @@ import {readFileSync} from 'node:fs';
 import {FIGHTERS} from '../src/catalog/fighters.js';
 import {FIGHTER_MOVESETS,movesetFor,attackSpec,specialSpec,finalSmashSpec} from '../src/catalog/fighter-movesets.js';
 import {ANIMATION_CLIPS} from '../src/render/fighter-animation.js';
+import {FIGHTER_ANIMATION_COVERAGE} from '../src/render/fighter-sprite.js';
 
 const read=(p)=>readFileSync(new URL(p,import.meta.url),'utf8');
 assert.equal(FIGHTERS.length,78,'the roster should remain 78 fighters');
 assert.equal(Object.keys(FIGHTER_MOVESETS).length,78,'every fighter must have a combat profile');
 
-const normalKeys=['jab','dash','ftilt','utilt','dtilt','fsmash','usmash','dsmash','nair','fair','bair','uair','dair'];
+const normalKeys=['jab','jab2','jab3','rapid','dash','ftilt','utilt','dtilt','fsmash','usmash','dsmash','nair','fair','bair','uair','dair'];
 const directions=['neutral','side','up','down'];
 for(const def of FIGHTERS){
  const set=movesetFor(def.id);
@@ -19,6 +20,8 @@ for(const def of FIGHTERS){
   assert.ok(attack.damage>0&&attack.reach>0,def.id+' invalid '+key+' damage/reach');
   assert.ok(attack.windup>0&&attack.active>0&&attack.recovery>0,def.id+' invalid '+key+' frame timing');
  }
+ const covered=FIGHTER_ANIMATION_COVERAGE[def.id]||[];
+ for(const state of Object.keys(ANIMATION_CLIPS))assert.ok(covered.includes(state),def.id+' missing character-authored animation track '+state);
  assert.equal(set.specials.length,4,def.id+' must have four specials');
  for(let i=0;i<4;i++){
   assert.ok(set.specials[i].name,def.id+' missing special name '+i);
@@ -55,8 +58,8 @@ const main=read('../src/main.js');
 for(const style of ['sky-break','limit-break','star-cannon','titan-crash','lightning-combo','cross-slash','overdrive','phantom-parade','primal-roar','hyper-barrage','radiant-judgment']){
  assert.ok(renderer.includes("style==='"+style+"'"),'renderer missing distinct Final Smash visual '+style);
 }
-for(const token of ['fsMeter','finalSmashTimer','grabAttempt','grabbedBy','pummelCooldown','throwTimer','attackSpec','grabBox'])assert.ok(physics.includes(token),'physics missing '+token);
-for(const token of ['resolveGrabs','pummel','holder.grabCommand','state.projectiles'])assert.ok(match.includes(token),'match missing '+token);
+for(const token of ['fsMeter','finalSmashTimer','grabAttempt','grabbedBy','pummelCooldown','throwTimer','attackSpec','grabBox','jab2','jab3','hitAt'])assert.ok(physics.includes(token),'physics missing '+token);
+for(const token of ['resolveGrabs','pummel','holder.grabCommand','state.projectiles','repeatReady','damageScale'])assert.ok(match.includes(token),'match missing '+token);
 for(const token of ['taunt-up','final-smash','movesetFor'])assert.ok(sprite.includes(token),'sprite renderer missing '+token);
 for(const token of ['final-smash','signature-beam','signature-area','fsMeter'])assert.ok(renderer.includes(token),'renderer missing '+token);
 for(const token of ["grab:['KeyO']","taunt:['Digit1']","finalSmash:['KeyP']"])assert.ok(main.includes(token),'keyboard mapping missing '+token);
