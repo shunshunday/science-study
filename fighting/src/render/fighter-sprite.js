@@ -564,7 +564,8 @@ function drawParticles(c,v,state,phase){
  const active=state.startsWith('special-')||state.startsWith('smash')||state.startsWith('strong')||state.startsWith('air')||state==='jab';
  const pulse=phase<.5?phase*2:1-(phase-.5)*2;
  if(active){
-  const fx=v.fx||'impact',color=v.accent;
+  const specialDirection=state.startsWith('special-')?state.slice(8):null;
+  const fx=(specialDirection&&v.specialFx?.[specialDirection])||v.fx||'impact',color=v.accent;
   if(fx==='slash'){
    c.save();c.strokeStyle='#f3fbff';c.lineWidth=3;c.shadowColor=color;c.shadowBlur=8;
    c.beginPath();c.arc(35,43,25+pulse*7,-1.05,.92);c.stroke();c.strokeStyle=color;c.lineWidth=5;c.beginPath();c.arc(35,43,31+pulse*7,-.95,.72);c.stroke();c.restore();
