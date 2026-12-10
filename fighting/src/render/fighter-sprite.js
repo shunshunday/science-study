@@ -1756,7 +1756,7 @@ export class FighterSpriteRenderer{
   if(state==='turnaround'){motion[1]+=.16;motion[2]-=.75;motion[3]+=.72;motion[6]+=.18;}
   if(state==='skid'){motion[1]-=.34;motion[2]+=.65;motion[3]+=.35;motion[4]=-.5;motion[5]=.65;motion[7]=Math.min(motion[7]||1,.93);}
   if(state==='ledge-attack'){motion[1]-=.32;motion[2]-=.55;motion[3]-=.95;motion[6]-=.4;motion[7]=.94;}
-  if(state==='jab'||state==='dash-attack'||state.startsWith('strong')||state.startsWith('air')){
+  if(state.startsWith('jab')||state==='rapid'||state==='dash-attack'||state.startsWith('strong')||state.startsWith('air')){
    motion[1]+=style.attackLean||0;motion[3]+=style.attackReach||0;motion[6]+=style.weaponStrike||0;
   }
   if(state.startsWith('smash')){
