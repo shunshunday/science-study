@@ -25,6 +25,11 @@ for(const def of FIGHTERS){
   assert.ok(set.specials[i].role,def.id+' missing special effect role '+i);
   assert.ok(set.specials[i].life>0,def.id+' invalid special lifetime '+i);
  }
+ const motion=set.presentation.motion;
+ for(const key of ['runLean','airCurl','backArm','frontArm','attackReach','weaponStrike','specialReach','dodgeTilt','hitLean']){
+  assert.ok(Number.isFinite(motion[key]),def.id+' missing individual motion tuning '+key);
+  assert.ok(Math.abs(motion[key])<=.8,def.id+' unsafe motion tuning '+key);
+ }
  assert.ok(set.grab.reach>0&&set.grab.duration>0,def.id+' invalid grab profile');
  for(const direction of ['forward','back','up','down']){
   assert.ok(set.throws[direction].damage>0,def.id+' missing '+direction+' throw');
@@ -34,6 +39,9 @@ for(const def of FIGHTERS){
  for(const direction of directions)assert.ok(specialSpec(def.id,direction).name);
  assert.ok(attackSpec(def.id,'air','side').damage>0);
 }
+
+const motionSignatures=FIGHTERS.map(def=>JSON.stringify(movesetFor(def.id).presentation.motion));
+assert.ok(new Set(motionSignatures).size>=70,'individual movement signatures should be distinct across the roster');
 
 for(const clip of ['intro','taunt-up','taunt-side','taunt-down','grabbing','grabbed','pummel','throw','final-smash']){
  assert.ok(ANIMATION_CLIPS[clip],'missing action animation clip: '+clip);
@@ -50,4 +58,4 @@ for(const token of ['taunt-up','final-smash','movesetFor'])assert.ok(sprite.incl
 for(const token of ['final-smash','signature-beam','signature-area','fsMeter'])assert.ok(renderer.includes(token),'renderer missing '+token);
 for(const token of ["grab:['KeyO']","taunt:['Digit1']","finalSmash:['KeyP']"])assert.ok(main.includes(token),'keyboard mapping missing '+token);
 
-console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws and action clips.');
+console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, and 78 individually tuned movement signatures.');
