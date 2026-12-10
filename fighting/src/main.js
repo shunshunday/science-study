@@ -246,7 +246,7 @@ function step(dt){
  if(game.finished)finishMatch();
 }
 function makeSnapshot(){
- return {elapsed:game.elapsed,remaining:game.remaining,players:game.players.map(f=>({...f,attack:f.attack?{...f.attack,hit:undefined}:null,prev:{}})),projectiles:game.projectiles.map(p=>({...p,hit:undefined})),items:game.items,effects:game.effects,targets:game.targets,finished:game.finished,winnerSlot:game.winner?.slot??null,shake:game.shake};
+ return {elapsed:game.elapsed,remaining:game.remaining,players:game.players.map(f=>({...f,attack:f.attack?{...f.attack,hit:undefined,hitAt:undefined}:null,prev:{}})),projectiles:game.projectiles.map(p=>({...p,hit:undefined})),items:game.items,effects:game.effects,targets:game.targets,finished:game.finished,winnerSlot:game.winner?.slot??null,shake:game.shake};
 }
 function applySnapshot(s){
  if(!game||!s)return;game.elapsed=s.elapsed;game.remaining=s.remaining;
