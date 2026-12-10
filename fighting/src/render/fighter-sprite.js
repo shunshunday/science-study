@@ -46,7 +46,7 @@ function drawBack(c,v,state,pose){
  }
 }
 function drawLegs(c,v,pose,phase,scale){
- const run=['run','dash'].includes(pose),air=['jump','fall'].includes(pose),hurt=pose==='hurt';
+ const run=['walk','run','dash'].includes(pose),air=['jump','fall'].includes(pose),hurt=pose==='hurt';
  const swing=run?Math.sin(phase*Math.PI/3)*.7:0;
  const tuck=air?-0.7:pose==='ko'?.9:0;
  const x1=v.species==='puff'||v.species==='orb'||v.species==='block'?22:25;
@@ -272,7 +272,7 @@ export class FighterSpriteRenderer{
  renderBuffer(f,elapsed){
   const c=this.b,v=visual(f.id,f.variant||0),state=animationState(f),clip=animationFrame(f,state,elapsed),frame=clip.frame,phase=clip.phase;
   c.clearRect(0,0,W,H);if(state==='hidden')return null;
-  const run=state==='run'||state==='dash',wave=Math.sin((f.animClock??elapsed)*Math.PI*(state==='dash'?3:2));
+  const run=state==='run'||state==='dash',wave=Math.sin((f.animClock??elapsed)*Math.PI*(state==='dash'?3:state==='walk'?1.25:2));
   const bob=state==='idle'?Math.sin((f.animClock??elapsed)*3.2)*1.2:run?Math.abs(wave)*2:state==='jump'?-2:0;
   c.save();c.translate(0,bob);
   const lean=state==='dodge'?-0.52:state==='hurt'?.20:state==='ko'?.85:state==='jump'?-.12:state==='fall'?.12:run?wave*.06:0;
