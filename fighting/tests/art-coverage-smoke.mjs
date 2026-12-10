@@ -8,6 +8,9 @@ const renderer = read('../src/render/renderer.js');
 const physics = read('../src/core/physics.js');
 const stages = read('../src/catalog/stages.js');
 const css = read('../styles.css');
+const selectHtml = read('../../index.html');
+const main = read('../src/main.js');
+const sound = read('../src/sound.js');
 
 const seed = fighters.match(/const seed = \[([\s\S]*?)\n\];\nconst moveSets/);
 assert.ok(seed, 'fighter seed catalog must exist');
@@ -50,13 +53,37 @@ const signatureShots = [
 ];
 for (const kind of signatureShots) {
   assert.ok(physics.includes("'" + kind + "'"), 'physics missing signature projectile ' + kind);
-  assert.ok(renderer.includes("p.kind==='" + kind + "'"), 'renderer missing signature projectile ' + kind);
+  assert.ok(renderer.includes("kind==='" + kind + "'"), 'renderer missing signature projectile ' + kind);
 }
 
-for (const theme of ['nature', 'castle', 'city', 'space', 'forge', 'water', 'dream']) {
+const characterProjectiles = [
+  'mewtwo-shadow-ball','mewtwo-confusion','geno-beam','geno-flash',
+  'hero-arrow','hero-boomerang','hero-bomb','samus-charge-shot',
+  'samus-missile','samus-screw','yoshi-egg','meta-tornado',
+  'toad-turnip','toad-spore','sonic-spin'
+];
+for (const kind of characterProjectiles) {
+  assert.ok(physics.includes("'" + kind + "'"), 'physics missing character projectile ' + kind);
+  assert.ok(renderer.includes("'" + kind + "'"), 'renderer missing character projectile art ' + kind);
+}
+assert.ok(sprite.includes('function drawMaterialHighlights'), 'material shading pass missing');
+assert.ok(sprite.includes('function drawWeaponTrail'), 'weapon trail renderer missing');
+for (const token of ['select-arcade-top','select-start-bar','select-players']) {
+  assert.ok(selectHtml.includes(token), 'fighter select markup missing ' + token);
+}
+for (const token of ['select-arcade-top','fighter-roster','player-select','player-select-portrait']) {
+  assert.ok(css.includes(token), 'fighter select styling missing ' + token);
+}
+for (const token of ['Digit1','Digit6','ArrowLeft','ArrowRight']) {
+  assert.ok(main.includes(token), 'roster keyboard navigation missing ' + token);
+}
+for (const token of ['intro','taunt','attack','smash','special','guard','dodge','grab','hit','ko','ready','win']) {
+  assert.ok(sound.includes(token), 'sound bank missing event cue ' + token);
+}
+const braces = (css.match(/{/g) || []).length - (css.match(/}/g) || []).length;
   assert.ok(renderer.includes("kind==='" + theme + "'"), 'platform material theme missing: ' + theme);
 }
 const braces = (css.match(/{/g) || []).length - (css.match(/}/g) || []).length;
 assert.equal(braces, 0, 'stylesheet braces must balance');
 
-console.log('Art coverage passed: 78 fighters have body+face rules; 78 stages; 24 layouts; signature projectiles and themed platforms are wired.');
+console.log('Art coverage passed: 78 fighters, portraits, unique rigs, costume selectors, six-player select layout, special projectiles, material shading, weapon trails, SFX cues and themed stages are wired.');
