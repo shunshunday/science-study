@@ -191,3 +191,14 @@ footer{display:flex;justify-content:space-between;padding:15px 0;border-top:1px 
 #screen-select .player-select-heading{font-size:11px!important}
 #screen-select .player-select-name{font-size:14px}
 #screen-select .player-select-title{font-size:8px}
+
+@media(min-width:651px) and (max-width:1050px){
+ #screen-select .player-select{grid-template-columns:76px minmax(0,1fr);min-height:132px}
+ #screen-select .player-select-portrait{width:76px;height:92px}
+}
+@media(max-width:650px){
+ #screen-select .player-select{grid-template-columns:56px minmax(0,1fr);min-height:108px}
+ #screen-select .player-select-portrait{width:56px;height:70px}
+ #screen-select .player-select-name{font-size:10px}
+ #screen-select .player-select-title{font-size:7px}
+}
