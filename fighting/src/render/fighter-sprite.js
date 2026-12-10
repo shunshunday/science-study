@@ -1,4 +1,4 @@
-import {fighter} from '../catalog/fighters.js';
+import {FIGHTERS,fighter} from '../catalog/fighters.js';
 import {visual} from './fighter-visuals.js';
 import {animationState,animationFrame} from './fighter-animation.js';
 
@@ -1129,7 +1129,7 @@ const secondaryPoseTuning={
 
 };
 for(const [id,tuning] of Object.entries(secondaryPoseTuning))CHARACTER_POSE_TRACKS[id]=buildSignatureTracks(tuning);
-const missingCharacterPoseProfiles=["mario","donkey-kong","link","samus","yoshi","kirby","fox","pikachu","luigi","ness","captain-falcon","jigglypuff","peach","bowser","ice-climbers","dr-mario","pichu","falco","marth","ganondorf","mewtwo","mr-game-watch","meta-knight","wario","snake","lucas","sonic","olimar","lucario","rob","toon-link","mega-man","little-mac","pac-man","duck-hunt","ryu","ridley","banjo-kazooie","goku","ristar","toad","waluigi","evil-ryu","tails","knuckles","mach-rider","bomberman","krystal","saki","gooey","chun-li","weegee","porky","rayman","shadow","geno","snivy","phoenix-wright","ashley","petey-piranha","tingle","crash","klonoa","shantae","agumon","tetromino","sukapon","black-mage","heracross","goomba","patamon","vegeta","dark-link","dante","balloon-fighter","scizor","sans"].filter(id=>!CHARACTER_POSE_TRACKS[id]);
+const missingCharacterPoseProfiles=FIGHTERS.map(d=>d.id).filter(id=>!CHARACTER_POSE_TRACKS[id]);
 if(missingCharacterPoseProfiles.length)throw new Error('Missing character-specific pose profiles: '+missingCharacterPoseProfiles.join(', '));
 
 const loopPoseStates=new Set(['idle','walk','run','dash','jump','fall','guard','ledge']);
