@@ -64,7 +64,7 @@ function drawLegs(c,v,pose,phase,scale){
  }
 }
 function drawBody(c,v,pose,phase){
- const bulky=['heavy-human','ape','turtle','armor','mech-pilot','plant-monster'].includes(v.species);
+ const bulky=['heavy-human','ape','turtle','armor','mech-pilot','plant-monster','demon','echidna','boxer'].includes(v.species);
  const roundBody=['puff','orb','blob','star','balloon','mushroom-creature'].includes(v.species);
  const x=roundBody?15:bulky?14:19,w=roundBody?42:bulky?44:34;
  const y=roundBody?35:33,h=roundBody?36:36;
@@ -89,6 +89,21 @@ function drawBody(c,v,pose,phase){
   ellipse(c,36,28,23,19,'#65b951');
   return;
  }
+ if(v.species==='psychic'){
+  poly(c,[[29,30],[43,30],[48,43],[43,69],[29,69],[24,43]],v.color);
+  ellipse(c,36,48,11,18,v.light,null);poly(c,[[28,38],[35,43],[43,38],[41,58],[31,58]],v.shade,null);
+  c.fillStyle=v.accent;c.fillRect(31,37,10,3);return;
+ }
+ if(v.species==='demon'){
+  poly(c,[[18,33],[28,27],[44,27],[54,33],[58,52],[51,69],[21,69],[14,52]],v.color);
+  poly(c,[[20,37],[29,31],[35,40],[29,58],[19,58]],v.shade,null);poly(c,[[52,37],[43,31],[37,40],[43,58],[53,58]],v.shade,null);
+  ellipse(c,36,47,6,7,v.accent,INK,1);return;
+ }
+ if(v.species==='rabbit'||v.species==='echidna'){
+  poly(c,[[21,34],[49,34],[55,48],[49,69],[21,69],[15,48]],v.color);
+  if(v.species==='echidna'){ellipse(c,15,49,8,13,v.shade);ellipse(c,57,49,8,13,v.shade);}
+  return;
+ }
  if(v.species==='robot'||v.species==='robot-hero'||v.species==='toy-robot'||v.species==='armor'||v.species==='mech-pilot'){
   poly(c,[[20,33],[51,33],[57,45],[53,69],[19,69],[15,45]],v.color);
   rounded(c,22,39,28,19,3,v.light,INK,2);
@@ -96,7 +111,7 @@ function drawBody(c,v,pose,phase){
   c.fillStyle='#8796aa';c.fillRect(12,43,9,13);c.fillRect(51,43,9,13);
   c.fillStyle=v.shade;c.fillRect(26,62,20,5);return;
  }
- if(v.species==='dino'||v.species==='dragon'||v.species==='serpent'||v.species==='wolf'||v.species==='fox'||v.species==='hedgehog'||v.species==='bandicoot'||v.species==='beetle'||v.species==='insect'||v.species==='ape'||v.species==='gorilla'||v.species==='bearbird'||v.species==='duckdog'||v.species==='mushroom-creature'){
+ if(v.species==='dino'||v.species==='dragon'||v.species==='serpent'||v.species==='wolf'||v.species==='fox'||v.species==='hedgehog'||v.species==='bandicoot'||v.species==='beetle'||v.species==='insect'||v.species==='ape'||v.species==='gorilla'||v.species==='bearbird'||v.species==='duckdog'||v.species==='mushroom-creature'||v.species==='rabbit'||v.species==='echidna'){
   const animal=v.color;
   poly(c,[[20,34],[49,32],[55,46],[50,69],[20,69],[15,49]],animal);
   if(['dino','dragon','serpent','beetle','insect'].includes(v.species)){
@@ -144,9 +159,9 @@ function drawHead(c,v,pose,phase){
   ellipse(c,48,y+6,12,7,v.light);
   c.fillStyle=INK;c.fillRect(39,y-5,3,3);c.fillStyle=WHITE;c.fillRect(39,y-6,2,2);
   if(v.species==='ape'||v.species==='gorilla'){ellipse(c,22,y+1,7,8,v.shade);ellipse(c,50,y+1,7,8,v.shade);}
-  if(v.species==='fox'||v.species==='wolf'||v.species==='bandicoot'){poly(c,[[24,y-8],[18,y-23],[31,y-13]],v.color);poly(c,[[42,y-13],[55,y-25],[52,y-7]],v.color);}
+  if(v.species==='fox'||v.species==='wolf'||v.species==='bandicoot'||v.species==='rabbit'||v.species==='echidna'){poly(c,[[24,y-8],[18,y-23],[31,y-13]],v.color);poly(c,[[42,y-13],[55,y-25],[52,y-7]],v.color);}
   if(v.species==='dino'||v.species==='dragon'){poly(c,[[27,y-9],[24,y-22],[34,y-13],[42,y-23],[46,y-7]],v.accent);}
-  if(v.species==='hedgehog'){for(let n=0;n<5;n++)poly(c,[[25+n*5,y-8],[18+n*5,y-23-(n%2)*4],[32+n*5,y-13]],v.color);}
+  if(v.species==='hedgehog'||v.species==='echidna'){for(let n=0;n<5;n++)poly(c,[[25+n*5,y-8],[18+n*5,y-23-(n%2)*4],[32+n*5,y-13]],v.color);}
   if(v.species==='beetle'||v.species==='insect'){poly(c,[[28,y-10],[36,y-29],[43,y-10]],v.accent);}
   if(v.species==='serpent'){poly(c,[[24,y-6],[20,y-24],[37,y-11],[47,y-22],[49,y-3]],v.accent);}
   if(v.species==='duckdog'){poly(c,[[31,y-8],[38,y-21],[45,y-8]],v.accent);}
@@ -161,7 +176,7 @@ function drawHead(c,v,pose,phase){
   return;
  }else if(v.species==='balloon-man'){
   ellipse(c,36,27,10,12,'#e7bf99');
- }else if(v.species==='lawyer'||v.species==='witch'||v.species==='princess'||v.species==='fighter-woman'||v.species==='dancer'||v.species==='human'||v.species==='child'||v.species==='doctor'||v.species==='hero'||v.species==='tall-human'||v.species==='martial'||v.species==='soldier'||v.species==='knight'||v.species==='mage'||v.species==='elf'||v.species==='climber'||v.species==='rider'||v.species==='bomber'||v.species==='hunter'||v.species==='puppet'||v.species==='tiny-space'||v.species==='ghost-human'||v.species==='mech-pilot'){
+ }else if(v.species==='lawyer'||v.species==='witch'||v.species==='princess'||v.species==='fighter-woman'||v.species==='dancer'||v.species==='human'||v.species==='child'||v.species==='doctor'||v.species==='hero'||v.species==='tall-human'||v.species==='martial'||v.species==='soldier'||v.species==='knight'||v.species==='mage'||v.species==='elf'||v.species==='climber'||v.species==='rider'||v.species==='bomber'||v.species==='hunter'||v.species==='puppet'||v.species==='tiny-space'||v.species==='ghost-human'||v.species==='mech-pilot'||v.species==='boxer'||v.species==='demon'){
   ellipse(c,36,y,rx,ry,'#edc7a5');
   c.fillStyle=INK;c.fillRect(42,y-5,3,4);c.fillStyle=WHITE;c.fillRect(42,y-6,2,2);
  }else{
@@ -196,6 +211,8 @@ function drawHead(c,v,pose,phase){
  }
  if(v.prop==='mustache'||v.prop==='angular-moustache') {poly(c,[[31,30],[36,33],[41,30],[47,32],[40,35],[36,34],[31,35],[25,32]],'#49342c',null);}
  if(v.prop==='one-blue-eye'){ellipse(c,42,21,3,5,'#45bfff',null);}
+ if(v.mark==='M'||v.mark==='L'){c.fillStyle='#fff4dd';c.font='bold 7px sans-serif';c.textAlign='center';c.fillText(v.mark,35,15);}
+ if(v.mark==='DK'){c.fillStyle='#f5d56a';c.font='bold 7px sans-serif';c.textAlign='center';c.fillText('DK',36,48);}
  if(v.mark==='red-headband'||h==='bandana'){c.fillStyle='#d84b4b';c.fillRect(19,12,34,5);poly(c,[[46,15],[62,22],[50,20]],'#d84b4b',null);}
  if(h==='wide-hat'||h==='black-hat'||h==='pointed-hood'){poly(c,[[12,13],[36,-5],[60,13]],'#242338');c.fillStyle='#252338';c.fillRect(8,12,56,4);}
  if(h==='mushroom-cap'||h==='angry-mushroom'){
@@ -251,6 +268,17 @@ function drawProp(c,v,pose,phase){
   ellipse(c,49,69,9,9,'#303a4f');ellipse(c,65,69,9,9,'#303a4f');line(c,[[49,69],[55,54],[65,69],[49,69]],'#d94c4c',3);rounded(c,52,48,13,8,2,'#4d6b91');
  }
  if(p==='air-pump'){rounded(c,51,42,9,25,3,'#54768e');line(c,[[56,42],[62,35],[65,36]],'#e5edf3',2);}
+ if(p==='flat-tool'){rounded(c,50,39,10,23,2,'#25262c');ellipse(c,55,39,7,4,'#25262c');}
+ if(p==='ghost-flame'){poly(c,[[50,55],[47,45],[54,39],[53,31],[61,40],[63,51],[58,58]],'#9cdbff',null);poly(c,[[54,53],[54,45],[58,42],[57,51]],'#eaffff',null);}
+ if(p==='green-shorts'){c.fillStyle='#42975a';c.fillRect(22,61,26,9);c.fillStyle='#e6d878';c.fillRect(22,61,26,2);}
+ if(p==='white-crescent'){ellipse(c,17,54,6,8,'#f1eee5',null);}
+ if(p==='boots'||p==='slippers'||p==='red-feet'){rounded(c,22,72,14,6,2,p==='red-feet'?'#dc4c43':p==='boots'?'#3c4154':'#e8c4a8');rounded(c,40,72,14,6,2,p==='red-feet'?'#dc4c43':p==='boots'?'#3c4154':'#e8c4a8');}
+ if(p==='chest-spike'||p==='horn'){poly(c,[[34,45],[38,32],[41,46]],'#e5d4a5');}
+ if(p==='back-spikes'){for(let i=0;i<4;i++)poly(c,[[19+i*8,47],[22+i*8,34],[26+i*8,48]],v.accent);}
+ if(p==='mech-legs'||p==='base-treads'){rounded(c,20,70,15,7,2,'#78899a');rounded(c,39,70,15,7,2,'#78899a');}
+ if(p==='aura'){ellipse(c,36,46,25,29,null,v.accent,2);ellipse(c,36,46,20,24,null,v.light,1);}
+ if(p==='round-hands'){ellipse(c,12,47,7,7,v.color);ellipse(c,60,47,7,7,v.color);}
+ if(p==='long-limbs'){line(c,[[18,40],[9,58],[11,70]],v.color,6);line(c,[[52,40],[63,58],[61,70]],v.color,6);}
  if(p==='speed-trail'){poly(c,[[12,42],[25,37],[18,48],[29,46],[12,58]],v.accent,null);poly(c,[[8,54],[18,51],[13,61]],v.light,null);}
  if(p==='gold-rings'){ellipse(c,19,47,7,8,null,'#efcf63',3);ellipse(c,56,47,7,8,null,'#efcf63',3);}
  if(p==='spiked-bracelets'){rounded(c,10,40,11,12,2,'#b6c0ca');rounded(c,51,40,11,12,2,'#b6c0ca');for(let i=0;i<3;i++){poly(c,[[11+i*4,40],[13+i*4,32],[15+i*4,40]],'#f1e8c7');poly(c,[[52+i*3,40],[54+i*3,32],[56+i*3,40]],'#f1e8c7');}}
