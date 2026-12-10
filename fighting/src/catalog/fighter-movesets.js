@@ -14,7 +14,10 @@ const archetypeFrames={
  support:{speed:.94,reach:1.05,weight:.96,launch:.95}
 };
 const baseAttacks={
- jab:{label:'ジャブ',damage:4.2,base:4.2,reach:43,windup:.055,active:.075,recovery:.14,angle:.3,hitHeight:34},
+ jab:{label:'通常攻撃1',damage:3.6,base:3.8,reach:43,windup:.045,active:.065,recovery:.12,angle:.28,hitHeight:32},
+ jab2:{label:'通常攻撃2',damage:4.1,base:4.2,reach:47,windup:.055,active:.075,recovery:.13,angle:.3,hitHeight:35},
+ jab3:{label:'通常攻撃3',damage:6.2,base:6.8,reach:54,windup:.075,active:.095,recovery:.25,angle:.42,hitHeight:42},
+ rapid:{label:'連打攻撃',damage:1.15,base:1.15,reach:45,windup:.04,active:.62,recovery:.2,angle:.28,hitHeight:36},
  dash:{label:'ダッシュ攻撃',damage:8.1,base:7.1,reach:58,windup:.075,active:.11,recovery:.27,angle:.28,hitHeight:44},
  ftilt:{label:'横強攻撃',damage:7.4,base:6.8,reach:59,windup:.09,active:.095,recovery:.22,angle:.34,hitHeight:43},
  utilt:{label:'上強攻撃',damage:7.1,base:6.5,reach:53,windup:.09,active:.09,recovery:.24,angle:1.15,hitHeight:66},
@@ -150,6 +153,9 @@ export function movesetFor(id){return FIGHTER_MOVESETS[id]||FIGHTER_MOVESETS[FIG
 export function attackSpec(id,kind,dir='side'){
  const set=movesetFor(id).attacks;
  if(kind==='jab')return set.jab;
+ if(kind==='jab2')return set.jab2;
+ if(kind==='jab3')return set.jab3;
+ if(kind==='rapid')return set.rapid;
  if(kind==='dash')return set.dash;
  if(kind==='tilt')return dir==='up'?set.utilt:dir==='down'?set.dtilt:set.ftilt;
  if(kind==='smash')return dir==='up'?set.usmash:dir==='down'?set.dsmash:set.fsmash;
