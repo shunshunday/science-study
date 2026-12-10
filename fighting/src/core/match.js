@@ -179,7 +179,14 @@ export function updateMatch(state,inputs,dt){
  for(const f of state.players){
   if(f.speedBoost>0){f.speedBoost=Math.max(0,f.speedBoost-dt);}
   const input=inputFor(f,inputs,state,dt);
-  const shot=updateFighter(f,input,dt,state.platforms);if(shot)state.projectiles.push(shot);
+  const shot=updateFighter(f,input,dt,state.platforms);
+  if(shot){
+   state.projectiles.push(shot);
+   if(shot.kind==='final-smash'){
+    state.effects.push({type:'final-smash',x:f.x,y:f.y-18,color:shot.color,effectFamily:shot.effectFamily,life:.52,max:.52});
+    state.shake=Math.max(state.shake,13);state.hitstop=Math.max(state.hitstop,.085);
+   }
+  }
   if(f.krTimer>0){f.krTimer-=dt;f.damage=Math.min(999,f.damage+dt*1.1);}
  }
  resolveGrabs(state);attackResolve(state);updateShots(state,dt);updateItems(state,dt);updateHazards(state,dt);
