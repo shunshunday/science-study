@@ -1,0 +1,103 @@
+import {FIGHTERS,fighter} from '../catalog/fighters.js';
+
+// Hand-authored silhouette/feature descriptors. This is data, not recolored copies.
+const design = {
+ mario:{species:'human',head:'cap',hair:'brown',gear:'overalls',mark:'M',prop:'mustache',gloves:true},
+ 'donkey-kong':{species:'ape',head:'ape',gear:'fur',mark:'DK',prop:'red-tie',tail:true},
+ link:{species:'elf',head:'green-cap',gear:'tunic',mark:'triangle',prop:'sword-shield',ears:true},
+ samus:{species:'armor',head:'visor-helmet',gear:'power-suit',mark:'glow',prop:'arm-cannon',bulk:1.15},
+ yoshi:{species:'dino',head:'snout',gear:'saddle',mark:'red-shell',prop:'back-spikes',tail:true},
+ kirby:{species:'puff',head:'round',gear:'pink-body',mark:'cheeks',prop:'red-feet'},
+ fox:{species:'fox',head:'pilot',gear:'flight-jacket',mark:'comms',prop:'blaster',tail:true,ears:true},
+ pikachu:{species:'mouse',head:'long-ears',gear:'electric',mark:'cheeks',prop:'bolt-tail',tail:true},
+ luigi:{species:'human',head:'green-cap',hair:'brown',gear:'green-overalls',mark:'L',prop:'mustache',gloves:true},
+ ness:{species:'child',head:'striped-cap',gear:'striped-shirt',mark:'backpack',prop:'bat'},
+ 'captain-falcon':{species:'hero',head:'falcon-helmet',gear:'racing-suit',mark:'gold-trim',prop:'scarf'},
+ jigglypuff:{species:'puff',head:'curl',gear:'pink-round',mark:'big-eyes',prop:'feet'},
+ peach:{species:'princess',head:'crown',hair:'gold',gear:'royal-gown',mark:'gem',prop:'parasol'},
+ bowser:{species:'turtle',head:'horned',gear:'spiked-shell',mark:'belly',prop:'claws',bulk:1.4,tail:true},
+ 'ice-climbers':{species:'climber',head:'fur-hood',gear:'winter-parka',mark:'fur-trim',prop:'ice-hammer'},
+ 'dr-mario':{species:'doctor',head:'doctor-head',hair:'brown',gear:'lab-coat',mark:'stethoscope',prop:'pill'},
+ pichu:{species:'mouse',head:'short-ears',gear:'yellow-electric',mark:'cheeks',prop:'tiny-bolt-tail',tail:true,size:.83},
+ falco:{species:'bird',head:'pilot-bird',gear:'flight-suit',mark:'feathers',prop:'blaster'},
+ marth:{species:'elf',head:'blue-hair',gear:'royal-tunic',mark:'cape',prop:'thin-sword',ears:true},
+ ganondorf:{species:'demon',head:'crown-hair',gear:'dark-armor',mark:'gold-jewels',prop:'cape',bulk:1.25},
+ mewtwo:{species:'psychic',head:'alien',gear:'smooth-lilac',mark:'forehead',prop:'long-tail',tail:true},
+ 'mr-game-watch':{species:'flat',head:'flat-round',gear:'black-ink',mark:'outline',prop:'flat-tool'},
+ meta-knight:{species:'knight',head:'mask-helmet',gear:'blue-armor',mark:'bat-wings',prop:'gold-sword',wings:true},
+ wario:{species:'heavy-human',head:'yellow-cap',hair:'brown',gear:'purple-overalls',mark:'zigzag',prop:'mustache',bulk:1.2},
+ snake:{species:'soldier',head:'bandana',hair:'dark',gear:'tactical',mark:'belt',prop:'rifle'},
+ lucas:{species:'child',head:'blond-swoop',gear:'striped-shirt',mark:'cowlick',prop:'yo-yo'},
+ sonic:{species:'hedgehog',head:'blue-spikes',gear:'gloves-shoes',mark:'red-shoes',prop:'speed-trail'},
+ olimar:{species:'tiny-space',head:'glass-helmet',hair:'antenna',gear:'space-suit',mark:'red-antenna',prop:'leaf-sprout'},
+ lucario:{species:'wolf',head:'ear-spikes',gear:'blue-fur',mark:'aura',prop:'chest-spike',tail:true},
+ rob:{species:'robot',head:'binocular',gear:'robot-body',mark:'red-eyes',prop:'base-treads'},
+ 'toon-link':{species:'elf',head:'cartoon-cap',gear:'green-tunic',mark:'big-eyes',prop:'short-sword',ears:true,size:.9},
+ 'mega-man':{species:'robot-hero',head:'blue-helmet',gear:'blue-armor',mark:'helmet-gem',prop:'arm-cannon'},
+ 'little-mac':{species:'boxer',head:'short-dark',gear:'boxing-kit',mark:'gloves',prop:'green-shorts'},
+ 'pac-man':{species:'orb',head:'round-yellow',gear:'yellow-body',mark:'mouth',prop:'boots'},
+ 'duck-hunt':{species:'duckdog',head:'duck-dog',gear:'feathers',mark:'collar',prop:'clay-pigeon'},
+ ryu:{species:'martial',head:'black-hair',gear:'white-gi',mark:'red-headband',prop:'gloves'},
+ ridley:{species:'dragon',head:'long-dragon',gear:'purple-scales',mark:'bone-wings',prop:'tail-blade',wings:true,tail:true,size:1.2},
+ 'banjo-kazooie':{species:'bearbird',head:'bear',gear:'brown-fur',mark:'backpack',prop:'bird-wing',tail:true},
+ goku:{species:'martial',head:'spiky-black',gear:'orange-gi',mark:'blue-sash',prop:'aura'},
+ ristar:{species:'star',head:'star-head',gear:'red-star-body',mark:'star-eyes',prop:'stretch-arms'},
+ toad:{species:'mushroom',head:'mushroom-cap',gear:'blue-vest',mark:'spots',prop:'vest'},
+ waluigi:{species:'tall-human',head:'purple-cap',hair:'brown',gear:'purple-overalls',mark:'angular-moustache',prop:'long-limbs'},
+ 'evil-ryu':{species:'martial',head:'wild-black',gear:'dark-gi',mark:'red-aura',prop:'torn-headband'},
+ tails:{species:'fox',head:'twin-tail',gear:'orange-pilot',mark:'white-muzzle',prop:'two-tails',tail:true},
+ knuckles:{species:'echidna',head:'red-dread',gear:'red-gloves',mark:'spiked-knuckles',prop:'white-crescent',tail:true},
+ 'mach-rider':{species:'rider',head:'full-helmet',gear:'motor-suit',mark:'visor',prop:'motor-bike'},
+ bomberman:{species:'bomber',head:'white-helmet',gear:'white-suit',mark:'black-face',prop:'bomb'},
+ krystal:{species:'fox',head:'blue-fox',gear:'tribal-armor',mark:'staff',prop:'crystal-staff',tail:true},
+ saki:{species:'soldier',head:'visor',gear:'blue-combat',mark:'red-scarf',prop:'energy-rifle'},
+ gooey:{species:'blob',head:'blob',gear:'blue-slime',mark:'long-tongue',prop:'round-hands'},
+ 'chun-li':{species:'fighter-woman',head:'hair-buns',gear:'blue-qipao',mark:'white-trim',prop:'spiked-bracelets'},
+ weegee:{species:'ghost-human',head:'green-cap-shadow',hair:'dark',gear:'green-overalls',mark:'glitch-eyes',prop:'ghost-flame'},
+ porky:{species:'mech-pilot',head:'pink-helmet',gear:'spider-mech',mark:'cockpit',prop:'mech-legs'},
+ rayman:{species:'limbless',head:'blond-tuft',gear:'purple-hood',mark:'red-scarf',prop:'floating-gloves'},
+ shadow:{species:'hedgehog',head:'black-red-spikes',gear:'black-shoes',mark:'red-stripes',prop:'gold-rings'},
+ geno:{species:'puppet',head:'blue-hood',gear:'wooden-cloak',mark:'star-buttons',prop:'magic-sleeve'},
+ snivy:{species:'serpent',head:'leaf-head',gear:'green-scales',mark:'yellow-collar',prop:'leaf-tail',tail:true},
+ 'phoenix-wright':{species:'lawyer',head:'black-spikes',gear:'blue-suit',mark:'red-tie',prop:'legal-file'},
+ ashley:{species:'witch',head:'black-hat',hair:'red',gear:'black-dress',mark:'red-ribbon',prop:'spellbook'},
+ 'petey-piranha':{species:'plant-monster',head:'piranha-flower',gear:'green-stem',mark:'white-petals',prop:'leaf-arms'},
+ tingle:{species:'balloon-man',head:'pointed-hood',gear:'green-suit',mark:'red-balloons',prop:'map'},
+ crash:{species:'bandicoot',head:'orange-spikes',gear:'jeans',mark:'fingerless-gloves',prop:'spin-shoes'},
+ klonoa:{species:'rabbit',head:'long-ears',gear:'blue-vest',mark:'red-scarf',prop:'wind-ring'},
+ shantae:{species:'dancer',head:'purple-ponytail',hair:'purple',gear:'red-harem',mark:'gold-belt',prop:'long-hair'},
+ agumon:{species:'dino',head:'reptile',gear:'orange-scales',mark:'green-back-scales',prop:'claws',tail:true},
+ tetromino:{species:'block',head:'square',gear:'colored-blocks',mark:'grid',prop:'cube'},
+ sukapon:{species:'toy-robot',head:'round-robot',gear:'red-blue-panels',mark:'joint-bolts',prop:'spring-arms'},
+ 'black-mage':{species:'mage',head:'wide-hat',gear:'blue-robe',mark:'glowing-eyes',prop:'staff'},
+ heracross:{species:'beetle',head:'horn',gear:'blue-shell',mark:'wing-covers',prop:'horn'},
+ goomba:{species:'mushroom-creature',head:'angry-mushroom',gear:'brown-body',mark:'frown',prop:'tiny-feet'},
+ patamon:{species:'bat-creature',head:'round-bat',gear:'orange-fur',mark:'blue-eyes',prop:'bat-wings',wings:true},
+ vegeta:{species:'martial',head:'widow-spikes',gear:'blue-under-suit',mark:'white-armor',prop:'gold-aura'},
+ 'dark-link':{species:'elf',head:'dark-cap',gear:'shadow-tunic',mark:'red-eyes',prop:'dark-sword',ears:true},
+ dante:{species:'hunter',head:'silver-hair',gear:'red-coat',mark:'belt',prop:'twin-pistols'},
+ 'balloon-fighter':{species:'balloon',head:'pilot-cap',gear:'blue-flight-suit',mark:'twin-balloons',prop:'air-pump',wings:true},
+ scizor:{species:'insect',head:'metal-pincers',gear:'red-metal',mark:'yellow-eyes',prop:'claw-arms'},
+ sans:{species:'skeleton',head:'skull',gear:'blue-hoodie',mark:'one-blue-eye',prop:'slippers',gloves:false}
+};
+
+function fallback(d,i){
+ const archetype=d.archetype;
+ const species={aerial:'human',brawler:'martial',zoner:'mage',heavy:'heavy-human',rush:'fighter-woman',sword:'knight',engineer:'robot',trickster:'clown',beast:'beast',gunner:'soldier',support:'priest'}[archetype]||'human';
+ return {species,head:['spikes','hood','helmet','cap','hair'][i%5],gear:archetype,mark:'sigil-'+(i%7),prop:archetype==='sword'?'sword':archetype==='gunner'?'blaster':'focus'};
+}
+const palette = ['#f2c15d','#6ed4c8','#e59ac0','#9b91e8'];
+function mix(hex,other,ratio){
+ const a=[1,3,5].map(n=>parseInt(hex.slice(n,n+2),16)),b=[1,3,5].map(n=>parseInt(other.slice(n,n+2),16));
+ return '#'+a.map((v,i)=>Math.round(v*(1-ratio)+b[i]*ratio).toString(16).padStart(2,'0')).join('');
+}
+export const VISUALS=Object.fromEntries(FIGHTERS.map((d,i)=>{
+ const v={...fallback(d,i),...(design[d.id]||{})};
+ return [d.id,{...v,color:d.color,light:mix(d.color,'#ffffff',.42),shade:mix(d.color,'#10182b',.48),accent:palette[i%palette.length],size:v.size||1}];
+}));
+export function visual(id,variant=0){
+ const v=VISUALS[id]||VISUALS[FIGHTERS[0].id];
+ if(!variant)return v;
+ const tint=['#e7edf8','#f0b16a','#a990e8'][((variant-1)%3)];
+ return {...v,color:mix(v.color,tint,.42),light:mix(mix(v.color,tint,.42),'#ffffff',.42),shade:mix(mix(v.color,tint,.42),'#10182b',.48)};
+}

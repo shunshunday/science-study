@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FIGHTING — Character Animation Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1020;color:#f2f6ff;font-family:system-ui,"Noto Sans JP",sans-serif}
+header{position:sticky;top:0;z-index:2;padding:14px 20px;background:#101b32ee;border-bottom:1px solid #405477;backdrop-filter:blur(12px)}
+h1{display:inline-block;margin:0 22px 0 0;font:900 24px Impact,sans-serif;letter-spacing:2px}
+small,.muted{color:#9eb0d1}.toolbar{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+input,select,button{background:#1c2b48;border:1px solid #52698e;color:#fff;border-radius:6px;padding:8px 10px}
+main{padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:10px}
+.card{min-height:180px;border:1px solid #344664;background:linear-gradient(160deg,#1b2945,#10192c);border-radius:9px;padding:9px;text-align:center}
+canvas{display:block;width:90px;height:108px;margin:0 auto 5px;image-rendering:pixelated}
+.name{font-size:12px;font-weight:800}.type{font-size:10px;color:#9fb0cd;margin-top:3px}
+.moves{font-size:9px;color:#cad7ea;line-height:1.45;margin-top:5px}
+footer{padding:16px;color:#8ea1c4;text-align:center;font-size:11px}
+</style>
+</head>
+<body>
+<header><h1>CHARACTER ANIMATION LAB</h1><div class="toolbar">
+ <label>アニメーション <select id="pose">
+  <option value="idle">待機</option><option value="run">走行</option><option value="dash">ダッシュ</option><option value="jump">ジャンプ</option><option value="fall">落下</option><option value="jab">弱攻撃</option><option value="smash">スマッシュ</option><option value="special">必殺技</option><option value="guard">ガード</option><option value="dodge">回避</option><option value="hurt">被弾</option><option value="ledge">崖つかまり</option><option value="ko">撃墜</option>
+ </select></label>
+ <label>カラー <select id="variant"><option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option></select></label>
+ <input id="search" placeholder="キャラクターを検索">
+ <span id="count" class="muted"></span>
+</div></header>
+<main id="grid"></main><footer>すべてのキャラクターのスプライト・アニメーションを一覧で確認できます。</footer>
+<script type="module">
+import {FIGHTERS} from './src/catalog/fighters.js';
+import {FighterSpriteRenderer} from './src/render/fighter-sprite.js';
+const grid=document.getElementById('grid'),pose=document.getElementById('pose'),variant=document.getElementById('variant'),search=document.getElementById('search'),count=document.getElementById('count');
+const sprites=new FighterSpriteRenderer();let cards=[],last=0;
+function makeActor(d,i){
+ return {id:d.id,slot:i,variant:Number(variant.value),alive:true,koTimer:0,koClock:0,ledge:0,dodge:0,stun:0,shield:0,specialTimer:0,specialClock:0,attack:null,grounded:true,landTimer:0,vx:0,vy:0,animClock:0,facing:1};
+}
+function setPose(f,t){
+ f.variant=Number(variant.value);f.animClock=t;f.grounded=true;f.vx=0;f.vy=0;f.alive=true;f.koTimer=0;f.koClock=0;
+ f.ledge=0;f.dodge=0;f.stun=0;f.shield=0;f.specialTimer=0;f.specialClock=0;f.attack=null;f.landTimer=0;
+ const p=pose.value;
+ if(p==='run'){f.vx=260;}
+ if(p==='dash'){f.vx=510;}
+ if(p==='jump'){f.grounded=false;f.vy=-440;}
+ if(p==='fall'){f.grounded=false;f.vy=390;}
+ if(p==='jab'||p==='smash'){const life=p==='jab'?.19:.38;f.attack={kind:p==='jab'?'jab':'smash',life,maxLife:life,age:t%life};}
+ if(p==='special'){f.specialTimer=.6;f.specialClock=t%0.6;}
+ if(p==='guard')f.shield=.15;
+ if(p==='dodge')f.dodge=.25;
+ if(p==='hurt')f.stun=.4;
+ if(p==='ledge')f.ledge=.5;
+ if(p==='ko'){f.alive=false;f.koTimer=.9;f.koClock=t%0.9;}
+}
+function renderCards(){
+ const term=search.value.toLowerCase();grid.innerHTML='';cards=[];
+ FIGHTERS.filter(d=>!term||(d.name+' '+d.world+' '+d.archetype).toLowerCase().includes(term)).forEach((d,i)=>{
+  const card=document.createElement('article');card.className='card';
+  const cv=document.createElement('canvas');cv.width=90;cv.height=108;
+  const name=document.createElement('div');name.className='name';name.textContent=d.name;
+  const type=document.createElement('div');type.className='type';type.textContent=d.archetype+' · '+d.world;
+  const moves=document.createElement('div');moves.className='moves';moves.textContent=d.moves.join(' / ');
+  card.append(cv,name,type,moves);grid.append(card);
+  cards.push({d,cv,actor:makeActor(d,i)});
+ });
+ count.textContent=cards.length+' / '+FIGHTERS.length;
+}
+function frame(now){
+ const t=now/1000;
+ for(const item of cards){
+  setPose(item.actor,t);
+  const c=item.cv.getContext('2d');c.clearRect(0,0,90,108);c.imageSmoothingEnabled=false;
+  sprites.draw(c,{...item.actor,x:45,y:99,w:42,h:66},t);
+ }
+ requestAnimationFrame(frame);
+}
+pose.addEventListener('change',()=>{cards.forEach(x=>{x.actor.animClock=0;});});
+variant.addEventListener('change',()=>cards.forEach(x=>x.actor.variant=Number(variant.value)));
+search.addEventListener('input',renderCards);
+renderCards();requestAnimationFrame(frame);
+</script>
+</body></html>

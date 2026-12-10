@@ -39,3 +39,12 @@ npm start
 Set the lobby URL to ws://localhost:8787. For public online play, deploy fighting/server as a persistent Node.js WebSocket service and enter its wss:// URL in the browser lobby. GitHub Pages cannot host the Node.js WebSocket process.
 
 The relay uses host-run simulation and client input forwarding for casual matches. It is not an authoritative anti-cheat architecture.
+
+## Character art and animation
+
+- `src/render/fighter-visuals.js` contains individual silhouette, outfit, headgear, weapon, wing, tail, and species descriptors for the full roster.
+- `src/render/fighter-animation.js` maps simulation state to idle, run, dash, jump, fall, landing, jab, strong attack, smash, special, guard, dodge, hurt, ledge, and KO clips.
+- `src/render/fighter-sprite.js` draws crisp low-resolution pixel-art sprites with articulated limbs and pose changes. The same renderer is used in matches, portraits, and character select.
+- `animation-lab.html` is a roster-wide preview page for inspecting poses and palette variants.
+
+Open `/fighting/animation-lab.html` to inspect all fighters' animation states. These sprites are procedural original artwork, not extracted sprite sheets from Crusade or other games.
