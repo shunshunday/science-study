@@ -1,0 +1,31 @@
+name: Fighting Forms and Syntax Check
+on:
+  push:
+    branches: [fighting-rebuild]
+    paths:
+      - "fighting/**"
+      - ".github/workflows/fighting-forms-check.yml"
+  pull_request:
+    paths:
+      - "fighting/**"
+      - ".github/workflows/fighting-forms-check.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  fighting-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check browser module syntax
+        run: |
+          find fighting/src -type f -name '*.js' -print0 | while IFS= read -r -d '' file; do
+            node --input-type=module --check < "$file"
+          done
+          node --check fighting/server/server.js
+      - name: Run alternate-form smoke test
+        run: node fighting/tests/alternate-forms-smoke.mjs
