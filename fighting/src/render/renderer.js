@@ -146,14 +146,14 @@ function drawStageLandmarks(c,stage,time){
   c.fillStyle='rgba(48,38,55,.42)';c.fillRect(130,270,1020,190);c.fillRect(180,230,920,45);
   c.fillStyle='rgba(160,109,82,.4)';for(let i=0;i<18;i++){const x=160+i*56;c.fillRect(x,280,34,8);c.fillRect(x+6,318,22,68);}
   c.fillStyle='rgba(220,193,139,.6)';c.fillRect(330,300,620,8);c.fillRect(430,355,420,8);
- }else if(n==='Pac-Maze'||n==='Pac-Land'||n==='Tetris'||n==='Q*bert'||n==='Flatzone C'){
+ }else if(n==='Pac-Maze'||n==='Pac-Land'||n==='Tetris'||n==='Flatzone C'){
   c.strokeStyle='rgba(246,225,142,.42)';c.lineWidth=5;for(let x=120;x<1180;x+=90){c.beginPath();c.moveTo(x,150);c.lineTo(x,410);c.stroke();}for(let y=180;y<430;y+=70){c.beginPath();c.moveTo(100,y);c.lineTo(1180,y);c.stroke();}
   c.fillStyle='rgba(255,229,119,.5)';for(let i=0;i<50;i++){const x=125+(i*83)%1020,y=180+(i*31)%240;c.fillRect(x,y,4,4);}
   if(n==='Tetris'){for(let i=0;i<7;i++){const x=170+i*135;c.fillStyle=['#4eb2e5','#e5c75a','#cf6d83','#78bb7d'][i%4];c.fillRect(x,330-(i%3)*28,40,40);c.fillRect(x+40,330-(i%3)*28,40,40);}}
  }else if(n==='Kongo Jungle'||n==='Jungle Japes'||n==='Dinosaur Land'){
   c.fillStyle='rgba(19,59,40,.38)';for(const x of [100,390,740,1080]){c.fillRect(x,180,20,300);c.fillRect(x-65,225,140,18);c.fillRect(x-38,188,90,18);}
   c.strokeStyle='rgba(155,206,122,.48)';c.lineWidth=4;for(let i=0;i<8;i++){const x=80+i*155;c.beginPath();c.moveTo(x,160);c.quadraticCurveTo(x+60,250+(i%3)*30,x+105,360);c.stroke();}
- }else if(n==='Dream Land'||n==='Fountain of Dreams'||n==='Super Happy Tree'){
+ }else if(n==='Dream Land'||n==='Fountain of Dreams'){
   c.fillStyle='rgba(227,237,249,.45)';for(let i=0;i<13;i++){const x=i*110-35,y=370+(i%3)*28;c.beginPath();c.arc(x+40,y,54,Math.PI,Math.PI*2);c.fill();}
   c.fillStyle='rgba(124,194,141,.4)';c.fillRect(0,430,1280,50);
   if(n==='Fountain of Dreams'){c.strokeStyle='rgba(165,235,250,.56)';c.lineWidth=10;for(const x of [450,640,830]){c.beginPath();c.moveTo(x,420);c.quadraticCurveTo(x-50,285,x,210);c.stroke();}}
@@ -196,7 +196,7 @@ function drawStageLandmarks(c,stage,time){
   c.fillStyle='rgba(45,82,101,.28)';c.fillRect(0,410,1280,70);
   c.strokeStyle='rgba(225,246,248,.36)';c.lineWidth=2;for(let x=140;x<1180;x+=130){c.beginPath();c.moveTo(x,410);c.lineTo(x+70,480);c.stroke();}
   c.fillStyle='rgba(245,247,240,.55)';c.fillRect(520,430,240,18);c.fillStyle='rgba(83,180,192,.5)';c.fillRect(530,435,220,4);
- }else if(n==='Path to Glory'||n==='Tenkaichi Budokai'||n==='Whomp's Fortress'){
+ }else if(n==='Path to Glory'||n==='Tenkaichi Budokai'||n==="Whomp's Fortress"){
   c.fillStyle='rgba(42,48,58,.55)';for(let i=0;i<12;i++){const x=i*112+12,h=115+(i%3)*40;c.fillRect(x,440-h,70,h);c.fillRect(x-8,440-h-12,86,12);c.fillRect(x+23,440-h-45,24,33);}
   c.strokeStyle='rgba(235,205,151,.42)';c.lineWidth=4;for(const x of [250,640,1030]){c.beginPath();c.moveTo(x,165);c.lineTo(x,440);c.stroke();c.fillStyle='rgba(180,59,70,.6)';c.fillRect(x+4,190,54,82);}
   c.fillStyle='rgba(224,204,166,.45)';c.fillRect(250,440,780,8);
