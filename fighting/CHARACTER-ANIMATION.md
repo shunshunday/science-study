@@ -162,3 +162,9 @@ The above are code-rendering and deterministic smoke checks, not screenshot-base
 - The projectile registry now contains **56 named move/Final Smash projectiles**, and all 56 have an explicit mapping to an actual bitmap silhouette.
 - The bitmap bank now has **35 shapes**, including beams, lightning, beast-roar, ghost, maze, fist, gem, mask, aura, wave, halo and sonic-speed motifs in addition to arrows, eggs, bombs, boomerangs, missiles, capsules, turnips, spores, tornadoes, stars, meteors, blades, shields and hammers.
 - The art coverage test fails if any registered projectile has no silhouette mapping, references a missing bitmap, or fails to emit drawn pixels.
+
+### Grapple, throw and recovery attack VFX — 2026-12-11
+
+- Added pixel impact particles to grabs, pummels, throws, get-up attacks and ledge attacks. Grapple impacts use a dedicated impact family instead of incorrectly inheriting elemental special-move effects.
+- Weapon trails now remain active for pummels and throws where a character has a recognized piece of equipment.
+- CI checks every bitmap silhouette has twelve rows with bounded dimensions and a valid pixel palette, in addition to testing all 56 projectile mappings.
