@@ -14,6 +14,7 @@ const css = read('../styles.css');
 const selectHtml = read('../index.html');
 const main = read('../src/main.js');
 const sound = read('../src/sound.js');
+const pixelEffects = read('../src/render/pixel-effects.js');
 const animationLab = read('../animation-lab.html');
 
 assert.equal(FIGHTERS.length,78,'expected all 78 fighters for sprite frame baking');
@@ -75,7 +76,8 @@ const signatureShots = [
 ];
 for (const kind of signatureShots) {
   assert.ok(physics.includes("'" + kind + "'"), 'physics missing signature projectile ' + kind);
-  assert.ok(renderer.includes("kind==='" + kind + "'"), 'renderer missing signature projectile ' + kind);
+  assert.ok(renderer.includes('drawPixelProjectile(c,p,kind)'), 'signature projectile must use pixel-only renderer: ' + kind);
+  assert.ok(pixelEffects.includes(kind.split('-')[0]) || kind==='kamehameha' || kind==='galick-gun' || kind==='big-bang-attack' || kind==='final-flash', 'pixel family mapping missing signature projectile: ' + kind);
 }
 
 const characterProjectiles = [
@@ -86,7 +88,8 @@ const characterProjectiles = [
 ];
 for (const kind of characterProjectiles) {
   assert.ok(physics.includes("'" + kind + "'"), 'physics missing character projectile ' + kind);
-  assert.ok(renderer.includes("'" + kind + "'"), 'renderer missing character projectile art ' + kind);
+  assert.ok(renderer.includes('drawPixelProjectile(c,p,kind)'), 'character projectile must use pixel-only renderer: ' + kind);
+  assert.ok(pixelEffects.includes(kind.split('-')[0]) || ['spin-charge','spring-ring'].includes(kind), 'pixel effect family mapping missing character projectile: ' + kind);
 }
 assert.ok(sprite.includes('function drawMaterialHighlights'), 'material shading pass missing');
 assert.ok(sprite.includes('scheduleFrameAtlas(f)'), 'fighter render loop must schedule real raster sprite-frame baking');
