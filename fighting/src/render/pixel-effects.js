@@ -367,7 +367,7 @@ function drawPixelProjectileTrail(ctx,p,family,radius,tick,pal,name){
  ctx.restore();
 }
 export function drawPixelProjectile(ctx,p={},kind="impact"){
- const name=String(kind||"impact"),radius=Math.max(8,p.r||14),phase=Math.max(0,p.life||0),tick=Math.floor(phase*18);
+ const name=String(kind||"impact"),radius=Math.max(8,p.r||14),phase=Math.max(0,p.life||0),tick=Math.floor((p.age??phase)*18);
  const special=(name==="final-smash"),style=special?(p.effect||p.effectFamily||"impact"):name;
  const beamKinds=["signature-beam","geno-beam","geno-flash","kamehameha","galick-gun","final-flash","zero-laser","laser"];
  const longBurst=["star-cannon","hyper-barrage","zero-laser","geno-flash-cannon","dragon-fist","super-sonic-rush"];
@@ -395,7 +395,7 @@ export function drawPixelProjectile(ctx,p={},kind="impact"){
  if(!beam)drawPixelProjectileTrail(ctx,p,family,radius,tick,pal,stampName);
  const shapeKey=PIXEL_PROJECTILE_SHAPES[stampName]||(["bomb","hero-bomb","samus-bomb","sticky-bomb","mine"].includes(stampName)?"bomb":"");
  const rows=PROJECTILE_BITMAPS[shapeKey]||null;
- ctx.save();ctx.shadowBlur=0;ctx.globalAlpha=.98;
+ ctx.save();ctx.shadowBlur=0;ctx.globalAlpha=.98;if(stampName==='hero-boomerang')ctx.rotate((p.age||0)*13);
  if(beam){
   const len=Math.min(210,Math.max(72,radius*6.2)),step=3+((tick%2)*1);
   for(let x=-len;x<=-radius*.36;x+=step*2){
