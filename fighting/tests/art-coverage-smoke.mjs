@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {FIGHTERS} from '../src/catalog/fighters.js';
 import {SPRITE_FRAMES_PER_STATE,SPRITE_FRAME_STATES,SPRITE_FRAMES_PER_FIGHTER,spriteFrameCountForFighter,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT} from '../src/render/fighter-sprite.js';
-import {PIXEL_EFFECT_FAMILIES,PIXEL_EFFECT_PATTERN_COUNT,PIXEL_PROJECTILE_KINDS,drawPixelProjectile,drawPixelWorldEffect} from '../src/render/pixel-effects.js';
+import {PIXEL_EFFECT_FAMILIES,PIXEL_EFFECT_PATTERN_COUNT,PIXEL_PROJECTILE_KINDS,PIXEL_PROJECTILE_SHAPES,PIXEL_WEAPON_TRAIL_TYPES,drawPixelProjectile,drawPixelWorldEffect,drawPixelMoveEffect,drawPixelWeaponTrail} from '../src/render/pixel-effects.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const fighters = read('../src/catalog/fighters.js');
@@ -23,11 +23,25 @@ assert.equal(SPRITE_FRAME_STATES.length,55,'the sprite atlas must cover all 55 p
 assert.equal(SPRITE_FRAMES_PER_FIGHTER,1760,'each fighter must have exactly 1,760 raster animation frames');
 assert.equal(SPRITE_FRAME_WIDTH,40,'atlas cells must use compact pixel-art width');
 assert.equal(SPRITE_FRAME_HEIGHT,52,'atlas cells must use compact pixel-art height');
-assert.ok(PIXEL_EFFECT_FAMILIES.length>=24,'pixel move effects must cover at least 24 distinct families');
-assert.ok(PIXEL_EFFECT_PATTERN_COUNT>=300,'pixel effect families must contain substantial bitmap patterns');
+assert.equal(PIXEL_EFFECT_FAMILIES.length,38,'effect atlas must include the full 38-family pixel vocabulary');
+assert.ok(PIXEL_EFFECT_PATTERN_COUNT>=450,'38 families must carry 12-row bitmap motifs, not a single generic mark');
 assert.equal(typeof drawPixelProjectile,'function','every named projectile needs a pixel-art renderer');
 assert.equal(typeof drawPixelWorldEffect,'function','screen effects need a pixel-art renderer');
-assert.ok(PIXEL_PROJECTILE_KINDS.length>=40,'pixel registry must explicitly cover named move and Final Smash projectiles');
+assert.ok(PIXEL_PROJECTILE_KINDS.length>=50,'pixel registry must explicitly cover named move and Final Smash projectiles');
+assert.ok(Object.keys(PIXEL_PROJECTILE_SHAPES).length>=30,'named attacks need distinct projectile silhouette assignments');
+assert.deepEqual(PIXEL_WEAPON_TRAIL_TYPES,['sword','staff','hammer','claw','fist'],'weapon trails must have separate pixel-art archetypes');
+assert.equal(typeof drawPixelMoveEffect,'function','animated pixel move-effect renderer missing');
+assert.equal(typeof drawPixelWeaponTrail,'function','weapon-specific pixel trail renderer missing');
+const pixelRecorder={ops:0,save(){},restore(){},translate(){},fillRect(){this.ops++;}};
+for(const family of PIXEL_EFFECT_FAMILIES)drawPixelMoveEffect(pixelRecorder,family,2.75,'#cdeeff','#ffffff','mario','special-side');
+assert.ok(pixelRecorder.ops>=PIXEL_EFFECT_FAMILIES.length*20,'every effect family must emit animated pixel clusters');
+for(const [kind,shape] of Object.entries(PIXEL_PROJECTILE_SHAPES)){
+ assert.ok(PIXEL_PROJECTILE_KINDS.includes(kind),'projectile shape must map to a registered live projectile: '+kind);
+ assert.ok(shape,'projectile silhouette key must not be empty: '+kind);
+ drawPixelProjectile(pixelRecorder,{r:18,life:.3,kind},kind);
+}
+for(const weapon of PIXEL_WEAPON_TRAIL_TYPES)drawPixelWeaponTrail(pixelRecorder,{phase:2,progress:.55,weapon,state:'smash'});
+assert.ok(pixelRecorder.ops>3000,'pixel projectile and weapon-trail renderers must draw actual bitmap pixels');
 assert.ok(renderer.includes('drawPixelProjectile(c,p,kind)'), 'all projectiles must use the pixel-only renderer');
 assert.ok(!renderer.includes('const orb=(r,core,halo)=>'), 'legacy smooth projectile glow renderer must be removed');
 assert.ok(renderer.includes('drawPixelWorldEffect(c,e)'), 'KO and Final Smash screen effects must use pixel-art rendering');
