@@ -15,7 +15,7 @@ function setMelee(f,kind,dir){
  f.crouching=false;f.crawling=false;
  f.attack={
   kind,dir,moveKey:kind.startsWith('jab')?kind:kind==='rapid'?'rapid':kind==='dash'?'dash':kind==='tilt'?(dir==='up'?'utilt':dir==='down'?'dtilt':'ftilt'):kind==='smash'?(dir==='up'?'usmash':dir==='down'?'dsmash':'fsmash'):kind==='air'?(dir==='up'?'uair':dir==='down'?'dair':dir==='back'?'bair':dir==='neutral'?'nair':'fair'):'ftilt',
-  moveName:spec.label,life,maxLife:life,age:0,windup:spec.windup,active:spec.active,recovery:spec.recovery,
+  moveName:spec.label,effectFamily:spec.effectFamily||'impact',life,maxLife:life,age:0,windup:spec.windup,active:spec.active,recovery:spec.recovery,
   damage:spec.damage*power*aura,base:spec.base*(fs.knockback||1)*aura,reach:spec.reach*d.power*(fs.reach||1),
   angle:spec.angle,hitHeight:spec.hitHeight,hitboxProfile:spec.hitboxProfile,hit:new Set(),hitAt:new Map(),rehit:kind==='rapid' ? .17 : 0,stun:(kind==='smash'||kind==='jab3') ? .34 : .18,
   formId:f.formId||'base',marthMode:fm.marthMode||null
