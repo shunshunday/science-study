@@ -261,7 +261,7 @@ boomerang:["......BBBB..","....BBBWWB..","..BBB....B..",".BB......B..","BB......
 ,
  gem:[".....BBBB...","...BBWWWWBB.","..BWWKKKKWWB.","..BWWKAAKWWB..","BWWKAAAAAAKWWB","BWWKAAAAAAKWWB","..BWWKAAKWWB..","..BWWKKKKWWB..","...BBWWWWBB...",".....BBBB.....","......BB......","............"],
  mask:["....BBBB....","..BBWWWWBB..",".BWWKKWWKWB.","BWWKAAAAKWWB.","BWWKAAAAKWWB.","BWKWBWWBWKWB.","BWKWBWWBWKWB.","BWWKAAAAKWWB.","..BWWKKKKWB..","..BBWWWWBB...","...BBBB......","............"]
-};
+});
 
 export const PIXEL_PROJECTILE_SHAPES=Object.freeze({
  "hero-arrow":"arrow","hero-boomerang":"boomerang","hero-bomb":"bomb","yoshi-egg":"egg","gaster-blaster":"skull","bone-rush":"bone","pow-block":"pow",
@@ -269,12 +269,6 @@ export const PIXEL_PROJECTILE_SHAPES=Object.freeze({
  "spring-ring":"spring","spin-charge":"starburst","star-cannon":"starburst","spirit-bomb":"meteor","dragon-fist":"fireball","super-dragon":"fireball",
  "cross-slash":"blade","triforce-rush":"shield","titan-crash":"hammer","brave-tornado":"tornado","mewtwo-shadow-ball":"orb","geno-beam":"capsule",
  "geno-flash":"starburst","signature-beam":"capsule","signature-rush":"starburst","signature-trap":"shield","signature-guard":"shield","signature-area":"orb",
- "kamehameha":"beam","galick-gun":"beam","big-bang-attack":"gem","final-flash":"beam","dark-curse":"mask",
- "mewtwo-confusion":"aura","mewtwo-disable":"rune","sky-break":"halo","lightning-combo":"bolt",
- "hyper-barrage":"beam","primal-roar":"beast","overdrive":"halo","phantom-parade":"ghost",
- "radiant-judgment":"gem","final-explosion":"halo","super-sonic-rush":"sonic","psystrike":"aura",
- "geno-flash-cannon":"beam","final-judgment":"rune","galaxia-darkness":"blade","giga-mac":"fist",
- "maze-fever":"maze","zero-laser":"beam","final-smash":"halo","limit-break":"aura",
  "kamehameha":"beam","galick-gun":"beam","big-bang-attack":"gem","final-flash":"beam","dark-curse":"mask",
  "mewtwo-confusion":"aura","mewtwo-disable":"rune","sky-break":"halo","lightning-combo":"bolt",
  "hyper-barrage":"beam","primal-roar":"beast","overdrive":"halo","phantom-parade":"ghost",
