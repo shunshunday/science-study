@@ -168,3 +168,11 @@ The above are code-rendering and deterministic smoke checks, not screenshot-base
 - Added pixel impact particles to grabs, pummels, throws, get-up attacks and ledge attacks. Grapple impacts use a dedicated impact family instead of incorrectly inheriting elemental special-move effects.
 - Weapon trails now remain active for pummels and throws where a character has a recognized piece of equipment.
 - CI checks every bitmap silhouette has twelve rows with bounded dimensions and a valid pixel palette, in addition to testing all 56 projectile mappings.
+
+
+### Fighter-specific pixel VFX seals — 2026-12-11
+
+- Added a deterministic 16×16 pixel glyph generator for all 78 roster IDs. The glyph combines a family/state-specific silhouette with a seven-bit roster mark, so each of the 78 base fighter IDs has a distinct encoded pattern.
+- The glyph is composited over each fighter's special-move bitmap, over named projectile bitmaps when the projectile carries its source fighter ID, and over hit/grab/throw/KO world effects when the simulation passes that ID through.
+- Coverage tests render all 78 base marks and all 312 directional-special marks, validate 16×16 pixel dimensions, and assert the 78 base patterns are distinct.
+- This is procedural pixel-art identity detail, not a substitute for 78 individually hand-drawn attack-effect sheets or a screenshot-level visual comparison against Crusade.
