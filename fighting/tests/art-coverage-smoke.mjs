@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {FIGHTERS} from '../src/catalog/fighters.js';
 import {SPRITE_FRAMES_PER_STATE,SPRITE_FRAME_STATES,SPRITE_FRAMES_PER_FIGHTER,spriteFrameCountForFighter,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT} from '../src/render/fighter-sprite.js';
-import {PIXEL_EFFECT_FAMILIES,PIXEL_EFFECT_PATTERN_COUNT,drawPixelProjectile,drawPixelWorldEffect} from '../src/render/pixel-effects.js';
+import {PIXEL_EFFECT_FAMILIES,PIXEL_EFFECT_PATTERN_COUNT,PIXEL_PROJECTILE_KINDS,drawPixelProjectile,drawPixelWorldEffect} from '../src/render/pixel-effects.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const fighters = read('../src/catalog/fighters.js');
@@ -27,9 +27,7 @@ assert.ok(PIXEL_EFFECT_FAMILIES.length>=24,'pixel move effects must cover at lea
 assert.ok(PIXEL_EFFECT_PATTERN_COUNT>=300,'pixel effect families must contain substantial bitmap patterns');
 assert.equal(typeof drawPixelProjectile,'function','every named projectile needs a pixel-art renderer');
 assert.equal(typeof drawPixelWorldEffect,'function','screen effects need a pixel-art renderer');
-for (const token of ['/mewtwo|psy|confusion|disable|psystrike|galick|gravity/i','/geno|plasma|tech|seeker|samus|kamehameha|beam/i','/tornado|wind|cyclone|sonic|rush|boomerang|spin|spring|homing/i','/yoshi|turnip|spore|leaf|vine/i']) {
-  assert.ok(pixelEffects.includes(token), 'missing named projectile bitmap family mapping: ' + token);
-}
+assert.ok(PIXEL_PROJECTILE_KINDS.length>=40,'pixel registry must explicitly cover named move and Final Smash projectiles');
 assert.ok(renderer.includes('drawPixelProjectile(c,p,kind)'), 'all projectiles must use the pixel-only renderer');
 assert.ok(!renderer.includes('const orb=(r,core,halo)=>'), 'legacy smooth projectile glow renderer must be removed');
 assert.ok(renderer.includes('drawPixelWorldEffect(c,e)'), 'KO and Final Smash screen effects must use pixel-art rendering');
@@ -78,7 +76,7 @@ const signatureShots = [
   'spirit-bomb', 'gaster-blaster', 'bone-rush', 'dark-curse'
 ];
 for (const kind of signatureShots) {
-  assert.ok(physics.includes("'" + kind + "'"), 'physics missing signature projectile ' + kind);
+  assert.ok(PIXEL_PROJECTILE_KINDS.includes(kind), 'pixel projectile registry missing signature projectile ' + kind);
   assert.ok(renderer.includes('drawPixelProjectile(c,p,kind)'), 'signature projectile must use pixel-only renderer: ' + kind);
 }
 
@@ -89,7 +87,7 @@ const characterProjectiles = [
   'toad-turnip','toad-spore','spin-charge','spring-ring'
 ];
 for (const kind of characterProjectiles) {
-  assert.ok(physics.includes("'" + kind + "'"), 'physics missing character projectile ' + kind);
+  assert.ok(PIXEL_PROJECTILE_KINDS.includes(kind), 'pixel projectile registry missing character projectile ' + kind);
   assert.ok(renderer.includes('drawPixelProjectile(c,p,kind)'), 'character projectile must use pixel-only renderer: ' + kind);
 }
 assert.ok(sprite.includes('function drawMaterialHighlights'), 'material shading pass missing');
