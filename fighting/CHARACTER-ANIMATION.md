@@ -156,3 +156,9 @@ These improvements increase visual distinction and confirm that the pixel drawin
 - Added a roster pass that renders each fighter's base effect and four special-effect directions into a recording canvas, alongside tests for the equipment resolver and all eleven trail styles.
 
 The above are code-rendering and deterministic smoke checks, not screenshot-based art direction. They do not certify that every frame or each of the 312 specials has an independently hand-authored, original storyboard.
+
+### Complete named projectile silhouette coverage — 2026-12-11
+
+- The projectile registry now contains **56 named move/Final Smash projectiles**, and all 56 have an explicit mapping to an actual bitmap silhouette.
+- The bitmap bank now has **35 shapes**, including beams, lightning, beast-roar, ghost, maze, fist, gem, mask, aura, wave, halo and sonic-speed motifs in addition to arrows, eggs, bombs, boomerangs, missiles, capsules, turnips, spores, tornadoes, stars, meteors, blades, shields and hammers.
+- The art coverage test fails if any registered projectile has no silhouette mapping, references a missing bitmap, or fails to emit drawn pixels.
