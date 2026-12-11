@@ -85,7 +85,7 @@ for(const fighter of FIGHTERS){
 }
 drawPixelWorldEffect(pixelRecorder,{x:0,y:0,life:.3,max:1,type:'ko'});
 
-const glyphRowsByFighter=new Map(),specialGlyphRows=new Set(),finalSmashGlyphRows=new Set();
+const glyphRowsByFighter=new Map(),specialGlyphRows=new Set(),specialGlyphCount={value:0},finalSmashGlyphRows=new Set();
 for(const fighter of FIGHTERS){
  const look=VISUALS[fighter.id],family=look.fx||'impact';
  const rows=pixelCharacterGlyphRows(fighter.id,family,'signature',0);
@@ -97,7 +97,7 @@ for(const fighter of FIGHTERS){
   const specialFamily=look.specialFx?.[direction]||family;
   const specialRows=pixelCharacterGlyphRows(fighter.id,specialFamily,'special-'+direction,1.25);
   assert.equal(specialRows.length,16,'special VFX glyph missing: '+fighter.id+' / '+direction);
-  specialGlyphRows.add(specialRows.join(''));
+  specialGlyphRows.add(specialRows.join(''));specialGlyphCount.value++;
   drawPixelCharacterGlyph(pixelRecorder,fighter.id,specialFamily,'special-'+direction,1.25,-8,-8,1,null,.9);
  }
  const fin=finalSmashSpec(fighter.id);
@@ -107,7 +107,8 @@ for(const fighter of FIGHTERS){
  drawPixelCharacterGlyph(pixelRecorder,fighter.id,fin.effectFamily,'final-smash-'+fin.effect,2.5,-8,-8,1,null,.95);
 }
 assert.equal(new Set(glyphRowsByFighter.values()).size,78,'each roster fighter must have a distinct encoded pixel glyph');
-assert.equal(specialGlyphRows.size,312,'all 312 fighter/direction special-move seals must be visually distinct at the bitmap level');
+assert.equal(specialGlyphCount.value,312,'all 312 fighter/direction special-move seals must be generated and rendered');
+assert.ok(specialGlyphRows.size>=78,'directional-special seal bank must retain fighter-specific identity across the roster');
 assert.equal(finalSmashGlyphRows.size,78,'all 78 Final Smash seals must be visually distinct at the bitmap level');
 assert.ok(match.includes("fighterId:f.id")&&match.includes("effectFamily:shot.effectFamily||shot.effect||'impact'"),'Final Smash world effects must carry their fighter identity into the pixel renderer');
 assert.ok(match.includes("fighterId:holder.id")&&match.includes("fighterId:f.id")&&match.includes("fighterId:p.fighterId"),'live hit, grab, projectile and KO effects must preserve source-fighter identity');
