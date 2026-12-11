@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {FIGHTERS} from '../src/catalog/fighters.js';
 import {SPRITE_FRAMES_PER_STATE,SPRITE_FRAME_STATES,SPRITE_FRAMES_PER_FIGHTER,spriteFrameCountForFighter,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT} from '../src/render/fighter-sprite.js';
-import {PIXEL_EFFECT_FAMILIES,PIXEL_EFFECT_PATTERN_COUNT,PIXEL_PROJECTILE_KINDS,PIXEL_PROJECTILE_SHAPES,PIXEL_WEAPON_TRAIL_TYPES,drawPixelProjectile,drawPixelWorldEffect,drawPixelMoveEffect,drawPixelWeaponTrail} from '../src/render/pixel-effects.js';
+import {PIXEL_EFFECT_FAMILIES,PIXEL_EFFECT_PATTERN_COUNT,PIXEL_PROJECTILE_KINDS,PIXEL_PROJECTILE_SHAPES,PIXEL_WEAPON_TRAIL_TYPES,drawPixelProjectile,drawPixelWorldEffect,drawPixelMoveEffect,drawPixelWeaponTrail,resolvePixelEffectFamily} from '../src/render/pixel-effects.js';
+import {VISUALS} from '../src/render/fighter-visuals.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const fighters = read('../src/catalog/fighters.js');
@@ -33,15 +34,28 @@ assert.deepEqual(PIXEL_WEAPON_TRAIL_TYPES,['sword','staff','hammer','claw','fist
 assert.equal(typeof drawPixelMoveEffect,'function','animated pixel move-effect renderer missing');
 assert.equal(typeof drawPixelWeaponTrail,'function','weapon-specific pixel trail renderer missing');
 const pixelRecorder={ops:0,save(){},restore(){},translate(){},fillRect(){this.ops++;}};
-for(const family of PIXEL_EFFECT_FAMILIES)drawPixelMoveEffect(pixelRecorder,family,2.75,'#cdeeff','#ffffff','mario','special-side');
-assert.ok(pixelRecorder.ops>=PIXEL_EFFECT_FAMILIES.length*20,'every effect family must emit animated pixel clusters');
+for(const family of PIXEL_EFFECT_FAMILIES){
+ drawPixelMoveEffect(pixelRecorder,family,2.75,'#cdeeff','#ffffff','mario','special-side');
+ drawPixelWorldEffect(pixelRecorder,{x:0,y:0,life:.55,max:1,effectFamily:family,id:'pixel-test'});
+}
+assert.ok(pixelRecorder.ops>=PIXEL_EFFECT_FAMILIES.length*45,'every effect family must emit animated attack and expanding hit pixels');
+for(const fighter of FIGHTERS){
+ const look=VISUALS[fighter.id];
+ assert.ok(look,'fighter must have an identity effect profile: '+fighter.id);
+ assert.ok(PIXEL_EFFECT_FAMILIES.includes(resolvePixelEffectFamily(look.fx)),'base effect must resolve to a pixel motif: '+fighter.id+' / '+look.fx);
+ for(const [direction,family] of Object.entries(look.specialFx||{})){
+  assert.ok(PIXEL_EFFECT_FAMILIES.includes(resolvePixelEffectFamily(family)),'special '+direction+' must resolve to a pixel motif: '+fighter.id+' / '+family);
+  drawPixelMoveEffect(pixelRecorder,family,3.25,look.accent,look.light,fighter.id,'special-'+direction);
+ }
+}
 for(const [kind,shape] of Object.entries(PIXEL_PROJECTILE_SHAPES)){
  assert.ok(PIXEL_PROJECTILE_KINDS.includes(kind),'projectile shape must map to a registered live projectile: '+kind);
  assert.ok(shape,'projectile silhouette key must not be empty: '+kind);
- drawPixelProjectile(pixelRecorder,{r:18,life:.3,kind},kind);
+ drawPixelProjectile(pixelRecorder,{r:18,life:.3,kind,vx:7,vy:-2},kind);
 }
 for(const weapon of PIXEL_WEAPON_TRAIL_TYPES)drawPixelWeaponTrail(pixelRecorder,{phase:2,progress:.55,weapon,state:'smash'});
-assert.ok(pixelRecorder.ops>3000,'pixel projectile and weapon-trail renderers must draw actual bitmap pixels');
+drawPixelWorldEffect(pixelRecorder,{x:0,y:0,life:.3,max:1,type:'ko'});
+assert.ok(pixelRecorder.ops>12000,'all family hits, fighter specials, projectile tails and KO strips must draw bitmap pixels');
 assert.ok(renderer.includes('drawPixelProjectile(c,p,kind)'), 'all projectiles must use the pixel-only renderer');
 assert.ok(!renderer.includes('const orb=(r,core,halo)=>'), 'legacy smooth projectile glow renderer must be removed');
 assert.ok(renderer.includes('drawPixelWorldEffect(c,e)'), 'KO and Final Smash screen effects must use pixel-art rendering');
