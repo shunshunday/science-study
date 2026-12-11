@@ -5,7 +5,8 @@ import {movesetFor} from '../catalog/fighter-movesets.js';
 
 const W=72,H=92,PIXEL_SCALE=1,INK='#182235',WHITE='#f7f5e9';
 export const SPRITE_FRAMES_PER_STATE=10;
-export const SPRITE_FRAME_STATES=Object.freeze(Object.keys(ANIMATION_CLIPS));
+// The legacy 'dodge' alias is not emitted by animationState; its live equivalents are spot-dodge, roll and air-dodge.
+export const SPRITE_FRAME_STATES=Object.freeze(Object.keys(ANIMATION_CLIPS).filter(state=>state!=='dodge'));
 export const SPRITE_FRAMES_PER_FIGHTER=SPRITE_FRAME_STATES.length*SPRITE_FRAMES_PER_STATE;
 const SPRITE_ATLAS_COLUMNS=24;
 const SPRITE_ATLAS_ROWS=Math.ceil(SPRITE_FRAMES_PER_FIGHTER/SPRITE_ATLAS_COLUMNS);
