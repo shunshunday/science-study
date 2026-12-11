@@ -15,6 +15,17 @@ const SPRITE_STATE_INDEX=new Map(SPRITE_FRAME_STATES.map((state,index)=>[state,i
 export function spriteFrameCountForFighter(id){
  return FIGHTERS.some(def=>def.id===id)?SPRITE_FRAMES_PER_FIGHTER:0;
 }
+function snapSpritePixelGrid(ctx){
+ const image=ctx.getImageData(0,0,W,H),pixels=image.data;
+ for(let i=0;i<pixels.length;i+=4){
+  if(pixels[i+3]<112){pixels[i]=0;pixels[i+1]=0;pixels[i+2]=0;pixels[i+3]=0;continue;}
+  pixels[i+3]=255;
+  pixels[i]=Math.round(pixels[i]/17)*17;
+  pixels[i+1]=Math.round(pixels[i+1]/17)*17;
+  pixels[i+2]=Math.round(pixels[i+2]/17)*17;
+ }
+ ctx.putImageData(image,0,0);
+}
 function spriteStateTempo(id,state){
  const tempo=movesetFor(id).presentation.animation;
  return state==='idle'?tempo.idle:
@@ -1985,6 +1996,7 @@ export class FighterSpriteRenderer{
     const stateIndex=Math.floor(job.cursor/SPRITE_FRAMES_PER_STATE),sampleIndex=job.cursor%SPRITE_FRAMES_PER_STATE;
     const state=SPRITE_FRAME_STATES[stateIndex],actor=spriteFrameActor(job.source,state,sampleIndex);
     this.renderBuffer(actor,actor.animClock||0);
+    snapSpritePixelGrid(this.b);
     const x=(job.cursor%SPRITE_ATLAS_COLUMNS)*W,y=Math.floor(job.cursor/SPRITE_ATLAS_COLUMNS)*H;
     ctx.drawImage(this.buffer,x,y,W,H);
    }
