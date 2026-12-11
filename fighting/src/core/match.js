@@ -14,7 +14,7 @@ export function createMatch(config){
   f.variant=p.variant||0;f.formId=p.formId||'base';return f;
  });
  const ai=new Map(players.filter(p=>p.kind==='cpu').map(p=>[p.slot,createCpu(p.level)]));
- const platforms=selected.layout.map((p,i)=>({...p,id:i,baseY:p.y,phase:i*.7}));
+ const platforms=selected.layout.map((p,i)=>({...p,id:i,baseX:p.x,baseY:p.y,phase:i*.7,hidden:false,spring:false}));
  return {mode:config.mode||'versus',rules:{...config.rules},stage:selected,platforms,players,ai,projectiles:[],items:[],effects:[],targets:[],elapsed:0,remaining:config.rules.time||0,hazardClock:0,itemClock:8,waterY:null,score:0,finished:false,winner:null,shake:0,hitstop:0,round:0};
 }
 function inputFor(f,inputs,state,dt){
@@ -178,19 +178,70 @@ function updateItems(state,dt){
  state.items=state.items.filter(x=>x.life>0);
 }
 function updateHazards(state,dt){
- if(!state.rules.hazards||state.stage.hazard==='none')return;
- if(state.stage.hazard==='rise-water'){
+ if(!state.rules.hazards)return;
+ const hazard=state.stage.hazard,stageIndex=Number(String(state.stage.id||'stage-01').split('-').pop())||1;
+ if(hazard==='none')return;
+ if(hazard==='rise-water'){
   state.waterY=state.stage.layout[0].y-15+Math.sin(state.elapsed*1.15)*70;
   for(const f of state.players)if(f.alive&&f.y+f.h/2>state.waterY-5){f.vy-=90*dt;f.damage=Math.min(999,f.damage+dt*1.2);}
   return;
  }
+ if(hazard==='gravity-well'){
+  const cx=640+Math.sin(state.elapsed*.31)*95,cy=265+Math.cos(state.elapsed*.43)*45;
+  for(const f of state.players){
+   if(!f.alive)continue;
+   const dx=cx-f.x,dy=cy-f.y,d=Math.max(70,Math.hypot(dx,dy)),force=Math.max(0,1-d/760);
+   f.vx+=dx/d*235*force*dt;f.vy+=dy/d*175*force*dt;
+  }
+ }
+ if(hazard==='conveyor'){
+  const direction=(state.stage.hazardDirection||1)*(Math.sin(state.elapsed*.22)>.25?1:Math.sin(state.elapsed*.22)<-.25?-1:0.55);
+  for(const f of state.players)if(f.alive&&f.grounded&&f.y>state.stage.layout[0].y-110)f.vx+=direction*125*dt;
+ }
+ for(const p of state.platforms)if(p.hidden&&state.elapsed>=(p.hiddenUntil||0))p.hidden=false;
  state.hazardClock+=dt;
  if(state.hazardClock<state.stage.hazardEvery)return;
  state.hazardClock=0;
- if(state.stage.hazard==='wind'){for(const f of state.players)if(f.alive)f.vx+=Math.random()<.5?-160:160;}
- if(state.stage.hazard==='falling-rocks'){for(let i=0;i<3;i++)state.projectiles.push({owner:-1,x:130+Math.random()*1020,y:-30,vx:0,vy:0,life:2.2,r:18,damage:12,base:9,angle:.8,color:'#c2b7a4',kind:'rock',hit:new Set()});}
- if(state.stage.hazard==='energy-sweep'){for(const f of state.players)if(f.alive&&Math.random()<.55)hitFighter(f,{damage:8,base:6,angle:.2},{x:f.x-30,team:-1,facing:-1,dealt:0});}
- if(state.stage.hazard==='moving-platform'){const p=state.platforms[1];if(p)p.y=p.baseY+Math.sin(state.elapsed*1.5)*45;}
+ const direction=state.stage.hazardDirection||1;
+ if(hazard==='wind'){
+  const gust=direction*(Math.sin(state.elapsed*.8+stageIndex)*.5+.75);
+  for(const f of state.players)if(f.alive)f.vx+=gust*190;
+ }
+ if(hazard==='falling-rocks'){
+  for(let i=0;i<3;i++){
+   const x=130+((i*337+Math.floor(state.elapsed*7)*41+stageIndex*29)%1020);
+   state.projectiles.push({owner:-1,x,y:-30,vx:(i-1)*38,vy:80,life:2.2,r:18,damage:12,base:9,angle:.8,color:'#c2b7a4',kind:'rock',effect:'metal',gravity:520,hit:new Set()});
+  }
+ }
+ if(hazard==='energy-sweep'||hazard==='laser-sweep'){
+  const lane=hazard==='energy-sweep'?190+(stageIndex%4)*78:235+(stageIndex%3)*72;
+  state.projectiles.push({owner:-1,x:direction>0?12:1268,y:lane,vx:direction*790,vy:0,life:1.65,r:hazard==='energy-sweep'?26:19,damage:hazard==='energy-sweep'?9:11,base:hazard==='energy-sweep'?7:9,angle:.24,color:state.stage.palette?.[1]||'#8eeaff',kind:'laser',effect:'electric',effectFamily:'electric',gravityless:true,hit:new Set()});
+ }
+ if(hazard==='moving-platform'){
+  for(const p of state.platforms.slice(1)){
+   p.y=p.baseY+Math.sin(state.elapsed*1.5+p.phase)*45;
+   p.x=(p.baseX??p.x)+Math.cos(state.elapsed*1.1+p.phase)*24;
+  }
+ }
+ if(hazard==='vanishing-platform'){
+  const candidates=state.platforms.slice(1),platform=candidates[Math.floor(state.elapsed/state.stage.hazardEvery)%Math.max(1,candidates.length)];
+  if(platform){platform.hidden=true;platform.hiddenUntil=state.elapsed+1.55;platform.spring=false;}
+ }
+ if(hazard==='spring-platform'){
+  for(const p of state.platforms)p.spring=false;
+  const candidates=state.platforms.slice(1),platform=candidates[Math.floor(state.elapsed/state.stage.hazardEvery)%Math.max(1,candidates.length)];
+  if(platform)platform.spring=true;
+ }
+ if(hazard==='shockwave'){
+  const floor=state.stage.layout[0].y-16;
+  for(const dir of [-1,1])state.projectiles.push({owner:-1,x:dir<0?1240:40,y:floor,vx:dir*-610,vy:0,life:1.95,r:23,damage:8,base:6,angle:.18,color:'#f2db9b',kind:'signature-area',effect:'impact',effectFamily:'impact',gravityless:true,hit:new Set()});
+ }
+ if(hazard==='meteor-rain'){
+  for(let i=0;i<4;i++){
+   const x=90+((i*271+Math.floor(state.elapsed*5)*61+stageIndex*47)%1100);
+   state.projectiles.push({owner:-1,x,y:-36,vx:direction*(35+i*18),vy:160+i*24,life:2.4,r:22+(i%2)*4,damage:13,base:10,angle:.85,color:'#ff9b58',kind:'rock',effect:'fire',effectFamily:'fire',gravity:690,hit:new Set()});
+  }
+ }
 }
 export function updateMatch(state,inputs,dt){
  if(state.finished)return;
