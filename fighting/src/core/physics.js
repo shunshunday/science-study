@@ -318,9 +318,12 @@ export function updateFighter(f,input,dt,platforms){
  f.vy=clamp(f.vy+1580*dt,-1000,1100);f.x+=f.vx*dt;f.y+=f.vy*dt;
  f.grounded=false;
  for(const p of platforms){
-  if(f.drop>0)continue;
+  if(p.hidden||f.drop>0)continue;
   if(oldY+f.h/2<=p.y+8&&f.y+f.h/2>=p.y&&f.vy>=0&&f.x+f.w/2>p.x&&f.x-f.w/2<p.x+p.w){
-   f.y=p.y-f.h/2;f.vy=0;f.grounded=true;f.jumps=0;f.coyote=.1;break;
+   f.y=p.y-f.h/2;
+   if(p.spring){f.vy=-880;f.grounded=false;f.jumps=1;f.springLaunch=true;f.springClock=0;}
+   else{f.vy=0;f.grounded=true;f.jumps=0;f.coyote=.1;}
+   break;
   }
  }
  if(!wasGrounded&&f.grounded){
