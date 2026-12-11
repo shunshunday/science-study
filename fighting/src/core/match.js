@@ -116,6 +116,24 @@ function updateShots(state,dt){
     p.x=p.pathOriginX;p.y=p.pathOriginY;
     p.r=(p.baseRadius||p.r)*(.42+progress*1.32);
    }
+   else if(p.pattern==='spiral'){
+    const angle=age*(p.pathFrequency||9.2),radius=10+Math.min(p.r*1.8,age*92);
+    p.x=p.pathOriginX+Math.cos(angle)*radius;
+    p.y=p.pathOriginY+Math.sin(angle)*radius*.68;
+   }else if(p.pattern==='cross'){
+    p.x=p.pathOriginX+(p.pathInitialVx||0)*age;
+    p.y=p.pathOriginY+Math.sin(age*(p.pathFrequency||16))*(p.pathAmplitude||26);
+   }else if(p.pattern==='column'){
+    p.x=p.pathOriginX+Math.sin(age*7)*5;
+    p.y=p.pathOriginY-age*(p.pathSpeed||420);
+   }else if(p.pattern==='bounce'){
+    p.x=p.pathOriginX+(p.pathInitialVx||0)*age;
+    p.y=p.pathOriginY-Math.abs(Math.sin(age*(p.pathFrequency||11.5)))*(p.pathAmplitude||48);
+   }else if(p.pattern==='drill'){
+    p.x=p.pathOriginX+(p.pathInitialVx||0)*age;
+    p.y=p.pathOriginY+Math.sin(age*(p.pathFrequency||25))*(p.pathAmplitude||10);
+    p.r=(p.baseRadius||p.r)*(.9+.1*Math.sin(age*25));
+   }
   }
   if((p.age||0)<(p.startup||0))continue;
   if(p.kind==='ice-blizzard'){
