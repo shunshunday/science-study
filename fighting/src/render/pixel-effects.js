@@ -247,6 +247,35 @@ function pixelBar(ctx,x,y,width,height,color,step=3){
  const left=snap(x,step),top=snap(y,step),right=snap(x+width,step),bottom=snap(y+height,step);
  ctx.fillStyle=color;ctx.fillRect(left,top,Math.max(step,right-left),Math.max(step,bottom-top));
 }
+function drawPixelProjectileTrail(ctx,p,family,radius,tick,pal,name){
+ const speed=Math.max(1,Math.hypot(p.vx||0,p.vy||0)),slope=Math.max(-1.4,Math.min(1.4,(p.vy||0)/speed));
+ const phase=tick%6,seed=String(name||"shot").split("").reduce((n,ch)=>n+ch.charCodeAt(0),0);
+ for(let i=0;i<9;i++){
+  const trail=i+1,x=snap(-radius*(.78+trail*.27)),drift=Math.sin((tick+trail+seed%5)*.42)*(1+trail*.18);
+  const y=snap(-slope*trail*2+drift),size=trail<3?4:trail<6?3:2;
+  if(["slash","shard","metal","crystal"].includes(family)){
+   drawPixelStroke(ctx,[[x-size*2,y+size],[x+size,y-size*2]],trail%3?pal.A:pal.S,2);
+   if(i%2===0)pixelBar(ctx,x-size,y+size,2,2,pal.B,2);
+  }else if(["electric","ki"].includes(family)){
+   drawPixelStroke(ctx,[[x-size,y+size],[x,y-size],[x+size,y],[x+size*2,y-size*2]],trail%2?pal.B:pal.S,2);
+  }else if(["wind","speed","sonic"].includes(family)){
+   drawPixelStroke(ctx,[[x-size*3,y+size],[x-size,y],[x+size*2,y-size]],trail%2?pal.A:pal.S,2);
+  }else if(["ice","crystal"].includes(family)){
+   pixelBar(ctx,x-size,y-size,size*2,size*3,trail%2?pal.B:pal.S,2);pixelBar(ctx,x-size*2,y-size*2,2,2,pal.W,2);
+  }else if(["fire","magma","explosion"].includes(family)){
+   drawPixelStroke(ctx,[[x,y+size*2],[x-size,y],[x+size,y-size*2],[x,y-size*3]],trail%2?pal.B:pal.S,2);pixelBar(ctx,x-size,y+size,size,size,pal.A,2);
+  }else if(["psychic","arcane","rune","spectral","light","star"].includes(family)){
+   const orbit=(trail%3)*Math.PI/3+tick*.18+seed*.02,offset=radius*.14;
+   pixelBar(ctx,x+Math.cos(orbit)*offset,y+Math.sin(orbit)*offset,2,2,trail%2?pal.S:pal.W,2);pixelBar(ctx,x-size,y-size,size,size,pal.B,2);
+  }else if(["nature","sand","bubble","water"].includes(family)){
+   pixelBar(ctx,x,y-size,size,size*2,trail%2?pal.B:pal.S,2);pixelBar(ctx,x-size*2,y+size,2,2,pal.W,2);
+  }else if(["dark","smoke","steam","poison","goo"].includes(family)){
+   pixelBar(ctx,x-size,y-size,size*2,size*2,trail%2?pal.A:pal.B,2);if(i%2===0)pixelBar(ctx,x+size*2,y-size*2,2,2,pal.S,2);
+  }else{
+   pixelBar(ctx,x,y,size,size,trail%2?pal.A:pal.S,2);if((i+phase)%3===0)pixelBar(ctx,x-size*2,y+size*2,2,2,pal.W,2);
+  }
+ }
+}
 export function drawPixelProjectile(ctx,p={},kind="impact"){
  const name=String(kind||"impact"),radius=Math.max(8,p.r||14),phase=Math.max(0,p.life||0),tick=Math.floor(phase*18);
  const special=(name==="final-smash"),style=special?(p.effect||p.effectFamily||"impact"):name;
@@ -272,6 +301,7 @@ export function drawPixelProjectile(ctx,p={},kind="impact"){
  if(PIXEL_PROJECTILE_FAMILIES[classifiedName])family=PIXEL_PROJECTILE_FAMILIES[classifiedName];
  if(!P[family])for(const [candidate,re] of map)if(re.test(classifiedName)){family=candidate;break;}
  const pal=paletteFor(family,p.color,p.light),stampName=special?String(style):name;
+ if(!beam)drawPixelProjectileTrail(ctx,p,family,radius,tick,pal,stampName);
  const shapeKey=PIXEL_PROJECTILE_SHAPES[stampName]||(["bomb","hero-bomb","samus-bomb","sticky-bomb","mine"].includes(stampName)?"bomb":"");
  const rows=PROJECTILE_BITMAPS[shapeKey]||null;
  ctx.save();ctx.shadowBlur=0;ctx.globalAlpha=.98;
@@ -305,19 +335,32 @@ export function drawPixelProjectile(ctx,p={},kind="impact"){
  ctx.restore();
 }
 export function drawPixelWorldEffect(ctx,e={}){
- const age=1-Math.max(0,Math.min(1,(e.life||0)/(e.max||1))),radius=14+age*52;
- const family=e.effectFamily||e.effect|| (e.type==="final-smash"?"star":"impact");
- ctx.save();ctx.translate(snap(e.x||0),snap(e.y||0));ctx.globalAlpha=Math.max(.2,e.life/(e.max||1));
+ const life=Math.max(0,Math.min(1,(e.life||0)/(e.max||1))),age=1-life;
+ const radius=14+age*52,family=e.effectFamily||e.effect||(e.type==="final-smash"?"star":"impact");
+ const pal=paletteFor(family,e.color||"#fff",e.light||"#fff"),tick=Math.floor(age*24),seed=String(e.id||e.kind||family).split("").reduce((n,ch)=>n+ch.charCodeAt(0),0);
+ ctx.save();ctx.translate(snap(e.x||0),snap(e.y||0));ctx.globalAlpha=Math.max(.18,life);
  if(e.type==="ko"){
-  const viewportHeight=ctx.canvas?.height||720;for(let y=0;y<viewportHeight;y+=6){pixelBar(ctx,-5,y,10,6,y%12===0?(e.color||"#fff"):"#293b59",2);}
+  const viewportHeight=ctx.canvas?.height||720;for(let y=0;y<viewportHeight;y+=6)pixelBar(ctx,-5,y,10,6,y%12===0?(e.color||"#fff"):"#293b59",2);
  }else{
-  for(let i=0;i<24;i++){
-   const a=i*Math.PI/12,inner=radius*.45,outer=radius*(1.05+(i%4)*.12);
-   const x=snap(Math.cos(a)*inner),y=snap(Math.sin(a)*inner),tx=snap(Math.cos(a)*outer),ty=snap(Math.sin(a)*outer);
-   const steps=Math.max(2,Math.ceil(Math.hypot(tx-x,ty-y)/4));
-   for(let n=0;n<steps;n+=2){const t=n/steps;pixelBar(ctx,x+(tx-x)*t,y+(ty-y)*t,3,3,i%3===0?"#fff4c8":(e.color||"#fff"),2);}
+  for(let ring=0;ring<3;ring++){
+   const r=radius*(.3+ring*.34),segments=ring===0?20:ring===1?28:36,offset=(tick%6)*.012+ring*.07;
+   for(let i=0;i<segments;i++){
+    if((i+tick+ring)%3===0)continue;
+    const a=i/segments*Math.PI*2+offset,x=snap(Math.cos(a)*r),y=snap(Math.sin(a)*r*.78),size=ring===2?2:ring===1?3:4;
+    pixelBar(ctx,x,y,size,size,i%5===0?pal.S:i%2?pal.A:pal.B,2);
+   }
   }
-  drawPixelEffectMark(ctx,{effect:family,color:e.color||"#fff",r:Math.max(12,radius*.5),phase:age*10});
+  drawBitmap(ctx,P[family]||P.impact,-18,-18,3,pal,(tick&1)===1);
+  drawFamilyAccent(ctx,family,0,0,radius,pal,tick,seed);
+  for(let i=0;i<32;i++){
+   const a=(i*Math.PI/16)+tick*.075+(seed%9)*.02,distance=radius*(.78+(i%5)*.12);
+   const x=snap(Math.cos(a)*distance),y=snap(Math.sin(a)*distance*.74),size=i%6===0?4:i%3===0?3:2;
+   pixelBar(ctx,x,y,size,size,i%4===0?pal.S:i%2?pal.A:pal.B,2);
+   if(i%4===0)pixelBar(ctx,x+size*2,y-size*2,2,2,pal.W,2);
+  }
+  if(family==="quake"||family==="sand")for(let i=0;i<9;i++){
+   const x=(i-4)*Math.max(4,radius*.13),height=4+(i%3)*3;pixelBar(ctx,x,radius*.22-height,2,height,i%2?pal.A:pal.S,2);
+  }
  }
  ctx.restore();
 }
