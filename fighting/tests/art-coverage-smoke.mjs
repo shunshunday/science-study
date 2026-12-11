@@ -4,6 +4,7 @@ import {FIGHTERS} from '../src/catalog/fighters.js';
 import {SPRITE_FRAMES_PER_STATE,SPRITE_FRAME_STATES,SPRITE_FRAMES_PER_FIGHTER,spriteFrameCountForFighter,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT,weaponTrailTypeForProp} from '../src/render/fighter-sprite.js';
 import {PIXEL_EFFECT_FAMILIES,PIXEL_EFFECT_PATTERN_COUNT,PIXEL_PROJECTILE_KINDS,PIXEL_PROJECTILE_SHAPES,PROJECTILE_BITMAPS,PIXEL_WEAPON_TRAIL_TYPES,drawPixelProjectile,drawPixelWorldEffect,drawPixelMoveEffect,drawPixelWeaponTrail,resolvePixelEffectFamily} from '../src/render/pixel-effects.js';
 import {VISUALS} from '../src/render/fighter-visuals.js';
+import {finalSmashSpec} from '../src/catalog/fighter-movesets.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const fighters = read('../src/catalog/fighters.js');
@@ -45,6 +46,11 @@ for(const family of PIXEL_EFFECT_FAMILIES){
 }
 assert.ok(pixelRecorder.ops>=PIXEL_EFFECT_FAMILIES.length*45,'every effect family must emit animated attack and expanding hit pixels');
 for(const fighter of FIGHTERS){
+ const fin=finalSmashSpec(fighter.id);
+ assert.ok(fin.name&&fin.effect&&fin.effectFamily,'every fighter must carry a complete Final Smash visual spec: '+fighter.id);
+ assert.ok(PIXEL_EFFECT_FAMILIES.includes(resolvePixelEffectFamily(fin.effectFamily)),'Final Smash family must resolve to a pixel motif: '+fighter.id+' / '+fin.effectFamily);
+ drawPixelWorldEffect(pixelRecorder,{x:0,y:0,life:.35,max:1,type:'final-smash',effectFamily:fin.effectFamily,color:fin.color});
+ drawPixelProjectile(pixelRecorder,{r:fin.radius||18,life:.32,color:fin.color,effect:fin.effect,effectFamily:fin.effectFamily,vx:8,vy:0},'final-smash');
  const look=VISUALS[fighter.id];
  assert.ok(look,'fighter must have an identity effect profile: '+fighter.id);
  assert.ok(PIXEL_EFFECT_FAMILIES.includes(resolvePixelEffectFamily(look.fx)),'base effect must resolve to a pixel motif: '+fighter.id+' / '+look.fx);
