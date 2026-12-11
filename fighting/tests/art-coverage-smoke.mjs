@@ -82,6 +82,9 @@ assert.ok(sprite.includes('function drawMaterialHighlights'), 'material shading 
 assert.ok(sprite.includes('scheduleFrameAtlas(f)'), 'fighter render loop must schedule real raster sprite-frame baking');
 assert.ok(sprite.includes('ctx.drawImage(atlas.canvas,sx,sy,W,H'), 'live animation must sample the baked per-fighter atlas');
 assert.ok(sprite.includes('SPRITE_ATLAS_BATCH_SIZE'), 'sprite atlas generation must be split into safe animation-frame batches');
+assert.ok(sprite.includes('function snapSpritePixelGrid'), 'baked sprites must be quantized onto a crisp pixel-art grid');
+assert.ok(sprite.includes('snapSpritePixelGrid(this.b)'), 'every generated atlas frame must pass through pixel-grid rasterization');
+assert.ok(sprite.includes('frameAtlasCache.size>6'), 'sprite atlas cache must stay bounded for multi-player memory use');
 
 assert.ok(sprite.includes('function drawWeaponTrail'), 'weapon trail renderer missing');
 assert.ok(animationLab.includes('f.specialDuration=.58'), 'animation lab special preview must use normalized timing');
@@ -112,4 +115,4 @@ for (const theme of ['nature', 'castle', 'city', 'space', 'forge', 'water', 'dre
 const braces = (css.match(/{/g) || []).length - (css.match(/}/g) || []).length;
 assert.equal(braces, 0, 'stylesheet braces must balance');
 
-console.log('Art coverage passed: 78 fighters, portraits, unique rigs, costume selectors, six-player select layout, 540 raster animation frames per fighter, eight-costume animation lab, special projectiles, material shading, weapon trails, SFX cues and themed stages are wired.');
+console.log('Art coverage passed: 78 fighters, portraits, unique rigs, costume selectors, six-player select layout, 550 raster animation frames per fighter, eight-costume animation lab, special projectiles, material shading, weapon trails, SFX cues and themed stages are wired.');
