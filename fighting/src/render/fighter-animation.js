@@ -1,4 +1,5 @@
 import {movesetFor} from '../catalog/fighter-movesets.js';
+const ATTACK_MOVE_KEYS=new Set(['jab','jab2','jab3','rapid','dash','ftilt','utilt','dtilt','fsmash','usmash','dsmash','nair','fair','bair','uair','dair']);
 export function animationState(f){
  if(!f.alive)return f.koTimer>0?'ko':'hidden';
  if(f.finalSmashTimer>0)return 'final-smash';
@@ -23,6 +24,7 @@ export function animationState(f){
  if(f.specialTimer>0)return 'special-'+(f.specialDirection||'neutral');
  if(f.attack){
   if(f.attack.ledge)return 'ledge-attack';
+  if(ATTACK_MOVE_KEYS.has(f.attack.moveKey))return 'attack-'+f.attack.moveKey;
   if(f.attack.moveKey==='jab2')return 'jab2';
   if(f.attack.moveKey==='jab3')return 'jab3';
   if(f.attack.moveKey==='rapid')return 'rapid';
@@ -57,6 +59,12 @@ const clips={
  guard:{fps:7,frames:3},dodge:{fps:16,frames:4},
  hurt:{fps:9,frames:6},launch:{fps:10,frames:6},ledge:{fps:5,frames:2},victory:{fps:7,frames:5},ko:{fps:10,frames:9}
 };
+const individualAttackClips={
+ jab:[21,4],jab2:[20,5],jab3:[18,6],rapid:[18,8],dash:[18,7],
+ ftilt:[19,5],utilt:[19,5],dtilt:[19,5],fsmash:[18,7],usmash:[18,7],dsmash:[18,7],
+ nair:[19,5],fair:[19,5],bair:[19,5],uair:[19,5],dair:[19,5]
+};
+for(const [move,[fps,frames]] of Object.entries(individualAttackClips))clips['attack-'+move]={fps,frames};
 const looping=new Set(['idle','walk','run','dash','jump','fall','guard','ledge','grabbing','grabbed','crouch','crawl']);
 export function animationFrame(f,state,elapsed){
  const baseClip=clips[state]||clips.idle;
@@ -73,7 +81,7 @@ export function animationFrame(f,state,elapsed){
  const clip={...baseClip,fps:baseClip.fps*rate};
  let clock=f.animClock??elapsed;
  const timed=(elapsedTime,duration)=>Math.max(0,elapsedTime||0)/Math.max(.001,duration||.3)*clip.frames/clip.fps;
- if(state.startsWith('jab')||state==='rapid'||state==='dash-attack'||state==='ledge-attack'||state.startsWith('strong')||state.startsWith('smash')||state.startsWith('air')){
+ if(state.startsWith('attack-')||state.startsWith('jab')||state==='rapid'||state==='dash-attack'||state==='ledge-attack'||state.startsWith('strong')||state.startsWith('smash')||state.startsWith('air')){
   clock=timed(f.attack?.age,f.attack?.maxLife||f.attack?.life||.3);
  }
  if(state.startsWith('special-'))clock=timed(f.specialClock,f.specialDuration||.58);
