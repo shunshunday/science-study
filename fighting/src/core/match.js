@@ -98,36 +98,36 @@ function updateShots(state,dt){
   if(p.kind==='final-smash'&&p.pattern){
    const age=p.age||0,progress=Math.max(0,Math.min(1,age/Math.max(.01,p.duration||1)));
    if(p.pattern==='wave'){
-    p.y=p.pathOriginY+Math.sin(age*(p.pathFrequency||11.5))* (p.pathAmplitude||46);
+    p.y=p.pathOriginY+Math.sin(age*(p.pathFrequency||11.5)+(p.pathPhase||0))* (p.pathAmplitude||46);
    }else if(p.pattern==='sweep'){
-    p.y=p.pathOriginY+Math.sin(age*(p.pathFrequency||7.4))* (p.pathAmplitude||86);
+    p.y=p.pathOriginY+Math.sin(age*(p.pathFrequency||7.4)+(p.pathPhase||0))* (p.pathAmplitude||86);
    }else if(p.pattern==='orbit'){
-    const angle=age*(p.pathFrequency||8.5);
+    const angle=age*(p.pathFrequency||8.5)+(p.pathPhase||0);
     p.x=p.pathOriginX+Math.cos(angle)*(p.orbitRadius||64);
     p.y=p.pathOriginY+Math.sin(angle)*(p.orbitYRadius||42);
    }else if(p.pattern==='boomerang'){
     if(age>=(p.turnAt||.4)&&!p.returning){p.vx=-(p.pathInitialVx||p.vx);p.returning=true;}
-    p.y=p.pathOriginY+Math.sin(age*8)*(p.pathAmplitude||30);
+    p.y=p.pathOriginY+Math.sin(age*8+(p.pathPhase||0))*(p.pathAmplitude||30);
    }else if(p.pattern==='burst'){
     p.x=p.pathOriginX;p.y=p.pathOriginY;
     p.r=(p.baseRadius||p.r)*(.42+progress*1.32);
    }
    else if(p.pattern==='spiral'){
-    const angle=age*(p.pathFrequency||9.2),radius=10+Math.min(p.r*1.8,age*92);
+    const angle=age*(p.pathFrequency||9.2)+(p.pathPhase||0),radius=10+Math.min(p.r*1.8,age*92);
     p.x=p.pathOriginX+Math.cos(angle)*radius;
     p.y=p.pathOriginY+Math.sin(angle)*radius*.68;
    }else if(p.pattern==='cross'){
     p.x=p.pathOriginX+(p.pathInitialVx||0)*age;
-    p.y=p.pathOriginY+Math.sin(age*(p.pathFrequency||16))*(p.pathAmplitude||26);
+    p.y=p.pathOriginY+Math.sin(age*(p.pathFrequency||16)+(p.pathPhase||0))*(p.pathAmplitude||26);
    }else if(p.pattern==='column'){
-    p.x=p.pathOriginX+Math.sin(age*7)*5;
+    p.x=p.pathOriginX+Math.sin(age*7+(p.pathPhase||0))*5;
     p.y=p.pathOriginY-age*(p.pathSpeed||420);
    }else if(p.pattern==='bounce'){
     p.x=p.pathOriginX+(p.pathInitialVx||0)*age;
-    p.y=p.pathOriginY-Math.abs(Math.sin(age*(p.pathFrequency||11.5)))*(p.pathAmplitude||48);
+    p.y=p.pathOriginY-Math.abs(Math.sin(age*(p.pathFrequency||11.5)+(p.pathPhase||0)))*(p.pathAmplitude||48);
    }else if(p.pattern==='drill'){
     p.x=p.pathOriginX+(p.pathInitialVx||0)*age;
-    p.y=p.pathOriginY+Math.sin(age*(p.pathFrequency||25))*(p.pathAmplitude||10);
+    p.y=p.pathOriginY+Math.sin(age*(p.pathFrequency||25)+(p.pathPhase||0))*(p.pathAmplitude||10);
     p.r=(p.baseRadius||p.r)*(.9+.1*Math.sin(age*25));
    }
   }
