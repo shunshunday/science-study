@@ -135,3 +135,14 @@ This section supersedes the older variant and animation counts above where they 
 
 - Removed the old smooth Canvas-gradient/orb/antialiased path pipeline from `drawShot`. Each projectile now renders only through the pixel projectile renderer: a family bitmap stamp, a named silhouette for special props, or a snapped beam ribbon plus pixel core.
 - This removes the old vector/glow underpainting rather than merely hiding it beneath pixels. The named effect family chooses its palette; signature Final Smash styles are also classified into their corresponding bitmap family.
+
+### Pixel VFX quality pass — 2026-12-11
+
+- Expanded the bitmap effect vocabulary from 26 to **38 families** (456 12-row motif lines). New dedicated motifs include quake, ki, smoke, crystal, bubble, rune, sand, sonic, spectral, magma, steam and shard.
+- Rebuilt attack VFX as six-phase animated pixel compositions. Each family now adds a matching accent treatment: stepped slash arcs, rising flame tongues, forked electric branches, ground fractures, crystal spikes, speed chevrons, rune rings, leaf/dust clusters or blocky smoke.
+- Replaced the one-radius-fits-all weapon sweep with five pixel-specific trail designs: sword arcs, hammer impact blocks, staff-tip orbit rings, triple claw cuts and compact fist bursts.
+- Added named bitmap projectile silhouettes for boomerangs, missiles, charge capsules, turnips, spores, tornadoes, spring rings, stars, meteors, blades, shields, fireballs and hammers, alongside arrows, eggs, bombs, bones, skulls and POW blocks.
+- Fixed the effect-family resolver so named ki and quake move families do not fall back to the generic impact art. The KO stripe now uses the active canvas height rather than assuming 720 pixels.
+- CI now renders every family and every named projectile shape into a recording context, and checks that all five weapon trail styles emit pixel clusters.
+
+These improvements increase visual distinction and confirm that the pixel drawing routines actually emit pixels. They do not imply that every one of the 312 specials has a fully bespoke hand-drawn storyboard, nor do they prove visual parity with Crusade; screenshots and in-browser review remain a separate gate.
