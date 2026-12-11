@@ -31,6 +31,10 @@ assert.equal(typeof drawPixelWorldEffect,'function','screen effects need a pixel
 assert.ok(PIXEL_PROJECTILE_KINDS.length>=50,'pixel registry must explicitly cover named move and Final Smash projectiles');
 assert.equal(Object.keys(PIXEL_PROJECTILE_SHAPES).length,PIXEL_PROJECTILE_KINDS.length,'every registered projectile must have a bitmap silhouette assignment');
 assert.ok(Object.keys(PROJECTILE_BITMAPS).length>=35,'projectile art bank must contain at least 35 dedicated bitmap silhouettes');
+for(const [shape,rows] of Object.entries(PROJECTILE_BITMAPS)){
+ assert.equal(rows.length,12,'projectile bitmap must use twelve pixel rows: '+shape);
+ for(const row of rows)assert.ok(row.length>=10&&row.length<=16&&/^[.BAKWS]+$/.test(row),'projectile bitmap row must contain a bounded pixel palette: '+shape+' / '+row);
+}
 assert.deepEqual(PIXEL_WEAPON_TRAIL_TYPES,['sword','staff','hammer','claw','fist','gun','whip','club','tail','wing','fan'],'weapon trails must cover eleven distinct equipment archetypes');
 assert.equal(typeof drawPixelMoveEffect,'function','animated pixel move-effect renderer missing');
 assert.equal(typeof drawPixelWeaponTrail,'function','weapon-specific pixel trail renderer missing');
@@ -150,6 +154,10 @@ assert.ok(sprite.includes('snapSpritePixelGrid(this.b)'), 'every generated atlas
 assert.ok(sprite.includes('frameAtlasCache.size>6'), 'sprite atlas cache must stay bounded for multi-player memory use');
 
 assert.ok(sprite.includes('function drawWeaponTrail'), 'weapon trail renderer missing');
+for(const state of ["state==='grab'","state==='pummel'","state==='throw'","state==='getup-attack'","state==='ledge-attack'"]){
+ assert.ok(sprite.includes(state),'pixel hit effects must cover grapple and recovery action '+state);
+}
+assert.ok(pixelEffects.includes('state==="throw"')&&pixelEffects.includes('state==="pummel"'),'equipped weapon trails must animate during throws and pummels');
 assert.ok(animationLab.includes('f.specialDuration=.58'), 'animation lab special preview must use normalized timing');
 for (const token of ['value="7"','value="jab2"','value="jab3"','value="rapid"','value="downed"','value="getup-attack"','value="getup-roll"']) {
   assert.ok(animationLab.includes(token), 'animation lab missing preview state or costume ' + token);
