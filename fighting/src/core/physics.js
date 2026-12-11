@@ -247,7 +247,7 @@ export function updateFighter(f,input,dt,platforms){
   if(pressed('taunt')){f.tauntIndex=input.up?0:input.down?2:1;f.tauntTimer=.9;f.tauntClock=0;f.tauntName=movesetFor(f.id).presentation.taunts[f.tauntIndex];}
   if(pressed('grab')&&f.grabCooldown<=0){f.grabAttempt=.14;f.grabCooldown=.48;f.grabCommand='';}
   if(pressed('finalSmash')&&(f.fsMeter||0)>=100){
-   const fin=finalSmashSpec(f.id);f.fsMeter=0;f.finalSmashTimer=fin.duration;f.finalSmashClock=0;f.finalSmashDuration=fin.duration;f.finalSmashName=fin.name;f.finalSmashEffect=fin.effect;f.invul=Math.max(f.invul,.7);
+   const fin=finalSmashSpec(f.id);f.fsMeter=0;f.finalSmashTimer=fin.duration;f.finalSmashClock=0;f.finalSmashDuration=fin.duration;f.finalSmashName=fin.name;f.finalSmashEffect=fin.effect;f.finalSmashEffectFamily=fin.effectFamily;f.finalSmashPattern=fin.pattern;f.invul=Math.max(f.invul,.7);
    const pattern=fin.pattern||'beam',originX=f.x+f.facing*40,originY=f.y-20;
    const finalShot={
     owner:f.slot,fighterId:f.id,direction:'side',x:originX,y:originY,
