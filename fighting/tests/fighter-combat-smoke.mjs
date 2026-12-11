@@ -30,7 +30,10 @@ for(const def of FIGHTERS){
   assert.ok(set.specials[i].role,def.id+' missing special effect role '+i);
   assert.ok(set.specials[i].life>0,def.id+' invalid special lifetime '+i);
  }
- const motion=set.presentation.motion;
+ const motion=set.presentation.motion,tempo=set.presentation.animation;
+ for(const key of ['idle','walk','run','attack','special','dodge','hit','taunt','victory']){
+  assert.ok(Number.isFinite(tempo[key])&&tempo[key]>=.9&&tempo[key]<=1.2,def.id+' invalid character animation tempo '+key);
+ }
  for(const key of ['runLean','airCurl','backArm','frontArm','attackReach','weaponStrike','specialReach','dodgeTilt','hitLean']){
   assert.ok(Number.isFinite(motion[key]),def.id+' missing individual motion tuning '+key);
   assert.ok(Math.abs(motion[key])<=.8,def.id+' unsafe motion tuning '+key);
@@ -72,6 +75,7 @@ assert.ok(animationSource.includes('const timed='),'animation clips must use mov
 assert.ok(animationSource.includes('f.specialDuration'),'special animation duration must use each move profile');
 assert.ok(animationSource.includes('f.finalSmashDuration'),'Final Smash animation must use its character duration');
 assert.ok(animationSource.includes("dir==='back'?'air-back'"),'back aerial must resolve to its own animation state');
+assert.ok(animationSource.includes('movesetFor(f.id).presentation.animation'),'animation timing must use the fighter-specific profile');
 assert.ok(physics.includes("dir==='neutral'?'nair':'fair'"),'forward aerial must use its dedicated fair move key');
 
 assert.ok(physics.includes('startup:move.windup'),'special projectiles must use startup frames');
