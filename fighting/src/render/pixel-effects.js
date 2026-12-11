@@ -71,9 +71,11 @@ export function drawPixelProjectile(ctx,p={},kind="impact"){
   ["water",/water|splash|wave/i],
   ["tech",/geno|plasma|tech|seeker|samus/i]
  ];
- let family=special?(p.effectFamily||p.effect||"impact"):"impact";
- if(!special)for(const [candidate,re] of map)if(re.test(name)){family=candidate;break;}
- const pal=paletteFor(family,p.color,p.light),rows=PROJECTILE_BITMAPS[name==="hero-arrow"?"arrow":name==="yoshi-egg"?"egg":name==="gaster-blaster"?"skull":name==="bone-rush"?"bone":name==="pow-block"?"pow":["bomb","hero-bomb","samus-bomb","sticky-bomb","mine"].includes(name)?"bomb":""];
+ let family=special?familyOf(p.effectFamily||p.effect||"impact"):"impact";
+ const classifiedName=special?String(style):name;
+ if(!P[family])for(const [candidate,re] of map)if(re.test(classifiedName)){family=candidate;break;}
+ const pal=paletteFor(family,p.color,p.light),stampName=special?String(style):name;
+ const rows=PROJECTILE_BITMAPS[stampName==="hero-arrow"?"arrow":stampName==="yoshi-egg"?"egg":stampName==="gaster-blaster"?"skull":stampName==="bone-rush"?"bone":stampName==="pow-block"?"pow":["bomb","hero-bomb","samus-bomb","sticky-bomb","mine"].includes(stampName)?"bomb":""];
  ctx.save();ctx.shadowBlur=0;ctx.globalAlpha=.98;
  const beam=beamKinds.includes(name)||(special&&longBurst.some(s=>String(style).includes(s)));
  if(beam){
