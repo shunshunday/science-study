@@ -53,7 +53,7 @@ function special(f,input){
  }
  if(f.id==='link'||f.id==='toon-link'||f.id==='dark-link'){
   if(direction==='neutral')return {...setShot('hero-arrow',9,7,10,1.35,f.facing*650,-16),moveName:'勇者の弓'};
-  if(direction==='side')return {...setShot('hero-boomerang',8,6,13,1.05,f.facing*510,-35),returning:true,moveName:'ブーメラン'};
+  if(direction==='side')return {...setShot('hero-boomerang',8,6,13,1.18,f.facing*510,-35),returning:true,returnAt:.46,returnSpeed:690,gravityless:true,moveName:'ブーメラン'};
   if(direction==='up'){f.vy=-760;f.jumps=2;f.grounded=false;f.invul=Math.max(f.invul,.16);setMelee(f,'smash','up');f.attack.damage*=.8;return null;}
   return {...setShot('hero-bomb',12,9,18,1.5,f.facing*365,-120),kind:'bomb',moveName:'爆弾'};
  }
@@ -394,6 +394,17 @@ export function tickProjectile(p,dt,fighters,stage){
  if(p.kind==='seeker'){
   const target=fighters.filter(f=>f.alive&&f.slot!==p.owner).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
   if(target){p.vx=clamp(p.vx+Math.sign(target.x-p.x)*420*dt,-500,500);p.vy=clamp(p.vy+Math.sign(target.y-p.y)*350*dt,-320,320);}
+ }
+ if(p.returning&&p.kind!=='final-smash'){
+  if(p.age>=(p.returnAt??.52))p.returningHome=true;
+  if(p.returningHome){
+   const owner=fighters.find(f=>f.slot===p.owner&&f.alive);
+   if(owner){
+    const dx=owner.x-p.x,dy=(owner.y-18)-p.y,distance=Math.hypot(dx,dy),speed=p.returnSpeed||700;
+    if(distance<owner.w*.58+12){p.caught=true;p.life=0;}
+    else{p.vx=dx/distance*speed;p.vy=dy/distance*speed;}
+   }else p.returningHome=false;
+  }
  }
  if(p.kind==='mine'&&p.y>stage.floor-25){p.y=stage.floor-25;p.vy=0;p.vx=0;}
  const gravityless=p.gravityless??['field','ice-blizzard','final-smash','signature-beam','signature-guard','signature-area'].includes(p.kind);
