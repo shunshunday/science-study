@@ -24,8 +24,8 @@ assert.equal(FIGHTERS.length,78,'expected all 78 fighters for sprite frame bakin
 assert.ok(SPRITE_FRAMES_PER_STATE>=32,'each animation state needs at least 32 raster frames');
 assert.equal(SPRITE_FRAME_STATES.length,55,'the sprite atlas must cover all 55 playable animation states');
 assert.equal(SPRITE_FRAMES_PER_FIGHTER,1760,'each fighter must have exactly 1,760 raster animation frames');
-assert.equal(SPRITE_FRAME_WIDTH,40,'atlas cells must use compact pixel-art width');
-assert.equal(SPRITE_FRAME_HEIGHT,52,'atlas cells must use compact pixel-art height');
+assert.equal(SPRITE_FRAME_WIDTH,48,'atlas cells must preserve more character pixel detail');
+assert.equal(SPRITE_FRAME_HEIGHT,62,'atlas cells must preserve more character pixel detail');
 assert.equal(PIXEL_EFFECT_FAMILIES.length,38,'effect atlas must include the full 38-family pixel vocabulary');
 assert.ok(PIXEL_EFFECT_PATTERN_COUNT>=450,'38 families must carry 12-row bitmap motifs, not a single generic mark');
 assert.equal(typeof drawPixelProjectile,'function','every named projectile needs a pixel-art renderer');
