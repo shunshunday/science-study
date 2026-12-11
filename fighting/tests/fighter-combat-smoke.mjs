@@ -58,7 +58,7 @@ assert.ok(new Set(effectFamilies).size>=10,'special move catalog should use a br
 const motionSignatures=FIGHTERS.map(def=>JSON.stringify(movesetFor(def.id).presentation.motion));
 assert.ok(new Set(motionSignatures).size>=70,'individual movement signatures should be distinct across the roster');
 
-for(const clip of ['intro','taunt-up','taunt-side','taunt-down','grabbing','grabbed','pummel','throw','final-smash','downed','getup','getup-attack','getup-roll']){
+for(const clip of ['intro','taunt-up','taunt-side','taunt-down','grabbing','grabbed','pummel','throw','final-smash','downed','getup','getup-attack','getup-roll','air-back']){
  assert.ok(ANIMATION_CLIPS[clip],'missing action animation clip: '+clip);
  assert.ok(ANIMATION_CLIPS[clip].frames>=3,'action clip too short: '+clip);
 }
@@ -71,6 +71,9 @@ const main=read('../src/main.js');
 assert.ok(animationSource.includes('const timed='),'animation clips must use move-specific timing');
 assert.ok(animationSource.includes('f.specialDuration'),'special animation duration must use each move profile');
 assert.ok(animationSource.includes('f.finalSmashDuration'),'Final Smash animation must use its character duration');
+assert.ok(animationSource.includes("dir==='back'?'air-back'"),'back aerial must resolve to its own animation state');
+assert.ok(physics.includes("dir==='neutral'?'nair':'fair'"),'forward aerial must use its dedicated fair move key');
+
 assert.ok(physics.includes('startup:move.windup'),'special projectiles must use startup frames');
 assert.ok(physics.includes('if(p.age<(p.startup||0))return p.life>0;'),'projectile motion must wait until startup completes');
 assert.ok(match.includes('if((p.age||0)<(p.startup||0))continue;'),'projectile hitboxes must respect startup frames');
