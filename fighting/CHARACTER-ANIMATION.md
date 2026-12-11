@@ -146,3 +146,13 @@ This section supersedes the older variant and animation counts above where they 
 - CI now renders every family and every named projectile shape into a recording context, and checks that all five weapon trail styles emit pixel clusters.
 
 These improvements increase visual distinction and confirm that the pixel drawing routines actually emit pixels. They do not imply that every one of the 312 specials has a fully bespoke hand-drawn storyboard, nor do they prove visual parity with Crusade; screenshots and in-browser review remain a separate gate.
+
+### Equipment-linked attack trails and impact polish — 2026-12-11
+
+- Expanded the trail renderer from five to **eleven** types: sword, staff, hammer, claw, fist, gun, whip, club, tail, wing and fan.
+- Added a character-equipment resolver so arm cannons, blasters, rifles and pistols create muzzle streaks; long hair, scarves, headbands and yo-yos create whip-like sweeps; tails and wings leave their own segmented cuts; parasols and wind rings use radial fan arcs; bats, files and flat tools use club impacts.
+- Projectile tails now depend on projectile velocity, animation age and damage family. Fire leaves ember tongues, electricity and ki forked pixels, wind creates stepped speed streaks, ice leaves shard fragments, and psychic/arcane effects orbit as runic particles.
+- World impact effects now expand as three broken pixel rings, then scatter 32 hard-edged fragments around a family-specific central motif. Quake and sand impacts also emit ground chips.
+- Added a roster pass that renders each fighter's base effect and four special-effect directions into a recording canvas, alongside tests for the equipment resolver and all eleven trail styles.
+
+The above are code-rendering and deterministic smoke checks, not screenshot-based art direction. They do not certify that every frame or each of the 312 specials has an independently hand-authored, original storyboard.
