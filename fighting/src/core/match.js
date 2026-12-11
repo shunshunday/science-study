@@ -99,6 +99,24 @@ function updateShots(state,dt){
    if(target){p.vx=clamp(p.vx+Math.sign(target.x-p.x)*350*dt,-510,510);p.vy=clamp(p.vy+Math.sign(target.y-p.y)*260*dt,-300,300);}
   }
   if(!tickProjectile(p,dt,state.players,{floor:state.stage.layout[0].y}))continue;
+  if(p.kind==='final-smash'&&p.pattern){
+   const age=p.age||0,progress=Math.max(0,Math.min(1,age/Math.max(.01,p.duration||1)));
+   if(p.pattern==='wave'){
+    p.y=p.pathOriginY+Math.sin(age*(p.pathFrequency||11.5))* (p.pathAmplitude||46);
+   }else if(p.pattern==='sweep'){
+    p.y=p.pathOriginY+Math.sin(age*(p.pathFrequency||7.4))* (p.pathAmplitude||86);
+   }else if(p.pattern==='orbit'){
+    const angle=age*(p.pathFrequency||8.5);
+    p.x=p.pathOriginX+Math.cos(angle)*(p.orbitRadius||64);
+    p.y=p.pathOriginY+Math.sin(angle)*(p.orbitYRadius||42);
+   }else if(p.pattern==='boomerang'){
+    if(age>=(p.turnAt||.4)&&!p.returning){p.vx=-(p.pathInitialVx||p.vx);p.returning=true;}
+    p.y=p.pathOriginY+Math.sin(age*8)*(p.pathAmplitude||30);
+   }else if(p.pattern==='burst'){
+    p.x=p.pathOriginX;p.y=p.pathOriginY;
+    p.r=(p.baseRadius||p.r)*(.42+progress*1.32);
+   }
+  }
   if((p.age||0)<(p.startup||0))continue;
   if(p.kind==='ice-blizzard'){
    const radius=p.pullRadius||116;
