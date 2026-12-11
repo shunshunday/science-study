@@ -1968,6 +1968,29 @@ function specializeSpecialTrack(track,move,direction,fighterId){
  });
 }
 const SPECIAL_DIRECTIONS=['neutral','side','up','down'];
+function specializeAttackTrack(track,spec,moveKey,fighterId){
+ const frames=track&&track.length?track:[[0,0,0,0,0,0,0,1,0],[0,0,0,0,0,0,0,1,0],[0,0,0,0,0,0,0,1,0]];
+ const signature=(fighterId+':'+moveKey+':'+(spec.label||'attack')).split('').reduce((n,ch)=>Math.imul(n^ch.charCodeAt(0),16777619)>>>0,2166136261);
+ const damage=Math.max(.7,Math.min(1.5,(spec.damage||7)/9));
+ const reach=Math.max(-.2,Math.min(.65,((spec.reach||48)-45)/70));
+ const high=spec.angle>.82,low=spec.angle<-.35,aerial=['nair','fair','bair','uair','dair'].includes(moveKey);
+ const smash=moveKey.includes('smash'),rapid=moveKey==='rapid',dash=moveKey==='dash';
+ return frames.map((source,index)=>{
+  const frame=[...source],t=frames.length<=1?1:index/(frames.length-1);
+  const anticipation=Math.sin(t*Math.PI),strike=Math.sin(Math.max(0,Math.min(1,(t-.2)/.8))*Math.PI),recoil=Math.max(0,(t-.7)/.3);
+  const spread=(signature>>>0)%11-5,guard=(signature>>>6)%13-6,follow=(signature>>>12)%13-6;
+  const legs=(signature>>>18)%9-4,weapon=(signature>>>23)%9-4;
+  frame[1]+=(-.035-damage*.045+(spread*.008))*anticipation+(dash?-recoil*.12:recoil*.035);
+  frame[2]+=(guard*.012-(smash?.26:rapid?.05:.1)*damage)*strike+(aerial?.06:0)*anticipation;
+  frame[3]+=(reach*.6+damage*.18+follow*.009)*strike+(moveKey==='bair'?-.16:0)*anticipation;
+  frame[4]+=(high?-.3:low?.24:0)*strike+(aerial?-.1:0)*anticipation+legs*.009*anticipation;
+  frame[5]+=(low?-.22:high?.12:0)*strike+(dash?.16:0)*anticipation+((signature>>>27)%7-3)*.009*anticipation;
+  frame[6]+=(weapon*.012+(spec.reach||48)/500)*strike+(smash?-.1:0)*anticipation;
+  frame[7]+=(-.025*damage+(smash?-.045:0)+(aerial?.025:0))*anticipation;
+  frame[8]+=((signature>>>3)%5-2)*.05*anticipation;
+  return frame;
+ });
+}
 for(const def of FIGHTERS){
  const id=def.id,existing=CHARACTER_POSE_TRACKS[id]||{};
  const generated=buildSignatureTracks(secondaryPoseTuning[id]||poseTuningFor(id));
@@ -1977,7 +2000,19 @@ for(const def of FIGHTERS){
   const direction=SPECIAL_DIRECTIONS[index],state='special-'+direction;
   CHARACTER_POSE_TRACKS[id][state]=specializeSpecialTrack(CHARACTER_POSE_TRACKS[id][state],specials[index],direction,id);
  }
+ const attackBases={jab:'jab',jab2:'jab2',jab3:'jab3',rapid:'rapid',dash:'dash-attack',
+  ftilt:'strong',utilt:'strong-up',dtilt:'strong-down',fsmash:'smash',usmash:'smash-up',dsmash:'smash-down',
+  nair:'air',fair:'air',bair:'air-back',uair:'air-up',dair:'air-down'};
+ const attacks=movesetFor(id).attacks;
+ for(const [moveKey,baseState] of Object.entries(attackBases)){
+  CHARACTER_POSE_TRACKS[id]['attack-'+moveKey]=specializeAttackTrack(CHARACTER_POSE_TRACKS[id][baseState],attacks[moveKey],moveKey,id);
+ }
 }
+export const FIGHTER_ATTACK_POSE_TRACKS=Object.freeze(Object.fromEntries(FIGHTERS.map(def=>[def.id,
+ Object.freeze(Object.fromEntries(Object.keys(movesetFor(def.id).attacks).map(moveKey=>[moveKey,
+  Object.freeze(CHARACTER_POSE_TRACKS[def.id]['attack-'+moveKey].map(frame=>Object.freeze([...frame])))
+ ])))
+])));
 export const FIGHTER_SPECIAL_POSE_TRACKS=Object.freeze(Object.fromEntries(FIGHTERS.map(def=>[def.id,
  Object.freeze(Object.fromEntries(SPECIAL_DIRECTIONS.map(direction=>[direction,
   Object.freeze(CHARACTER_POSE_TRACKS[def.id]['special-'+direction].map(frame=>Object.freeze([...frame])))
