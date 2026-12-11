@@ -37,3 +37,87 @@ export const PIXEL_EFFECT_PATTERN_COUNT=Object.values(P).reduce((n,rows)=>n+rows
 export function drawPixelEffectMark(ctx,p={}){const family=familyOf(p.effect||p.effectFamily||"impact"),rows=P[family]||P.impact,radius=Math.max(9,p.r||16),scale=Math.max(1,Math.min(7,Math.round(radius/8))),size=12*scale,pal=paletteFor(family,p.color,p.light);ctx.save();ctx.globalAlpha=p.alpha??.96;drawBitmap(ctx,rows,-size/2,-size/2,scale,pal,Boolean(p.flip));for(let i=0;i<8;i++){const a=(i*Math.PI/4)+(p.phase||0)*.08,dist=radius*(.72+(i%3)*.19),x=Math.round(Math.cos(a)*dist/scale)*scale,y=Math.round(Math.sin(a)*dist/scale)*scale;ctx.fillStyle=i%2?pal.A:pal.S;ctx.fillRect(x,y,scale,scale);}ctx.restore();}
 export function drawPixelMoveEffect(ctx,effect,phase=0,color,light,id="",state=""){const family=familyOf(effect),rows=P[family]||P.impact,pal=paletteFor(family,color,light),tick=Math.floor((phase||0)*1.7),step=tick%4===0?3:2,centerX=state==="special-side"?47:36,centerY=state==="special-up"?31:state==="special-down"?57:state.startsWith("smash")?43:45,size=12*step,seed=String(id).split("").reduce((n,ch)=>n+ch.charCodeAt(0),0);ctx.save();ctx.globalAlpha=.78+((tick%3)*.06);drawBitmap(ctx,rows,Math.round(centerX-size/2),Math.round(centerY-size/2),step,pal,(seed&1)===1);const echoX=centerX+(tick%2?13:-13),echoY=centerY+(tick%3-1)*8;drawBitmap(ctx,rows.slice(2,10),Math.round(echoX-8),Math.round(echoY-8),2,{...pal,A:pal.B,B:pal.S},(seed&2)===2);for(let i=0;i<10;i++){const x=7+((seed+i*17+tick*7)%58),y=9+((seed*3+i*13-tick*5+1000)%70),s=i%3===0?3:2;ctx.fillStyle=i%2?pal.S:pal.A;ctx.fillRect(Math.round(x/s)*s,Math.round(y/s)*s,s,s);if(i%3===0){ctx.fillStyle=pal.K;ctx.fillRect(Math.round(x/s)*s+s,Math.round(y/s)*s,2,2);}}ctx.restore();}
 export function drawPixelWeaponTrail(ctx,{phase=0,progress=0,color="#e7f4ff",light="#fff",weapon="sword",state=""}={}){const active=state==="jab"||state==="jab2"||state==="jab3"||state==="rapid"||state==="dash-attack"||state.startsWith("strong")||state.startsWith("smash")||state.startsWith("air")||state.startsWith("special-")||state==="getup-attack"||state==="ledge-attack";if(!active)return;const power=state.startsWith("smash")||state==="jab3"?1.25:state==="rapid"?.6:1,radius=weapon==="hammer"?27:weapon==="staff"?28:weapon==="claw"?24:34,start=-1.12+Math.max(0,Math.min(1,progress))*1.52+(phase*.025);ctx.save();ctx.globalAlpha=.84*power;for(let i=0;i<21;i++){const t=i/20,a=start+t*1.18,x=51+Math.cos(a)*radius,y=42+Math.sin(a)*radius*.75,px=Math.round(x/2)*2,py=Math.round(y/2)*2;ctx.fillStyle=i%4===0?light:color;ctx.fillRect(px,py,2,2);if(i%3===0){ctx.fillStyle="#172238";ctx.fillRect(px,py+2,2,2);}}ctx.restore();}
+
+const PROJECTILE_BITMAPS={
+ arrow:["............",".........BBB","BBBBBBBBBBBB",".........BBB","............","............","............","............","............","............","............","............"],
+ egg:["....BBBB....","..BBWWWWBB..",".BBWWWWWWBB.",".BWWWWWWWWB.","BWWWWWWWWWWB","BWWWWWWWWWWB",".BWWWWWWWWB.",".BBWWWWWWBB.","..BBWWWWBB..","...BBWWBB...","....BBBB....","............"],
+ bomb:["....BBBB....","..BBWWWWBB..",".BBWWKKWWBB.","BBWWKAAKWWBB","BBWKAAAAKWBB","BBWKAAAAKWBB","BBWWKAAKWWBB",".BBWWKKWWBB.","..BBWWWWBB..","....BBBB....","...B..B.....","............"],
+ skull:["....BBBB....","..BBWWWWBB..",".BWWWWWWWWB.","BWWKWWWWKWWB","BWWKWWWWKWWB","BWWWWWWWWWWB","BWWKAAKAAKWB",".BWWWWWWWWB.","..BBWWWWBB..","...BWWWWB...","....BBBB....","............"],
+ bone:["............","BB..BB..BB..","BBBBBBBBBBBB","BB..BB..BB..","............","............","............","............","............","............","............","............"],
+ pow:["BBBBBBBBBBBB","BWWWWWWWWWWB","BWWKKKKKKWWB","BWWKWWWWKWWB","BWWKWWWWKWWB","BWWKWWWWKWWB","BWWKKKKKKWWB","BWWWWWWWWWWB","BWWKKKKKKWWB","BWWKWWWWKWWB","BWWWWWWWWWWB","BBBBBBBBBBBB"]
+};
+function snap(value,step=2){return Math.round(value/step)*step;}
+function pixelBar(ctx,x,y,width,height,color,step=3){
+ const left=snap(x,step),top=snap(y,step),right=snap(x+width,step),bottom=snap(y+height,step);
+ ctx.fillStyle=color;ctx.fillRect(left,top,Math.max(step,right-left),Math.max(step,bottom-top));
+}
+export function drawPixelProjectile(ctx,p={},kind="impact"){
+ const name=String(kind||"impact"),radius=Math.max(8,p.r||14),phase=Math.max(0,p.life||0),tick=Math.floor(phase*18);
+ const special=(name==="final-smash"),style=special?(p.effect||p.effectFamily||"impact"):name;
+ const beamKinds=["signature-beam","geno-beam","geno-flash","kamehameha","galick-gun","final-flash","zero-laser","laser"];
+ const longBurst=["star-cannon","hyper-barrage","zero-laser","geno-flash-cannon","dragon-fist","super-sonic-rush"];
+ const map=[
+  ["fire",/flame|fire|dragon-fist|mega-flame|dark-fire|final-explosion|brave-tornado/i],
+  ["ice",/ice|blizzard|freeze/i],
+  ["electric",/electric|thunder|lightning|volt|screw/i],
+  ["psychic",/mewtwo|psy|confusion|disable|psystrike|gravity/i],
+  ["wind",/tornado|wind|cyclone|sonic|rush|boomerang/i],
+  ["nature",/yoshi|turnip|spore|leaf|vine/i],
+  ["star",/star|spirit-bomb|galaxy|triforce|maze/i],
+  ["dark",/dark|shadow|curse|bone|skull|gaster/i],
+  ["metal",/metal|blade|arrow|missile|rock/i],
+  ["light",/pow|radiant|judgment|charge-shot|laser/i],
+  ["explosion",/bomb|mine|explosion|impact|blast/i],
+  ["water",/water|splash|wave/i],
+  ["tech",/geno|plasma|tech|seeker|samus/i]
+ ];
+ let family=special?(p.effectFamily||p.effect||"impact"):"impact";
+ if(!special)for(const [candidate,re] of map)if(re.test(name)){family=candidate;break;}
+ const pal=paletteFor(family,p.color,p.light),rows=PROJECTILE_BITMAPS[name==="hero-arrow"?"arrow":name==="yoshi-egg"?"egg":name==="gaster-blaster"?"skull":name==="bone-rush"?"bone":name==="pow-block"?"pow":["bomb","hero-bomb","samus-bomb","sticky-bomb","mine"].includes(name)?"bomb":""];
+ ctx.save();ctx.shadowBlur=0;ctx.globalAlpha=.98;
+ const beam=beamKinds.includes(name)||(special&&longBurst.some(s=>String(style).includes(s)));
+ if(beam){
+  const len=Math.min(210,Math.max(72,radius*6.2)),step=3+((tick%2)*1);
+  for(let x=-len;x<=-radius*.36;x+=step*2){
+   const progress=(x+len)/Math.max(1,len),wave=Math.sin(progress*Math.PI*5+tick*.3);
+   const thickness=Math.max(step*2,step*(3+Math.round(Math.abs(wave)*2)));
+   pixelBar(ctx,x,-thickness*.5,step*2,thickness,progress>.78?pal.A:pal.B,step);
+   pixelBar(ctx,x,-step,step*2,step*2,pal.W,step);
+  }
+  for(let i=0;i<16;i++){
+   const x=-len+((i*19+tick*5)%(len||1)),y=((i*11+tick*3)%17)-8;
+   pixelBar(ctx,x,y,step,step,i%3===0?pal.S:pal.A,step);
+  }
+ }
+ if(rows){
+  const scale=Math.max(2,Math.min(5,Math.round(radius/8))),size=12*scale;
+  drawBitmap(ctx,rows,-size/2,-size/2,scale,pal,false);
+ }else{
+  const markRows=P[family]||P.impact,scale=Math.max(2,Math.min(5,Math.round(radius/9))),size=12*scale;
+  drawBitmap(ctx,markRows,-size/2,-size/2,scale,pal,(tick&1)===1);
+ }
+ // Hard-edged fragments, not a glow: deterministic from projectile age and ID.
+ const seed=String(p.kind||name).split("").reduce((n,ch)=>n+ch.charCodeAt(0),0);
+ for(let i=0;i<8;i++){
+  const a=(i*Math.PI/4)+(tick*.11),dist=radius*(.95+(i%3)*.18),x=snap(Math.cos(a)*dist),y=snap(Math.sin(a)*dist);
+  pixelBar(ctx,x,y,i%3===0?4:2,i%3===0?4:2,i%2?pal.S:pal.A,2);
+ }
+ ctx.restore();
+}
+export function drawPixelWorldEffect(ctx,e={}){
+ const age=1-Math.max(0,Math.min(1,(e.life||0)/(e.max||1))),radius=14+age*52;
+ const family=e.effectFamily||e.effect|| (e.type==="final-smash"?"star":"impact");
+ ctx.save();ctx.translate(snap(e.x||0),snap(e.y||0));ctx.globalAlpha=Math.max(.2,e.life/(e.max||1));
+ if(e.type==="ko"){
+  for(let y=0;y<720;y+=6){pixelBar(ctx,-5,y,10,6,y%12===0?(e.color||"#fff"):"#293b59",2);}
+ }else{
+  for(let i=0;i<24;i++){
+   const a=i*Math.PI/12,inner=radius*.45,outer=radius*(1.05+(i%4)*.12);
+   const x=snap(Math.cos(a)*inner),y=snap(Math.sin(a)*inner),tx=snap(Math.cos(a)*outer),ty=snap(Math.sin(a)*outer);
+   const steps=Math.max(2,Math.ceil(Math.hypot(tx-x,ty-y)/4));
+   for(let n=0;n<steps;n+=2){const t=n/steps;pixelBar(ctx,x+(tx-x)*t,y+(ty-y)*t,3,3,i%3===0?"#fff4c8":(e.color||"#fff"),2);}
+  }
+  drawPixelEffectMark(ctx,{effect:family,color:e.color||"#fff",r:Math.max(12,radius*.5),phase:age*10});
+ }
+ ctx.restore();
+}
