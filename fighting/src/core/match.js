@@ -94,10 +94,6 @@ function attackResolve(state){
 }
 function updateShots(state,dt){
  for(const p of state.projectiles){
-  if(p.kind==='seeker'){
-   const target=state.players.filter(f=>f.alive&&f.slot!==p.owner).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
-   if(target){p.vx=clamp(p.vx+Math.sign(target.x-p.x)*350*dt,-510,510);p.vy=clamp(p.vy+Math.sign(target.y-p.y)*260*dt,-300,300);}
-  }
   if(!tickProjectile(p,dt,state.players,{floor:state.stage.layout[0].y}))continue;
   if(p.kind==='final-smash'&&p.pattern){
    const age=p.age||0,progress=Math.max(0,Math.min(1,age/Math.max(.01,p.duration||1)));
