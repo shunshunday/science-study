@@ -60,16 +60,16 @@ export function drawPixelProjectile(ctx,p={},kind="impact"){
   ["fire",/flame|fire|dragon-fist|mega-flame|dark-fire|final-explosion|brave-tornado/i],
   ["ice",/ice|blizzard|freeze/i],
   ["electric",/electric|thunder|lightning|volt|screw/i],
-  ["psychic",/mewtwo|psy|confusion|disable|psystrike|gravity/i],
-  ["wind",/tornado|wind|cyclone|sonic|rush|boomerang/i],
+  ["psychic",/mewtwo|psy|confusion|disable|psystrike|galick|gravity/i],
+  ["wind",/tornado|wind|cyclone|sonic|rush|boomerang|spin|spring|homing/i],
   ["nature",/yoshi|turnip|spore|leaf|vine/i],
   ["star",/star|spirit-bomb|galaxy|triforce|maze/i],
   ["dark",/dark|shadow|curse|bone|skull|gaster/i],
   ["metal",/metal|blade|arrow|missile|rock/i],
-  ["light",/pow|radiant|judgment|charge-shot|laser/i],
-  ["explosion",/bomb|mine|explosion|impact|blast/i],
+  ["light",/pow|radiant|judgment|charge-shot|final-flash|zero-laser|laser/i],
+  ["explosion",/bomb|mine|explosion|impact|blast|big-bang/i],
   ["water",/water|splash|wave/i],
-  ["tech",/geno|plasma|tech|seeker|samus/i]
+  ["tech",/geno|plasma|tech|seeker|samus|kamehameha|beam/i]
  ];
  let family=special?familyOf(p.effectFamily||p.effect||"impact"):"impact";
  const classifiedName=special?String(style):name;
