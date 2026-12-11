@@ -26,7 +26,8 @@ assert.ok(PIXEL_EFFECT_FAMILIES.length>=24,'pixel move effects must cover at lea
 assert.ok(PIXEL_EFFECT_PATTERN_COUNT>=300,'pixel effect families must contain substantial bitmap patterns');
 assert.equal(typeof drawPixelProjectile,'function','every named projectile needs a pixel-art renderer');
 assert.equal(typeof drawPixelWorldEffect,'function','screen effects need a pixel-art renderer');
-assert.ok(renderer.includes('drawPixelProjectile(c,p,kind)'), 'all projectile branches must finish with a pixel sprite layer');
+assert.ok(renderer.includes('drawPixelProjectile(c,p,kind)'), 'all projectiles must use the pixel-only renderer');
+assert.ok(!renderer.includes('const orb=(r,core,halo)=>'), 'legacy smooth projectile glow renderer must be removed');
 assert.ok(renderer.includes('drawPixelWorldEffect(c,e)'), 'KO and Final Smash screen effects must use pixel-art rendering');
 for(const fighter of FIGHTERS){
  assert.equal(spriteFrameCountForFighter(fighter.id),SPRITE_FRAMES_PER_FIGHTER,'each fighter needs its own full sprite-frame atlas: '+fighter.id);
