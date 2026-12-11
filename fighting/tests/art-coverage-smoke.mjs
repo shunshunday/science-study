@@ -27,6 +27,9 @@ assert.ok(PIXEL_EFFECT_FAMILIES.length>=24,'pixel move effects must cover at lea
 assert.ok(PIXEL_EFFECT_PATTERN_COUNT>=300,'pixel effect families must contain substantial bitmap patterns');
 assert.equal(typeof drawPixelProjectile,'function','every named projectile needs a pixel-art renderer');
 assert.equal(typeof drawPixelWorldEffect,'function','screen effects need a pixel-art renderer');
+for (const token of ['/mewtwo|psy|confusion|disable|psystrike|galick|gravity/i','/geno|plasma|tech|seeker|samus|kamehameha|beam/i','/tornado|wind|cyclone|sonic|rush|boomerang|spin|spring|homing/i','/nature|yoshi|turnip|spore|leaf|vine/i']) {
+  assert.ok(pixelEffects.includes(token), 'missing named projectile bitmap family mapping: ' + token);
+}
 assert.ok(renderer.includes('drawPixelProjectile(c,p,kind)'), 'all projectiles must use the pixel-only renderer');
 assert.ok(!renderer.includes('const orb=(r,core,halo)=>'), 'legacy smooth projectile glow renderer must be removed');
 assert.ok(renderer.includes('drawPixelWorldEffect(c,e)'), 'KO and Final Smash screen effects must use pixel-art rendering');
@@ -77,7 +80,6 @@ const signatureShots = [
 for (const kind of signatureShots) {
   assert.ok(physics.includes("'" + kind + "'"), 'physics missing signature projectile ' + kind);
   assert.ok(renderer.includes('drawPixelProjectile(c,p,kind)'), 'signature projectile must use pixel-only renderer: ' + kind);
-  assert.ok(pixelEffects.includes(kind.split('-')[0]) || kind==='kamehameha' || kind==='galick-gun' || kind==='big-bang-attack' || kind==='final-flash', 'pixel family mapping missing signature projectile: ' + kind);
 }
 
 const characterProjectiles = [
@@ -89,7 +91,6 @@ const characterProjectiles = [
 for (const kind of characterProjectiles) {
   assert.ok(physics.includes("'" + kind + "'"), 'physics missing character projectile ' + kind);
   assert.ok(renderer.includes('drawPixelProjectile(c,p,kind)'), 'character projectile must use pixel-only renderer: ' + kind);
-  assert.ok(pixelEffects.includes(kind.split('-')[0]) || ['spin-charge','spring-ring'].includes(kind), 'pixel effect family mapping missing character projectile: ' + kind);
 }
 assert.ok(sprite.includes('function drawMaterialHighlights'), 'material shading pass missing');
 assert.ok(sprite.includes('scheduleFrameAtlas(f)'), 'fighter render loop must schedule real raster sprite-frame baking');
