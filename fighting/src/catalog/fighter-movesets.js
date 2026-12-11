@@ -184,6 +184,17 @@ function build(def){
     specialReach:round(-.1-((h>>>25)%7)*.065),
     dodgeTilt:round((((h>>>28)%7)-3)*.07),
     hitLean:round(-.08-((h>>>12)%8)*.035)
+   },
+   animation:{
+    idle:round(.9+((h>>>2)%9)*.025,3),
+    walk:round(.9+((h>>>6)%9)*.025,3),
+    run:round(.91+((h>>>10)%9)*.025,3),
+    attack:round(.9+((h>>>14)%9)*.025,3),
+    special:round(.9+((h>>>18)%9)*.025,3),
+    dodge:round(.92+((h>>>22)%7)*.025,3),
+    hit:round(.92+((h>>>25)%7)*.025,3),
+    taunt:round(.9+((h>>>28)%7)*.025,3),
+    victory:round(.9+((h>>>5)%9)*.025,3)
    }
   }
  };
