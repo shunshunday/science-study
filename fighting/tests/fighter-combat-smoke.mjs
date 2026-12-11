@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs';
 import {FIGHTERS} from '../src/catalog/fighters.js';
 import {FIGHTER_MOVESETS,movesetFor,attackSpec,specialSpec,finalSmashSpec,CHARACTER_FINAL_SMASHES} from '../src/catalog/fighter-movesets.js';
 import {ANIMATION_CLIPS} from '../src/render/fighter-animation.js';
-import {FIGHTER_ANIMATION_COVERAGE,FIGHTER_SPECIAL_POSE_TRACKS} from '../src/render/fighter-sprite.js';
+import {FIGHTER_ANIMATION_COVERAGE,FIGHTER_SPECIAL_POSE_TRACKS,FIGHTER_ATTACK_POSE_TRACKS} from '../src/render/fighter-sprite.js';
 import {PIXEL_PROJECTILE_FAMILIES} from '../src/render/pixel-effects.js';
 import {tickProjectile} from '../src/core/physics.js';
 
@@ -67,6 +67,15 @@ const allowedTrajectories=new Set(['linear','returning','homing','lob','orbit','
 assert.equal(specialTrajectories.length,312,'all 312 specials must define a motion trajectory');
 for(const trajectory of specialTrajectories)assert.ok(allowedTrajectories.has(trajectory),'unknown special trajectory: '+trajectory);
 assert.ok(new Set(specialTrajectories).size>=8,'special catalogue should use at least eight distinct projectile and movement grammars');
+const attackPoseKeys=['jab','jab2','jab3','rapid','dash','ftilt','utilt','dtilt','fsmash','usmash','dsmash','nair','fair','bair','uair','dair'];
+const attackPoseTracks=FIGHTERS.flatMap(def=>attackPoseKeys.map(moveKey=>{
+ const track=FIGHTER_ATTACK_POSE_TRACKS[def.id]?.[moveKey];
+ assert.ok(Array.isArray(track)&&track.length>=3,def.id+' missing individual normal attack pose '+moveKey);
+ assert.ok(track.every(frame=>Array.isArray(frame)&&frame.length===9&&frame.every(Number.isFinite)),def.id+' invalid attack pose frame '+moveKey);
+ return JSON.stringify(track.map(frame=>frame.map(value=>Math.round(value*10000)/10000)));
+}));
+assert.equal(attackPoseTracks.length,1248,'the roster must bake 1,248 character-specific normal attack pose tracks');
+assert.ok(new Set(attackPoseTracks).size>=1200,'normal attack animation tracks must not collapse into shared templates');
 const finalSmashNames=FIGHTERS.map(def=>finalSmashSpec(def.id).name);
 assert.equal(new Set(finalSmashNames).size,78,'every fighter should have a named Final Smash');
 const finalSmashFamilies=FIGHTERS.map(def=>finalSmashSpec(def.id).effectFamily);
@@ -130,4 +139,4 @@ for(const token of ['signature-beam','signature-area'])assert.ok(Object.hasOwn(P
 assert.ok(renderer.includes('drawPixelProjectile(c,p,kind)'), 'all live projectiles must use pixel-only rendering');
 for(const token of ["grab:['KeyO']","taunt:['Digit1']","finalSmash:['KeyP']"])assert.ok(main.includes(token),'keyboard mapping missing '+token);
 
-console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, 78 individually tuned movement signatures, 312 move-aware special pose tracks, ten trajectory types across 312 specials, 25 Final Smash effect families including 14 character signatures, eight new character-specific special sets, returning boomerang travel and catch behavior, get-up actions, network-safe hit windows and move-specific effect families.');
+console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, 78 individually tuned movement signatures, 312 move-aware special pose tracks, 1,248 individual normal attack pose tracks, ten trajectory types across 312 specials, 25 Final Smash effect families including 14 character signatures, eight new character-specific special sets, returning boomerang travel and catch behavior, get-up actions, network-safe hit windows and move-specific effect families.');
