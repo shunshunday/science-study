@@ -1,3 +1,5 @@
+import {FIGHTERS} from '../catalog/fighters.js';
+
 const P={
  impact:["...B....B...","....B..B....",".....KK.....","..BBKAAKBB..","...KAAAAK...","BKKAAAAAAKK.","..KAAAAAAK..","...KAAAAK...","..BBKAAKBB..",".....KK.....","....B..B....","...B....B..."],
  fire:[".....A......",".....AB.....","....AAB.....","...AABB.....","..AABBB.....",".AABBBBW....","AABBBWWW....","AABBBBW.....",".AABBB.......","..ABB........","...A.........","............"],
@@ -64,6 +66,56 @@ function paletteFor(family,color,light){const t=theme[family]||theme.impact;retu
 function drawBitmap(ctx,rows,x,y,scale,palette,flip=false){for(let row=0;row<rows.length;row++){const data=rows[row];for(let col=0;col<data.length;col++){const fill=palette[data[col]];if(!fill)continue;const px=Math.round(x+(flip?(data.length-1-col):col)*scale),py=Math.round(y+row*scale);ctx.fillStyle=fill;ctx.fillRect(px,py,scale,scale);}}}
 export const PIXEL_EFFECT_FAMILIES=Object.freeze(Object.keys(P));
 export const PIXEL_EFFECT_PATTERN_COUNT=Object.values(P).reduce((n,rows)=>n+rows.length,0);
+
+const FIGHTER_GLYPH_INDEX=new Map(FIGHTERS.map((def,index)=>[def.id,index]));
+function glyphHash(value){
+ let hash=2166136261;
+ for(let i=0;i<value.length;i++){hash^=value.charCodeAt(i);hash=Math.imul(hash,16777619);}
+ return hash>>>0;
+}
+export function pixelCharacterGlyphRows(id,family='impact',state='',phase=0){
+ const index=FIGHTER_GLYPH_INDEX.get(id);
+ if(index===undefined)return [];
+ const familyKey=familyOf(family),seed=glyphHash(id+':'+familyKey+':'+state),shape=seed%10;
+ const grid=Array.from({length:16},()=>Array(16).fill('.'));
+ const put=(x,y,color)=>{if(x>=0&&x<16&&y>=0&&y<16)grid[y][x]=color;};
+ const cx=7.5,cy=7.5,tick=Math.floor(Math.max(0,phase||0)*3);
+ for(let y=1;y<=14;y++)for(let x=1;x<=14;x++){
+  const dx=x-cx,dy=y-cy,ax=Math.abs(dx),ay=Math.abs(dy),man=ax+ay,cheb=Math.max(ax,ay),rad=Math.hypot(dx,dy);
+  let on=false,inner=false;
+  if(shape===0){on=(man>=5.1&&man<=7.1)||(ax<1&&ay<5.5)||(ay<1&&ax<5.5);inner=man<3.2;}
+  else if(shape===1){on=(Math.abs(ax-ay)<.8&&ax+ay>2.5)||(ax<.8&&ay>3)||(ay<.8&&ax>3);inner=ax<2.2&&ay<2.2;}
+  else if(shape===2){on=Math.abs(dy+dx*.72)<.9||Math.abs(dy+dx*.72-3.5)<.8||Math.abs(dy+dx*.72+3.5)<.8;inner=rad<2.3;}
+  else if(shape===3){const width=2+Math.max(0,6-ay)*.36;on=ay<6&&ax<width&&(dy<2||ax<1.1);inner=ay<3&&ax<1.4;}
+  else if(shape===4){on=(rad>3.1&&rad<4.4)||(ay<.8&&ax<5)||(ax<.8&&ay<5);inner=rad<2.4;}
+  else if(shape===5){on=(cheb>4.2&&cheb<5.7)||(ax<.9&&ay<6)||(ay<.9&&ax<6);inner=cheb<2.8;}
+  else if(shape===6){on=Math.abs(rad-4.5)<.9||Math.abs(dx)<.8&&ay<5;inner=rad<2.7;}
+  else if(shape===7){on=Math.abs(dy-Math.sin(dx*.72+seed%5)*2.1)<.85||Math.abs(dy-Math.sin(dx*.72+seed%5)*2.1-3)<.7;inner=ax<2&&ay<2;}
+  else if(shape===8){on=(x<8&&ax+ay>4&&ax+ay<8)||(x>7&&Math.abs(dy)<1)||(Math.abs(dx)<.8&&ay<5);inner=ax<2&&ay<2;}
+  else {on=(ax<.85&&ay<5.6)||(ay<.85&&ax<5.6)||(ax>2.5&&ax<3.5&&ay>2&&ay<5);inner=rad<2.3;}
+  if(on)put(x,y,inner?'W':((x+y+seed)%4===0?'S':(x+y)%3===0?'B':'A'));
+ }
+ // Seven roster bits form a tiny maker's mark; every fighter gets a distinct silhouette code.
+ for(let bit=0;bit<7;bit++){
+  const on=((index>>bit)&1)===1,row=4+bit;
+  put(0,row,on?'W':'B');put(15,row,on?'B':'W');
+ }
+ put(7,0,'S');put(8,0,'W');put(7,15,'B');put(8,15,'A');
+ const flicker=(tick+((seed>>>9)%5))%4;
+ put(7+flicker%2,2+(flicker>>1),'W');
+ put(8-flicker%2,13-(flicker>>1),'S');
+ return grid.map(row=>row.join(''));
+}
+export function drawPixelCharacterGlyph(ctx,id,family='impact',state='',phase=0,x=-8,y=-8,scale=1,palette=null,alpha=.94){
+ const rows=pixelCharacterGlyphRows(id,family,state,phase);
+ if(!rows.length)return false;
+ const pal=palette||paletteFor(familyOf(family));
+ ctx.save();ctx.globalAlpha=(ctx.globalAlpha??1)*alpha;
+ drawBitmap(ctx,rows,x,y,scale,pal,false);
+ ctx.restore();
+ return true;
+}
+
 export function drawPixelEffectMark(ctx,p={}){const family=familyOf(p.effect||p.effectFamily||"impact"),rows=P[family]||P.impact,radius=Math.max(9,p.r||16),scale=Math.max(1,Math.min(7,Math.round(radius/8))),size=12*scale,pal=paletteFor(family,p.color,p.light);ctx.save();ctx.globalAlpha=p.alpha??.96;drawBitmap(ctx,rows,-size/2,-size/2,scale,pal,Boolean(p.flip));for(let i=0;i<8;i++){const a=(i*Math.PI/4)+(p.phase||0)*.08,dist=radius*(.72+(i%3)*.19),x=Math.round(Math.cos(a)*dist/scale)*scale,y=Math.round(Math.sin(a)*dist/scale)*scale;ctx.fillStyle=i%2?pal.A:pal.S;ctx.fillRect(x,y,scale,scale);}ctx.restore();}
 function drawPixelStroke(ctx,points,color,size=2){
  for(let i=1;i<points.length;i++){
@@ -146,6 +198,7 @@ export function drawPixelMoveEffect(ctx,effect,phase=0,color,light,id="",state="
  const echoX=centerX+(frame%2?radius*.54:-radius*.54),echoY=centerY+((frame%3)-1)*7;
  drawBitmap(ctx,rows.slice(frame%3,10-(frame%3)),Math.round(echoX-8),Math.round(echoY-8),2,{...pal,A:pal.B,B:pal.S},Boolean(seed&2));
  drawFamilyAccent(ctx,family,centerX,centerY,radius,pal,frame,seed);
+ drawPixelCharacterGlyph(ctx,id,family,state,phase,centerX+radius*.48-8,centerY-radius*.7-8,.9,pal,.92);
  for(let i=0;i<14;i++){
   const a=(i*Math.PI/7)+(frame*.24)+(seed%11)*.03,dist=radius*(.8+(i%4)*.16),x=Math.round((centerX+Math.cos(a)*dist)/step)*step,y=Math.round((centerY+Math.sin(a)*dist*.72)/step)*step,s=i%4===0?3:2;
   ctx.fillStyle=i%3===0?pal.S:i%2?pal.A:pal.B;ctx.fillRect(x,y,s,s);
@@ -369,6 +422,7 @@ export function drawPixelProjectile(ctx,p={},kind="impact"){
   const a=(i*Math.PI/4)+(tick*.11),dist=radius*(.95+(i%3)*.18),x=snap(Math.cos(a)*dist),y=snap(Math.sin(a)*dist);
   pixelBar(ctx,x,y,i%3===0?4:2,i%3===0?4:2,i%2?pal.S:pal.A,2);
  }
+ if(p.fighterId)drawPixelCharacterGlyph(ctx,p.fighterId,family,p.moveName||name,tick,-8,-8,.8,pal,.96);
  ctx.restore();
 }
 export function drawPixelWorldEffect(ctx,e={}){
@@ -398,6 +452,7 @@ export function drawPixelWorldEffect(ctx,e={}){
   if(family==="quake"||family==="sand")for(let i=0;i<9;i++){
    const x=(i-4)*Math.max(4,radius*.13),height=4+(i%3)*3;pixelBar(ctx,x,radius*.22-height,2,height,i%2?pal.A:pal.S,2);
   }
+  if(e.fighterId)drawPixelCharacterGlyph(ctx,e.fighterId,family,e.type||"hit",tick,-8,-8,.95,pal,.9);
  }
  ctx.restore();
 }
