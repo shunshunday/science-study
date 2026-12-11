@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {FIGHTERS} from '../src/catalog/fighters.js';
 import {SPRITE_FRAMES_PER_STATE,SPRITE_FRAME_STATES,SPRITE_FRAMES_PER_FIGHTER,spriteFrameCountForFighter,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT} from '../src/render/fighter-sprite.js';
-import {PIXEL_EFFECT_FAMILIES,PIXEL_EFFECT_PATTERN_COUNT} from '../src/render/pixel-effects.js';
+import {PIXEL_EFFECT_FAMILIES,PIXEL_EFFECT_PATTERN_COUNT,drawPixelProjectile,drawPixelWorldEffect} from '../src/render/pixel-effects.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const fighters = read('../src/catalog/fighters.js');
@@ -24,6 +24,10 @@ assert.equal(SPRITE_FRAME_WIDTH,40,'atlas cells must use compact pixel-art width
 assert.equal(SPRITE_FRAME_HEIGHT,52,'atlas cells must use compact pixel-art height');
 assert.ok(PIXEL_EFFECT_FAMILIES.length>=24,'pixel move effects must cover at least 24 distinct families');
 assert.ok(PIXEL_EFFECT_PATTERN_COUNT>=300,'pixel effect families must contain substantial bitmap patterns');
+assert.equal(typeof drawPixelProjectile,'function','every named projectile needs a pixel-art renderer');
+assert.equal(typeof drawPixelWorldEffect,'function','screen effects need a pixel-art renderer');
+assert.ok(renderer.includes('drawPixelProjectile(c,p,kind)'), 'all projectile branches must finish with a pixel sprite layer');
+assert.ok(renderer.includes('drawPixelWorldEffect(c,e)'), 'KO and Final Smash screen effects must use pixel-art rendering');
 for(const fighter of FIGHTERS){
  assert.equal(spriteFrameCountForFighter(fighter.id),SPRITE_FRAMES_PER_FIGHTER,'each fighter needs its own full sprite-frame atlas: '+fighter.id);
 }
