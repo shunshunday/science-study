@@ -1933,11 +1933,56 @@ function poseTuningFor(id){
   wing:v.wings?5:v.tail?1:0
  };
 }
+function specializeSpecialTrack(track,move,direction,fighterId){
+ const role=move.role||'rush',name=String(move.name||''),effect=String(move.effect||'impact');
+ const poses={
+  beam:{lean:-.12,back:-.32,front:-.62,reach:.52,weapon:-.3,legs:.04,squash:.96,wing:0},
+  rush:{lean:-.24,back:-.3,front:-.72,reach:.72,weapon:-.35,legs:.28,squash:.92,wing:0},
+  mobility:{lean:-.06,back:-.48,front:-.5,reach:.14,weapon:-.12,legs:-.34,squash:1.04,wing:2},
+  guard:{lean:.12,back:-.18,front:-.22,reach:-.12,weapon:.08,legs:.18,squash:.9,wing:0},
+  trap:{lean:.18,back:.12,front:.34,reach:-.18,weapon:-.1,legs:.22,squash:.88,wing:0},
+  area:{lean:-.1,back:-.42,front:-.42,reach:.22,weapon:-.28,legs:.12,squash:.94,wing:1}
+ };
+ const pose=poses[role]||poses.rush;
+ const signature=(fighterId+':'+direction+':'+name+':'+effect).split('').reduce((n,ch)=>Math.imul(n^ch.charCodeAt(0),16777619)>>>0,2166136261);
+ const identity=((signature%101)-50)/2500;
+ const intensity=Math.max(.72,Math.min(1.3,(move.damage||8)/9.5));
+ const familyBias=/fire|flame|magma|electric|lightning|thunder/i.test(effect)?-.035:
+  /ice|water|wind|frost/i.test(effect)?.035:
+  /dark|poison|shadow/i.test(effect)?.055:0;
+ const dirBias=direction==='up'?-.05:direction==='down'?.06:direction==='side'?-.025:0;
+ const frames=track&&track.length?track:[[0,0,0,0,0,0,0,1,0],[0,0,0,0,0,0,0,1,0],[0,0,0,0,0,0,0,1,0]];
+ return frames.map((source,index)=>{
+  const frame=[...source],t=frames.length<=1?1:index/(frames.length-1);
+  const wind=Math.sin(t*Math.PI),release=Math.sin(Math.max(0,(t-.38)/.62)*Math.PI);
+  const prep=1-t,active=wind*(.65+.35*intensity),recoil=Math.max(0,(t-.68)/.32);
+  frame[1]+=(pose.lean+dirBias+identity)*wind+(role==='rush'?-recoil*.08:0);
+  frame[2]+=pose.back*active+familyBias*prep;
+  frame[3]+=(pose.front+identity*.7)*active+pose.reach*release;
+  frame[4]+=pose.legs*wind+(direction==='up'?-wind*.18:direction==='down'?wind*.2:0);
+  frame[5]-=pose.legs*wind*.72+(direction==='side'?wind*.12:0);
+  frame[6]+=pose.weapon*active+((signature>>>9)%9-4)*.006*release;
+  frame[7]+=(pose.squash-1)*wind+(role==='area'?-wind*.025:0);
+  frame[8]+=pose.wing*wind+(effect==='wind'?wind*1.6:effect==='electric'?wind*.6:0);
+  return frame;
+ });
+}
+const SPECIAL_DIRECTIONS=['neutral','side','up','down'];
 for(const def of FIGHTERS){
  const id=def.id,existing=CHARACTER_POSE_TRACKS[id]||{};
  const generated=buildSignatureTracks(secondaryPoseTuning[id]||poseTuningFor(id));
  CHARACTER_POSE_TRACKS[id]={...generated,...existing};
+ const specials=movesetFor(id).specials;
+ for(let index=0;index<SPECIAL_DIRECTIONS.length;index++){
+  const direction=SPECIAL_DIRECTIONS[index],state='special-'+direction;
+  CHARACTER_POSE_TRACKS[id][state]=specializeSpecialTrack(CHARACTER_POSE_TRACKS[id][state],specials[index],direction,id);
+ }
 }
+export const FIGHTER_SPECIAL_POSE_TRACKS=Object.freeze(Object.fromEntries(FIGHTERS.map(def=>[def.id,
+ Object.freeze(Object.fromEntries(SPECIAL_DIRECTIONS.map(direction=>[direction,
+  Object.freeze(CHARACTER_POSE_TRACKS[def.id]['special-'+direction].map(frame=>Object.freeze([...frame])))
+ ])))
+])));
 export const FIGHTER_ANIMATION_COVERAGE=Object.freeze(Object.fromEntries(FIGHTERS.map(d=>[d.id,Object.freeze(Object.keys(CHARACTER_POSE_TRACKS[d.id]))])));
 const missingCharacterPoseProfiles=FIGHTERS.map(d=>d.id).filter(id=>!CHARACTER_POSE_TRACKS[id]);
 if(missingCharacterPoseProfiles.length)throw new Error('Missing character-specific pose profiles: '+missingCharacterPoseProfiles.join(', '));
