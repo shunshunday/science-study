@@ -1,9 +1,106 @@
 import {FIGHTERS,fighter} from '../catalog/fighters.js';
 import {visual} from './fighter-visuals.js';
-import {animationState,animationFrame} from './fighter-animation.js';
+import {animationState,animationFrame,ANIMATION_CLIPS} from './fighter-animation.js';
 import {movesetFor} from '../catalog/fighter-movesets.js';
 
 const W=72,H=92,PIXEL_SCALE=1,INK='#182235',WHITE='#f7f5e9';
+export const SPRITE_FRAMES_PER_STATE=10;
+export const SPRITE_FRAME_STATES=Object.freeze(Object.keys(ANIMATION_CLIPS));
+export const SPRITE_FRAMES_PER_FIGHTER=SPRITE_FRAME_STATES.length*SPRITE_FRAMES_PER_STATE;
+const SPRITE_ATLAS_COLUMNS=24;
+const SPRITE_ATLAS_ROWS=Math.ceil(SPRITE_FRAMES_PER_FIGHTER/SPRITE_ATLAS_COLUMNS);
+const SPRITE_ATLAS_BATCH_SIZE=2;
+const SPRITE_STATE_INDEX=new Map(SPRITE_FRAME_STATES.map((state,index)=>[state,index]));
+export function spriteFrameCountForFighter(id){
+ return FIGHTERS.some(def=>def.id===id)?SPRITE_FRAMES_PER_FIGHTER:0;
+}
+function spriteStateTempo(id,state){
+ const tempo=movesetFor(id).presentation.animation;
+ return state==='idle'?tempo.idle:
+  state==='walk'?tempo.walk:
+  state==='run'||state==='dash'?tempo.run:
+  state.startsWith('special-')?tempo.special:
+  state==='spot-dodge'||state==='roll'||state==='air-dodge'?tempo.dodge:
+  state==='hurt'||state==='launch'||state==='ko'?tempo.hit:
+  state.startsWith('taunt-')?tempo.taunt:
+  state==='victory'||state==='intro'||state==='final-smash'?tempo.victory:
+  state==='guard'||state==='ledge'?tempo.idle:tempo.attack;
+}
+function spriteFrameActor(source,state,sampleIndex){
+ const clip=ANIMATION_CLIPS[state]||ANIMATION_CLIPS.idle;
+ const sampleRatio=sampleIndex/(SPRITE_FRAMES_PER_STATE-1);
+ const phase=sampleRatio*Math.max(0,clip.frames-1);
+ const duration=1;
+ const f={
+  ...source,alive:true,koTimer:0,koClock:0,finalSmashTimer:0,finalSmashClock:0,finalSmashDuration:1.08,
+  downed:false,downedTimer:0,downedClock:0,downedDuration:.42,getupTimer:0,getupClock:0,getupDuration:.42,getupType:'stand',
+  pummelTimer:0,pummelClock:0,pummelDuration:.22,throwTimer:0,throwClock:0,throwDuration:.32,
+  grabbing:-1,grabbedBy:-1,grabbedTimer:0,grabClock:0,tauntTimer:0,tauntClock:0,tauntIndex:1,
+  ledge:0,dodge:0,dodgeClock:0,dodgeType:'spot',skidTimer:0,skidClock:0,turnTimer:0,turnClock:0,
+  crawling:false,crouching:false,spawnTimer:0,spawnClock:0,introTimer:0,introClock:0,victory:false,
+  stun:0,hitClock:0,hitDuration:.45,shield:0,specialTimer:0,specialClock:0,specialDuration:duration,
+  specialDirection:'neutral',attack:null,attackCd:0,landTimer:0,landClock:0,animClock:0,
+  grounded:true,jumps:0,vx:0,vy:0,grabAttempt:0
+ };
+ const directionalAttack=(kind,dir='side')=>{
+  f.attack={kind,moveKey:state,dir,life:duration,maxLife:duration,age:0,windup:0,active:duration,recovery:0,hit:new Set(),hitAt:new Map()};
+  f.attack.age=sampleRatio*duration;
+ };
+ if(state==='walk')f.vx=120;
+ else if(state==='run')f.vx=260;
+ else if(state==='dash')f.vx=510;
+ else if(state==='jump'){f.grounded=false;f.jumps=1;f.vy=-360;}
+ else if(state==='doubleJump'){f.grounded=false;f.jumps=2;f.vy=-320;}
+ else if(state==='fall'){f.grounded=false;f.vy=320;}
+ else if(state==='land'){f.landTimer=.18;f.landClock=sampleRatio*.18;}
+ else if(state==='respawn'){f.spawnTimer=.48;f.spawnClock=sampleRatio*.48;}
+ else if(state==='intro'){f.introTimer=.68;f.introClock=sampleRatio*.68;}
+ else if(state.startsWith('taunt-')){f.tauntTimer=.9;f.tauntClock=sampleRatio*.9;f.tauntIndex=state==='taunt-up'?0:state==='taunt-down'?2:1;}
+ else if(state==='crouch')f.crouching=true;
+ else if(state==='crawl'){f.crouching=true;f.crawling=true;f.vx=40;}
+ else if(state==='turnaround'){f.turnTimer=.12;f.turnClock=sampleRatio*.12;}
+ else if(state==='skid'){f.skidTimer=.16;f.skidClock=sampleRatio*.16;}
+ else if(state==='spot-dodge'){f.dodge=.24;f.dodgeType='spot';f.dodgeClock=sampleRatio*.24;}
+ else if(state==='roll'){f.dodge=.36;f.dodgeType='roll';f.dodgeClock=sampleRatio*.36;f.vx=160;}
+ else if(state==='air-dodge'){f.dodge=.31;f.dodgeType='air';f.dodgeClock=sampleRatio*.31;f.grounded=false;}
+ else if(state==='guard')f.shield=.2;
+ else if(state==='hurt'||state==='launch'){f.stun=.45;f.hitDuration=.45;f.hitClock=sampleRatio*.45;if(state==='launch'){f.vx=460;f.vy=-280;}}
+ else if(state==='ledge')f.ledge=.5;
+ else if(state==='victory'){f.victory=true;f.victoryClock=0;}
+ else if(state==='ko'){f.alive=false;f.koTimer=.9;f.koClock=sampleRatio*.9;}
+ else if(state==='downed'){f.downed=true;f.downedTimer=.42;f.downedClock=sampleRatio*.42;}
+ else if(state==='getup'||state==='getup-attack'||state==='getup-roll'){
+  f.getupTimer=.42;f.getupClock=sampleRatio*.42;f.getupType=state==='getup-attack'?'attack':state==='getup-roll'?'roll':'stand';
+ }
+ else if(state==='grabbing'){f.grabbing=1;f.grabClock=0;}
+ else if(state==='grabbed'){f.grabbedBy=1;f.grabClock=0;}
+ else if(state==='pummel'){f.grabbing=1;f.pummelTimer=.22;f.pummelClock=sampleRatio*.22;}
+ else if(state==='throw'){f.throwTimer=.32;f.throwClock=sampleRatio*.32;}
+ else if(state==='final-smash'){f.finalSmashTimer=1.08;f.finalSmashClock=sampleRatio*1.08;}
+ else if(state.startsWith('special-')){
+  f.specialTimer=duration;f.specialClock=sampleRatio*duration;
+  f.specialDuration=duration;f.specialDirection=state.slice('special-'.length);
+ }
+ else if(state==='jab'||state==='jab2'||state==='jab3'||state==='rapid'||state==='dash-attack'||state==='strong'||state==='strong-up'||state==='strong-down'||state.startsWith('smash')||state.startsWith('air')||state==='ledge-attack'){
+  const kind=state==='dash-attack'?'dash':state.startsWith('smash')?'smash':state.startsWith('air')?'air':state.startsWith('strong')?'tilt':state==='rapid'?'rapid':state.startsWith('jab')?state:'jab';
+  const dir=state.endsWith('-up')?'up':state.endsWith('-down')?'down':state==='air-back'?'back':state==='air'?'neutral':'side';
+  directionalAttack(kind,dir);
+  if(state==='ledge-attack')f.attack.ledge=true;
+  if(kind==='air'){f.grounded=false;f.vy=-60;}
+ }
+ const rate=spriteStateTempo(f.id,state);
+ const fps=clip.fps*rate;
+ const timedStates=new Set(['land','respawn','intro','turnaround','skid','spot-dodge','roll','air-dodge','hurt','launch','ko','downed','getup','getup-attack','getup-roll','taunt-up','taunt-side','taunt-down','pummel','throw','final-smash','special-neutral','special-side','special-up','special-down']);
+ if(state.startsWith('jab')||state==='rapid'||state==='dash-attack'||state==='ledge-attack'||state.startsWith('strong')||state.startsWith('smash')||state.startsWith('air')){
+  f.attack.age=sampleRatio*duration;
+ }else if(!timedStates.has(state)){
+  f.animClock=phase/Math.max(1,fps);
+  if(state==='victory')f.victoryClock=f.animClock;
+  if(state==='grabbing'||state==='grabbed')f.grabClock=f.animClock;
+ }
+ return f;
+}
+
 const rounded=(c,x,y,w,h,r,fill,stroke=INK,lw=2)=>{
  c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.lineWidth=lw;c.strokeStyle=stroke;c.stroke();}
 };
@@ -1870,6 +1967,38 @@ export class FighterSpriteRenderer{
  constructor(){
   this.buffer=document.createElement('canvas');this.buffer.width=Math.round(W*PIXEL_SCALE);this.buffer.height=Math.round(H*PIXEL_SCALE);
   this.b=this.buffer.getContext('2d',{alpha:true});this.b.imageSmoothingEnabled=false;this.b.scale(PIXEL_SCALE,PIXEL_SCALE);
+  this.frameAtlasCache=new Map();this.frameAtlasJobs=new Map();
+ }
+ atlasKey(f){return f.id+':'+(f.variant||0)+':'+(f.formId||'base');}
+ scheduleFrameAtlas(f){
+  const key=this.atlasKey(f);
+  if(this.frameAtlasCache.has(key)||this.frameAtlasJobs.has(key)||this.frameAtlasJobs.size>=6||typeof requestAnimationFrame!=='function')return;
+  const canvas=document.createElement('canvas');
+  canvas.width=SPRITE_ATLAS_COLUMNS*W;canvas.height=SPRITE_ATLAS_ROWS*H;
+  const ctx=canvas.getContext('2d',{alpha:true});ctx.imageSmoothingEnabled=false;
+  const job={key,canvas,ctx,source:{...f},cursor:0};
+  this.frameAtlasJobs.set(key,job);
+  const step=()=>{
+   if(!this.frameAtlasJobs.has(key))return;
+   for(let n=0;n<SPRITE_ATLAS_BATCH_SIZE&&job.cursor<SPRITE_FRAMES_PER_FIGHTER;n++,job.cursor++){
+    const stateIndex=Math.floor(job.cursor/SPRITE_FRAMES_PER_STATE),sampleIndex=job.cursor%SPRITE_FRAMES_PER_STATE;
+    const state=SPRITE_FRAME_STATES[stateIndex],actor=spriteFrameActor(job.source,state,sampleIndex);
+    this.renderBuffer(actor,actor.animClock||0);
+    const x=(job.cursor%SPRITE_ATLAS_COLUMNS)*W,y=Math.floor(job.cursor/SPRITE_ATLAS_COLUMNS)*H;
+    ctx.drawImage(this.buffer,x,y,W,H);
+   }
+   if(job.cursor>=SPRITE_FRAMES_PER_FIGHTER){
+    this.frameAtlasJobs.delete(key);this.frameAtlasCache.set(key,{canvas,frames:SPRITE_FRAMES_PER_FIGHTER,columns:SPRITE_ATLAS_COLUMNS});
+    while(this.frameAtlasCache.size>6)this.frameAtlasCache.delete(this.frameAtlasCache.keys().next().value);
+   }else requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+ }
+ atlasFrame(state,phase,frames){
+  const stateIndex=SPRITE_STATE_INDEX.get(state)??SPRITE_STATE_INDEX.get('idle')??0;
+  const ratio=Math.max(0,Math.min(1,(phase||0)/Math.max(1,(frames||1)-1)));
+  const sample=Math.round(ratio*(SPRITE_FRAMES_PER_STATE-1));
+  return stateIndex*SPRITE_FRAMES_PER_STATE+sample;
  }
  renderBuffer(f,elapsed){
   const c=this.b,v=visual(f.id,f.variant||0,f.formId||'base'),state=animationState(f),clip=animationFrame(f,state,elapsed),frame=clip.frame,phase=clip.phase;
@@ -2030,16 +2159,23 @@ export class FighterSpriteRenderer{
   if(state==='ko'){c.globalAlpha=.55;poly(c,[[13,12],[56,15],[59,26],[15,28]],'#b6c4d8',null);c.globalAlpha=1;}
   if(state==='ledge'||state==='ledge-attack'){line(c,[[15,66],[25,70],[40,71],[51,67]],v.light,3);}
   if(state==='crouch'||state==='crawl'){c.globalAlpha=.18;c.fillStyle=v.shade;c.fillRect(16,72,40,3);c.globalAlpha=1;}
-  c.restore();return {state,frame,v};
+  c.restore();return {state,frame,phase,frames:clip.frames,v};
  }
  draw(ctx,f,elapsed){
-  const result=this.renderBuffer(f,elapsed);if(!result)return;
-  const v=result.v,size=v.size*(f.stun>0 ? .98 : 1);
-  const w=70*size,h=88*size;
+  const state=animationState(f),clip=animationFrame(f,state,elapsed);
+  if(state==='hidden')return;
+  const key=this.atlasKey(f),atlas=this.frameAtlasCache.get(key);
+  const v=atlas?visual(f.id,f.variant||0,f.formId||'base'):this.renderBuffer(f,elapsed)?.v;
+  if(!v)return;
+  if(!atlas)this.scheduleFrameAtlas(f);
+  const size=v.size*(f.stun>0 ? .98 : 1),w=70*size,h=88*size;
   ctx.save();ctx.imageSmoothingEnabled=false;
   ctx.globalAlpha=f.alive?1:Math.max(.12,(f.koTimer||0)/.9);
   ctx.translate(f.x,f.y+f.h/2);ctx.scale(f.facing<0?-1:1,1);
-  ctx.drawImage(this.buffer,-w/2,-h+8,w,h);
+  if(atlas){
+   const index=this.atlasFrame(state,clip.phase,clip.frames),sx=(index%atlas.columns)*W,sy=Math.floor(index/atlas.columns)*H;
+   ctx.drawImage(atlas.canvas,sx,sy,W,H,-w/2,-h+8,w,h);
+  }else ctx.drawImage(this.buffer,-w/2,-h+8,w,h);
   ctx.globalAlpha=1;ctx.restore();
  }
  drawPortrait(ctx,f,x,y,size,elapsed=0){
