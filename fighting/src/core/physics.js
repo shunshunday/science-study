@@ -253,14 +253,14 @@ export function updateFighter(f,input,dt,platforms){
    const pattern=fin.pattern||'beam',originX=f.x+f.facing*40,originY=f.y-20;
    const finalShot={
     owner:f.slot,fighterId:f.id,direction:'side',x:originX,y:originY,
-    vx:f.facing*(pattern==='rush'||pattern==='drill'?860:pattern==='beam'||pattern==='cross'?760:pattern==='arc'?470:pattern==='rain'?250:pattern==='bounce'?560:pattern==='orbit'||pattern==='burst'||pattern==='spiral'||pattern==='column'?0:560),
+    vx:f.facing*(pattern==='rush'||pattern==='drill'?860:pattern==='beam'||pattern==='cross'?760:pattern==='arc'?470:pattern==='rain'?250:pattern==='bounce'?560:pattern==='orbit'||pattern==='burst'||pattern==='spiral'||pattern==='column'?0:560)*(fin.pathSpeed||1),
     vy:pattern==='arc'?-330:pattern==='rain'?-80:pattern==='column'?-440:0,
     life:Math.max(.88,fin.duration*.82),duration:Math.max(.88,fin.duration*.82),
     r:fin.radius,baseRadius:fin.radius,damage:fin.damage,base:fin.base,angle:pattern==='arc'?-.62:.28,
     color:fin.color,kind:'final-smash',effect:fin.effect,effectFamily:fin.effectFamily,moveName:fin.name,
-    pattern,pathOriginX:originX,pathOriginY:originY,pathInitialVx:f.facing*(pattern==='rush'||pattern==='drill'?860:pattern==='beam'||pattern==='cross'?760:pattern==='arc'?470:pattern==='rain'?250:pattern==='bounce'?560:pattern==='orbit'||pattern==='burst'||pattern==='spiral'||pattern==='column'?0:560),pathSpeed:fin.radius*8.5,pathFacing:f.facing,
-    pathAmplitude:pattern==='sweep'?86:pattern==='wave'?46:pattern==='boomerang'?30:pattern==='cross'?fin.radius*.48:pattern==='bounce'?fin.radius*.92:pattern==='drill'?fin.radius*.2:0,
-    pathFrequency:pattern==='sweep'?7.4:pattern==='wave'?11.5:pattern==='orbit'?8.5:pattern==='spiral'?9.2:pattern==='cross'?16:pattern==='bounce'?11.5:pattern==='drill'?25:0,
+    pattern,pathOriginX:originX,pathOriginY:originY,pathInitialVx:f.facing*(pattern==='rush'||pattern==='drill'?860:pattern==='beam'||pattern==='cross'?760:pattern==='arc'?470:pattern==='rain'?250:pattern==='bounce'?560:pattern==='orbit'||pattern==='burst'||pattern==='spiral'||pattern==='column'?0:560)*(fin.pathSpeed||1),pathSpeed:fin.radius*8.5*(fin.pathSpeed||1),pathFacing:f.facing,pathPhase:fin.pathPhase||0,
+    pathAmplitude:(pattern==='sweep'?86:pattern==='wave'?46:pattern==='boomerang'?30:pattern==='cross'?fin.radius*.48:pattern==='bounce'?fin.radius*.92:pattern==='drill'?fin.radius*.2:0)*(fin.pathAmplitude||1),
+    pathFrequency:(pattern==='sweep'?7.4:pattern==='wave'?11.5:pattern==='orbit'?8.5:pattern==='spiral'?9.2:pattern==='cross'?16:pattern==='bounce'?11.5:pattern==='drill'?25:0)*(fin.pathFrequency||1),
     orbitRadius:fin.radius*1.12,orbitYRadius:fin.radius*.72,turnAt:Math.max(.28,fin.duration*.38),
     gravityless:!['arc','rain'].includes(pattern),gravity:pattern==='rain'?280:pattern==='arc'?780:0,
     startup:.12,active:fin.duration*.52,fxKind:'final-smash',hit:new Set()
