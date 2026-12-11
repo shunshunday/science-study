@@ -379,7 +379,7 @@ function drawPixelProjectileTrail(ctx,p,family,radius,tick,pal,name){
  ctx.restore();
 }
 export function drawPixelProjectile(ctx,p={},kind="impact"){
- const name=String(kind||"impact"),radius=Math.max(8,p.r||14),phase=Math.max(0,p.life||0),tick=Math.floor((p.age??phase)*18);
+ const name=String(kind||"impact"),radius=Math.max(8,p.r||14),phase=Math.max(0,p.life||0),tick=Math.floor((p.age??phase)*18+(p.pathPhase||0)*4);
  const special=(name==="final-smash"),style=special?(p.effect||p.effectFamily||"impact"):name;
  const beamKinds=["signature-beam","geno-beam","geno-flash","kamehameha","galick-gun","final-flash","zero-laser","laser"];
  const longBurst=["star-cannon","hyper-barrage","zero-laser","geno-flash-cannon","dragon-fist","super-sonic-rush"];
