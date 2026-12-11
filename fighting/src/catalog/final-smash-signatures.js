@@ -83,7 +83,21 @@ const rows = [
  {id:'nega-shantae',name:'ネガティブ・ナイト・パレード',effect:'negative-night-parade',effectFamily:'dark',pattern:'orbit',damage:36,base:32,radius:66,duration:1.30}
 ];
 
-const signatureMap = Object.fromEntries(rows.map(({id,...spec}) => [id,Object.freeze(spec)]));
+function signatureHash(value){
+ let hash=2166136261;
+ for(let i=0;i<value.length;i++){hash^=value.charCodeAt(i);hash=Math.imul(hash,16777619);}
+ return hash>>>0;
+}
+const signatureMap = Object.fromEntries(rows.map(({id,...spec})=>{
+ const seed=signatureHash(id+':'+spec.effect+':final-path');
+ return [id,Object.freeze({
+  ...spec,
+  pathPhase:((seed&1023)/1023)*Math.PI*2,
+  pathFrequency:.88+((seed>>>10)%25)*.01,
+  pathAmplitude:.86+((seed>>>15)%23)*.015,
+  pathSpeed:.9+((seed>>>20)%19)*.012
+ })];
+}));
 for (const fighter of FIGHTERS) {
  if (!signatureMap[fighter.id]) throw new Error('Missing Final Smash signature: '+fighter.id);
 }
