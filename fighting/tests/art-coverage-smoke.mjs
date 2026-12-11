@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {FIGHTERS} from '../src/catalog/fighters.js';
 import {SPRITE_FRAMES_PER_STATE,SPRITE_FRAME_STATES,SPRITE_FRAMES_PER_FIGHTER,spriteFrameCountForFighter,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT,weaponTrailTypeForProp} from '../src/render/fighter-sprite.js';
-import {PIXEL_EFFECT_FAMILIES,PIXEL_EFFECT_PATTERN_COUNT,PIXEL_PROJECTILE_KINDS,PIXEL_PROJECTILE_SHAPES,PIXEL_WEAPON_TRAIL_TYPES,drawPixelProjectile,drawPixelWorldEffect,drawPixelMoveEffect,drawPixelWeaponTrail,resolvePixelEffectFamily} from '../src/render/pixel-effects.js';
+import {PIXEL_EFFECT_FAMILIES,PIXEL_EFFECT_PATTERN_COUNT,PIXEL_PROJECTILE_KINDS,PIXEL_PROJECTILE_SHAPES,PROJECTILE_BITMAPS,PIXEL_WEAPON_TRAIL_TYPES,drawPixelProjectile,drawPixelWorldEffect,drawPixelMoveEffect,drawPixelWeaponTrail,resolvePixelEffectFamily} from '../src/render/pixel-effects.js';
 import {VISUALS} from '../src/render/fighter-visuals.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -29,7 +29,8 @@ assert.ok(PIXEL_EFFECT_PATTERN_COUNT>=450,'38 families must carry 12-row bitmap 
 assert.equal(typeof drawPixelProjectile,'function','every named projectile needs a pixel-art renderer');
 assert.equal(typeof drawPixelWorldEffect,'function','screen effects need a pixel-art renderer');
 assert.ok(PIXEL_PROJECTILE_KINDS.length>=50,'pixel registry must explicitly cover named move and Final Smash projectiles');
-assert.ok(Object.keys(PIXEL_PROJECTILE_SHAPES).length>=30,'named attacks need distinct projectile silhouette assignments');
+assert.equal(Object.keys(PIXEL_PROJECTILE_SHAPES).length,PIXEL_PROJECTILE_KINDS.length,'every registered projectile must have a bitmap silhouette assignment');
+assert.ok(Object.keys(PROJECTILE_BITMAPS).length>=35,'projectile art bank must contain at least 35 dedicated bitmap silhouettes');
 assert.deepEqual(PIXEL_WEAPON_TRAIL_TYPES,['sword','staff','hammer','claw','fist','gun','whip','club','tail','wing','fan'],'weapon trails must cover eleven distinct equipment archetypes');
 assert.equal(typeof drawPixelMoveEffect,'function','animated pixel move-effect renderer missing');
 assert.equal(typeof drawPixelWeaponTrail,'function','weapon-specific pixel trail renderer missing');
@@ -51,6 +52,7 @@ for(const fighter of FIGHTERS){
 for(const [kind,shape] of Object.entries(PIXEL_PROJECTILE_SHAPES)){
  assert.ok(PIXEL_PROJECTILE_KINDS.includes(kind),'projectile shape must map to a registered live projectile: '+kind);
  assert.ok(shape,'projectile silhouette key must not be empty: '+kind);
+ assert.ok(PROJECTILE_BITMAPS[shape],'every named projectile must resolve to an actual bitmap: '+kind+' -> '+shape);
  drawPixelProjectile(pixelRecorder,{r:18,life:.3,kind,vx:7,vy:-2},kind);
 }
 for(const weapon of PIXEL_WEAPON_TRAIL_TYPES)drawPixelWeaponTrail(pixelRecorder,{phase:2,progress:.55,weapon,state:'smash'});
