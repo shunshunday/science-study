@@ -1474,11 +1474,25 @@ function drawFormDetails(c,v,state,phase){
  if(v.id==='lucario'&&form==='auraless')return;
  if(pulse>.93&&state==='idle'&&form==='greymon')ellipse(c,36,12,24,26,null,'#f4c779',1.2);
 }
+export function weaponTrailTypeForProp(prop=''){
+ const p=String(prop||'').toLowerCase();
+ if(p.includes('sword'))return 'sword';
+ if(p.includes('staff')||p==='air-pump')return 'staff';
+ if(p.includes('hammer'))return 'hammer';
+ if(p.includes('claw'))return 'claw';
+ if(/cannon|blaster|rifle|pistols/.test(p))return 'gun';
+ if(/bolt-tail|tail-blade|long-tail|leaf-tail/.test(p))return 'tail';
+ if(/bird-wing|bat-wings|wing/.test(p))return 'wing';
+ if(/long-hair|two-tails|scarf|torn-headband|stretch-arms|long-limbs|yo-yo/.test(p))return 'whip';
+ if(/parasol|wind-ring|spellbook|magic-sleeve|ghost-flame/.test(p))return 'fan';
+ if(/^(bat|legal-file|flat-tool|map|clay-pigeon|cube)$/.test(p))return 'club';
+ return '';
+}
 function drawWeaponTrail(c,v,state,phase,progress=0){
- const p=v.prop||'',isSword=p.includes('sword')||p==='thin-sword'||p==='gold-sword'||p==='dark-sword';
- const isStaff=p==='staff'||p==='crystal-staff',isHammer=p.includes('hammer'),isClaw=p==='claws'||p==='claw-arms';
- if(!isSword&&!isStaff&&!isHammer&&!isClaw)return;
- drawPixelWeaponTrail(c,{phase,progress,color:isSword?'#d9f4ff':isStaff?'#b9efff':isHammer?'#ffe19a':v.accent,light:v.light,weapon:isHammer?'hammer':isStaff?'staff':isClaw?'claw':'sword',state});
+ const p=v.prop||'',weapon=weaponTrailTypeForProp(p);
+ if(!weapon)return;
+ const color=weapon==='sword'?'#d9f4ff':weapon==='staff'||weapon==='fan'?'#b9efff':weapon==='hammer'||weapon==='club'?'#ffe19a':weapon==='gun'?'#bfeaff':v.accent;
+ drawPixelWeaponTrail(c,{phase,progress,color,light:v.light,weapon,state});
 }
 function drawParticles(c,v,state,phase){
  const attackFx=state==='jab'||state==='jab2'||state==='jab3'||state==='rapid'||state==='dash-attack'||
