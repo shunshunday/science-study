@@ -97,7 +97,8 @@ for(const [id,spec] of Object.entries(CHARACTER_FINAL_SMASHES)){
 for(const token of ['fsMeter','finalSmashTimer','grabAttempt','grabbedBy','pummelCooldown','throwTimer','attackSpec','grabBox','jab2','jab3','hitAt','downedOnLanding','getupTimer'])assert.ok(physics.includes(token),'physics missing '+token);
 for(const token of ['resolveGrabs','pummel','holder.grabCommand','state.projectiles','repeatReady','damageScale'])assert.ok(match.includes(token),'match missing '+token);
 for(const token of ['taunt-up','final-smash','movesetFor'])assert.ok(sprite.includes(token),'sprite renderer missing '+token);
-for(const token of ['final-smash','fsMeter','drawSignatureMark'])assert.ok(renderer.includes(token),'renderer missing '+token);
+for(const token of ['fsMeter','drawSignatureMark'])assert.ok(renderer.includes(token),'renderer missing '+token);
+assert.ok(Object.hasOwn(PIXEL_PROJECTILE_FAMILIES,'final-smash'),'pixel renderer missing Final Smash envelope');
 for(const token of ['signature-beam','signature-area'])assert.ok(Object.hasOwn(PIXEL_PROJECTILE_FAMILIES,token),'pixel renderer missing signature effect '+token);
 assert.ok(renderer.includes('drawPixelProjectile(c,p,kind)'), 'all live projectiles must use pixel-only rendering');
 for(const token of ["grab:['KeyO']","taunt:['Digit1']","finalSmash:['KeyP']"])assert.ok(main.includes(token),'keyboard mapping missing '+token);
