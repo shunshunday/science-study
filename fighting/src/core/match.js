@@ -55,7 +55,7 @@ function resolveGrabs(state){
    hitFighter(target,{damage:spec.damage,base:spec.base,angle:.36},holder);
    target.grabbedBy=holder.slot;target.grabbedTimer=Math.max(target.grabbedTimer,.6);
    holder.pummelCooldown=spec.interval;holder.pummelTimer=.2;holder.pummelClock=0;holder.grabCommand='';
-   state.effects.push({type:'hit',x:target.x,y:target.y-10,color:fighter(holder.id).color,fighterId:holder.id,effectFamily:'impact',life:.22,max:.22});
+   state.effects.push({type:'hit',x:target.x,y:target.y-10,color:fighter(holder.id).color,fighterId:holder.id,effectFamily:movesetFor(holder.id).attacks.jab.effectFamily||'impact',life:.22,max:.22});
   }else if(holder.grabCommand==='throw'){
    const direction=holder.grabThrowDirection||'forward',spec=movesetFor(holder.id).throws[direction]||movesetFor(holder.id).throws.forward;
    target.grabbedBy=-1;target.grabbedTimer=0;target.grabEscape=0;target.invul=0;
@@ -63,7 +63,7 @@ function resolveGrabs(state){
    target.y=holder.y+(direction==='up'?-22:direction==='down'?24:-2);
    hitFighter(target,{damage:spec.damage,base:spec.base,angle:spec.angle},holder);
    target.invul=Math.max(target.invul,.18);holder.grabbing=-1;holder.grabCommand='';holder.throwTimer=.32;holder.throwClock=0;
-   state.effects.push({type:'hit',x:target.x,y:target.y,color:fighter(holder.id).color,fighterId:holder.id,effectFamily:'impact',life:.42,max:.42});
+   state.effects.push({type:'hit',x:target.x,y:target.y,color:fighter(holder.id).color,fighterId:holder.id,effectFamily:movesetFor(holder.id).attacks.ftilt.effectFamily||'impact',life:.42,max:.42});
    state.shake=Math.max(state.shake,4);state.hitstop=Math.max(state.hitstop,.04);
   }
  }
@@ -85,7 +85,7 @@ function attackResolve(state){
      const multiplier=tipper?1.32:.86;
      hitAttack={...f.attack,damage:f.attack.damage*multiplier,base:f.attack.base*(tipper?1.28:.9),tipper};
     }
-    if(hitFighter(t,hitAttack,f)){f.attack.hit.add(t.slot);f.attack.hitAt.set(t.slot,f.attack.age);t.lastHitBy=f.slot;state.effects.push({type:'hit',x:t.x,y:t.y-12,color:fighter(f.id).color,fighterId:f.id,effectFamily:'impact',life:.32,max:.32});state.shake=Math.max(state.shake,3);state.hitstop=Math.max(state.hitstop,.035);}}
+    if(hitFighter(t,hitAttack,f)){f.attack.hit.add(t.slot);f.attack.hitAt.set(t.slot,f.attack.age);t.lastHitBy=f.slot;state.effects.push({type:'hit',x:t.x,y:t.y-12,color:fighter(f.id).color,fighterId:f.id,effectFamily:hitAttack.effectFamily||'impact',life:.32,max:.32});state.shake=Math.max(state.shake,3);state.hitstop=Math.max(state.hitstop,.035);}}
   }
   for(const target of state.targets||[]){
    if(target.hp>0&&rectsOverlap(box,{x:target.x-target.r,y:target.y-target.r,w:target.r*2,h:target.r*2})){target.hp=0;state.score+=100;state.effects.push({type:'hit',x:target.x,y:target.y,color:'#ffe07c',life:.5,max:.5});}
