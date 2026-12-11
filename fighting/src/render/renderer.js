@@ -361,6 +361,9 @@ export class Renderer{
   c.save();c.fillStyle='rgba(5,12,25,.6)';c.fillRect(0,0,1280,74);
   c.fillStyle='rgba(7,13,24,.82)';c.fillRect(28,14,240,38);c.fillRect(1012,14,240,38);
   c.textAlign='left';c.font='bold 13px sans-serif';c.fillStyle='#e6f1fa';c.fillText((state.stage?.name||'ARENA').toUpperCase(),42,39,210);
+  const hazardNames={'moving-platform':'MOVING PLATFORMS',wind:'CROSSWIND','falling-rocks':'FALLING ROCKS','energy-sweep':'ENERGY SWEEP','rise-water':'RISING WATER','gravity-well':'GRAVITY WELL',conveyor:'CONVEYOR', 'meteor-rain':'METEOR RAIN','vanishing-platform':'VANISHING PLATFORMS','spring-platform':'SPRING PLATFORMS','laser-sweep':'LASER SWEEP',shockwave:'SHOCKWAVE'};
+  const hazardLabel=state.rules.hazards===false?'HAZARDS OFF':state.stage?.hazard==='none'?'NO HAZARDS':hazardNames[state.stage?.hazard]||'ARENA EFFECT';
+  c.font='bold 9px sans-serif';c.fillStyle=state.rules.hazards===false?'#9aa9b9':'#f4d88c';c.fillText(hazardLabel,42,61,210);
   c.textAlign='right';c.fillStyle='#c6d8ea';c.fillText((state.mode==='training'?'TRAINING':state.rules.mode||'BRAWL').toUpperCase(),1238,39);
   const clock=state.remaining>0?state.remaining:state.elapsed||0,mins=Math.floor(clock/60),secs=Math.floor(clock%60),tenths=Math.floor((clock%1)*10);
   c.textAlign='center';c.save();c.shadowColor='#000';c.shadowBlur=8;c.lineJoin='round';c.lineWidth=7;c.strokeStyle='#182335';c.font='900 43px Impact,Arial Narrow,sans-serif';
