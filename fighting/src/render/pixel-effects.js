@@ -154,7 +154,7 @@ export function drawPixelMoveEffect(ctx,effect,phase=0,color,light,id="",state="
 }
 export const PIXEL_WEAPON_TRAIL_TYPES=Object.freeze(["sword","staff","hammer","claw","fist","gun","whip","club","tail","wing","fan"]);
 export function drawPixelWeaponTrail(ctx,{phase=0,progress=0,color="#e7f4ff",light="#fff",weapon="sword",state=""}={}){
- const active=state==="jab"||state==="jab2"||state==="jab3"||state==="rapid"||state==="dash-attack"||state.startsWith("strong")||state.startsWith("smash")||state.startsWith("air")||state.startsWith("special-")||state==="getup-attack"||state==="ledge-attack";
+ const active=state==="jab"||state==="jab2"||state==="jab3"||state==="rapid"||state==="dash-attack"||state==="pummel"||state==="throw"||state.startsWith("strong")||state.startsWith("smash")||state.startsWith("air")||state.startsWith("special-")||state==="getup-attack"||state==="ledge-attack";
  if(!active)return;
  const kind=PIXEL_WEAPON_TRAIL_TYPES.includes(String(weapon).toLowerCase())?String(weapon).toLowerCase():"fist";
  const p=Math.max(0,Math.min(1,progress)),power=state.startsWith("smash")||state==="jab3"?1.3:state==="rapid"?.72:1;
