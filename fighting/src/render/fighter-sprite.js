@@ -1,9 +1,10 @@
 import {FIGHTERS,fighter} from '../catalog/fighters.js';
 import {visual} from './fighter-visuals.js';
 import {animationState,animationFrame,ANIMATION_CLIPS} from './fighter-animation.js';
-import {movesetFor} from '../catalog/fighter-movesets.js';
+import {movesetFor,finalSmashSpec} from '../catalog/fighter-movesets.js';
 import {drawPixelMoveEffect,drawPixelWeaponTrail} from './pixel-effects.js';
 
+const FINAL_SMASH_RENDER_DATA=Object.freeze(Object.fromEntries(FIGHTERS.map(def=>[def.id,finalSmashSpec(def.id)])));
 const W=72,H=92,PIXEL_SCALE=1,INK='#182235',WHITE='#f7f5e9';
 export const SPRITE_FRAME_WIDTH=48,SPRITE_FRAME_HEIGHT=62;
 export const SPRITE_FRAMES_PER_STATE=32;
@@ -46,7 +47,7 @@ function spriteFrameActor(source,state,sampleIndex){
  const phase=sampleRatio*Math.max(0,clip.frames-1);
  const duration=1;
  const f={
-  ...source,alive:true,koTimer:0,koClock:0,finalSmashTimer:0,finalSmashClock:0,finalSmashDuration:1.08,
+  ...source,alive:true,koTimer:0,koClock:0,finalSmashTimer:0,finalSmashClock:0,finalSmashDuration:FINAL_SMASH_RENDER_DATA[source.id]?.duration||1.08,finalSmashEffect:FINAL_SMASH_RENDER_DATA[source.id]?.effect,finalSmashEffectFamily:FINAL_SMASH_RENDER_DATA[source.id]?.effectFamily,finalSmashPattern:FINAL_SMASH_RENDER_DATA[source.id]?.pattern,
   downed:false,downedTimer:0,downedClock:0,downedDuration:.42,getupTimer:0,getupClock:0,getupDuration:.42,getupType:'stand',
   pummelTimer:0,pummelClock:0,pummelDuration:.22,throwTimer:0,throwClock:0,throwDuration:.32,
   grabbing:-1,grabbedBy:-1,grabbedTimer:0,grabClock:0,tauntTimer:0,tauntClock:0,tauntIndex:1,
@@ -1494,7 +1495,7 @@ function drawWeaponTrail(c,v,state,phase,progress=0){
  const color=weapon==='sword'?'#d9f4ff':weapon==='staff'||weapon==='fan'?'#b9efff':weapon==='hammer'||weapon==='club'?'#ffe19a':weapon==='gun'?'#bfeaff':v.accent;
  drawPixelWeaponTrail(c,{phase,progress,color,light:v.light,weapon,state});
 }
-function drawParticles(c,v,state,phase){
+function drawParticles(c,v,state,phase,finalFamily){
  const attackFx=state==='jab'||state==='jab2'||state==='jab3'||state==='rapid'||state==='dash-attack'||
   state==='grab'||state==='pummel'||state==='throw'||state==='getup-attack'||state==='ledge-attack'||
   state.startsWith('strong')||state.startsWith('smash')||state.startsWith('air')||state.startsWith('special-');
@@ -1517,7 +1518,7 @@ function drawParticles(c,v,state,phase){
   drawPixelMoveEffect(c,'star',phase,'#f5d77d','#fff5c7',v.id,state);
   if(v.id==='sonic'||v.id==='goku'||v.id==='vegeta')drawPixelMoveEffect(c,v.id==='sonic'?'speed':'fire',phase,v.accent,v.light,v.id,state);
  }
- if(state==='final-smash')drawPixelMoveEffect(c,v.fx||'star',phase,v.accent,v.light,v.id,state);
+ if(state==='final-smash')drawPixelMoveEffect(c,finalFamily||v.fx||'star',phase,v.accent,v.light,v.id,state);
 }
 const POSE_TRACKS={
  idle:[[0,0,.12,-.08,0,0,0,1,0],[1,-.02,.02,-.02,.03,-.03,.01,1.015,1],[0,0,-.08,.1,0,0,0,1,0],[-1,.02,.05,-.02,-.03,.03,-.01,.985,-1]],
@@ -2065,7 +2066,18 @@ export class FighterSpriteRenderer{
    if(state==='pummel'){motion[3]-=.85;motion[1]-=.18;}
   }
   if(state==='throw'){motion[1]-=.36;motion[2]-=.5;motion[3]-=1.0;motion[6]-=.7;}
-  if(state==='final-smash'){motion[0]+=Math.sin(phase*.7)*1.4;motion[1]-=.28;motion[2]-=.8;motion[3]-=.9;motion[8]=13;}
+  if(state==='final-smash'){
+   const plan=f.finalSmashPattern||FINAL_SMASH_RENDER_DATA[v.id]?.pattern||'beam';
+   motion[0]+=Math.sin(phase*(plan==='orbit'?1.2:plan==='wave'?1.8:.7))*1.4;
+   motion[1]-=.28;motion[2]-=.8;motion[3]-=.9;motion[8]=13;
+   if(plan==='rush'){motion[1]-=.42;motion[3]-=.4;motion[4]-=.18;motion[5]+=.18;}
+   else if(plan==='beam'){motion[2]-=.35;motion[3]-=.35;motion[6]-=.6;}
+   else if(plan==='orbit'){motion[2]-=.8;motion[3]+=.38;motion[6]+=.45;}
+   else if(plan==='burst'){motion[0]-=1.8;motion[7]=Math.min(motion[7]||1,.86);}
+   else if(plan==='rain'||plan==='arc'){motion[1]+=.16;motion[2]-=.25;motion[3]-=.25;motion[4]-=.24;motion[5]-=.12;}
+   else if(plan==='boomerang'){motion[2]+=.3;motion[3]-=1.2;motion[6]-=.35;}
+   else if(plan==='wave'||plan==='sweep'){motion[1]+=Math.sin(phase*1.1)*.18;motion[2]-=.25;motion[3]+=.25;}
+  }
   if(state==='guard'){
    motion[1]+=(style.idleLean||0)*.35;motion[2]+=(style.backArm||0)*.55;motion[3]+=(style.frontArm||0)*.6;
   }
@@ -2106,7 +2118,7 @@ export class FighterSpriteRenderer{
   drawFormDetails(c,v,state,phase);
   drawProp(c,v,state,phase,{weapon:motion[6],armFront:motion[3]});
   drawWeaponTrail(c,v,state,phase,attackProgress);
-  drawParticles(c,v,state,phase);
+  drawParticles(c,v,state,phase,f.finalSmashEffectFamily||FINAL_SMASH_RENDER_DATA[v.id]?.effectFamily);
   if(state==='intro'){
    const t=Math.min(1,phase/clip.frames),r=16+t*26;c.globalAlpha=.42*(1-t*.45);c.strokeStyle=v.light;c.lineWidth=2;c.beginPath();c.ellipse(36,50,r,r*1.25,0,0,Math.PI*2);c.stroke();c.globalAlpha=1;
    if(v.id==='sonic'){
