@@ -1686,6 +1686,7 @@ function buildSignatureTracks(p){
  const jump=[[-2,l-.12,b*.8,f*.9,-.48,.32,w*.2,.96,wing*.6],[-4,l-.18,b*1.08,f*1.05,-.28,.2,w*.1,.92,wing],[-3,l-.1,b*.75,f*.75,-.2,.14,w*.15,.96,wing*.8]];
  const doubleJump=[[-4,l-.2,b*1.2,f*1.12,-.72,.56,w*.22,.9,wing+4],[-7,l-.24,b*1.35,f*1.25,-.52,.4,w*.25,.88,wing+8],[-3,l-.14,b*.8,f*.8,-.2,.16,w*.1,.96,wing+2],[0,l-.06,b*.45,f*.42,.2,-.16,w*.05,1,wing]];
  const fall=[[1,l+.12,b*.9,f*.85,.42,-.4,w*.08,1.02,wing*.8],[0,l+.16,b*1.05,f*.95,.5,-.46,w*.08,1.04,wing],[1,l+.1,b*.8,f*.8,.35,-.3,w*.08,1.02,wing*.7]];
+ const airBack=[[0,l-.08,b*.9,-f*.55,.38,-.34,-w*.12,1,wing*.5],[-1,l-.16,b*1.05,-f*.92,.62,-.58,-w*.2,.96,wing*.8],[1,l-.12,b*.72,-f*1.12,.48,-.46,-w*.16,.98,wing],[0,l*.25,b*.7,f*.35,0,0,w*.08,1,wing*.2]];
  const land=[[2,l+.12,-b*.2,f*.25,-.7,.65,w*.12,.82,wing*.4],[1,l+.08,b*.15,f*.35,-.35,.3,w*.1,.91,wing*.2],[0,l*.3,b*.45,f*.6,0,0,w*.1,1,0]];
  const jab2=[[0,l+.08,-b*.25,f*.4,-.12,.08,w*.2,1,wing*.2],[-1,l-.08,b*.2,f+r*.72,-.2,.14,w*.55,.98,wing*.3],[0,l-.1,b*.05,f+r*1.05,.18,-.12,w*.85,1.02,wing*.6],[0,l*.4,b*.7,f*.7,0,0,w*.2,1,0]];
  const jab3=[[0,l+.06,-b*.2,f*.25,-.2,.12,w*.2,1,wing*.2],[-2,l-.12,b*.85,-f*.2,-.42,.3,w*.4,.94,wing*.7],[-3,l-.2,b*.15,f+r*1.25,.32,-.2,w*1.2,.9,wing],[2,l-.1,b*.05,f+r*.7,.2,-.1,w*.95,1.08,wing*.5],[0,l*.2,b*.7,f*.6,0,0,w*.2,1,0]];
@@ -1731,7 +1732,7 @@ function buildSignatureTracks(p){
  return {
   idle,walk,run,dash,jump,doubleJump,fall,land,jab,jab2,jab3,rapid,smash,
   'dash-attack':dashAttack,'strong':jab2,'strong-up':tauntUp,'strong-down':tauntDown,
-  'smash-up':smash,'smash-down':smash,'air':jab2,'air-up':tauntUp,'air-down':tauntDown,
+  'smash-up':smash,'smash-down':smash,'air':jab2,'air-back':airBack,'air-up':tauntUp,'air-down':tauntDown,
   'special-neutral':special('neutral'),'special-side':special('side'),'special-up':special('up'),'special-down':special('down'),
   crouch,crawl,turnaround,skid,'spot-dodge':spotDodge,roll,'air-dodge':airDodge,'ledge-attack':ledgeAttack,
   grabbing,grabbed,pummel,throw:throwPose,'final-smash':finalSmash,intro,downed,getup,'getup-attack':getupAttack,'getup-roll':getupRoll,
