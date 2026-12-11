@@ -38,6 +38,22 @@ export function drawPixelEffectMark(ctx,p={}){const family=familyOf(p.effect||p.
 export function drawPixelMoveEffect(ctx,effect,phase=0,color,light,id="",state=""){const family=familyOf(effect),rows=P[family]||P.impact,pal=paletteFor(family,color,light),tick=Math.floor((phase||0)*1.7),step=tick%4===0?3:2,centerX=state==="special-side"?47:36,centerY=state==="special-up"?31:state==="special-down"?57:state.startsWith("smash")?43:45,size=12*step,seed=String(id).split("").reduce((n,ch)=>n+ch.charCodeAt(0),0);ctx.save();ctx.globalAlpha=.78+((tick%3)*.06);drawBitmap(ctx,rows,Math.round(centerX-size/2),Math.round(centerY-size/2),step,pal,(seed&1)===1);const echoX=centerX+(tick%2?13:-13),echoY=centerY+(tick%3-1)*8;drawBitmap(ctx,rows.slice(2,10),Math.round(echoX-8),Math.round(echoY-8),2,{...pal,A:pal.B,B:pal.S},(seed&2)===2);for(let i=0;i<10;i++){const x=7+((seed+i*17+tick*7)%58),y=9+((seed*3+i*13-tick*5+1000)%70),s=i%3===0?3:2;ctx.fillStyle=i%2?pal.S:pal.A;ctx.fillRect(Math.round(x/s)*s,Math.round(y/s)*s,s,s);if(i%3===0){ctx.fillStyle=pal.K;ctx.fillRect(Math.round(x/s)*s+s,Math.round(y/s)*s,2,2);}}ctx.restore();}
 export function drawPixelWeaponTrail(ctx,{phase=0,progress=0,color="#e7f4ff",light="#fff",weapon="sword",state=""}={}){const active=state==="jab"||state==="jab2"||state==="jab3"||state==="rapid"||state==="dash-attack"||state.startsWith("strong")||state.startsWith("smash")||state.startsWith("air")||state.startsWith("special-")||state==="getup-attack"||state==="ledge-attack";if(!active)return;const power=state.startsWith("smash")||state==="jab3"?1.25:state==="rapid"?.6:1,radius=weapon==="hammer"?27:weapon==="staff"?28:weapon==="claw"?24:34,start=-1.12+Math.max(0,Math.min(1,progress))*1.52+(phase*.025);ctx.save();ctx.globalAlpha=.84*power;for(let i=0;i<21;i++){const t=i/20,a=start+t*1.18,x=51+Math.cos(a)*radius,y=42+Math.sin(a)*radius*.75,px=Math.round(x/2)*2,py=Math.round(y/2)*2;ctx.fillStyle=i%4===0?light:color;ctx.fillRect(px,py,2,2);if(i%3===0){ctx.fillStyle="#172238";ctx.fillRect(px,py+2,2,2);}}ctx.restore();}
 
+
+export const PIXEL_PROJECTILE_FAMILIES=Object.freeze({
+ 'kamehameha':'tech','galick-gun':'psychic','big-bang-attack':'explosion','final-flash':'light',
+ 'spirit-bomb':'star','gaster-blaster':'dark','bone-rush':'dark','dark-curse':'dark',
+ 'mewtwo-shadow-ball':'psychic','mewtwo-confusion':'psychic','mewtwo-disable':'psychic',
+ 'geno-beam':'tech','geno-flash':'light','hero-arrow':'metal','hero-boomerang':'wind','hero-bomb':'explosion',
+ 'samus-charge-shot':'tech','samus-missile':'tech','samus-screw':'electric','yoshi-egg':'nature',
+ 'meta-tornado':'wind','toad-turnip':'nature','toad-spore':'nature','spin-charge':'wind','spring-ring':'wind',
+ 'sky-break':'light','lightning-combo':'electric','star-cannon':'star','hyper-barrage':'tech',
+ 'titan-crash':'explosion','primal-roar':'nature','cross-slash':'slash','overdrive':'electric',
+ 'phantom-parade':'dark','radiant-judgment':'light','dragon-fist':'fire','final-explosion':'explosion',
+ 'super-sonic-rush':'speed','psystrike':'psychic','geno-flash-cannon':'tech','final-judgment':'light',
+ 'pow-block':'impact','super-dragon':'fire','galaxia-darkness':'dark','giga-mac':'impact',
+ 'maze-fever':'star','brave-tornado':'wind','triforce-rush':'light','zero-laser':'electric'
+});
+export const PIXEL_PROJECTILE_KINDS=Object.freeze(Object.keys(PIXEL_PROJECTILE_FAMILIES));
 const PROJECTILE_BITMAPS={
  arrow:["............",".........BBB","BBBBBBBBBBBB",".........BBB","............","............","............","............","............","............","............","............"],
  egg:["....BBBB....","..BBWWWWBB..",".BBWWWWWWBB.",".BWWWWWWWWB.","BWWWWWWWWWWB","BWWWWWWWWWWB",".BWWWWWWWWB.",".BBWWWWWWBB.","..BBWWWWBB..","...BBWWBB...","....BBBB....","............"],
@@ -71,8 +87,9 @@ export function drawPixelProjectile(ctx,p={},kind="impact"){
   ["water",/water|splash|wave/i],
   ["tech",/geno|plasma|tech|seeker|samus|kamehameha|beam/i]
  ];
- let family=special?familyOf(p.effectFamily||p.effect||"impact"):"impact";
  const classifiedName=special?String(style):name;
+ let family=special?familyOf(p.effectFamily||p.effect||classifiedName): (PIXEL_PROJECTILE_FAMILIES[name]||familyOf(name));
+ if(PIXEL_PROJECTILE_FAMILIES[classifiedName])family=PIXEL_PROJECTILE_FAMILIES[classifiedName];
  if(!P[family])for(const [candidate,re] of map)if(re.test(classifiedName)){family=candidate;break;}
  const pal=paletteFor(family,p.color,p.light),stampName=special?String(style):name;
  const rows=PROJECTILE_BITMAPS[stampName==="hero-arrow"?"arrow":stampName==="yoshi-egg"?"egg":stampName==="gaster-blaster"?"skull":stampName==="bone-rush"?"bone":stampName==="pow-block"?"pow":["bomb","hero-bomb","samus-bomb","sticky-bomb","mine"].includes(stampName)?"bomb":""];
