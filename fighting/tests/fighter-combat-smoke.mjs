@@ -6,7 +6,7 @@ import {createMatch,updateMatch} from '../src/core/match.js';
 import {FIGHTER_MOVESETS,movesetFor,attackSpec,specialSpec,finalSmashSpec,CHARACTER_FINAL_SMASHES} from '../src/catalog/fighter-movesets.js';
 import {ANIMATION_CLIPS} from '../src/render/fighter-animation.js';
 import {FIGHTER_ANIMATION_COVERAGE,FIGHTER_SPECIAL_POSE_TRACKS,FIGHTER_ATTACK_POSE_TRACKS} from '../src/render/fighter-sprite.js';
-import {PIXEL_PROJECTILE_FAMILIES} from '../src/render/pixel-effects.js';
+import {PIXEL_PROJECTILE_FAMILIES,PIXEL_EFFECT_FAMILIES} from '../src/render/pixel-effects.js';
 import {tickProjectile} from '../src/core/physics.js';
 
 const read=(p)=>readFileSync(new URL(p,import.meta.url),'utf8');
@@ -23,6 +23,7 @@ for(const def of FIGHTERS){
   assert.ok(attack,def.id+' missing '+key);
   assert.ok(attack.damage>0&&attack.reach>0,def.id+' invalid '+key+' damage/reach');
   assert.ok(attack.windup>0&&attack.active>0&&attack.recovery>0,def.id+' invalid '+key+' frame timing');
+  assert.ok(PIXEL_EFFECT_FAMILIES.includes(attack.effectFamily),def.id+' '+key+' missing fighter-specific hit pixel family');
   assert.equal(attack.hitboxProfile?.length,4,def.id+' '+key+' should have a four-stage hitbox path');
   assert.deepEqual(attack.hitboxProfile.map(frame=>frame.at),[0,.24,.68,1],def.id+' '+key+' hitbox phases should be ordered');
  }
@@ -127,6 +128,9 @@ assert.equal(returningBoomerang.returningHome,true,'boomerang should switch to i
 for(let i=0;i<90&&returningBoomerang.life>0;i++)tickProjectile(returningBoomerang,1/60,[returnOwner],{floor:620});
 assert.equal(returningBoomerang.caught,true,'boomerang should return to and be caught by its owner');
 const match=read('../src/core/match.js');
+assert.ok(match.includes('effectFamily:hitAttack.effectFamily||\'impact\''),'melee hit spark must use the exact attack effect family');
+assert.ok(match.includes('movesetFor(holder.id).attacks.jab.effectFamily')&&match.includes('movesetFor(holder.id).attacks.ftilt.effectFamily'),'pummel and throw hit sparks must use the fighter identity');
+assert.ok(new Set(FIGHTERS.flatMap(def=>normalKeys.map(key=>movesetFor(def.id).attacks[key].effectFamily))).size>=10,'normal attacks must use a varied roster of pixel hit effects');
 const sprite=read('../src/render/fighter-sprite.js');
 const renderer=read('../src/render/renderer.js');
 const pixelEffects=read('../src/render/pixel-effects.js');
@@ -162,4 +166,4 @@ for(const token of ['signature-beam','signature-area'])assert.ok(Object.hasOwn(P
 assert.ok(renderer.includes('drawPixelProjectile(c,p,kind)'), 'all live projectiles must use pixel-only rendering');
 for(const token of ["grab:['KeyO']","taunt:['Digit1']","finalSmash:['KeyP']"])assert.ok(main.includes(token),'keyboard mapping missing '+token);
 
-console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, 78 individually tuned movement signatures, 312 move-aware special pose tracks, 1,248 individual normal attack pose tracks, ten trajectory types across 312 specials, 13 stage hazard modes with live simulation checks, 25 Final Smash effect families including 14 character signatures, eight new character-specific special sets, returning boomerang travel and catch behavior, get-up actions, network-safe hit windows and move-specific effect families.');
+console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, 78 individually tuned movement signatures, 312 move-aware special pose tracks, 1,248 individual normal attack pose tracks, fighter-specific melee hit spark families, ten trajectory types across 312 specials, 13 stage hazard modes with live simulation checks, 25 Final Smash effect families including 14 character signatures, eight new character-specific special sets, returning boomerang travel and catch behavior, get-up actions, network-safe hit windows and move-specific effect families.');
