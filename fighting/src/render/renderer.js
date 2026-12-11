@@ -262,7 +262,7 @@ export class Renderer{
   c.fillStyle=sky;c.fillRect(0,0,w,h);drawPixelBackdrop(c,s,state.elapsed||0);
   c.globalAlpha=.12;c.fillStyle='#fff';for(let i=0;i<16;i++){const x=(i*91+state.elapsed*4)%1360-40,y=55+(i*53)%240;c.fillRect(x,y,20+(i%4)*7,2);}c.globalAlpha=1;
   c.save();if(state.shake>1)c.translate((Math.random()-.5)*state.shake,(Math.random()-.5)*state.shake);
-  for(const p of state.platforms)this.drawPlatform(c,p,s,state.elapsed||0);
+  for(const p of state.platforms)if(!p.hidden)this.drawPlatform(c,p,s,state.elapsed||0);
   if(state.waterY!==null&&state.waterY!==undefined){
    c.fillStyle='rgba(55,171,224,.30)';c.fillRect(0,state.waterY,1280,720-state.waterY);
    c.strokeStyle='rgba(150,232,255,.9)';c.lineWidth=4;c.beginPath();c.moveTo(0,state.waterY);c.lineTo(1280,state.waterY);c.stroke();
@@ -331,6 +331,11 @@ export class Renderer{
   }else{
    c.fillStyle='rgba(238,249,255,.46)';for(let x=p.x+16;x<p.x+p.w-12;x+=58){c.fillRect(x,p.y+1,24,1);c.fillRect(x+5,p.y+4,14,1);}
    c.fillStyle='rgba(58,107,141,.3)';for(let x=p.x+11;x<p.x+p.w-14;x+=66)c.fillRect(x,p.y+Math.max(8,p.h*.48),2,Math.max(2,p.h*.24));
+  }
+  if(p.spring){
+   c.fillStyle='#f8df87';c.globalAlpha=.9;const center=p.x+p.w/2;
+   for(let i=-2;i<=2;i++){const x=center+i*12;c.fillRect(x-4,p.y-6,8,3);c.fillRect(x-2,p.y-10,4,3);c.fillRect(x-4,p.y-14,8,2);}
+   c.fillStyle='#fff3bd';c.fillRect(center-31,p.y-2,62,2);
   }
   c.restore();
  }
