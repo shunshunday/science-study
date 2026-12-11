@@ -8,6 +8,7 @@ import {ANIMATION_CLIPS} from '../src/render/fighter-animation.js';
 import {FIGHTER_ANIMATION_COVERAGE,FIGHTER_SPECIAL_POSE_TRACKS,FIGHTER_ATTACK_POSE_TRACKS} from '../src/render/fighter-sprite.js';
 import {PIXEL_PROJECTILE_FAMILIES,PIXEL_EFFECT_FAMILIES} from '../src/render/pixel-effects.js';
 import {tickProjectile} from '../src/core/physics.js';
+import {soundTimbreFor} from '../src/sound.js';
 
 const read=(p)=>readFileSync(new URL(p,import.meta.url),'utf8');
 assert.equal(FIGHTERS.length,78,'the roster should remain 78 fighters');
@@ -53,6 +54,13 @@ for(const def of FIGHTERS){
  assert.ok(attackSpec(def.id,'air','side').damage>0);
 }
 
+const fighterTimbres=FIGHTERS.map(def=>soundTimbreFor(def.id+':jab'));
+assert.equal(fighterTimbres.length,78,'all fighters must resolve a sound profile');
+for(const profile of fighterTimbres){
+ assert.ok(['blade','cannon','arcane','heavy','brawler','organic','speed','tech'].includes(profile.kind),'unknown fighter sound timbre '+profile.kind);
+ assert.ok(profile.pitch>0&&profile.layerLevel>0&&profile.layerRatio>0,'fighter sound timbre must include a layered audible profile');
+}
+assert.ok(new Set(fighterTimbres.map(profile=>profile.kind)).size>=6,'the roster must use at least six distinct sound timbre groups');
 const specialPoseTracks=FIGHTERS.flatMap(def=>directions.map(direction=>{
  const track=FIGHTER_SPECIAL_POSE_TRACKS[def.id]?.[direction];
  assert.ok(Array.isArray(track)&&track.length>=3,def.id+' missing move-aware special pose '+direction);
