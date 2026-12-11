@@ -5,6 +5,7 @@ import {FIGHTER_MOVESETS,movesetFor,attackSpec,specialSpec,finalSmashSpec,CHARAC
 import {ANIMATION_CLIPS} from '../src/render/fighter-animation.js';
 import {FIGHTER_ANIMATION_COVERAGE} from '../src/render/fighter-sprite.js';
 import {PIXEL_PROJECTILE_FAMILIES} from '../src/render/pixel-effects.js';
+import {tickProjectile} from '../src/core/physics.js';
 
 const read=(p)=>readFileSync(new URL(p,import.meta.url),'utf8');
 assert.equal(FIGHTERS.length,78,'the roster should remain 78 fighters');
@@ -67,6 +68,12 @@ for(const clip of ['intro','taunt-up','taunt-side','taunt-down','grabbing','grab
  assert.ok(ANIMATION_CLIPS[clip].frames>=3,'action clip too short: '+clip);
 }
 const physics=read('../src/core/physics.js');
+const returnOwner={slot:0,alive:true,x:100,y:120,w:42};
+const returningBoomerang={kind:'hero-boomerang',owner:0,x:380,y:102,vx:-240,vy:0,life:2,age:0,r:13,returning:true,returnAt:.12,returnSpeed:700,gravityless:true};
+assert.equal(tickProjectile(returningBoomerang,.13,[returnOwner],{floor:620}),true,'boomerang should survive its outbound phase');
+assert.equal(returningBoomerang.returningHome,true,'boomerang should switch to its return phase at the configured time');
+for(let i=0;i<90&&returningBoomerang.life>0;i++)tickProjectile(returningBoomerang,1/60,[returnOwner],{floor:620});
+assert.equal(returningBoomerang.caught,true,'boomerang should return to and be caught by its owner');
 const match=read('../src/core/match.js');
 const sprite=read('../src/render/fighter-sprite.js');
 const renderer=read('../src/render/renderer.js');
@@ -103,4 +110,4 @@ for(const token of ['signature-beam','signature-area'])assert.ok(Object.hasOwn(P
 assert.ok(renderer.includes('drawPixelProjectile(c,p,kind)'), 'all live projectiles must use pixel-only rendering');
 for(const token of ["grab:['KeyO']","taunt:['Digit1']","finalSmash:['KeyP']"])assert.ok(main.includes(token),'keyboard mapping missing '+token);
 
-console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, 78 individually tuned movement signatures, 25 Final Smash effect families including 14 character signatures, eight new character-specific special sets, get-up actions, network-safe hit windows and move-specific effect families.');
+console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, 78 individually tuned movement signatures, 25 Final Smash effect families including 14 character signatures, eight new character-specific special sets, returning boomerang travel and catch behavior, get-up actions, network-safe hit windows and move-specific effect families.');
