@@ -129,3 +129,9 @@ This section supersedes the older variant and animation counts above where they 
 - All `drawShot` projectile kinds now receive a final opaque bitmap-art pass after their existing per-kind shape branch. Beam-like shots use snapped stepped pixel ribbons and a pixel core; arrow, egg, bomb, skull/blaster, bone and POW props use explicit 12×12 pixel silhouettes; other projectile classes use their mapped bitmap family.
 - KO and Final Smash world-space burst effects now use hard-edged pixel spokes, square fragments and bitmap family marks instead of smooth antialiased circles.
 - The older per-kind Canvas shapes are still present underneath this opaque pixel pass in some projectile branches. The visible projectile finish is pixel-stamped, but source cleanup and real browser screenshot review remain outstanding; this is not a claim that every effect is independently hand-animated frame art.
+
+
+### Projectile renderer cleanup — 2026-12-11
+
+- Removed the old smooth Canvas-gradient/orb/antialiased path pipeline from `drawShot`. Each projectile now renders only through the pixel projectile renderer: a family bitmap stamp, a named silhouette for special props, or a snapped beam ribbon plus pixel core.
+- This removes the old vector/glow underpainting rather than merely hiding it beneath pixels. The named effect family chooses its palette; signature Final Smash styles are also classified into their corresponding bitmap family.
