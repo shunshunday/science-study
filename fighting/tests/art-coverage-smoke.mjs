@@ -85,7 +85,7 @@ for(const fighter of FIGHTERS){
 }
 drawPixelWorldEffect(pixelRecorder,{x:0,y:0,life:.3,max:1,type:'ko'});
 
-const glyphRowsByFighter=new Map(),specialGlyphRows=new Set(),specialGlyphCount={value:0},finalSmashGlyphRows=new Set();
+const glyphRowsByFighter=new Map(),specialGlyphRows=new Set(),specialGlyphCount={value:0},finalSmashGlyphRows=new Set(),finalSmashNames=new Set(),finalSmashEffects=new Set(),finalSmashPatterns=new Set();
 for(const fighter of FIGHTERS){
  const look=VISUALS[fighter.id],family=look.fx||'impact';
  const rows=pixelCharacterGlyphRows(fighter.id,family,'signature',0);
@@ -101,6 +101,13 @@ for(const fighter of FIGHTERS){
   drawPixelCharacterGlyph(pixelRecorder,fighter.id,specialFamily,'special-'+direction,1.25,-8,-8,1,null,.9);
  }
  const fin=finalSmashSpec(fighter.id);
+ assert.ok(fin.name&&fin.name.length>=5,'each fighter needs a dedicated Final Smash name: '+fighter.id);
+ assert.ok(fin.effect&&fin.effectFamily,'each fighter needs a named Final Smash effect and bitmap family: '+fighter.id);
+ assert.ok(['beam','rush','wave','sweep','orbit','boomerang','rain','burst','arc'].includes(fin.pattern),'each fighter needs a supported Final Smash choreography: '+fighter.id);
+ assert.ok(PIXEL_EFFECT_FAMILIES.includes(fin.effectFamily),'Final Smash must use a registered pixel effect family: '+fighter.id+' / '+fin.effectFamily);
+ assert.ok(!finalSmashNames.has(fin.name),'Final Smash names must be fighter-specific: '+fighter.id);
+ assert.ok(!finalSmashEffects.has(fin.effect),'Final Smash effect IDs must be fighter-specific: '+fighter.id);
+ finalSmashNames.add(fin.name);finalSmashEffects.add(fin.effect);finalSmashPatterns.add(fin.pattern);
  const finalRows=pixelCharacterGlyphRows(fighter.id,fin.effectFamily,'final-smash-'+fin.effect,2.5);
  assert.equal(finalRows.length,16,'Final Smash pixel seal missing: '+fighter.id);
  finalSmashGlyphRows.add(finalRows.join(''));
@@ -110,6 +117,9 @@ assert.equal(new Set(glyphRowsByFighter.values()).size,78,'each roster fighter m
 assert.equal(specialGlyphCount.value,312,'all 312 fighter/direction special-move seals must be generated and rendered');
 assert.ok(specialGlyphRows.size>=78,'directional-special seal bank must retain fighter-specific identity across the roster');
 assert.equal(finalSmashGlyphRows.size,78,'all 78 Final Smash seals must be visually distinct at the bitmap level');
+assert.equal(finalSmashNames.size,78,'all 78 fighters must have individually named Final Smashes');
+assert.equal(finalSmashEffects.size,78,'all 78 Final Smashes must have unique effect identifiers');
+assert.equal(finalSmashPatterns.size,9,'Final Smash choreography must cover nine distinct motion patterns');
 assert.ok(match.includes("fighterId:f.id")&&match.includes("effectFamily:shot.effectFamily||shot.effect||'impact'"),'Final Smash world effects must carry their fighter identity into the pixel renderer');
 assert.ok(match.includes("fighterId:holder.id")&&match.includes("fighterId:f.id")&&match.includes("fighterId:p.fighterId"),'live hit, grab, projectile and KO effects must preserve source-fighter identity');
 assert.ok(pixelEffects.includes('drawPixelCharacterGlyph(ctx,id,family,state,phase'),'special move pixels must overlay the fighter-specific maker mark');
