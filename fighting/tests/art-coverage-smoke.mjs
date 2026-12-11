@@ -228,8 +228,8 @@ for (const token of ['Digit[1-6]','ArrowLeft','ArrowRight']) {
   assert.ok(main.includes(token), 'roster keyboard navigation missing ' + token);
 }
 assert.ok(sound.includes("play(name,intensity=1,signature=''"), 'sound bank should support per-fighter timbre');
-assert.ok(sound.includes('function timbreFor(signature)'), 'sound bank must resolve each fighter and move to a timbre profile');
-assert.ok(sound.includes('const timbre=timbreFor(signature)'), 'sound pitch must use the fighter-specific timbre profile');
+assert.ok(sound.includes('export function soundTimbreFor(signature)'), 'sound bank must resolve each fighter and move to a timbre profile');
+assert.ok(sound.includes('const timbre=soundTimbreFor(signature)'), 'sound pitch must use the fighter-specific timbre profile');
 assert.ok(sound.includes('const timbres={')&&sound.includes('layerGain.gain.linearRampToValueAtTime'), 'weapon classes must have distinct overtone layers');
 assert.ok(main.includes("f.id+':'+(f.attack.moveKey||f.attack.kind)"), 'normal attack sound must use its exact move identity');
 assert.ok(main.includes("f.id+':'+(f.specialMoveName||f.specialDirection||'special')"), 'special sound must use its move identity');
