@@ -305,11 +305,11 @@ export function drawPixelProjectile(ctx,p={},kind="impact"){
  if(PIXEL_PROJECTILE_FAMILIES[classifiedName])family=PIXEL_PROJECTILE_FAMILIES[classifiedName];
  if(!P[family])for(const [candidate,re] of map)if(re.test(classifiedName)){family=candidate;break;}
  const pal=paletteFor(family,p.color,p.light),stampName=special?String(style):name;
+ const beam=beamKinds.includes(name)||(special&&longBurst.some(s=>String(style).includes(s)));
  if(!beam)drawPixelProjectileTrail(ctx,p,family,radius,tick,pal,stampName);
  const shapeKey=PIXEL_PROJECTILE_SHAPES[stampName]||(["bomb","hero-bomb","samus-bomb","sticky-bomb","mine"].includes(stampName)?"bomb":"");
  const rows=PROJECTILE_BITMAPS[shapeKey]||null;
  ctx.save();ctx.shadowBlur=0;ctx.globalAlpha=.98;
- const beam=beamKinds.includes(name)||(special&&longBurst.some(s=>String(style).includes(s)));
  if(beam){
   const len=Math.min(210,Math.max(72,radius*6.2)),step=3+((tick%2)*1);
   for(let x=-len;x<=-radius*.36;x+=step*2){
