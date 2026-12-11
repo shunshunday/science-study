@@ -1,3 +1,6 @@
+import {fighter} from './catalog/fighters.js';
+import {visual} from './render/fighter-visuals.js';
+
 const patterns={
  menu:[[540,.035,0,.06,'triangle']],
  intro:[[220,.09,170,.08,'sine'],[420,.12,230,.07,'triangle']],
@@ -20,6 +23,31 @@ const patterns={
  ready:[[430,.1,240,.08,'triangle'],[720,.16,-90,.1,'sine']],
  win:[[520,.1,180,.07,'triangle'],[690,.12,220,.08,'triangle'],[880,.2,0,.1,'sine']]
 };
+const timbres={
+ blade:{pitch:1.08,wave:'triangle',layerWave:'sawtooth',layerRatio:1.78,layerLevel:.24},
+ cannon:{pitch:1.24,wave:'sawtooth',layerWave:'square',layerRatio:.54,layerLevel:.3},
+ arcane:{pitch:1.15,wave:'sine',layerWave:'triangle',layerRatio:2.12,layerLevel:.22},
+ heavy:{pitch:.76,wave:'square',layerWave:'sine',layerRatio:.48,layerLevel:.3},
+ brawler:{pitch:.91,wave:'triangle',layerWave:'sine',layerRatio:.66,layerLevel:.2},
+ organic:{pitch:1,wave:'sine',layerWave:'triangle',layerRatio:1.55,layerLevel:.18},
+ speed:{pitch:1.22,wave:'triangle',layerWave:'sine',layerRatio:2.05,layerLevel:.18},
+ tech:{pitch:1.16,wave:'sawtooth',layerWave:'square',layerRatio:1.42,layerLevel:.24}
+};
+function timbreFor(signature){
+ const [id='',move='']=String(signature||'').split(':');
+ const def=fighter(id),v=visual(id),prop=String(v?.prop||'').toLowerCase();
+ let kind='organic';
+ if(/sword|blade|katana|rapier|saber/.test(prop))kind='blade';
+ else if(/cannon|blaster|gun|bow|arrow|missile|rifle/.test(prop)||def.archetype==='gunner')kind='cannon';
+ else if(/staff|magic|wand|crystal|orb|spell/.test(prop)||['zoner','support'].includes(def.archetype))kind='arcane';
+ else if(/hammer|rock|shell|armor|fist|club/.test(prop)||def.archetype==='heavy')kind='heavy';
+ else if(['brawler','beast'].includes(def.archetype))kind='brawler';
+ else if(['rush','aerial'].includes(def.archetype))kind='speed';
+ else if(['engineer','trickster'].includes(def.archetype))kind='tech';
+ const seed=[id,move].join(':').split('').reduce((n,ch)=>(Math.imul(n,31)+ch.charCodeAt(0))>>>0,0);
+ const base=timbres[kind],movePitch=move.includes('smash')?1.04:move.includes('air')?1.08:move.includes('special')?1.12:1;
+ return {...base,kind,pitch:base.pitch*movePitch*(.96+(seed%9)*.01),phase:(seed>>>5)%5};
+}
 export class SoundBank{
  constructor(){
   this.context=null;
@@ -49,11 +77,12 @@ export class SoundBank{
   if(!this.context||!this.master)return;
   const recipe=patterns[name];if(!recipe)return;
   let seed=0;for(let i=0;i<String(signature).length;i++)seed=(Math.imul(seed,31)+String(signature).charCodeAt(i))>>>0;
-  const pitch=.93+(seed%15)*.01,texture=(seed>>>5)%3,now=this.context.currentTime;
+  const timbre=timbreFor(signature),pitch=timbre.pitch*(.96+(seed%9)*.01),texture=(seed>>>5)%3,now=this.context.currentTime;
   const amp=Math.max(.15,Math.min(1,intensity));
   for(const [index,[frequency,duration,slide,volume,wave]] of recipe.entries()){
    const start=now+index*.035,osc=this.context.createOscillator(),gain=this.context.createGain();
-   osc.type=texture===0?wave:texture===1&&wave==='triangle'?'sine':texture===2&&wave==='sine'?'triangle':wave;
+   const selectedWave=['attack','smash','special','throw','hit'].includes(name)?timbre.wave:wave;
+   osc.type=texture===0?selectedWave:texture===1&&selectedWave==='triangle'?'sine':texture===2&&selectedWave==='sine'?'triangle':selectedWave;
    osc.frequency.setValueAtTime(Math.max(35,frequency*pitch),start);
    osc.frequency.exponentialRampToValueAtTime(Math.max(35,(frequency+slide)*pitch),start+duration);
    gain.gain.setValueAtTime(.0001,start);
@@ -61,6 +90,14 @@ export class SoundBank{
    gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
    osc.connect(gain);gain.connect(this.master);
    osc.start(start);osc.stop(start+duration+.015);
+   if(['attack','smash','special','throw','hit'].includes(name)&&timbre.layerLevel>.0){
+    const overtone=this.context.createOscillator(),layerGain=this.context.createGain();
+    overtone.type=timbre.layerWave;overtone.frequency.setValueAtTime(Math.max(35,frequency*pitch*timbre.layerRatio),start);
+    overtone.frequency.exponentialRampToValueAtTime(Math.max(35,(frequency+slide)*pitch*timbre.layerRatio),start+duration*.72);
+    layerGain.gain.setValueAtTime(.0001,start);layerGain.gain.linearRampToValueAtTime(volume*amp*timbre.layerLevel,start+.01);
+    layerGain.gain.exponentialRampToValueAtTime(.0001,start+duration*.75);
+    overtone.connect(layerGain);layerGain.connect(this.master);overtone.start(start);overtone.stop(start+duration*.78);
+   }
   }
  }
 }
