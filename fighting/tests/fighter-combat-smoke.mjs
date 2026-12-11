@@ -62,6 +62,11 @@ for(const def of FIGHTERS){
  const tracks=directions.map(direction=>JSON.stringify(FIGHTER_SPECIAL_POSE_TRACKS[def.id][direction]));
  assert.ok(new Set(tracks).size>=3,def.id+' should have distinct directional special poses');
 }
+const specialTrajectories=FIGHTERS.flatMap(def=>directions.map(direction=>specialSpec(def.id,direction).trajectory));
+const allowedTrajectories=new Set(['linear','returning','homing','lob','orbit','wave','dash','mobility','field','arc']);
+assert.equal(specialTrajectories.length,312,'all 312 specials must define a motion trajectory');
+for(const trajectory of specialTrajectories)assert.ok(allowedTrajectories.has(trajectory),'unknown special trajectory: '+trajectory);
+assert.ok(new Set(specialTrajectories).size>=8,'special catalogue should use at least eight distinct projectile and movement grammars');
 const finalSmashNames=FIGHTERS.map(def=>finalSmashSpec(def.id).name);
 assert.equal(new Set(finalSmashNames).size,78,'every fighter should have a named Final Smash');
 const finalSmashFamilies=FIGHTERS.map(def=>finalSmashSpec(def.id).effectFamily);
@@ -80,6 +85,9 @@ for(const clip of ['intro','taunt-up','taunt-side','taunt-down','grabbing','grab
  assert.ok(ANIMATION_CLIPS[clip].frames>=3,'action clip too short: '+clip);
 }
 const physics=read('../src/core/physics.js');
+assert.ok(physics.includes("if(p.kind==='seeker'||p.homing)"),'data-driven homing special projectiles must steer toward opponents');
+assert.ok(physics.includes("if(p.trajectory==='orbit')")&&physics.includes("if(p.trajectory==='wave')")&&physics.includes("if(p.trajectory==='arc')"),'orbit, wave and lobbed projectiles need real paths in physics');
+assert.ok(physics.includes("returning:trajectory==='returning'")&&physics.includes("homing:trajectory==='homing'"),'special trajectory metadata must reach live projectiles');
 const returnOwner={slot:0,alive:true,x:100,y:120,w:42};
 const returningBoomerang={kind:'hero-boomerang',owner:0,x:380,y:102,vx:-240,vy:0,life:2,age:0,r:13,returning:true,returnAt:.12,returnSpeed:700,gravityless:true};
 assert.equal(tickProjectile(returningBoomerang,.13,[returnOwner],{floor:620}),true,'boomerang should survive its outbound phase');
@@ -122,4 +130,4 @@ for(const token of ['signature-beam','signature-area'])assert.ok(Object.hasOwn(P
 assert.ok(renderer.includes('drawPixelProjectile(c,p,kind)'), 'all live projectiles must use pixel-only rendering');
 for(const token of ["grab:['KeyO']","taunt:['Digit1']","finalSmash:['KeyP']"])assert.ok(main.includes(token),'keyboard mapping missing '+token);
 
-console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, 78 individually tuned movement signatures, 312 move-aware special pose tracks, 25 Final Smash effect families including 14 character signatures, eight new character-specific special sets, returning boomerang travel and catch behavior, get-up actions, network-safe hit windows and move-specific effect families.');
+console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, 78 individually tuned movement signatures, 312 move-aware special pose tracks, ten trajectory types across 312 specials, 25 Final Smash effect families including 14 character signatures, eight new character-specific special sets, returning boomerang travel and catch behavior, get-up actions, network-safe hit windows and move-specific effect families.');
