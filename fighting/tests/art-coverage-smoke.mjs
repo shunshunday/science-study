@@ -260,6 +260,7 @@ assert.ok(match.includes("hazard==='meteor-rain'"),'stage gameplay simulation mi
 assert.ok(match.includes("hazard==='rise-water'"),'stage gameplay simulation missing hazard rise-water');
 assert.ok(physics.includes('if(p.hidden||f.drop>0)continue;')&&physics.includes('if(p.spring)'), 'hidden and spring platforms must affect actual collision physics');
 assert.ok(renderer.includes('if(!p.hidden)this.drawPlatform')&&renderer.includes('if(p.spring)'), 'stage platform visibility and spring state must be rendered');
+assert.ok(renderer.includes('const hazardNames={')&&renderer.includes('HAZARDS OFF')&&renderer.includes('NO HAZARDS'),'battle HUD must identify the current arena hazard state');
 for (const theme of ['nature', 'castle', 'city', 'space', 'forge', 'water', 'dream']) {
   assert.ok(renderer.includes("kind==='" + theme + "'"), 'platform material theme missing: ' + theme);
 }
