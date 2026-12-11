@@ -33,7 +33,7 @@ assert.ok(Object.keys(PIXEL_PROJECTILE_SHAPES).length>=30,'named attacks need di
 assert.deepEqual(PIXEL_WEAPON_TRAIL_TYPES,['sword','staff','hammer','claw','fist','gun','whip','club','tail','wing','fan'],'weapon trails must cover eleven distinct equipment archetypes');
 assert.equal(typeof drawPixelMoveEffect,'function','animated pixel move-effect renderer missing');
 assert.equal(typeof drawPixelWeaponTrail,'function','weapon-specific pixel trail renderer missing');
-const pixelRecorder={ops:0,save(){},restore(){},translate(){},fillRect(){this.ops++;}};
+const pixelRecorder={ops:0,depth:0,save(){this.depth++;},restore(){this.depth--;assert.ok(this.depth>=0,'pixel renderer must not pop caller context state');},translate(){},fillRect(){this.ops++;}};
 for(const family of PIXEL_EFFECT_FAMILIES){
  drawPixelMoveEffect(pixelRecorder,family,2.75,'#cdeeff','#ffffff','mario','special-side');
  drawPixelWorldEffect(pixelRecorder,{x:0,y:0,life:.55,max:1,effectFamily:family,id:'pixel-test'});
@@ -72,6 +72,7 @@ for(const fighter of FIGHTERS){
 }
 drawPixelWorldEffect(pixelRecorder,{x:0,y:0,life:.3,max:1,type:'ko'});
 assert.ok(pixelRecorder.ops>12000,'all family hits, fighter specials, projectile tails and KO strips must draw bitmap pixels');
+assert.equal(pixelRecorder.depth,0,'pixel effects must restore the caller canvas state after every attack');
 assert.ok(renderer.includes('drawPixelProjectile(c,p,kind)'), 'all projectiles must use the pixel-only renderer');
 assert.ok(!renderer.includes('const orb=(r,core,halo)=>'), 'legacy smooth projectile glow renderer must be removed');
 assert.ok(renderer.includes('drawPixelWorldEffect(c,e)'), 'KO and Final Smash screen effects must use pixel-art rendering');
