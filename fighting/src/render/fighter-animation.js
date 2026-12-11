@@ -1,3 +1,4 @@
+import {movesetFor} from '../catalog/fighter-movesets.js';
 export function animationState(f){
  if(!f.alive)return f.koTimer>0?'ko':'hidden';
  if(f.finalSmashTimer>0)return 'final-smash';
@@ -58,7 +59,18 @@ const clips={
 };
 const looping=new Set(['idle','walk','run','dash','jump','fall','guard','ledge','grabbing','grabbed','crouch','crawl']);
 export function animationFrame(f,state,elapsed){
- const clip=clips[state]||clips.idle;
+ const baseClip=clips[state]||clips.idle;
+ const tempo=movesetFor(f.id).presentation.animation;
+ const rate=state==='idle'?tempo.idle:
+  state==='walk'?tempo.walk:
+  state==='run'||state==='dash'?tempo.run:
+  state.startsWith('special-')?tempo.special:
+  state==='spot-dodge'||state==='roll'||state==='air-dodge'?tempo.dodge:
+  state==='hurt'||state==='launch'||state==='ko'?tempo.hit:
+  state.startsWith('taunt-')?tempo.taunt:
+  state==='victory'||state==='intro'||state==='final-smash'?tempo.victory:
+  state==='guard'||state==='ledge'?tempo.idle:tempo.attack;
+ const clip={...baseClip,fps:baseClip.fps*rate};
  let clock=f.animClock??elapsed;
  const timed=(elapsedTime,duration)=>Math.max(0,elapsedTime||0)/Math.max(.001,duration||.3)*clip.frames/clip.fps;
  if(state.startsWith('jab')||state==='rapid'||state==='dash-attack'||state==='ledge-attack'||state.startsWith('strong')||state.startsWith('smash')||state.startsWith('air')){
