@@ -5,7 +5,7 @@ import {movesetFor} from '../catalog/fighter-movesets.js';
 import {drawPixelMoveEffect,drawPixelWeaponTrail} from './pixel-effects.js';
 
 const W=72,H=92,PIXEL_SCALE=1,INK='#182235',WHITE='#f7f5e9';
-export const SPRITE_FRAME_WIDTH=40,SPRITE_FRAME_HEIGHT=52;
+export const SPRITE_FRAME_WIDTH=48,SPRITE_FRAME_HEIGHT=62;
 export const SPRITE_FRAMES_PER_STATE=32;
 // The legacy 'dodge' alias is not emitted by animationState; its live equivalents are spot-dodge, roll and air-dodge.
 export const SPRITE_FRAME_STATES=Object.freeze(Object.keys(ANIMATION_CLIPS).filter(state=>state!=='dodge'));
