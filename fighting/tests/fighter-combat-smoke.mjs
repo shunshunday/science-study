@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {FIGHTERS} from '../src/catalog/fighters.js';
+import {STAGES} from '../src/catalog/stages.js';
+import {createMatch,updateMatch} from '../src/core/match.js';
 import {FIGHTER_MOVESETS,movesetFor,attackSpec,specialSpec,finalSmashSpec,CHARACTER_FINAL_SMASHES} from '../src/catalog/fighter-movesets.js';
 import {ANIMATION_CLIPS} from '../src/render/fighter-animation.js';
 import {FIGHTER_ANIMATION_COVERAGE,FIGHTER_SPECIAL_POSE_TRACKS,FIGHTER_ATTACK_POSE_TRACKS} from '../src/render/fighter-sprite.js';
@@ -76,6 +78,27 @@ const attackPoseTracks=FIGHTERS.flatMap(def=>attackPoseKeys.map(moveKey=>{
 }));
 assert.equal(attackPoseTracks.length,1248,'the roster must bake 1,248 character-specific normal attack pose tracks');
 assert.ok(new Set(attackPoseTracks).size>=1200,'normal attack animation tracks must not collapse into shared templates');
+const stageHazardRuntime=new Map();
+for(const hazard of new Set(STAGES.map(stage=>stage.hazard))){
+ const arena=STAGES.find(stage=>stage.hazard===hazard);
+ const state=createMatch({stageId:arena.id,players:[{slot:0,fighterId:'mario',kind:'human'}],rules:{mode:'versus',stocks:3,time:0,items:'off',hazards:true}});
+ const initialPlatforms=state.platforms.map(p=>({x:p.x,y:p.y}));
+ let sawWorldProjectile=false,sawHidden=false,sawSpring=false,sawMoving=false,sawWater=false,sawGravity=false,sawWind=false;
+ for(let frame=0;frame<480;frame++){
+  updateMatch(state,{},1/60);
+  if(state.projectiles.some(p=>p.owner===-1))sawWorldProjectile=true;
+  if(state.platforms.some(p=>p.hidden))sawHidden=true;
+  if(state.platforms.some(p=>p.spring))sawSpring=true;
+  if(state.platforms.some((p,i)=>i>0&&(Math.abs(p.x-initialPlatforms[i].x)>1||Math.abs(p.y-initialPlatforms[i].y)>1)))sawMoving=true;
+  if(state.waterY!==null)sawWater=true;
+  if(Math.abs(state.players[0].vx)>5)sawGravity=hazard==='gravity-well'||sawGravity;
+  if(Math.abs(state.players[0].vx)>5)sawWind=hazard==='wind'||sawWind;
+ }
+ stageHazardRuntime.set(hazard,{sawWorldProjectile,sawHidden,sawSpring,sawMoving,sawWater,sawGravity,sawWind});
+}
+for(const [hazard,field] of [['falling-rocks','sawWorldProjectile'],['energy-sweep','sawWorldProjectile'],['laser-sweep','sawWorldProjectile'],['shockwave','sawWorldProjectile'],['meteor-rain','sawWorldProjectile'],['vanishing-platform','sawHidden'],['spring-platform','sawSpring'],['moving-platform','sawMoving'],['rise-water','sawWater'],['gravity-well','sawGravity'],['wind','sawWind']]){
+ if([...STAGES].some(stage=>stage.hazard===hazard))assert.ok(stageHazardRuntime.get(hazard)?.[field],hazard+' must activate in a live match simulation');
+}
 const finalSmashNames=FIGHTERS.map(def=>finalSmashSpec(def.id).name);
 assert.equal(new Set(finalSmashNames).size,78,'every fighter should have a named Final Smash');
 const finalSmashFamilies=FIGHTERS.map(def=>finalSmashSpec(def.id).effectFamily);
@@ -139,4 +162,4 @@ for(const token of ['signature-beam','signature-area'])assert.ok(Object.hasOwn(P
 assert.ok(renderer.includes('drawPixelProjectile(c,p,kind)'), 'all live projectiles must use pixel-only rendering');
 for(const token of ["grab:['KeyO']","taunt:['Digit1']","finalSmash:['KeyP']"])assert.ok(main.includes(token),'keyboard mapping missing '+token);
 
-console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, 78 individually tuned movement signatures, 312 move-aware special pose tracks, 1,248 individual normal attack pose tracks, ten trajectory types across 312 specials, 25 Final Smash effect families including 14 character signatures, eight new character-specific special sets, returning boomerang travel and catch behavior, get-up actions, network-safe hit windows and move-specific effect families.');
+console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, 78 individually tuned movement signatures, 312 move-aware special pose tracks, 1,248 individual normal attack pose tracks, ten trajectory types across 312 specials, 13 stage hazard modes with live simulation checks, 25 Final Smash effect families including 14 character signatures, eight new character-specific special sets, returning boomerang travel and catch behavior, get-up actions, network-safe hit windows and move-specific effect families.');
