@@ -119,6 +119,19 @@ function hitboxTimeline(seed){
   {at:1,radiusScale:round(late*height)}
  ];
 }
+function classifyTrajectory(name,role,index){
+ if(/ブーメラン|戻り|リターン|boomerang|returning/i.test(name))return 'returning';
+ if(/ホーミング|追尾|誘導|ニキータ|ミサイル|homing|seeker|missile/i.test(name))return 'homing';
+ if(/ボム|爆弾|手榴弾|グレネード|たまご|タマゴ|カプセル|投げ|bomb|grenade|egg|capsule|throw/i.test(name))return 'lob';
+ if(/トルネード|サイクロン|竜巻|旋風|回転|スピン|tornado|cyclone|spin|orbit/i.test(name))return 'orbit';
+ if(/衝撃波|波動|ストーム|ウェーブ|wave|shockwave|storm/i.test(name))return 'wave';
+ if(role==='rush')return 'dash';
+ if(role==='mobility')return 'mobility';
+ if(role==='guard'||role==='trap')return 'field';
+ if(role==='area')return 'wave';
+ if(role==='beam')return 'linear';
+ return index===2?'arc':'linear';
+}
 function signatureMove(def,index){
  const name=def.moves[index]||def.name+'・必殺技';
  const role=classifySpecial(name,def.archetype),seed=hash(def.id+':special:'+index);
@@ -132,7 +145,7 @@ function signatureMove(def,index){
   area:{damage:12.2,base:10.2,radius:30,speed:360,life:.78,angle:.62}
  }[role];
  return {
-  name,role,
+  name,role,trajectory:classifyTrajectory(name,role,index),
   damage:round(core.damage*(.94+(seed%11)*.017)*(def.power||1)),
   base:round(core.base*(.96+((seed>>>4)%9)*.018)),
   radius:round(core.radius*(.91+((seed>>>8)%13)*.018)),
