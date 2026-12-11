@@ -224,7 +224,7 @@ export const PIXEL_PROJECTILE_FAMILIES=Object.freeze({
  'signature-guard':'light','signature-area':'psychic'
 });
 export const PIXEL_PROJECTILE_KINDS=Object.freeze(Object.keys(PIXEL_PROJECTILE_FAMILIES));
-const PROJECTILE_BITMAPS={
+export const PROJECTILE_BITMAPS=Object.freeze({
  arrow:["............",".........BBB","BBBBBBBBBBBB",".........BBB","............","............","............","............","............","............","............","............"],
  egg:["....BBBB....","..BBWWWWBB..",".BBWWWWWWBB.",".BWWWWWWWWB.","BWWWWWWWWWWB","BWWWWWWWWWWB",".BWWWWWWWWB.",".BBWWWWWWBB.","..BBWWWWBB..","...BBWWBB...","....BBBB....","............"],
  bomb:["....BBBB....","..BBWWWWBB..",".BBWWKKWWBB.","BBWWKAAKWWBB","BBWKAAAAKWBB","BBWKAAAAKWBB","BBWWKAAKWWBB",".BBWWKKWWBB.","..BBWWWWBB..","....BBBB....","...B..B.....","............"],
@@ -258,7 +258,9 @@ boomerang:["......BBBB..","....BBBWWB..","..BBB....B..",".BB......B..","BB......
  wave:["............","............","..BBBB....BBBB","..BWWBB..BBWWB","...BBBWWWWBBB.","......BBB......","....BBBB....BBBB","....BWWBB..BBWWB",".....BBBWWWWBBB.","..........BBB..","............","............"],
  halo:["....BBBB....","..BB....BB..",".B........B.","B....BB....B","B...BWWB...B","B...BWWB...B","B....BB....B",".B........B.","..BB....BB..","....BBBB....","............","............"],
  sonic:["B...........","BB..........","BBB.........","BBBB........","BBBBB.......","BBBBBB......","BBBBBBB.....","BBBBBBBB....","BBBBBBBBB...","BBBBBBBBBB..","BBBBBBBBBBB.","BBBBBBBBBBBB"]
-
+,
+ gem:[".....BBBB...","...BBWWWWBB.","..BWWKKKKWWB.","..BWWKAAKWWB..","BWWKAAAAAAKWWB","BWWKAAAAAAKWWB","..BWWKAAKWWB..","..BWWKKKKWWB..","...BBWWWWBB...",".....BBBB.....","......BB......","............"],
+ mask:["....BBBB....","..BBWWWWBB..",".BWWKKWWKWB.","BWWKAAAAKWWB.","BWWKAAAAKWWB.","BWKWBWWBWKWB.","BWKWBWWBWKWB.","BWWKAAAAKWWB.","..BWWKKKKWB..","..BBWWWWBB...","...BBBB......","............"]
 };
 
 export const PIXEL_PROJECTILE_SHAPES=Object.freeze({
@@ -267,6 +269,12 @@ export const PIXEL_PROJECTILE_SHAPES=Object.freeze({
  "spring-ring":"spring","spin-charge":"starburst","star-cannon":"starburst","spirit-bomb":"meteor","dragon-fist":"fireball","super-dragon":"fireball",
  "cross-slash":"blade","triforce-rush":"shield","titan-crash":"hammer","brave-tornado":"tornado","mewtwo-shadow-ball":"orb","geno-beam":"capsule",
  "geno-flash":"starburst","signature-beam":"capsule","signature-rush":"starburst","signature-trap":"shield","signature-guard":"shield","signature-area":"orb",
+ "kamehameha":"beam","galick-gun":"beam","big-bang-attack":"gem","final-flash":"beam","dark-curse":"mask",
+ "mewtwo-confusion":"aura","mewtwo-disable":"rune","sky-break":"halo","lightning-combo":"bolt",
+ "hyper-barrage":"beam","primal-roar":"beast","overdrive":"halo","phantom-parade":"ghost",
+ "radiant-judgment":"gem","final-explosion":"halo","super-sonic-rush":"sonic","psystrike":"aura",
+ "geno-flash-cannon":"beam","final-judgment":"rune","galaxia-darkness":"blade","giga-mac":"fist",
+ "maze-fever":"maze","zero-laser":"beam","final-smash":"halo","limit-break":"aura",
  "kamehameha":"beam","galick-gun":"beam","big-bang-attack":"gem","final-flash":"beam","dark-curse":"mask",
  "mewtwo-confusion":"aura","mewtwo-disable":"rune","sky-break":"halo","lightning-combo":"bolt",
  "hyper-barrage":"beam","primal-roar":"beast","overdrive":"halo","phantom-parade":"ghost",
