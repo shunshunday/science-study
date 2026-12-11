@@ -52,7 +52,7 @@ export const PIXEL_PROJECTILE_FAMILIES=Object.freeze({
  'super-sonic-rush':'speed','psystrike':'psychic','geno-flash-cannon':'tech','final-judgment':'light',
  'pow-block':'impact','super-dragon':'fire','galaxia-darkness':'dark','giga-mac':'impact',
  'maze-fever':'star','brave-tornado':'wind','triforce-rush':'light','zero-laser':'electric',
- 'limit-break':'impact','signature-beam':'tech','signature-rush':'speed','signature-trap':'metal',
+ 'final-smash':'impact','limit-break':'impact','signature-beam':'tech','signature-rush':'speed','signature-trap':'metal',
  'signature-guard':'light','signature-area':'psychic'
 });
 export const PIXEL_PROJECTILE_KINDS=Object.freeze(Object.keys(PIXEL_PROJECTILE_FAMILIES));
