@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {FIGHTERS} from '../src/catalog/fighters.js';
+import {STAGES} from '../src/catalog/stages.js';
 import {SPRITE_FRAMES_PER_STATE,SPRITE_FRAME_STATES,SPRITE_FRAMES_PER_FIGHTER,spriteFrameCountForFighter,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT,weaponTrailTypeForProp} from '../src/render/fighter-sprite.js';
 import {PIXEL_EFFECT_FAMILIES,PIXEL_EFFECT_PATTERN_COUNT,PIXEL_PROJECTILE_KINDS,PIXEL_PROJECTILE_SHAPES,PROJECTILE_BITMAPS,PIXEL_WEAPON_TRAIL_TYPES,drawPixelProjectile,drawPixelWorldEffect,drawPixelMoveEffect,drawPixelWeaponTrail,resolvePixelEffectFamily,pixelCharacterGlyphRows,drawPixelCharacterGlyph} from '../src/render/pixel-effects.js';
 import {VISUALS} from '../src/render/fighter-visuals.js';
@@ -227,16 +228,42 @@ for (const token of ['Digit[1-6]','ArrowLeft','ArrowRight']) {
   assert.ok(main.includes(token), 'roster keyboard navigation missing ' + token);
 }
 assert.ok(sound.includes("play(name,intensity=1,signature=''"), 'sound bank should support per-fighter timbre');
-assert.ok(sound.includes('const pitch=.93+(seed%15)*.01'), 'sound pitch should vary by fighter identity');
+assert.ok(sound.includes('function timbreFor(signature)'), 'sound bank must resolve each fighter and move to a timbre profile');
+assert.ok(sound.includes('const timbre=timbreFor(signature)'), 'sound pitch must use the fighter-specific timbre profile');
+assert.ok(sound.includes('const timbres={')&&sound.includes('layerGain.gain.linearRampToValueAtTime'), 'weapon classes must have distinct overtone layers');
+assert.ok(main.includes("f.id+':'+(f.attack.moveKey||f.attack.kind)"), 'normal attack sound must use its exact move identity');
+assert.ok(main.includes("f.id+':'+(f.specialMoveName||f.specialDirection||'special')"), 'special sound must use its move identity');
 assert.ok(main.includes("sound.play('win',1,game.winner.id)"), 'winner sound should use the winning fighter identity');
 assert.ok(main.includes("renderer.flash=Math.max(renderer.flash||0,1)"), 'Final Smash activation should trigger a full-screen flash');
 for (const token of ['intro','taunt','attack','smash','special','guard','dodge','grab','hit','ko','ready','win','land','ledge','respawn','throw','pummel','downed']) {
   assert.ok(sound.includes(token), 'sound bank missing event cue ' + token);
 }
+const allowedHazards=new Set(['none','moving-platform','wind','falling-rocks','energy-sweep','rise-water','gravity-well','conveyor','meteor-rain','vanishing-platform','spring-platform','laser-sweep','shockwave']);
+assert.equal(STAGES.length,78,'the stage roster must contain all 78 arenas');
+for(const stage of STAGES){
+ assert.ok(stage.layout.length>=1,'every arena needs at least one collision platform: '+stage.name);
+ assert.ok(allowedHazards.has(stage.hazard),'stage hazard must have a live simulation: '+stage.name+' / '+stage.hazard);
+ assert.ok(stage.hazardEvery>0&&[-1,1].includes(stage.hazardDirection),'stage hazard timing and direction must be deterministic: '+stage.name);
+}
+assert.ok(new Set(STAGES.map(stage=>stage.hazard)).size>=10,'stage roster must provide at least ten distinct gameplay hazard systems');
+for(const safeStage of ['Battlefield','Final Destination','Training Room'])assert.equal(STAGES.find(stage=>stage.name===safeStage)?.hazard,'none',safeStage+' must remain a hazard-free competitive arena');
+assert.ok(match.includes("hazard==='gravity-well'"),'stage gameplay simulation missing hazard gravity-well');
+assert.ok(match.includes("hazard==='conveyor'"),'stage gameplay simulation missing hazard conveyor');
+assert.ok(match.includes("hazard==='wind'"),'stage gameplay simulation missing hazard wind');
+assert.ok(match.includes("hazard==='falling-rocks'"),'stage gameplay simulation missing hazard falling-rocks');
+assert.ok(match.includes("hazard==='laser-sweep'"),'stage gameplay simulation missing hazard laser-sweep');
+assert.ok(match.includes("hazard==='moving-platform'"),'stage gameplay simulation missing hazard moving-platform');
+assert.ok(match.includes("hazard==='vanishing-platform'"),'stage gameplay simulation missing hazard vanishing-platform');
+assert.ok(match.includes("hazard==='spring-platform'"),'stage gameplay simulation missing hazard spring-platform');
+assert.ok(match.includes("hazard==='shockwave'"),'stage gameplay simulation missing hazard shockwave');
+assert.ok(match.includes("hazard==='meteor-rain'"),'stage gameplay simulation missing hazard meteor-rain');
+assert.ok(match.includes("hazard==='rise-water'"),'stage gameplay simulation missing hazard rise-water');
+assert.ok(physics.includes('if(p.hidden||f.drop>0)continue;')&&physics.includes('if(p.spring)'), 'hidden and spring platforms must affect actual collision physics');
+assert.ok(renderer.includes('if(!p.hidden)this.drawPlatform')&&renderer.includes('if(p.spring)'), 'stage platform visibility and spring state must be rendered');
 for (const theme of ['nature', 'castle', 'city', 'space', 'forge', 'water', 'dream']) {
   assert.ok(renderer.includes("kind==='" + theme + "'"), 'platform material theme missing: ' + theme);
 }
 const braces = (css.match(/{/g) || []).length - (css.match(/}/g) || []).length;
 assert.equal(braces, 0, 'stylesheet braces must balance');
 
-console.log('Art coverage passed: 78 fighters, portraits, unique rigs, costume selectors, six-player select layout, 1,760 raster animation frames per fighter, eight-costume animation lab, special projectiles, material shading, weapon trails, SFX cues and themed stages are wired.');
+console.log('Art coverage passed: 78 fighters, portraits, unique rigs, costume selectors, six-player select layout, 2,272 raster animation frames per fighter, eight-costume animation lab, special projectiles, material shading, weapon trails, weapon-specific timbres, 78 stage hazard profiles and themed stages are wired.');
