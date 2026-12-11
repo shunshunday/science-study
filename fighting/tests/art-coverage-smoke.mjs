@@ -119,7 +119,10 @@ assert.ok(specialGlyphRows.size>=78,'directional-special seal bank must retain f
 assert.equal(finalSmashGlyphRows.size,78,'all 78 Final Smash seals must be visually distinct at the bitmap level');
 assert.equal(finalSmashNames.size,78,'all 78 fighters must have individually named Final Smashes');
 assert.equal(finalSmashEffects.size,78,'all 78 Final Smashes must have unique effect identifiers');
-assert.equal(finalSmashPatterns.size,9,'Final Smash choreography must cover nine distinct motion patterns');
+assert.equal(finalSmashPatterns.size,14,'Final Smash choreography must cover fourteen distinct motion patterns');
+for(const pattern of ['spiral','cross','column','bounce','drill'])assert.ok(finalSmashPatterns.has(pattern),'Final Smash must include the '+pattern+' choreography');
+assert.ok(match.includes("p.pattern==='spiral'")&&match.includes("p.pattern==='cross'")&&match.includes("p.pattern==='column'")&&match.includes("p.pattern==='bounce'")&&match.includes("p.pattern==='drill'"),'all Final Smash patterns must change the live hitbox path');
+assert.ok(pixelEffects.includes("p.pattern==='spiral'")&&pixelEffects.includes("p.pattern==='cross'")&&pixelEffects.includes("p.pattern==='column'")&&pixelEffects.includes("p.pattern==='bounce'")&&pixelEffects.includes("p.pattern==='drill'"),'all Final Smash patterns must have dedicated pixel choreography');
 assert.ok(match.includes("fighterId:f.id")&&match.includes("effectFamily:shot.effectFamily||shot.effect||'impact'"),'Final Smash world effects must carry their fighter identity into the pixel renderer');
 assert.ok(match.includes("fighterId:holder.id")&&match.includes("fighterId:f.id")&&match.includes("fighterId:p.fighterId"),'live hit, grab, projectile and KO effects must preserve source-fighter identity');
 assert.ok(pixelEffects.includes('drawPixelCharacterGlyph(ctx,id,family,state,phase'),'special move pixels must overlay the fighter-specific maker mark');
