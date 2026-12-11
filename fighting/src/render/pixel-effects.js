@@ -152,13 +152,13 @@ export function drawPixelMoveEffect(ctx,effect,phase=0,color,light,id="",state="
  }
  ctx.restore();
 }
-export const PIXEL_WEAPON_TRAIL_TYPES=Object.freeze(["sword","staff","hammer","claw","fist"]);
+export const PIXEL_WEAPON_TRAIL_TYPES=Object.freeze(["sword","staff","hammer","claw","fist","gun","whip","club","tail","wing","fan"]);
 export function drawPixelWeaponTrail(ctx,{phase=0,progress=0,color="#e7f4ff",light="#fff",weapon="sword",state=""}={}){
  const active=state==="jab"||state==="jab2"||state==="jab3"||state==="rapid"||state==="dash-attack"||state.startsWith("strong")||state.startsWith("smash")||state.startsWith("air")||state.startsWith("special-")||state==="getup-attack"||state==="ledge-attack";
  if(!active)return;
  const kind=PIXEL_WEAPON_TRAIL_TYPES.includes(String(weapon).toLowerCase())?String(weapon).toLowerCase():"fist";
  const p=Math.max(0,Math.min(1,progress)),power=state.startsWith("smash")||state==="jab3"?1.3:state==="rapid"?.72:1;
- const radius=kind==="hammer"?28:kind==="staff"?31:kind==="claw"?24:kind==="fist"?18:34;
+ const radius=kind==="hammer"?28:kind==="staff"?31:kind==="claw"?24:kind==="fist"?18:kind==="gun"?18:kind==="club"?29:kind==="tail"?27:kind==="wing"?25:kind==="fan"?30:34;
  const sweep=-1.22+p*1.55+phase*.018,step=2,alpha=.9*power;
  ctx.save();ctx.globalAlpha=alpha;
  if(kind==="sword"){
@@ -168,30 +168,41 @@ export function drawPixelWeaponTrail(ctx,{phase=0,progress=0,color="#e7f4ff",lig
    drawPixelStroke(ctx,points,layer===1?light:color,step);
   }
   for(let i=0;i<7;i++){const t=i/7,a=sweep+t*1.18,x=51+Math.cos(a)*radius,y=42+Math.sin(a)*radius*.78;ctx.fillStyle=light;ctx.fillRect(Math.round(x/2)*2,Math.round(y/2)*2,3,3);}
- }else if(kind==="hammer"){
-  const impactX=51+Math.cos(sweep+.62)*radius,impactY=42+Math.sin(sweep+.62)*radius*.78;
-  for(let i=0;i<9;i++){
-   const x=impactX+(i%3-1)*6,y=impactY+(Math.floor(i/3)-1)*6;
-   ctx.fillStyle=i%2?color:light;ctx.fillRect(Math.round(x/3)*3,Math.round(y/3)*3,4,4);
+ }else if(kind==="hammer"||kind==="club"){
+  const multiplier=kind==="club"?1.16:1,impactX=51+Math.cos(sweep+.62)*radius*multiplier,impactY=42+Math.sin(sweep+.62)*radius*.78*multiplier;
+  for(let i=0;i<12;i++){
+   const x=impactX+(i%4-1.5)*5,y=impactY+(Math.floor(i/4)-1)*6;
+   ctx.fillStyle=i%3?color:light;ctx.fillRect(Math.round(x/3)*3,Math.round(y/3)*3,kind==="club"?3:4,4);
   }
-  drawPixelStroke(ctx,[[51,42],[impactX-12,impactY-5],[impactX,impactY],[impactX+9,impactY+7]],color,4);
-  for(let i=0;i<6;i++){const a=i*Math.PI/3;ctx.fillStyle=light;ctx.fillRect(Math.round((impactX+Math.cos(a)*13)/2)*2,Math.round((impactY+Math.sin(a)*13)/2)*2,3,3);}
+  drawPixelStroke(ctx,[[51,42],[impactX-13,impactY-7],[impactX,impactY],[impactX+11,impactY+8]],color,kind==="club"?3:4);
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;ctx.fillStyle=light;ctx.fillRect(Math.round((impactX+Math.cos(a)*15)/2)*2,Math.round((impactY+Math.sin(a)*15)/2)*2,3,3);}
  }else if(kind==="staff"){
   const tipX=51+Math.cos(sweep+.7)*radius,tipY=42+Math.sin(sweep+.7)*radius*.78;
   for(let ring=0;ring<2;ring++)for(let i=0;i<18;i+=2){const a=i/18*Math.PI*2+phase*.08+ring*.4,x=tipX+Math.cos(a)*(7+ring*5),y=tipY+Math.sin(a)*(7+ring*5);ctx.fillStyle=ring?color:light;ctx.fillRect(Math.round(x/2)*2,Math.round(y/2)*2,2,2);}
   for(let i=0;i<8;i++){const a=i*Math.PI/4+phase*.1;ctx.fillStyle=i%2?light:color;ctx.fillRect(Math.round((tipX+Math.cos(a)*16)/2)*2,Math.round((tipY+Math.sin(a)*12)/2)*2,3,3);}
  }else if(kind==="claw"){
-  for(let claw=0;claw<3;claw++){
-   const offset=(claw-1)*6;
-   drawPixelStroke(ctx,[[51,42+offset],[45,34+offset],[38,26+offset],[31,19+offset]],claw===1?light:color,2);
-   drawPixelStroke(ctx,[[48,45+offset],[42,39+offset],[36,32+offset]],color,2);
-  }
+  for(let claw=0;claw<3;claw++){const offset=(claw-1)*6;drawPixelStroke(ctx,[[51,42+offset],[45,34+offset],[38,26+offset],[31,19+offset]],claw===1?light:color,2);drawPixelStroke(ctx,[[48,45+offset],[42,39+offset],[36,32+offset]],color,2);}
+ }else if(kind==="gun"){
+  const muzzleX=63,muzzleY=44+Math.sin(phase*.13)*2;
+  for(let i=0;i<5;i++){const spread=(i-2)*3;drawPixelStroke(ctx,[[muzzleX,muzzleY],[muzzleX+6,muzzleY+spread*.25],[muzzleX+13,muzzleY+spread]],i===2?light:color,2);}
+  for(let i=0;i<8;i++){const x=muzzleX+((i*7+phase*3)%19),y=muzzleY+((i*5)%11)-5;ctx.fillStyle=i%3?color:light;ctx.fillRect(Math.round(x/2)*2,Math.round(y/2)*2,2,2);}
+ }else if(kind==="whip"){
+  const points=[];for(let i=0;i<=18;i++){const t=i/18,x=51+t*30,y=42+Math.sin(t*Math.PI*1.5+sweep)*radius*.46;points.push([Math.round(x/2)*2,Math.round(y/2)*2]);}
+  drawPixelStroke(ctx,points,color,3);drawPixelStroke(ctx,points.map(([x,y],i)=>[x,y-3]),light,2);
+  const [tx,ty]=points[points.length-1];for(let i=0;i<7;i++){const a=i*Math.PI/3.5+phase*.09;ctx.fillStyle=i%2?color:light;ctx.fillRect(Math.round((tx+Math.cos(a)*5)/2)*2,Math.round((ty+Math.sin(a)*5)/2)*2,3,3);}
+ }else if(kind==="tail"){
+  const points=[];for(let i=0;i<=16;i++){const t=i/16,x=40+t*30,y=48+Math.sin(t*Math.PI*1.2+sweep)*radius*.34-t*5;points.push([Math.round(x/2)*2,Math.round(y/2)*2]);}
+  drawPixelStroke(ctx,points,color,4);drawPixelStroke(ctx,points.map(([x,y],i)=>[x,y-3+(i%3)]),light,2);
+  const [tx,ty]=points.at(-1);for(let i=0;i<5;i++){ctx.fillStyle=i%2?light:color;ctx.fillRect(tx+(i-2)*3,ty+(i%2)*3,3,3);}
+ }else if(kind==="wing"){
+  for(let feather=0;feather<5;feather++){const offset=feather*4;drawPixelStroke(ctx,[[51,47+offset],[43,38+offset],[34,30+offset],[25,25+offset]],feather===2?light:color,3);ctx.fillStyle=light;ctx.fillRect(24-offset*.2,23+offset,3,3);}
+ }else if(kind==="fan"){
+  const cx=52+Math.cos(sweep)*9,cy=42+Math.sin(sweep)*8;
+  for(let blade=0;blade<7;blade++){const a=sweep-.88+blade*.29,x=cx+Math.cos(a)*radius,y=cy+Math.sin(a)*radius*.72;drawPixelStroke(ctx,[[cx,cy],[x,y]],blade%3===0?light:color,2);}
+  drawPixelStroke(ctx,[[cx-5,cy+2],[cx,cy-4],[cx+5,cy+2]],light,2);
  }else{
   const x=51+Math.cos(sweep+.6)*radius,y=42+Math.sin(sweep+.6)*radius*.75;
-  for(let i=0;i<12;i++){
-   const a=i*Math.PI/6+phase*.06,dist=4+(i%3)*3;
-   ctx.fillStyle=i%3?color:light;ctx.fillRect(Math.round((x+Math.cos(a)*dist)/2)*2,Math.round((y+Math.sin(a)*dist)/2)*2,3,3);
-  }
+  for(let i=0;i<12;i++){const a=i*Math.PI/6+phase*.06,dist=4+(i%3)*3;ctx.fillStyle=i%3?color:light;ctx.fillRect(Math.round((x+Math.cos(a)*dist)/2)*2,Math.round((y+Math.sin(a)*dist)/2)*2,3,3);}
   drawPixelStroke(ctx,[[x-12,y+4],[x-5,y-2],[x+3,y-5]],light,2);
  }
  ctx.restore();
