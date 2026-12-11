@@ -17,8 +17,8 @@ const animationLab = read('../animation-lab.html');
 
 assert.equal(FIGHTERS.length,78,'expected all 78 fighters for sprite frame baking');
 assert.ok(SPRITE_FRAMES_PER_STATE>=10,'each animation state needs at least ten raster frames');
-assert.ok(SPRITE_FRAME_STATES.length>=51,'the sprite atlas must cover the complete playable animation-state catalog');
-assert.ok(SPRITE_FRAMES_PER_FIGHTER>=501,'each fighter must have at least 501 animation frames');
+assert.equal(SPRITE_FRAME_STATES.length,55,'the sprite atlas must cover all 55 playable animation states');
+assert.equal(SPRITE_FRAMES_PER_FIGHTER,550,'each fighter must have exactly 550 raster animation frames');
 for(const fighter of FIGHTERS){
  assert.equal(spriteFrameCountForFighter(fighter.id),SPRITE_FRAMES_PER_FIGHTER,'each fighter needs its own full sprite-frame atlas: '+fighter.id);
 }
