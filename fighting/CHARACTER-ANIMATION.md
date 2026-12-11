@@ -122,3 +122,10 @@ This section supersedes the older variant and animation counts above where they 
 - Sword, staff, hammer and claw trails use stepped pixel clusters rather than anti-aliased Canvas arcs. Signature marks used by special projectiles and Final Smash are also bitmap stamps.
 - Animation density is 55 live states ×32 samples = **1,760 raster frames per fighter**. Each atlas is a 32-column sheet with compact 40×52 cells, nearest-neighbor expanded for crisp presentation. Six appearance atlases remain the memory cap and generation is batched.
 - These are procedural pixel-art bitmap compositions generated from authored patterns and the existing fighter-specific pose renderer. They are not 1,760 separately hand-drawn full-body images and do not prove visual parity with Crusade. Full browser screenshot review is still required.
+
+
+### Named projectile and world-effect pixel pass — 2026-12-11
+
+- All `drawShot` projectile kinds now receive a final opaque bitmap-art pass after their existing per-kind shape branch. Beam-like shots use snapped stepped pixel ribbons and a pixel core; arrow, egg, bomb, skull/blaster, bone and POW props use explicit 12×12 pixel silhouettes; other projectile classes use their mapped bitmap family.
+- KO and Final Smash world-space burst effects now use hard-edged pixel spokes, square fragments and bitmap family marks instead of smooth antialiased circles.
+- The older per-kind Canvas shapes are still present underneath this opaque pixel pass in some projectile branches. The visible projectile finish is pixel-stamped, but source cleanup and real browser screenshot review remain outstanding; this is not a claim that every effect is independently hand-animated frame art.
