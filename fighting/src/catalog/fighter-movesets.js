@@ -1,4 +1,5 @@
 import {FIGHTERS} from './fighters.js';
+import {FINAL_SMASH_SIGNATURES} from './final-smash-signatures.js';
 
 const archetypeFrames={
  aerial:{speed:1.08,reach:1.02,weight:.91,launch:1.03},
@@ -217,22 +218,7 @@ export function specialSpec(id,direction='neutral'){
  const index=direction==='side'?1:direction==='up'?2:direction==='down'?3:0;
  return movesetFor(id).specials[index];
 }
-const characterFinalSmashes={
- goku:{name:'超サイヤ人・ドラゴンフィスト',effect:'dragon-fist',damage:34,base:29,radius:62,duration:1.32},
- vegeta:{name:'ファイナルエクスプロージョン',effect:'final-explosion',damage:36,base:31,radius:66,duration:1.28},
- sonic:{name:'スーパーソニック・ファントムラッシュ',effect:'super-sonic-rush',damage:32,base:28,radius:58,duration:1.24},
- mewtwo:{name:'サイストライク',effect:'psystrike',damage:35,base:30,radius:60,duration:1.3},
- geno:{name:'ジェノフラッシュ・キャノン',effect:'geno-flash-cannon',damage:36,base:31,radius:64,duration:1.35},
- sans:{name:'ファイナルジャッジメント',effect:'final-judgment',damage:34,base:29,radius:60,duration:1.25},
- toad:{name:'POWブロック',effect:'pow-block',damage:30,base:27,radius:56,duration:1.18},
- yoshi:{name:'スーパードラゴン',effect:'super-dragon',damage:34,base:30,radius:62,duration:1.3},
- 'meta-knight':{name:'ギャラクシアダークネス',effect:'galaxia-darkness',damage:35,base:31,radius:62,duration:1.3},
- 'little-mac':{name:'ギガ・マック',effect:'giga-mac',damage:33,base:30,radius:58,duration:1.24},
- 'pac-man':{name:'メイズフィーバー',effect:'maze-fever',damage:32,base:28,radius:60,duration:1.26},
- agumon:{name:'ウォーグレイモン・ブレイブトルネード',effect:'brave-tornado',damage:36,base:32,radius:64,duration:1.32},
- link:{name:'トライフォースラッシュ',effect:'triforce-rush',damage:35,base:31,radius:60,duration:1.3},
- samus:{name:'ゼロレーザー',effect:'zero-laser',damage:36,base:31,radius:66,duration:1.3}
-};
+const characterFinalSmashes=FINAL_SMASH_SIGNATURES;
 export function finalSmashSpec(id){
  const set=movesetFor(id),base=set.finalSmash,custom=characterFinalSmashes[id]||{};
  return {...base,...custom,effectFamily:custom.effectFamily||set.specials[0]?.effect||'impact'};
