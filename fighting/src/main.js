@@ -236,9 +236,9 @@ function step(dt){
   if(f.throwTimer>old.throwTimer)sound.play('throw',1,f.id);
   if(f.pummelTimer>old.pummelTimer)sound.play('pummel',1,f.id);
   if(f.downed&&!old.downed)sound.play('downed',1,f.id);
-  if(f.attack&&f.attack!==old.attack)sound.play(f.attack.kind==='smash'||f.attack.kind==='jab3'?'smash':'attack',Math.min(1.2,(f.attack.damage||5)/14),f.id);
-  if(f.specialTimer>0&&old.special<=0)sound.play('special',1,f.id);
-  if(f.finalSmashTimer>old.finalSmash){sound.play('special',1.2,f.id);renderer.flash=Math.max(renderer.flash||0,1);}
+  if(f.attack&&f.attack!==old.attack)sound.play(f.attack.kind==='smash'||f.attack.kind==='jab3'?'smash':'attack',Math.min(1.2,(f.attack.damage||5)/14),f.id+':'+(f.attack.moveKey||f.attack.kind));
+  if(f.specialTimer>0&&old.special<=0)sound.play('special',1,f.id+':'+(f.specialMoveName||f.specialDirection||'special'));
+  if(f.finalSmashTimer>old.finalSmash){sound.play('special',1.2,f.id+':final-smash');renderer.flash=Math.max(renderer.flash||0,1);}
   if(f.damage>old.damage+.1)sound.play('hit',Math.min(1.2,(f.damage-old.damage)/12),f.id);
   if(f.stocks<old.stocks)sound.play('ko',1.15,f.id);
   if(f.dodge>old.dodge)sound.play('dodge',1,f.id);
