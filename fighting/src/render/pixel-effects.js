@@ -56,6 +56,10 @@ function familyOf(name="impact"){
  const key=Object.keys(aliases).find(k=>value.includes(k));
  return aliases[key]||"impact";
 }
+export function resolvePixelEffectFamily(name="impact"){
+ const family=familyOf(name);
+ return Object.hasOwn(P,family)?family:"impact";
+}
 function paletteFor(family,color,light){const t=theme[family]||theme.impact;return {K:"#172238",D:"#344158",A:color||t[0],B:t[1],S:light||t[2],W:"#fffdf2"};}
 function drawBitmap(ctx,rows,x,y,scale,palette,flip=false){for(let row=0;row<rows.length;row++){const data=rows[row];for(let col=0;col<data.length;col++){const fill=palette[data[col]];if(!fill)continue;const px=Math.round(x+(flip?(data.length-1-col):col)*scale),py=Math.round(y+row*scale);ctx.fillStyle=fill;ctx.fillRect(px,py,scale,scale);}}}
 export const PIXEL_EFFECT_FAMILIES=Object.freeze(Object.keys(P));
@@ -336,7 +340,7 @@ export function drawPixelProjectile(ctx,p={},kind="impact"){
 }
 export function drawPixelWorldEffect(ctx,e={}){
  const life=Math.max(0,Math.min(1,(e.life||0)/(e.max||1))),age=1-life;
- const radius=14+age*52,family=e.effectFamily||e.effect||(e.type==="final-smash"?"star":"impact");
+ const radius=14+age*52,family=familyOf(e.effectFamily||e.effect||(e.type==="final-smash"?"star":"impact"));
  const pal=paletteFor(family,e.color||"#fff",e.light||"#fff"),tick=Math.floor(age*24),seed=String(e.id||e.kind||family).split("").reduce((n,ch)=>n+ch.charCodeAt(0),0);
  ctx.save();ctx.translate(snap(e.x||0),snap(e.y||0));ctx.globalAlpha=Math.max(.18,life);
  if(e.type==="ko"){
