@@ -108,6 +108,14 @@ for(const hazard of new Set(STAGES.map(stage=>stage.hazard))){
 for(const [hazard,field] of [['falling-rocks','sawWorldProjectile'],['energy-sweep','sawWorldProjectile'],['laser-sweep','sawWorldProjectile'],['shockwave','sawWorldProjectile'],['meteor-rain','sawWorldProjectile'],['vanishing-platform','sawHidden'],['spring-platform','sawSpring'],['moving-platform','sawMoving'],['rise-water','sawWater'],['gravity-well','sawGravity'],['wind','sawWind']]){
  if([...STAGES].some(stage=>stage.hazard===hazard))assert.ok(stageHazardRuntime.get(hazard)?.[field],hazard+' must activate in a live match simulation');
 }
+const movingArena=STAGES.find(stage=>stage.hazard==='moving-platform');
+if(movingArena){
+ const movingState=createMatch({stageId:movingArena.id,players:[{slot:0,fighterId:'mario',kind:'human'}],rules:{mode:'versus',stocks:3,time:0,items:'off',hazards:true}});
+ for(let frame=0;frame<300;frame++)updateMatch(movingState,{},1/60);
+ const platform=movingState.platforms[1],previous={x:platform.x,y:platform.y};
+ updateMatch(movingState,{},1/60);
+ assert.ok(Math.abs(platform.x-previous.x)>.001||Math.abs(platform.y-previous.y)>.001,'moving platforms must continue moving between hazard pulse intervals');
+}
 const finalSmashProfiles=FIGHTERS.map(def=>finalSmashSpec(def.id));
 for(const profile of finalSmashProfiles){
  for(const key of ['pathPhase','pathFrequency','pathAmplitude','pathSpeed'])assert.ok(Number.isFinite(profile[key])&&profile[key]>0,'Final Smash must define an individual '+key+' envelope');
