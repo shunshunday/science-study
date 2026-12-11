@@ -2,15 +2,17 @@ import {FIGHTERS,fighter} from '../catalog/fighters.js';
 import {visual} from './fighter-visuals.js';
 import {animationState,animationFrame,ANIMATION_CLIPS} from './fighter-animation.js';
 import {movesetFor} from '../catalog/fighter-movesets.js';
+import {drawPixelMoveEffect,drawPixelWeaponTrail} from './pixel-effects.js';
 
 const W=72,H=92,PIXEL_SCALE=1,INK='#182235',WHITE='#f7f5e9';
-export const SPRITE_FRAMES_PER_STATE=10;
+export const SPRITE_FRAME_WIDTH=40,SPRITE_FRAME_HEIGHT=52;
+export const SPRITE_FRAMES_PER_STATE=32;
 // The legacy 'dodge' alias is not emitted by animationState; its live equivalents are spot-dodge, roll and air-dodge.
 export const SPRITE_FRAME_STATES=Object.freeze(Object.keys(ANIMATION_CLIPS).filter(state=>state!=='dodge'));
 export const SPRITE_FRAMES_PER_FIGHTER=SPRITE_FRAME_STATES.length*SPRITE_FRAMES_PER_STATE;
-const SPRITE_ATLAS_COLUMNS=24;
+const SPRITE_ATLAS_COLUMNS=32;
 const SPRITE_ATLAS_ROWS=Math.ceil(SPRITE_FRAMES_PER_FIGHTER/SPRITE_ATLAS_COLUMNS);
-const SPRITE_ATLAS_BATCH_SIZE=2;
+const SPRITE_ATLAS_BATCH_SIZE=8;
 const SPRITE_STATE_INDEX=new Map(SPRITE_FRAME_STATES.map((state,index)=>[state,index]));
 export function spriteFrameCountForFighter(id){
  return FIGHTERS.some(def=>def.id===id)?SPRITE_FRAMES_PER_FIGHTER:0;
@@ -1475,76 +1477,31 @@ function drawFormDetails(c,v,state,phase){
 function drawWeaponTrail(c,v,state,phase,progress=0){
  const p=v.prop||'',isSword=p.includes('sword')||p==='thin-sword'||p==='gold-sword'||p==='dark-sword';
  const isStaff=p==='staff'||p==='crystal-staff',isHammer=p.includes('hammer'),isClaw=p==='claws'||p==='claw-arms';
- const active=state==='jab'||state==='jab2'||state==='jab3'||state==='rapid'||state==='dash-attack'||state.startsWith('strong')||state.startsWith('smash')||state.startsWith('air')||state.startsWith('special-')||state==='getup-attack'||state==='ledge-attack';
- if(!active||(!isSword&&!isStaff&&!isHammer&&!isClaw))return;
- const power=(state.startsWith('smash')||state==='jab3') ? 1.25 : state==='rapid' ? .55 : 1;
- const angle=-1.05+Math.max(0,Math.min(1,progress))*1.55+(phase*.08);
- c.save();c.translate(51,42);c.rotate(angle);
- c.globalAlpha=.5*power;c.lineCap='round';c.strokeStyle=isSword?'#e5f7ff':isStaff?'#c7f3ff':isHammer?'#ffe0a0':v.accent;c.lineWidth=isSword?4:isHammer?6:3;
- c.beginPath();c.arc(0,0,isSword?34:isHammer?28:27,-.78,.38);c.stroke();
- c.globalAlpha=.8*power;c.strokeStyle='#fff';c.lineWidth=1.4;c.beginPath();c.arc(0,0,isSword?34:isHammer?28:27,-.65,-.22);c.stroke();
- for(let i=0;i<3;i++){const a=-.62+i*.26,x=Math.cos(a)*(isSword?34:28),y=Math.sin(a)*(isSword?34:28);c.fillStyle=i===1?'#fff':v.light;c.fillRect(x-1,y-1,2,2);}
- c.restore();
+ if(!isSword&&!isStaff&&!isHammer&&!isClaw)return;
+ drawPixelWeaponTrail(c,{phase,progress,color:isSword?'#d9f4ff':isStaff?'#b9efff':isHammer?'#ffe19a':v.accent,light:v.light,weapon:isHammer?'hammer':isStaff?'staff':isClaw?'claw':'sword',state});
 }
 function drawParticles(c,v,state,phase){
- const active=state.startsWith('special-')||state.startsWith('smash')||state.startsWith('strong')||state.startsWith('air')||state==='jab';
- const pulse=phase<.5?phase*2:1-(phase-.5)*2;
- if(active){
-  const specialDirection=state.startsWith('special-')?state.slice(8):null;
-  const fx=(specialDirection&&v.specialFx?.[specialDirection])||v.fx||'impact',color=v.accent;
-  if(fx==='slash'){
-   c.save();c.strokeStyle='#f3fbff';c.lineWidth=3;c.shadowColor=color;c.shadowBlur=8;
-   c.beginPath();c.arc(35,43,25+pulse*7,-1.05,.92);c.stroke();c.strokeStyle=color;c.lineWidth=5;c.beginPath();c.arc(35,43,31+pulse*7,-.95,.72);c.stroke();c.restore();
-  }else if(fx==='electric'){
-   for(let i=0;i<4;i++){const x=14+i*13,y=23+(i%2)*37,off=(phase*5+i*7)%10;poly(c,[[x,y],[x+4,y+off],[x+1,y+off+5],[x+8,y+off+11]],'#fff08a',null);}
-   ellipse(c,35,45,24+pulse*5,28,null,'#fff0a2',2);
-  }else if(fx==='fire'||fx==='explosion'){
-   for(let i=0;i<5;i++){const x=12+i*11,y=61-(i%3)*9,flame=8+pulse*7;poly(c,[[x-4,y],[x-2,y-flame],[x+1,y-flame-5],[x+4,y-flame],[x+5,y]],i%2?'#ffdb68':'#ff7546',null);}
-   ellipse(c,38,46,22+pulse*6,25,null,'#ffac59',2);
-  }else if(fx==='ice'){
-   for(let i=0;i<5;i++){const x=9+i*13,y=18+(i%3)*14;poly(c,[[x,y-7],[x+3,y],[x,y+7],[x-3,y]],'#d7f7ff',null);line(c,[[x-5,y],[x+5,y]],'#8ad8f4',1.5);}
-   ellipse(c,36,45,28+pulse*4,31,null,'#b7f3ff',2);
-  }else if(fx==='psychic'||fx==='arcane'||fx==='blue-magic'||fx==='dark'||fx==='chaos'||fx==='aura'){
-   c.save();c.strokeStyle=color;c.lineWidth=2;c.shadowColor=color;c.shadowBlur=9;
-   for(let i=0;i<3;i++){c.beginPath();c.ellipse(36,44,20+i*5,17+i*6,phase*.25+i*.7,phase*.4,phase*.4+4.3);c.stroke();}
-   for(let i=0;i<4;i++){const ang=phase*1.3+i*Math.PI/2,x=36+Math.cos(ang)*28,y=44+Math.sin(ang)*24;ellipse(c,x,y,2.5,2.5,'#f3eaff',null);}
-   c.restore();
-  }else if(fx==='wind'||fx==='speed'){
-   for(let i=0;i<4;i++){const y=22+i*13,shift=(phase*10+i*12)%17;line(c,[[3+shift,y],[24+shift,y-4],[43+shift,y-2]],i%2?color:'#e5faff',2);}
-   c.beginPath();c.strokeStyle=color;c.lineWidth=2;c.arc(35,44,25+pulse*5,-1.1,.8);c.stroke();
-  }else if(fx==='tech'||fx==='plasma'||fx==='metal'){
-   ellipse(c,36,45,23+pulse*5,26+pulse*5,null,'#b7f6ff',2);
-   for(let i=0;i<6;i++){const x=12+(i*11+Math.floor(phase*5))%50,y=14+(i*17)%58;c.fillStyle=i%2?color:'#f4ffff';c.fillRect(x,y,3,3);}
-  }else if(fx==='nature'||fx==='goo'){
-   for(let i=0;i<5;i++){const x=10+i*12,y=18+(i%3)*13;poly(c,[[x,y],[x+7,y-4],[x+5,y+4],[x,y+7]],i%2?'#b7e888':'#73c77e',null);}
-   ellipse(c,36,46,25,25,null,'#9de5ab',2);
-  }else if(fx==='star'||fx==='light'||fx==='heart'||fx==='music'||fx==='objection'||fx==='retro'||fx==='ink'||fx==='grid'||fx==='glitch'){
-   for(let i=0;i<5;i++){const x=9+(i*17+Math.floor(phase*4))%54,y=11+(i*23)%62;poly(c,[[x,y-5],[x+2,y-1],[x+6,y],[x+2,y+2],[x,y+6],[x-2,y+2],[x-6,y],[x-2,y-1]],i%2?color:'#f8f0bc',null);}
-   if(fx==='music'){c.font='bold 14px sans-serif';c.fillStyle='#fff0b8';c.fillText('♪',8,25);c.fillText('♫',51,62);}
-   if(fx==='heart'){c.fillStyle='#ff9ebd';c.font='bold 14px sans-serif';c.fillText('♥',8,32);c.fillText('♥',54,20);}
-   if(fx==='objection'){c.fillStyle='#fff1a6';c.font='bold 9px sans-serif';c.fillText('!',59,12);}
-  }else{
-   ellipse(c,36,45,21+pulse*7,23+pulse*7,null,color,2);
-   for(let i=0;i<4;i++){const a=phase*Math.PI*2+i*Math.PI/2;ellipse(c,36+Math.cos(a)*26,44+Math.sin(a)*20,2,2,v.light,null);}
-  }
+ const attackFx=state==='jab'||state==='jab2'||state==='jab3'||state==='rapid'||state==='dash-attack'||
+  state.startsWith('strong')||state.startsWith('smash')||state.startsWith('air')||state.startsWith('special-');
+ if(attackFx){
+  const direction=state.startsWith('special-')?state.slice(8):null;
+  const family=(direction&&v.specialFx?.[direction])||v.fx||'impact';
+  drawPixelMoveEffect(c,family,phase,v.accent,v.light,v.id,state);
  }
- if(state==='dash'){
-  for(let i=0;i<3;i++){c.globalAlpha=.28-i*.07;rounded(c,4-i*5,42+i*4,16,5,2,v.light,null);}c.globalAlpha=1;
- }
+ if(state==='dash')drawPixelMoveEffect(c,'speed',phase,v.accent,v.light,v.id,state);
  if(state==='hurt'||state==='launch'){
-  c.fillStyle='#fff4c4';c.fillRect(17,4,3,3);c.fillRect(53,10,3,3);
-  if(state==='launch'){c.strokeStyle='#fff0c4';c.lineWidth=2;c.beginPath();c.arc(36,45,26+(phase%2)*4,-2.4,-.2);c.stroke();}
+  const tick=Math.floor(phase*2)%4;
+  for(let i=0;i<7;i++){
+   const x=11+((i*17+tick*9)%51),y=10+((i*13+tick*7)%61),size=i%3===0?4:2;
+   c.fillStyle=i%2?'#fff4c4':v.light;c.fillRect(Math.round(x/2)*2,Math.round(y/2)*2,size,size);
+  }
+  if(state==='launch')drawPixelMoveEffect(c,'impact',phase,'#fff0c4','#fff',v.id,state);
  }
  if(state==='victory'){
-  for(let i=0;i<3;i++){const x=16+i*20,y=8+(i%2)*5;poly(c,[[x,y-4],[x+2,y-1],[x+6,y],[x+2,y+2],[x,y+6],[x-2,y+2],[x-6,y],[x-2,y-1]],'#ffe08b',null);}
-  if(v.id==='sonic'){c.strokeStyle='#7fe7ff';c.lineWidth=2;c.beginPath();c.ellipse(36,51,30,16,0,-.9,2.5);c.stroke();c.fillStyle='#f7d86d';c.fillRect(54,44,5,5);}
-  else if(v.id==='mario'||v.id==='luigi'||v.id==='toad'){for(let i=0;i<5;i++){const x=12+i*11;c.fillStyle=i%2?'#f6d46f':'#e9f2ff';c.fillRect(x,17+(i%3)*7,3,3);}}
-  else if(v.id==='pac-man'){c.fillStyle='#ffe66d';for(let i=0;i<5;i++){c.beginPath();c.arc(12+i*12,54+(i%2)*5,2.5,0,Math.PI*2);c.fill();}}
-  else if(v.id==='geno'){c.strokeStyle='#f8df91';c.lineWidth=2;for(let i=0;i<4;i++){const a=phase*.5+i*Math.PI/2;c.beginPath();c.arc(36,43,20+i*4,a,a+1.4);c.stroke();}}
-  else if(v.id==='goku'||v.id==='vegeta'){c.strokeStyle=v.id==='goku'?'#ffb35b':'#9bdfff';c.lineWidth=2;for(let i=0;i<5;i++){const x=12+i*11;c.beginPath();c.moveTo(x,71);c.lineTo(x-2,60-(i%3)*5);c.lineTo(x+2,52-(i%2)*5);c.stroke();}}
-  else if(v.id==='link'||v.id==='marth'||v.id==='meta-knight'){c.strokeStyle='#f4e0a6';c.lineWidth=2;c.beginPath();c.arc(42,43,29,-1.4,.9);c.stroke();}
-  else if(v.id==='mewtwo'){c.strokeStyle='#d6b2ff';c.lineWidth=2;c.beginPath();c.ellipse(36,46,28,18,phase*.1,0,Math.PI*2);c.stroke();}
+  drawPixelMoveEffect(c,'star',phase,'#f5d77d','#fff5c7',v.id,state);
+  if(v.id==='sonic'||v.id==='goku'||v.id==='vegeta')drawPixelMoveEffect(c,v.id==='sonic'?'speed':'fire',phase,v.accent,v.light,v.id,state);
  }
+ if(state==='final-smash')drawPixelMoveEffect(c,v.fx||'star',phase,v.accent,v.light,v.id,state);
 }
 const POSE_TRACKS={
  idle:[[0,0,.12,-.08,0,0,0,1,0],[1,-.02,.02,-.02,.03,-.03,.01,1.015,1],[0,0,-.08,.1,0,0,0,1,0],[-1,.02,.05,-.02,-.03,.03,-.01,.985,-1]],
@@ -1986,7 +1943,7 @@ export class FighterSpriteRenderer{
   const key=this.atlasKey(f);
   if(this.frameAtlasCache.has(key)||this.frameAtlasJobs.has(key)||this.frameAtlasJobs.size>=6||typeof requestAnimationFrame!=='function')return;
   const canvas=document.createElement('canvas');
-  canvas.width=SPRITE_ATLAS_COLUMNS*W;canvas.height=SPRITE_ATLAS_ROWS*H;
+  canvas.width=SPRITE_ATLAS_COLUMNS*SPRITE_FRAME_WIDTH;canvas.height=SPRITE_ATLAS_ROWS*SPRITE_FRAME_HEIGHT;
   const ctx=canvas.getContext('2d',{alpha:true});ctx.imageSmoothingEnabled=false;
   const job={key,canvas,ctx,source:{...f},cursor:0};
   this.frameAtlasJobs.set(key,job);
@@ -1997,8 +1954,8 @@ export class FighterSpriteRenderer{
     const state=SPRITE_FRAME_STATES[stateIndex],actor=spriteFrameActor(job.source,state,sampleIndex);
     this.renderBuffer(actor,actor.animClock||0);
     snapSpritePixelGrid(this.b);
-    const x=(job.cursor%SPRITE_ATLAS_COLUMNS)*W,y=Math.floor(job.cursor/SPRITE_ATLAS_COLUMNS)*H;
-    ctx.drawImage(this.buffer,x,y,W,H);
+    const x=(job.cursor%SPRITE_ATLAS_COLUMNS)*SPRITE_FRAME_WIDTH,y=Math.floor(job.cursor/SPRITE_ATLAS_COLUMNS)*SPRITE_FRAME_HEIGHT;
+    ctx.drawImage(this.buffer,x,y,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT);
    }
    if(job.cursor>=SPRITE_FRAMES_PER_FIGHTER){
     this.frameAtlasJobs.delete(key);this.frameAtlasCache.set(key,{canvas,frames:SPRITE_FRAMES_PER_FIGHTER,columns:SPRITE_ATLAS_COLUMNS});
@@ -2186,8 +2143,8 @@ export class FighterSpriteRenderer{
   ctx.globalAlpha=f.alive?1:Math.max(.12,(f.koTimer||0)/.9);
   ctx.translate(f.x,f.y+f.h/2);ctx.scale(f.facing<0?-1:1,1);
   if(atlas){
-   const index=this.atlasFrame(state,clip.phase,clip.frames),sx=(index%atlas.columns)*W,sy=Math.floor(index/atlas.columns)*H;
-   ctx.drawImage(atlas.canvas,sx,sy,W,H,-w/2,-h+8,w,h);
+   const index=this.atlasFrame(state,clip.phase,clip.frames),sx=(index%atlas.columns)*SPRITE_FRAME_WIDTH,sy=Math.floor(index/atlas.columns)*SPRITE_FRAME_HEIGHT;
+   ctx.drawImage(atlas.canvas,sx,sy,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT,-w/2,-h+8,w,h);
   }else ctx.drawImage(this.buffer,-w/2,-h+8,w,h);
   ctx.globalAlpha=1;ctx.restore();
  }
