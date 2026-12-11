@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import {FIGHTERS} from '../src/catalog/fighters.js';
+import {SPRITE_FRAMES_PER_STATE,SPRITE_FRAME_STATES,SPRITE_FRAMES_PER_FIGHTER,spriteFrameCountForFighter} from '../src/render/fighter-sprite.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const fighters = read('../src/catalog/fighters.js');
@@ -12,6 +14,15 @@ const selectHtml = read('../index.html');
 const main = read('../src/main.js');
 const sound = read('../src/sound.js');
 const animationLab = read('../animation-lab.html');
+
+assert.equal(FIGHTERS.length,78,'expected all 78 fighters for sprite frame baking');
+assert.ok(SPRITE_FRAMES_PER_STATE>=10,'each animation state needs at least ten raster frames');
+assert.ok(SPRITE_FRAME_STATES.length>=51,'the sprite atlas must cover the complete playable animation-state catalog');
+assert.ok(SPRITE_FRAMES_PER_FIGHTER>=501,'each fighter must have at least 501 animation frames');
+for(const fighter of FIGHTERS){
+ assert.equal(spriteFrameCountForFighter(fighter.id),SPRITE_FRAMES_PER_FIGHTER,'each fighter needs its own full sprite-frame atlas: '+fighter.id);
+}
+
 
 const seed = fighters.match(/const seed = \[([\s\S]*?)\n\];\nconst moveSets/);
 assert.ok(seed, 'fighter seed catalog must exist');
@@ -68,6 +79,10 @@ for (const kind of characterProjectiles) {
   assert.ok(renderer.includes("'" + kind + "'"), 'renderer missing character projectile art ' + kind);
 }
 assert.ok(sprite.includes('function drawMaterialHighlights'), 'material shading pass missing');
+assert.ok(sprite.includes('scheduleFrameAtlas(f)'), 'fighter render loop must schedule real raster sprite-frame baking');
+assert.ok(sprite.includes('ctx.drawImage(atlas.canvas,sx,sy,W,H'), 'live animation must sample the baked per-fighter atlas');
+assert.ok(sprite.includes('SPRITE_ATLAS_BATCH_SIZE'), 'sprite atlas generation must be split into safe animation-frame batches');
+
 assert.ok(sprite.includes('function drawWeaponTrail'), 'weapon trail renderer missing');
 assert.ok(animationLab.includes('f.specialDuration=.58'), 'animation lab special preview must use normalized timing');
 for (const token of ['value="7"','value="jab2"','value="jab3"','value="rapid"','value="downed"','value="getup-attack"','value="getup-roll"']) {
@@ -97,4 +112,4 @@ for (const theme of ['nature', 'castle', 'city', 'space', 'forge', 'water', 'dre
 const braces = (css.match(/{/g) || []).length - (css.match(/}/g) || []).length;
 assert.equal(braces, 0, 'stylesheet braces must balance');
 
-console.log('Art coverage passed: 78 fighters, portraits, unique rigs, costume selectors, six-player select layout, eight-costume animation lab, special projectiles, material shading, weapon trails, SFX cues and themed stages are wired.');
+console.log('Art coverage passed: 78 fighters, portraits, unique rigs, costume selectors, six-player select layout, 540 raster animation frames per fighter, eight-costume animation lab, special projectiles, material shading, weapon trails, SFX cues and themed stages are wired.');
