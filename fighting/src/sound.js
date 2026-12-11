@@ -33,7 +33,7 @@ const timbres={
  speed:{pitch:1.22,wave:'triangle',layerWave:'sine',layerRatio:2.05,layerLevel:.18},
  tech:{pitch:1.16,wave:'sawtooth',layerWave:'square',layerRatio:1.42,layerLevel:.24}
 };
-function timbreFor(signature){
+export function soundTimbreFor(signature){
  const [id='',move='']=String(signature||'').split(':');
  const def=fighter(id),v=visual(id),prop=String(v?.prop||'').toLowerCase();
  let kind='organic';
@@ -77,7 +77,7 @@ export class SoundBank{
   if(!this.context||!this.master)return;
   const recipe=patterns[name];if(!recipe)return;
   let seed=0;for(let i=0;i<String(signature).length;i++)seed=(Math.imul(seed,31)+String(signature).charCodeAt(i))>>>0;
-  const timbre=timbreFor(signature),pitch=timbre.pitch*(.96+(seed%9)*.01),texture=(seed>>>5)%3,now=this.context.currentTime;
+  const timbre=soundTimbreFor(signature),pitch=timbre.pitch*(.96+(seed%9)*.01),texture=(seed>>>5)%3,now=this.context.currentTime;
   const amp=Math.max(.15,Math.min(1,intensity));
   for(const [index,[frequency,duration,slide,volume,wave]] of recipe.entries()){
    const start=now+index*.035,osc=this.context.createOscillator(),gain=this.context.createGain();
