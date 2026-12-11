@@ -1496,10 +1496,12 @@ function drawWeaponTrail(c,v,state,phase,progress=0){
 }
 function drawParticles(c,v,state,phase){
  const attackFx=state==='jab'||state==='jab2'||state==='jab3'||state==='rapid'||state==='dash-attack'||
+  state==='grab'||state==='pummel'||state==='throw'||state==='getup-attack'||state==='ledge-attack'||
   state.startsWith('strong')||state.startsWith('smash')||state.startsWith('air')||state.startsWith('special-');
  if(attackFx){
   const direction=state.startsWith('special-')?state.slice(8):null;
-  const family=(direction&&v.specialFx?.[direction])||v.fx||'impact';
+  const grapple=state==='grab'||state==='pummel'||state==='getup-attack'||state==='ledge-attack';
+  const family=grapple?'impact':(direction&&v.specialFx?.[direction])||v.fx||'impact';
   drawPixelMoveEffect(c,family,phase,v.accent,v.light,v.id,state);
  }
  if(state==='dash')drawPixelMoveEffect(c,'speed',phase,v.accent,v.light,v.id,state);
