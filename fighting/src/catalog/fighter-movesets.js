@@ -86,6 +86,17 @@ function classifyEffect(name,role,archetype){
  for(const [family,re] of families)if(re.test(name))return family;
  return ({beam:'plasma',rush:archetype==='sword'?'slash':'impact',mobility:'wind',guard:'light',trap:'explosion',area:'impact'}[role]||'impact');
 }
+const attackEffectOptions={
+ aerial:['wind','electric','impact'],brawler:['impact','fire','slash'],zoner:['psychic','star','light'],
+ heavy:['metal','quake','explosion'],rush:['speed','wind','electric'],sword:['slash','metal','light'],
+ engineer:['tech','electric','metal'],trickster:['glitch','dark','ink'],beast:['nature','poison','impact'],
+ gunner:['tech','explosion','electric'],support:['light','heart','music']
+};
+function attackEffectFamily(def,key){
+ const choices=attackEffectOptions[def.archetype]||attackEffectOptions.brawler;
+ const seed=hash(def.id+':normal-hit:'+key);
+ return choices[(seed>>>5)%choices.length];
+}
 function tuneAttack(id,archetype,key,base){
  const h=hash(id+':'+key),factor=1+((h% nine())-4)*.012;
  function nine(){return 9;}
@@ -161,7 +172,7 @@ function signatureMove(def,index){
 }
 function build(def){
  const h=hash(def.id),role=archetypeFrames[def.archetype]||archetypeFrames.brawler;
- const attacks=Object.fromEntries(Object.entries(baseAttacks).map(([key,value])=>[key,tuneAttack(def.id,def.archetype,key,value)]));
+ const attacks=Object.fromEntries(Object.entries(baseAttacks).map(([key,value])=>[key,{...tuneAttack(def.id,def.archetype,key,value),effectFamily:attackEffectFamily(def,key)}]));
  const specials=[0,1,2,3].map(i=>signatureMove(def,i));
  return {
   id:def.id,archetype:def.archetype,attacks,specials,
