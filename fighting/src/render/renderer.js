@@ -1,7 +1,7 @@
 import {fighter} from '../catalog/fighters.js';
 import {formLabel} from '../catalog/fighter-forms.js';
 import {FighterSpriteRenderer} from './fighter-sprite.js';
-import {drawPixelEffectMark} from './pixel-effects.js';
+import {drawPixelEffectMark,drawPixelProjectile,drawPixelWorldEffect} from './pixel-effects.js';
 
 
 function sceneKind(stage){
@@ -538,6 +538,7 @@ export class Renderer{
    const r=p.r||12;orb(r,'#fff',p.color||'#7ecde3');
   }
   if(kind.startsWith('signature-'))drawSignatureMark(c,p);
+  drawPixelProjectile(c,p,kind);
   c.restore();
  }
  drawItem(c,item){
@@ -545,15 +546,7 @@ export class Renderer{
   c.shadowColor=c.fillStyle;c.shadowBlur=14;c.beginPath();c.arc(item.x,item.y,14,0,Math.PI*2);c.fill();c.restore();
  }
  drawEffect(c,e){
-  const a=Math.max(0,e.life/e.max);c.save();c.globalAlpha=a;c.strokeStyle=e.color||'#fff';c.fillStyle=e.color||'#fff';c.lineWidth=5;c.shadowColor=e.color||'#fff';c.shadowBlur=20;
-  if(e.type==='ko'){c.fillRect(e.x-5,0,10,720);c.beginPath();c.arc(e.x,e.y,22+(1-a)*100,0,Math.PI*2);c.stroke();}
-  else if(e.type==='final-smash'){
-   const radius=34+(1-a)*116;c.lineWidth=7;c.strokeStyle='#fff5cb';c.beginPath();c.arc(e.x,e.y,radius,0,Math.PI*2);c.stroke();
-   c.lineWidth=3;c.strokeStyle=e.color||'#fff';c.beginPath();c.arc(e.x,e.y,radius*.68,0,Math.PI*2);c.stroke();
-   c.lineWidth=2;for(let i=0;i<16;i++){const angle=i*Math.PI/8;c.beginPath();c.moveTo(e.x+Math.cos(angle)*radius*.72,e.y+Math.sin(angle)*radius*.72);c.lineTo(e.x+Math.cos(angle)*radius*1.35,e.y+Math.sin(angle)*radius*1.35);c.stroke();}
-   drawSignatureMark(c,{effect:e.effectFamily||'impact',color:e.color||'#fff',r:radius*.48});
-  }else{c.beginPath();c.arc(e.x,e.y,8+(1-a)*42,0,Math.PI*2);c.stroke();}
-  c.restore();
+  drawPixelWorldEffect(c,e);
  }
  drawHUD(c,state){
   const list=state.players,n=list.length;if(!n)return;
