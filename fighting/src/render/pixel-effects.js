@@ -450,6 +450,37 @@ export function drawPixelProjectile(ctx,p={},kind="impact"){
     pixelBar(ctx,x,y,step*3,step*2,i%2?pal.S:pal.A,step);
    }
   }
+  else if(p.pattern==='spiral'){
+   for(let i=0;i<44;i++){
+    const t=i/43,a=t*Math.PI*5+phase*1.8,r=radius*(.14+t*.9),x=Math.cos(a)*r,y=Math.sin(a)*r*.72;
+    pixelBar(ctx,x,y,i%7===0?step*3:step*2,i%7===0?step*3:step*2,i%5===0?pal.W:i%2?pal.S:pal.A,step);
+   }
+  }else if(p.pattern==='cross'){
+   for(let i=-12;i<=12;i++){
+    const t=i*radius/18;
+    pixelBar(ctx,t,t*.78,step*2,step*3,i%4===0?pal.W:pal.S,step);
+    pixelBar(ctx,t,-t*.78,step*2,step*3,i%4===0?pal.A:pal.B,step);
+   }
+   pixelBar(ctx,0,0,step*5,step*5,pal.W,step);
+  }else if(p.pattern==='column'){
+   for(let i=-14;i<=14;i++){
+    const y=i*radius/12,x=Math.sin(i*.8+phase)*radius*.12;
+    pixelBar(ctx,x,y,step*(i%4===0?4:2),step*(i%4===0?4:2),i%5===0?pal.W:pal.S,step);
+   }
+   pixelBar(ctx,0,0,step*5,radius*1.55,pal.A,step);
+  }else if(p.pattern==='bounce'){
+   for(let i=0;i<28;i++){
+    const t=i/27,x=(t-.5)*radius*2.4,y=-Math.abs(Math.sin(t*Math.PI*3+phase*.6))*radius*.9;
+    pixelBar(ctx,x,y,step*(i%5===0?3:2),step*2,i%4===0?pal.W:pal.A,step);
+   }
+   pixelBar(ctx,0,radius*.28,step*7,step*2,pal.B,step);
+  }else if(p.pattern==='drill'){
+   for(let i=0;i<40;i++){
+    const t=i/39,a=t*Math.PI*8+phase*2,r=radius*(.12+t*.82),x=(t-.5)*radius*1.4,y=Math.sin(a)*r*.5;
+    pixelBar(ctx,x,y,step*3,step*2,i%6===0?pal.W:i%2?pal.S:pal.A,step);
+   }
+   pixelBar(ctx,0,0,radius*1.7,step*3,pal.W,step);
+  }
  }
  // Hard-edged fragments, not a glow: deterministic from projectile age and ID.
  const seed=String(p.kind||name).split("").reduce((n,ch)=>n+ch.charCodeAt(0),0);
