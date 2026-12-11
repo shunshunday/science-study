@@ -263,6 +263,7 @@ function pixelBar(ctx,x,y,width,height,color,step=3){
  ctx.fillStyle=color;ctx.fillRect(left,top,Math.max(step,right-left),Math.max(step,bottom-top));
 }
 function drawPixelProjectileTrail(ctx,p,family,radius,tick,pal,name){
+ ctx.save();
  const speed=Math.max(1,Math.hypot(p.vx||0,p.vy||0)),slope=Math.max(-1.4,Math.min(1.4,(p.vy||0)/speed));
  const phase=tick%6,seed=String(name||"shot").split("").reduce((n,ch)=>n+ch.charCodeAt(0),0);
  for(let i=0;i<9;i++){
@@ -290,6 +291,7 @@ function drawPixelProjectileTrail(ctx,p,family,radius,tick,pal,name){
    pixelBar(ctx,x,y,size,size,trail%2?pal.A:pal.S,2);if((i+phase)%3===0)pixelBar(ctx,x-size*2,y+size*2,2,2,pal.W,2);
   }
  }
+ ctx.restore();
 }
 export function drawPixelProjectile(ctx,p={},kind="impact"){
  const name=String(kind||"impact"),radius=Math.max(8,p.r||14),phase=Math.max(0,p.life||0),tick=Math.floor(phase*18);
