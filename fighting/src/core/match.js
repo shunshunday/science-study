@@ -199,6 +199,12 @@ function updateHazards(state,dt){
   for(const f of state.players)if(f.alive&&f.grounded&&f.y>state.stage.layout[0].y-110)f.vx+=direction*125*dt;
  }
  for(const p of state.platforms)if(p.hidden&&state.elapsed>=(p.hiddenUntil||0))p.hidden=false;
+ if(hazard==='moving-platform'){
+  for(const p of state.platforms.slice(1)){
+   p.y=p.baseY+Math.sin(state.elapsed*1.5+p.phase)*45;
+   p.x=(p.baseX??p.x)+Math.cos(state.elapsed*1.1+p.phase)*24;
+  }
+ }
  state.hazardClock+=dt;
  if(state.hazardClock<state.stage.hazardEvery)return;
  state.hazardClock=0;
@@ -216,12 +222,6 @@ function updateHazards(state,dt){
  if(hazard==='energy-sweep'||hazard==='laser-sweep'){
   const lane=hazard==='energy-sweep'?190+(stageIndex%4)*78:235+(stageIndex%3)*72;
   state.projectiles.push({owner:-1,x:direction>0?12:1268,y:lane,vx:direction*790,vy:0,life:1.65,r:hazard==='energy-sweep'?26:19,damage:hazard==='energy-sweep'?9:11,base:hazard==='energy-sweep'?7:9,angle:.24,color:state.stage.palette?.[1]||'#8eeaff',kind:'laser',effect:'electric',effectFamily:'electric',gravityless:true,hit:new Set()});
- }
- if(hazard==='moving-platform'){
-  for(const p of state.platforms.slice(1)){
-   p.y=p.baseY+Math.sin(state.elapsed*1.5+p.phase)*45;
-   p.x=(p.baseX??p.x)+Math.cos(state.elapsed*1.1+p.phase)*24;
-  }
  }
  if(hazard==='vanishing-platform'){
   const candidates=state.platforms.slice(1),platform=candidates[Math.floor(state.elapsed/state.stage.hazardEvery)%Math.max(1,candidates.length)];
