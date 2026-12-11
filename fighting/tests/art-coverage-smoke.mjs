@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {FIGHTERS} from '../src/catalog/fighters.js';
-import {SPRITE_FRAMES_PER_STATE,SPRITE_FRAME_STATES,SPRITE_FRAMES_PER_FIGHTER,spriteFrameCountForFighter,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT} from '../src/render/fighter-sprite.js';
+import {SPRITE_FRAMES_PER_STATE,SPRITE_FRAME_STATES,SPRITE_FRAMES_PER_FIGHTER,spriteFrameCountForFighter,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT,weaponTrailTypeForProp} from '../src/render/fighter-sprite.js';
 import {PIXEL_EFFECT_FAMILIES,PIXEL_EFFECT_PATTERN_COUNT,PIXEL_PROJECTILE_KINDS,PIXEL_PROJECTILE_SHAPES,PIXEL_WEAPON_TRAIL_TYPES,drawPixelProjectile,drawPixelWorldEffect,drawPixelMoveEffect,drawPixelWeaponTrail,resolvePixelEffectFamily} from '../src/render/pixel-effects.js';
 import {VISUALS} from '../src/render/fighter-visuals.js';
 
@@ -30,7 +30,7 @@ assert.equal(typeof drawPixelProjectile,'function','every named projectile needs
 assert.equal(typeof drawPixelWorldEffect,'function','screen effects need a pixel-art renderer');
 assert.ok(PIXEL_PROJECTILE_KINDS.length>=50,'pixel registry must explicitly cover named move and Final Smash projectiles');
 assert.ok(Object.keys(PIXEL_PROJECTILE_SHAPES).length>=30,'named attacks need distinct projectile silhouette assignments');
-assert.deepEqual(PIXEL_WEAPON_TRAIL_TYPES,['sword','staff','hammer','claw','fist'],'weapon trails must have separate pixel-art archetypes');
+assert.deepEqual(PIXEL_WEAPON_TRAIL_TYPES,['sword','staff','hammer','claw','fist','gun','whip','club','tail','wing','fan'],'weapon trails must cover eleven distinct equipment archetypes');
 assert.equal(typeof drawPixelMoveEffect,'function','animated pixel move-effect renderer missing');
 assert.equal(typeof drawPixelWeaponTrail,'function','weapon-specific pixel trail renderer missing');
 const pixelRecorder={ops:0,save(){},restore(){},translate(){},fillRect(){this.ops++;}};
@@ -54,6 +54,22 @@ for(const [kind,shape] of Object.entries(PIXEL_PROJECTILE_SHAPES)){
  drawPixelProjectile(pixelRecorder,{r:18,life:.3,kind,vx:7,vy:-2},kind);
 }
 for(const weapon of PIXEL_WEAPON_TRAIL_TYPES)drawPixelWeaponTrail(pixelRecorder,{phase:2,progress:.55,weapon,state:'smash'});
+for(const [prop,weapon] of Object.entries({
+ 'sword-shield':'sword','thin-sword':'sword','staff':'staff','crystal-staff':'staff',
+ 'ice-hammer':'hammer','claws':'claw','arm-cannon':'gun','twin-pistols':'gun',
+ 'long-hair':'whip','scarf':'whip','tail-blade':'tail','bolt-tail':'tail',
+ 'bird-wing':'wing','bat-wings':'wing','parasol':'fan','wind-ring':'fan',
+ 'bat':'club','legal-file':'club','flat-tool':'club'
+})){
+ assert.equal(weaponTrailTypeForProp(prop),weapon,'equipment must route to its own pixel trail: '+prop);
+}
+for(const fighter of FIGHTERS){
+ const look=VISUALS[fighter.id];
+ if(look.prop){
+  const trail=weaponTrailTypeForProp(look.prop);
+  if(trail)drawPixelWeaponTrail(pixelRecorder,{phase:3,progress:.7,weapon:trail,color:look.accent,light:look.light,state:'smash'});
+ }
+}
 drawPixelWorldEffect(pixelRecorder,{x:0,y:0,life:.3,max:1,type:'ko'});
 assert.ok(pixelRecorder.ops>12000,'all family hits, fighter specials, projectile tails and KO strips must draw bitmap pixels');
 assert.ok(renderer.includes('drawPixelProjectile(c,p,kind)'), 'all projectiles must use the pixel-only renderer');
