@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {FIGHTERS} from '../src/catalog/fighters.js';
 import {SPRITE_FRAMES_PER_STATE,SPRITE_FRAME_STATES,SPRITE_FRAMES_PER_FIGHTER,spriteFrameCountForFighter,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT,weaponTrailTypeForProp} from '../src/render/fighter-sprite.js';
-import {PIXEL_EFFECT_FAMILIES,PIXEL_EFFECT_PATTERN_COUNT,PIXEL_PROJECTILE_KINDS,PIXEL_PROJECTILE_SHAPES,PROJECTILE_BITMAPS,PIXEL_WEAPON_TRAIL_TYPES,drawPixelProjectile,drawPixelWorldEffect,drawPixelMoveEffect,drawPixelWeaponTrail,resolvePixelEffectFamily} from '../src/render/pixel-effects.js';
+import {PIXEL_EFFECT_FAMILIES,PIXEL_EFFECT_PATTERN_COUNT,PIXEL_PROJECTILE_KINDS,PIXEL_PROJECTILE_SHAPES,PROJECTILE_BITMAPS,PIXEL_WEAPON_TRAIL_TYPES,drawPixelProjectile,drawPixelWorldEffect,drawPixelMoveEffect,drawPixelWeaponTrail,resolvePixelEffectFamily,pixelCharacterGlyphRows,drawPixelCharacterGlyph} from '../src/render/pixel-effects.js';
 import {VISUALS} from '../src/render/fighter-visuals.js';
 import {finalSmashSpec} from '../src/catalog/fighter-movesets.js';
 
@@ -16,6 +16,7 @@ const css = read('../styles.css');
 const selectHtml = read('../index.html');
 const main = read('../src/main.js');
 const sound = read('../src/sound.js');
+const match = read('../src/core/match.js');
 const pixelEffects = read('../src/render/pixel-effects.js');
 const animationLab = read('../animation-lab.html');
 
@@ -83,6 +84,28 @@ for(const fighter of FIGHTERS){
  }
 }
 drawPixelWorldEffect(pixelRecorder,{x:0,y:0,life:.3,max:1,type:'ko'});
+
+const glyphRowsByFighter=new Map();
+for(const fighter of FIGHTERS){
+ const look=VISUALS[fighter.id],family=look.fx||'impact';
+ const rows=pixelCharacterGlyphRows(fighter.id,family,'signature',0);
+ assert.equal(rows.length,16,'character glyph must contain sixteen pixel rows: '+fighter.id);
+ for(const row of rows)assert.equal(row.length,16,'character glyph rows must be sixteen pixels wide: '+fighter.id);
+ glyphRowsByFighter.set(fighter.id,rows.join(''));
+ assert.equal(drawPixelCharacterGlyph(pixelRecorder,fighter.id,family,'signature',1,-8,-8,1,null,.9),true,'character glyph must draw: '+fighter.id);
+ for(const direction of ['neutral','side','up','down']){
+  const specialFamily=look.specialFx?.[direction]||family;
+  const specialRows=pixelCharacterGlyphRows(fighter.id,specialFamily,'special-'+direction,1.25);
+  assert.equal(specialRows.length,16,'special VFX glyph missing: '+fighter.id+' / '+direction);
+  drawPixelCharacterGlyph(pixelRecorder,fighter.id,specialFamily,'special-'+direction,1.25,-8,-8,1,null,.9);
+ }
+}
+assert.equal(new Set(glyphRowsByFighter.values()).size,78,'each roster fighter must have a distinct encoded pixel glyph');
+assert.ok(match.includes("fighterId:holder.id")&&match.includes("fighterId:f.id")&&match.includes("fighterId:p.fighterId"),'live hit, grab, projectile and KO effects must preserve source-fighter identity');
+assert.ok(pixelEffects.includes('drawPixelCharacterGlyph(ctx,id,family,state,phase'),'special move pixels must overlay the fighter-specific maker mark');
+assert.ok(pixelEffects.includes('if(p.fighterId)drawPixelCharacterGlyph'),'projectile pixels must carry the source fighter glyph');
+assert.ok(pixelEffects.includes('if(e.fighterId)drawPixelCharacterGlyph'),'world hit pixels must carry the source fighter glyph');
+
 assert.ok(pixelRecorder.ops>12000,'all family hits, fighter specials, projectile tails and KO strips must draw bitmap pixels');
 assert.equal(pixelRecorder.depth,0,'pixel effects must restore the caller canvas state after every attack');
 assert.ok(renderer.includes('drawPixelProjectile(c,p,kind)'), 'all projectiles must use the pixel-only renderer');
