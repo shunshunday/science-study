@@ -64,6 +64,18 @@ export function resolvePixelEffectFamily(name="impact"){
 }
 function paletteFor(family,color,light){const t=theme[family]||theme.impact;return {K:"#172238",D:"#344158",A:color||t[0],B:t[1],S:light||t[2],W:"#fffdf2"};}
 function drawBitmap(ctx,rows,x,y,scale,palette,flip=false){for(let row=0;row<rows.length;row++){const data=rows[row];for(let col=0;col<data.length;col++){const fill=palette[data[col]];if(!fill)continue;const px=Math.round(x+(flip?(data.length-1-col):col)*scale),py=Math.round(y+row*scale);ctx.fillStyle=fill;ctx.fillRect(px,py,scale,scale);}}}
+function drawBitmapRotated(ctx,rows,cx,cy,scale,palette,angle){
+ const width=Math.max(0,...rows.map(row=>row.length)),cos=Math.cos(angle),sin=Math.sin(angle);
+ for(let row=0;row<rows.length;row++){
+  const data=rows[row];
+  for(let col=0;col<data.length;col++){
+   const fill=palette[data[col]];if(!fill)continue;
+   const dx=(col+.5-width/2)*scale,dy=(row+.5-rows.length/2)*scale;
+   const x=cx+dx*cos-dy*sin-scale/2,y=cy+dx*sin+dy*cos-scale/2;
+   ctx.fillStyle=fill;ctx.fillRect(Math.round(x/scale)*scale,Math.round(y/scale)*scale,scale,scale);
+  }
+ }
+}
 export const PIXEL_EFFECT_FAMILIES=Object.freeze(Object.keys(P));
 export const PIXEL_EFFECT_PATTERN_COUNT=Object.values(P).reduce((n,rows)=>n+rows.length,0);
 
@@ -395,7 +407,7 @@ export function drawPixelProjectile(ctx,p={},kind="impact"){
  if(!beam)drawPixelProjectileTrail(ctx,p,family,radius,tick,pal,stampName);
  const shapeKey=PIXEL_PROJECTILE_SHAPES[stampName]||(["bomb","hero-bomb","samus-bomb","sticky-bomb","mine"].includes(stampName)?"bomb":"");
  const rows=PROJECTILE_BITMAPS[shapeKey]||null;
- ctx.save();ctx.shadowBlur=0;ctx.globalAlpha=.98;if(stampName==='hero-boomerang')ctx.rotate((p.age||0)*13);
+ ctx.save();ctx.shadowBlur=0;ctx.globalAlpha=.98;
  if(beam){
   const len=Math.min(210,Math.max(72,radius*6.2)),step=3+((tick%2)*1);
   for(let x=-len;x<=-radius*.36;x+=step*2){
@@ -411,10 +423,10 @@ export function drawPixelProjectile(ctx,p={},kind="impact"){
  }
  if(rows){
   const scale=Math.max(2,Math.min(5,Math.round(radius/8))),size=12*scale;
-  drawBitmap(ctx,rows,-size/2,-size/2,scale,pal,false);
+  if(stampName==='hero-boomerang')drawBitmapRotated(ctx,rows,0,0,scale,pal,(p.age||0)*13);else drawBitmap(ctx,rows,-size/2,-size/2,scale,pal,false);
  }else{
   const markRows=P[family]||P.impact,scale=Math.max(2,Math.min(5,Math.round(radius/9))),size=12*scale;
-  drawBitmap(ctx,markRows,-size/2,-size/2,scale,pal,(tick&1)===1);
+  if(stampName==='hero-boomerang')drawBitmapRotated(ctx,markRows,0,0,scale,pal,(p.age||0)*13);else drawBitmap(ctx,markRows,-size/2,-size/2,scale,pal,(tick&1)===1);
  }
  if(special&&p.pattern){
   const step=2,phase=(p.age||0)*.42;
