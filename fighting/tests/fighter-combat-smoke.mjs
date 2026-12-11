@@ -122,6 +122,19 @@ assert.ok(physics.includes("if(p.kind==='seeker'||p.homing)"),'data-driven homin
 assert.ok(physics.includes("if(p.trajectory==='orbit')")&&physics.includes("if(p.trajectory==='wave')")&&physics.includes("if(p.trajectory==='arc')"),'orbit, wave and lobbed projectiles need real paths in physics');
 assert.ok(physics.includes("returning:trajectory==='returning'")&&physics.includes("homing:trajectory==='homing'"),'special trajectory metadata must reach live projectiles');
 const returnOwner={slot:0,alive:true,x:100,y:120,w:42};
+const homingTarget={slot:1,alive:true,x:520,y:100,w:42},homingSource={slot:0,alive:true,x:100,y:100,w:42};
+const homingShot={kind:'signature-area',owner:0,x:100,y:100,vx:0,vy:0,life:1,r:10,age:0,homing:true,gravityless:true};
+tickProjectile(homingShot,.1,[homingSource,homingTarget],{floor:620});
+assert.ok(homingShot.vx>0,'homing special projectiles must steer toward opponents');
+const waveShot={kind:'signature-area',owner:0,x:100,y:100,pathOriginX:100,pathOriginY:100,vx:200,vy:0,life:1,r:12,age:0,trajectory:'wave',pathFrequency:8,pathAmplitude:20,gravityless:true};
+tickProjectile(waveShot,.1,[homingSource,homingTarget],{floor:620});
+assert.ok(waveShot.x>100&&waveShot.y>100,'wave specials must travel forward while oscillating vertically');
+const orbitShot={kind:'signature-area',owner:0,x:200,y:120,pathOriginX:200,pathOriginY:120,vx:0,vy:0,life:1,r:12,age:0,trajectory:'orbit',pathFrequency:7,pathRadius:35,pathYRadius:22,gravityless:true};
+tickProjectile(orbitShot,.1,[homingSource,homingTarget],{floor:620});
+assert.ok(Math.hypot(orbitShot.x-200,orbitShot.y-120)>20,'orbit specials must circle their origin');
+const arcShot={kind:'signature-area',owner:0,x:300,y:180,pathOriginX:300,pathOriginY:180,vx:200,vy:0,life:1,r:12,age:0,duration:1,trajectory:'arc',pathAmplitude:58,gravityless:true};
+tickProjectile(arcShot,.25,[homingSource,homingTarget],{floor:620});
+assert.ok(arcShot.x>300&&arcShot.y<180,'arc specials must advance through a distinct vertical arc');
 const returningBoomerang={kind:'hero-boomerang',owner:0,x:380,y:102,vx:-240,vy:0,life:2,age:0,r:13,returning:true,returnAt:.12,returnSpeed:700,gravityless:true};
 assert.equal(tickProjectile(returningBoomerang,.13,[returnOwner],{floor:620}),true,'boomerang should survive its outbound phase');
 assert.equal(returningBoomerang.returningHome,true,'boomerang should switch to its return phase at the configured time');
@@ -166,4 +179,4 @@ for(const token of ['signature-beam','signature-area'])assert.ok(Object.hasOwn(P
 assert.ok(renderer.includes('drawPixelProjectile(c,p,kind)'), 'all live projectiles must use pixel-only rendering');
 for(const token of ["grab:['KeyO']","taunt:['Digit1']","finalSmash:['KeyP']"])assert.ok(main.includes(token),'keyboard mapping missing '+token);
 
-console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, 78 individually tuned movement signatures, 312 move-aware special pose tracks, 1,248 individual normal attack pose tracks, fighter-specific melee hit spark families, ten trajectory types across 312 specials, 13 stage hazard modes with live simulation checks, 25 Final Smash effect families including 14 character signatures, eight new character-specific special sets, returning boomerang travel and catch behavior, get-up actions, network-safe hit windows and move-specific effect families.');
+console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, 78 individually tuned movement signatures, 312 move-aware special pose tracks, 1,248 individual normal attack pose tracks, fighter-specific melee hit spark families, ten trajectory types across 312 specials, 13 stage hazard modes with live simulation checks, 25 Final Smash effect families including 14 character signatures, eight new character-specific special sets, homing, wave, orbit and arc trajectory runtime checks, returning boomerang travel and catch behavior, get-up actions, network-safe hit windows and move-specific effect families.');
