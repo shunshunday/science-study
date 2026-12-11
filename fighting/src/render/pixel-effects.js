@@ -246,7 +246,19 @@ boomerang:["......BBBB..","....BBBWWB..","..BBB....B..",".BB......B..","BB......
  hammer:["............","...BBBBBB...","..BWWWWWWB..","..BWWKKWWB..","...BBBBBB...","....BBBB.....",".....BB......",".....BB......","...BBBBBB....","..BB....BB...","............","............"],
  shield:["....BBBB....","..BBWWWWBB..",".BWWKKKKWWB.","BWWKAAAAKWWB","BWWKAAAAKWWB","BWWKAAAAKWWB",".BWWKAAKWWB..","..BWWKWWB...","...BWWB.....","....BB......","............","............"],
  orb:["............","....BBBB....","..BBWWWWBB..",".BWWKKKKWWB.","BWWKAAAAKWWB","BWWKAAAAKWWB","BWWKAAAAKWWB",".BWWKKKKWWB..","..BBWWWWBB...","....BBBB.....","............","............"],
- shard:[".....B......","....BBB.....","...BWWWB....","..BWWKWWB..."," .BWWKAAKWB..".replaceAll(" ",""),"BWWKAAAAKWWB.","BBWKAAAAKWBB.","BWWKAAAAKWWB."," .BWWKAAKWB..".replaceAll(" ",""),"..BWWKWWB....","...BWWWB.....","....BBB......"]
+ shard:[".....B......","....BBB.....","...BWWWB....","..BWWKWWB..."," .BWWKAAKWB..".replaceAll(" ",""),"BWWKAAAAKWWB.","BBWKAAAAKWBB.","BWWKAAAAKWWB."," .BWWKAAKWB..".replaceAll(" ",""),"..BWWKWWB....","...BWWWB.....","....BBB......"],
+ beam:[".....BBBB...","...BBWWWWBB.","..BWWKKKKWWB.","BWWKAAAAAAKWWB","BWWKAAAAAAKWWB","BWWKAAAAAAKWWB","BWWKAAAAAAKWWB","..BWWKKKKWWB..","...BBWWWWBB...",".....BBBB.....","....B....B....","............"],
+ bolt:["....B.......","...BBB......","....BB......","...BB........","..BBB........","...BB....BB..","....BB..BBB..",".....BBBB....","......BB.....",".....BB......","....BB.......","....B........"],
+ beast:["....BBBB....","..BBWWWWBB..",".BWWKKWWWWB.", "BWWKAAAAKWWBB","BWWKAAAAKWWBB","BWWKAAAKWWWB.","BWWKAAAAKWWB."," .BWWWWWWWB..".replaceAll(" ",""),"..BWWKKWWB...","...BBBBBB....","..BB....BB...","............"],
+ ghost:["....BBBB....","..BBWWWWBB..",".BWWKKWWKWB.","BWWKAAAAKWWB.","BWWKAAAAKWWB.","BWWKWWKWWKWB.","BWWKAAAAKWWB.","BWWWWWWWWWWB.","BWKWBWWBWKWB.","BWWWWWWWWWWB.","..BB....BB...","............"],
+ maze:["BBBBBBBBBBBB","B..B...B....B","B..BBB.BB.B..B","B.....B...B..B","BBB.BBB.BBB.BB","B...B...B....B","B.BBB.BBB.BB.B","B...B....B...B","B.B.BBBB.B.B.B","B.B....B...B.B","B...BBBBBBB..B","BBBBBBBBBBBB"],
+ fist:["....BBBB....","...BWWWWB...","..BWWKKWWB..","..BWWAAAAWB.",".BWWAAAAAAWB","BWWKAAAAAAWWB","BWWKAAAAAAWWB",".BWWAAAAAAWB.","..BWWAAAAWB..","...BWWWWB...","....BBBB....","...BB..BB..."],
+ rune:["....BBBB....","...BWWWWB...","..BWKAAKWB..",".BWK....KWB.","BWK..BB..KWB.","BW...BB...WB.","BW...BB...WB.","BWK..BB..KWB.",".BWK....KWB..","..BWKAAKWB...","...BWWWWB....","....BBBB....."],
+ aura:["............","....BBBB....","..BBWWWWBB..",".BWWKKKKWWB.","BWWKAAAAKWWB","BWKAAAAAAKWB.","BWWKAAAAKWWB."," .BWWKKWWB...".replaceAll(" ",""),"..BBWWWWBB...","....BBBB.....","............","............"],
+ wave:["............","............","..BBBB....BBBB","..BWWBB..BBWWB","...BBBWWWWBBB.","......BBB......","....BBBB....BBBB","....BWWBB..BBWWB",".....BBBWWWWBBB.","..........BBB..","............","............"],
+ halo:["....BBBB....","..BB....BB..",".B........B.","B....BB....B","B...BWWB...B","B...BWWB...B","B....BB....B",".B........B.","..BB....BB..","....BBBB....","............","............"],
+ sonic:["B...........","BB..........","BBB.........","BBBB........","BBBBB.......","BBBBBB......","BBBBBBB.....","BBBBBBBB....","BBBBBBBBB...","BBBBBBBBBB..","BBBBBBBBBBB.","BBBBBBBBBBBB"]
+
 };
 
 export const PIXEL_PROJECTILE_SHAPES=Object.freeze({
@@ -254,7 +266,13 @@ export const PIXEL_PROJECTILE_SHAPES=Object.freeze({
  "samus-missile":"missile","samus-charge-shot":"capsule","samus-screw":"starburst","toad-turnip":"turnip","toad-spore":"spore","meta-tornado":"tornado",
  "spring-ring":"spring","spin-charge":"starburst","star-cannon":"starburst","spirit-bomb":"meteor","dragon-fist":"fireball","super-dragon":"fireball",
  "cross-slash":"blade","triforce-rush":"shield","titan-crash":"hammer","brave-tornado":"tornado","mewtwo-shadow-ball":"orb","geno-beam":"capsule",
- "geno-flash":"starburst","signature-beam":"capsule","signature-rush":"starburst","signature-trap":"shield","signature-guard":"shield","signature-area":"orb"
+ "geno-flash":"starburst","signature-beam":"capsule","signature-rush":"starburst","signature-trap":"shield","signature-guard":"shield","signature-area":"orb",
+ "kamehameha":"beam","galick-gun":"beam","big-bang-attack":"gem","final-flash":"beam","dark-curse":"mask",
+ "mewtwo-confusion":"aura","mewtwo-disable":"rune","sky-break":"halo","lightning-combo":"bolt",
+ "hyper-barrage":"beam","primal-roar":"beast","overdrive":"halo","phantom-parade":"ghost",
+ "radiant-judgment":"gem","final-explosion":"halo","super-sonic-rush":"sonic","psystrike":"aura",
+ "geno-flash-cannon":"beam","final-judgment":"rune","galaxia-darkness":"blade","giga-mac":"fist",
+ "maze-fever":"maze","zero-laser":"beam","final-smash":"halo","limit-break":"aura"
 });
 
 function snap(value,step=2){return Math.round(value/step)*step;}
