@@ -218,12 +218,29 @@ function stageLayout(name,i){
   return {...p,x:Math.max(96,Math.min(1120-p.w,p.x+drift)),y:Math.max(180,Math.min(410,p.y+lift)),w:Math.max(105,Math.min(420,p.w+((i+j)%3-1)*12))};
  });
 }
+function stageHazard(name,index,theme){
+ const n=name.toLowerCase();
+ if(['battlefield','final destination','training room'].includes(n))return 'none';
+ if(/ice|summit|snow|cap zone/.test(n))return 'wind';
+ if(/beach|water|lake|sea|ocean|river|island/.test(n))return 'rise-water';
+ if(/outer space|distortion|planet|star|sector|great fox|space|galaxy/.test(n))return 'gravity-well';
+ if(/city|station|sewer|road|onett|court|nairobi|big blue|excitebike/.test(n))return 'conveyor';
+ if(/bowser|volcano|lava|burned|nether|dragon|fire|devil/.test(n))return 'meteor-rain';
+ if(/pac-maze|tetris|q\*bert|gamer|flatzone|casino|dream|magicant|subcon/.test(n))return 'vanishing-platform';
+ if(/forest|jungle|garden|tree|flora|leaf|dinosaur|yoshi/.test(n))return 'spring-platform';
+ if(/robot|lab|machine|second sector|temen|suzaku|castle|tower|temple|fortress/.test(n))return 'laser-sweep';
+ if(/balloon|light plane|fountain|wario|mushroom/.test(n))return 'shockwave';
+ if(theme==='forge')return 'meteor-rain';
+ if(theme==='space')return 'gravity-well';
+ const fallback=['moving-platform','wind','falling-rocks','energy-sweep','spring-platform','vanishing-platform','conveyor','gravity-well','laser-sweep','shockwave'];
+ return fallback[(index*7+4)%fallback.length];
+}
 export const STAGES=names.map((name,i)=>{
  const theme=stageTheme(name),paletteSet=themePalettes[theme]||themePalettes.sky;
  return {
   id:'stage-'+String(i+1).padStart(2,'0'),name,world:({sky:'Sky',water:'Sea',forge:'Forge',dream:'Arcane',nature:'Wild',space:'Space',city:'City',castle:'Castle'}[theme]||'Sky'),
-  theme,layout:stageLayout(name,i),hazard:['none','moving-platform','wind','falling-rocks','energy-sweep','rise-water'][i%6],
-  hazardEvery:4.2+(i%7)*.55,unlockAt:i<12?0:900+(i-12)*125,
+  theme,layout:stageLayout(name,i),hazard:stageHazard(name,i,theme),hazardDirection:i%2===0?1:-1,
+  hazardEvery:3.7+(i%7)*.48,unlockAt:i<12?0:900+(i-12)*125,
   palette:paletteSet[(i+Math.floor(i/8))%paletteSet.length],
   accent:[['#f5d879','#93d9e8'],['#f6a96c','#e4e9f3'],['#b5e68b','#f3b2d2']][i%3]
  };
