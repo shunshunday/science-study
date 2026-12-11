@@ -248,7 +248,21 @@ export function updateFighter(f,input,dt,platforms){
   if(pressed('grab')&&f.grabCooldown<=0){f.grabAttempt=.14;f.grabCooldown=.48;f.grabCommand='';}
   if(pressed('finalSmash')&&(f.fsMeter||0)>=100){
    const fin=finalSmashSpec(f.id);f.fsMeter=0;f.finalSmashTimer=fin.duration;f.finalSmashClock=0;f.finalSmashDuration=fin.duration;f.finalSmashName=fin.name;f.finalSmashEffect=fin.effect;f.invul=Math.max(f.invul,.7);
-   const finalShot={owner:f.slot,fighterId:f.id,direction:'side',x:f.x+f.facing*40,y:f.y-20,vx:f.facing*570,vy:0,life:.9,r:fin.radius,damage:fin.damage,base:fin.base,angle:.28,color:fin.color,kind:'final-smash',effect:fin.effect,effectFamily:fin.effectFamily,moveName:fin.name,startup:.18,active:.62,fxKind:'final-smash',hit:new Set()};
+   const pattern=fin.pattern||'beam',originX=f.x+f.facing*40,originY=f.y-20;
+   const finalShot={
+    owner:f.slot,fighterId:f.id,direction:'side',x:originX,y:originY,
+    vx:f.facing*(pattern==='rush'?860:pattern==='beam'?760:pattern==='arc'?470:pattern==='rain'?250:pattern==='orbit'||pattern==='burst'?0:560),
+    vy:pattern==='arc'?-330:pattern==='rain'?-80:0,
+    life:Math.max(.88,fin.duration*.82),duration:Math.max(.88,fin.duration*.82),
+    r:fin.radius,baseRadius:fin.radius,damage:fin.damage,base:fin.base,angle:pattern==='arc'?-.62:.28,
+    color:fin.color,kind:'final-smash',effect:fin.effect,effectFamily:fin.effectFamily,moveName:fin.name,
+    pattern,pathOriginX:originX,pathOriginY:originY,pathInitialVx:f.facing*(pattern==='rush'?860:pattern==='beam'?760:pattern==='arc'?470:pattern==='rain'?250:560),
+    pathAmplitude:pattern==='sweep'?86:pattern==='wave'?46:pattern==='boomerang'?30:0,
+    pathFrequency:pattern==='sweep'?7.4:pattern==='wave'?11.5:pattern==='orbit'?8.5:0,
+    orbitRadius:fin.radius*1.12,orbitYRadius:fin.radius*.72,turnAt:Math.max(.28,fin.duration*.38),
+    gravityless:!['arc','rain'].includes(pattern),gravity:pattern==='rain'?280:pattern==='arc'?780:0,
+    startup:.12,active:fin.duration*.52,fxKind:'final-smash',hit:new Set()
+   };
    f.prev={...input};return finalShot;
   }
   if(pressed('jump')){
@@ -382,8 +396,8 @@ export function tickProjectile(p,dt,fighters,stage){
   if(target){p.vx=clamp(p.vx+Math.sign(target.x-p.x)*420*dt,-500,500);p.vy=clamp(p.vy+Math.sign(target.y-p.y)*350*dt,-320,320);}
  }
  if(p.kind==='mine'&&p.y>stage.floor-25){p.y=stage.floor-25;p.vy=0;p.vx=0;}
- const gravityless=['field','ice-blizzard','final-smash','signature-beam','signature-guard','signature-area'].includes(p.kind);
- p.vy+=(gravityless?0:1050)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+ const gravityless=p.gravityless??['field','ice-blizzard','final-smash','signature-beam','signature-guard','signature-area'].includes(p.kind);
+ p.vy+=(gravityless?0:(p.gravity??1050))*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
  return p.life>0&&p.x>-260&&p.x<1540&&p.y>-300&&p.y<1000;
 }
 export function isKO(f,blast){
