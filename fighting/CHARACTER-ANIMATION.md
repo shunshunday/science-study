@@ -99,6 +99,14 @@ This section supersedes the older variant and animation counts above where they 
 - **Character presentation:** Intro, three taunt directions, victory, hurt/launch, KO, get-up, transformation and weapon-swing presentation have additional character-specific drawing accents. Sword/staff/hammer/claw trails use attack progress. Portraits use species-specific backgrounds, crop, accent frames and costume color; the selection screen now has a compact 14-column roster, six player panels, keyboard focus/navigation and responsive layouts.
 - **Audio:** Original Web Audio effects are synchronized to attacks, specials, guard, dodge, jumps, hit, KO, grab, pummel, throws, ledge, landing, respawn, taunts, intros, Final Smash and victory. Fighter IDs alter synthesized pitch/timbre. These are original synthesized cues, not original Crusade voice clips or music.
 
+### Latest frame-atlas implementation — 2026-12-11
+
+- The renderer now defines **55 playable animation states × 10 sampled raster frames = 550 frame images per fighter** (42,900 raster frames across the 78 base roster entries when each is baked once).
+- Each base fighter, costume, and selectable form is assigned a separate lazy-built atlas key. The atlas is baked in small animation-frame batches to avoid freezing the battle loop; up to six atlases are kept in memory for six-player matches.
+- Every atlas cell is rasterized at 72×92, alpha-thresholded and color-quantized onto a crisp pixel grid. Once the atlas for that appearance is ready, live battle drawing samples the corresponding cell by animation state and normalized clip phase; before that it uses the normal live Canvas render.
+- The 550 count is the number of generated raster animation frames, **not 550 separately hand-pixeled drawings**. They are sampled from this project's original per-character drawing rules, rigs and pose tracks. The new atlas system does not turn the existing shared procedural body construction into 78 hand-authored sprite sheets, and it does not establish visual parity with Crusade.
+- CI now checks the 550-frame count for every roster entry, confirms the atlas is consumed by the live renderer, and verifies the pixel-grid pass is part of baking. This is structural/source coverage; an actual browser screenshot review is still required.
+
 ### Remaining quality gates
 
 1. Replace procedural body construction with 78 independently authored pixel-art character sprite sheets and per-action frame art. The 72×92 Canvas composition remains the live renderer.
