@@ -96,10 +96,12 @@ function spriteFrameActor(source,state,sampleIndex){
   f.specialTimer=duration;f.specialClock=sampleRatio*duration;
   f.specialDuration=duration;f.specialDirection=state.slice('special-'.length);
  }
- else if(state==='jab'||state==='jab2'||state==='jab3'||state==='rapid'||state==='dash-attack'||state==='strong'||state==='strong-up'||state==='strong-down'||state.startsWith('smash')||state.startsWith('air')||state==='ledge-attack'){
-  const kind=state==='dash-attack'?'dash':state.startsWith('smash')?'smash':state.startsWith('air')?'air':state.startsWith('strong')?'tilt':state==='rapid'?'rapid':state.startsWith('jab')?state:'jab';
-  const dir=state.endsWith('-up')?'up':state.endsWith('-down')?'down':state==='air-back'?'back':state==='air'?'neutral':'side';
+ else if(state.startsWith('attack-')||state==='jab'||state==='jab2'||state==='jab3'||state==='rapid'||state==='dash-attack'||state==='strong'||state==='strong-up'||state==='strong-down'||state.startsWith('smash')||state.startsWith('air')||state==='ledge-attack'){
+  const moveKey=state.startsWith('attack-')?state.slice(7):state;
+  const kind=moveKey==='dash'||moveKey==='dash-attack'?'dash':['fsmash','usmash','dsmash'].includes(moveKey)||moveKey.startsWith('smash')?'smash':['nair','fair','bair','uair','dair'].includes(moveKey)||moveKey.startsWith('air')?'air':['ftilt','utilt','dtilt'].includes(moveKey)||moveKey.startsWith('strong')?'tilt':moveKey==='rapid'?'rapid':moveKey.startsWith('jab')?moveKey:'jab';
+  const dir=['usmash','utilt','uair','air-up','strong-up','smash-up'].includes(moveKey)?'up':['dsmash','dtilt','dair','air-down','strong-down','smash-down'].includes(moveKey)?'down':['bair','air-back'].includes(moveKey)?'back':moveKey==='nair'||moveKey==='air'?'neutral':'side';
   directionalAttack(kind,dir);
+  if(state.startsWith('attack-'))f.attack.moveKey=moveKey;
   if(state==='ledge-attack')f.attack.ledge=true;
   if(kind==='air'){f.grounded=false;f.vy=-60;}
  }
@@ -1498,7 +1500,7 @@ function drawWeaponTrail(c,v,state,phase,progress=0){
 function drawParticles(c,v,state,phase,finalFamily){
  const attackFx=state==='jab'||state==='jab2'||state==='jab3'||state==='rapid'||state==='dash-attack'||
   state==='grab'||state==='pummel'||state==='throw'||state==='getup-attack'||state==='ledge-attack'||
-  state.startsWith('strong')||state.startsWith('smash')||state.startsWith('air')||state.startsWith('special-');
+  state.startsWith('strong')||state.startsWith('smash')||state.startsWith('air')||state.startsWith('attack-')||state.startsWith('special-');
  if(attackFx){
   const direction=state.startsWith('special-')?state.slice(8):null;
   const grapple=state==='grab'||state==='pummel'||state==='getup-attack'||state==='ledge-attack';
@@ -2121,6 +2123,11 @@ export class FighterSpriteRenderer{
   }
   if(state.startsWith('special-')){
    motion[1]+=style.specialLean||0;motion[3]+=style.specialReach||0;motion[6]+=style.weaponStrike||0;
+  }
+  if(state.startsWith('attack-')){
+   const moveKey=state.slice(7),isSmash=moveKey.includes('smash');
+   motion[1]+=(isSmash?style.smashLean:style.attackLean)||0;
+   motion[3]+=style.attackReach||0;motion[6]+=style.weaponStrike||0;
   }
   if(state==='intro'){
    const intro=movesetFor(v.id).presentation.intro;
