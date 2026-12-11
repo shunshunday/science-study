@@ -51,7 +51,7 @@ for(const fighter of FIGHTERS){
  assert.ok(fin.name&&fin.effect&&fin.effectFamily,'every fighter must carry a complete Final Smash visual spec: '+fighter.id);
  assert.ok(PIXEL_EFFECT_FAMILIES.includes(resolvePixelEffectFamily(fin.effectFamily)),'Final Smash family must resolve to a pixel motif: '+fighter.id+' / '+fin.effectFamily);
  drawPixelWorldEffect(pixelRecorder,{x:0,y:0,life:.35,max:1,type:'final-smash',effectFamily:fin.effectFamily,color:fin.color});
- drawPixelProjectile(pixelRecorder,{r:fin.radius||18,life:.32,color:fin.color,effect:fin.effect,effectFamily:fin.effectFamily,vx:8,vy:0},'final-smash');
+ drawPixelProjectile(pixelRecorder,{r:fin.radius||18,life:.32,age:.68,pattern:fin.pattern,color:fin.color,effect:fin.effect,effectFamily:fin.effectFamily,vx:8,vy:0},'final-smash');
  const look=VISUALS[fighter.id];
  assert.ok(look,'fighter must have an identity effect profile: '+fighter.id);
  assert.ok(PIXEL_EFFECT_FAMILIES.includes(resolvePixelEffectFamily(look.fx)),'base effect must resolve to a pixel motif: '+fighter.id+' / '+look.fx);
@@ -103,7 +103,7 @@ for(const fighter of FIGHTERS){
  const fin=finalSmashSpec(fighter.id);
  assert.ok(fin.name&&fin.name.length>=5,'each fighter needs a dedicated Final Smash name: '+fighter.id);
  assert.ok(fin.effect&&fin.effectFamily,'each fighter needs a named Final Smash effect and bitmap family: '+fighter.id);
- assert.ok(['beam','rush','wave','sweep','orbit','boomerang','rain','burst','arc'].includes(fin.pattern),'each fighter needs a supported Final Smash choreography: '+fighter.id);
+ assert.ok(['beam','rush','wave','sweep','orbit','boomerang','rain','burst','arc','spiral','cross','column','bounce','drill'].includes(fin.pattern),'each fighter needs a supported Final Smash choreography: '+fighter.id);
  assert.ok(PIXEL_EFFECT_FAMILIES.includes(fin.effectFamily),'Final Smash must use a registered pixel effect family: '+fighter.id+' / '+fin.effectFamily);
  assert.ok(!finalSmashNames.has(fin.name),'Final Smash names must be fighter-specific: '+fighter.id);
  assert.ok(!finalSmashEffects.has(fin.effect),'Final Smash effect IDs must be fighter-specific: '+fighter.id);
