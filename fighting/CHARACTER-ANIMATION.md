@@ -176,3 +176,10 @@ The above are code-rendering and deterministic smoke checks, not screenshot-base
 - The glyph is composited over each fighter's special-move bitmap, over named projectile bitmaps when the projectile carries its source fighter ID, and over hit/grab/throw/KO world effects when the simulation passes that ID through.
 - Coverage tests render all 78 base marks and all 312 directional-special marks, validate 16×16 pixel dimensions, and assert the 78 base patterns are distinct.
 - This is procedural pixel-art identity detail, not a substitute for 78 individually hand-drawn attack-effect sheets or a screenshot-level visual comparison against Crusade.
+
+
+### Higher-detail raster atlas cells — 2026-12-11
+
+- Increased sampled animation atlas cells from 40×52 to **48×62 pixels**, preserving more of the original 72×92 character drawing before nearest-neighbor display scaling.
+- Kept the 55-state × 32-sample layout (1,760 raster samples per base fighter) and six-atlas cache ceiling; this raises worst-case six-atlas pixel storage by about 44%, so it remains a deliberate quality/memory trade-off rather than a free increase.
+- CI now asserts the larger frame dimensions. This remains generated raster animation, not 1,760 independent hand-drawn frames per fighter.
