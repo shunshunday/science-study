@@ -108,6 +108,12 @@ for(const hazard of new Set(STAGES.map(stage=>stage.hazard))){
 for(const [hazard,field] of [['falling-rocks','sawWorldProjectile'],['energy-sweep','sawWorldProjectile'],['laser-sweep','sawWorldProjectile'],['shockwave','sawWorldProjectile'],['meteor-rain','sawWorldProjectile'],['vanishing-platform','sawHidden'],['spring-platform','sawSpring'],['moving-platform','sawMoving'],['rise-water','sawWater'],['gravity-well','sawGravity'],['wind','sawWind']]){
  if([...STAGES].some(stage=>stage.hazard===hazard))assert.ok(stageHazardRuntime.get(hazard)?.[field],hazard+' must activate in a live match simulation');
 }
+const finalSmashProfiles=FIGHTERS.map(def=>finalSmashSpec(def.id));
+for(const profile of finalSmashProfiles){
+ for(const key of ['pathPhase','pathFrequency','pathAmplitude','pathSpeed'])assert.ok(Number.isFinite(profile[key])&&profile[key]>0,'Final Smash must define an individual '+key+' envelope');
+}
+assert.ok(new Set(finalSmashProfiles.map(profile=>profile.pathPhase)).size>=70,'Final Smash path phase must be individually tuned across the roster');
+for(const key of ['pathFrequency','pathAmplitude','pathSpeed'])assert.ok(new Set(finalSmashProfiles.map(profile=>profile[key])).size>=10,'Final Smash '+key+' must vary across characters');
 const finalSmashNames=FIGHTERS.map(def=>finalSmashSpec(def.id).name);
 assert.equal(new Set(finalSmashNames).size,78,'every fighter should have a named Final Smash');
 const finalSmashFamilies=FIGHTERS.map(def=>finalSmashSpec(def.id).effectFamily);
@@ -129,6 +135,7 @@ const physics=read('../src/core/physics.js');
 assert.ok(physics.includes("if(p.kind==='seeker'||p.homing)"),'data-driven homing special projectiles must steer toward opponents');
 assert.ok(physics.includes("if(p.trajectory==='orbit')")&&physics.includes("if(p.trajectory==='wave')")&&physics.includes("if(p.trajectory==='arc')"),'orbit, wave and lobbed projectiles need real paths in physics');
 assert.ok(physics.includes("returning:trajectory==='returning'")&&physics.includes("homing:trajectory==='homing'"),'special trajectory metadata must reach live projectiles');
+assert.ok(physics.includes('pathPhase:fin.pathPhase')&&physics.includes('(fin.pathFrequency||1)')&&physics.includes('(fin.pathAmplitude||1)'),'Final Smash must apply per-fighter movement envelopes');
 const returnOwner={slot:0,alive:true,x:100,y:120,w:42};
 const homingTarget={slot:1,alive:true,x:520,y:100,w:42},homingSource={slot:0,alive:true,x:100,y:100,w:42};
 const homingShot={kind:'signature-area',owner:0,x:100,y:100,vx:0,vy:0,life:1,r:10,age:0,homing:true,gravityless:true};
@@ -152,6 +159,7 @@ const match=read('../src/core/match.js');
 assert.ok(match.includes('effectFamily:hitAttack.effectFamily||\'impact\''),'melee hit spark must use the exact attack effect family');
 assert.ok(match.includes('movesetFor(holder.id).attacks.jab.effectFamily')&&match.includes('movesetFor(holder.id).attacks.ftilt.effectFamily'),'pummel and throw hit sparks must use the fighter identity');
 assert.ok(new Set(FIGHTERS.flatMap(def=>normalKeys.map(key=>movesetFor(def.id).attacks[key].effectFamily))).size>=10,'normal attacks must use a varied roster of pixel hit effects');
+assert.ok(match.includes('(p.pathPhase||0)'),'Final Smash hitbox path must use fighter-specific phase offsets');
 const sprite=read('../src/render/fighter-sprite.js');
 const renderer=read('../src/render/renderer.js');
 const pixelEffects=read('../src/render/pixel-effects.js');
@@ -187,4 +195,4 @@ for(const token of ['signature-beam','signature-area'])assert.ok(Object.hasOwn(P
 assert.ok(renderer.includes('drawPixelProjectile(c,p,kind)'), 'all live projectiles must use pixel-only rendering');
 for(const token of ["grab:['KeyO']","taunt:['Digit1']","finalSmash:['KeyP']"])assert.ok(main.includes(token),'keyboard mapping missing '+token);
 
-console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, 78 individually tuned movement signatures, 312 move-aware special pose tracks, 1,248 individual normal attack pose tracks, fighter-specific melee hit spark families, ten trajectory types across 312 specials, 13 stage hazard modes with live simulation checks, 25 Final Smash effect families including 14 character signatures, eight new character-specific special sets, homing, wave, orbit and arc trajectory runtime checks, returning boomerang travel and catch behavior, get-up actions, network-safe hit windows and move-specific effect families.');
+console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, 78 individually tuned movement signatures, 312 move-aware special pose tracks, 1,248 individual normal attack pose tracks, fighter-specific melee hit spark families, ten trajectory types across 312 specials, 13 stage hazard modes with live simulation checks, 25 Final Smash effect families including 78 unique motion envelopes and 14 choreography types, eight new character-specific special sets, homing, wave, orbit and arc trajectory runtime checks, returning boomerang travel and catch behavior, get-up actions, network-safe hit windows and move-specific effect families.');
