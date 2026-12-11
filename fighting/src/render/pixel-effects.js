@@ -399,7 +399,7 @@ export function drawPixelProjectile(ctx,p={},kind="impact"){
   ["tech",/geno|plasma|tech|seeker|samus|kamehameha|beam/i]
  ];
  const classifiedName=special?String(style):name;
- let family=special?familyOf(p.effectFamily||p.effect||classifiedName): (PIXEL_PROJECTILE_FAMILIES[name]||familyOf(name));
+ let family=special?familyOf(p.effectFamily||p.effect||classifiedName): (p.effectFamily||p.effect?familyOf(p.effectFamily||p.effect):(PIXEL_PROJECTILE_FAMILIES[name]||familyOf(name)));
  if(PIXEL_PROJECTILE_FAMILIES[classifiedName])family=PIXEL_PROJECTILE_FAMILIES[classifiedName];
  if(!P[family])for(const [candidate,re] of map)if(re.test(classifiedName)){family=candidate;break;}
  const pal=paletteFor(family,p.color,p.light),stampName=special?String(style):name;
