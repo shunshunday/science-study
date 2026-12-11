@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {FIGHTERS} from '../src/catalog/fighters.js';
-import {SPRITE_FRAMES_PER_STATE,SPRITE_FRAME_STATES,SPRITE_FRAMES_PER_FIGHTER,spriteFrameCountForFighter} from '../src/render/fighter-sprite.js';
+import {SPRITE_FRAMES_PER_STATE,SPRITE_FRAME_STATES,SPRITE_FRAMES_PER_FIGHTER,spriteFrameCountForFighter,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT} from '../src/render/fighter-sprite.js';
+import {PIXEL_EFFECT_FAMILIES,PIXEL_EFFECT_PATTERN_COUNT} from '../src/render/pixel-effects.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const fighters = read('../src/catalog/fighters.js');
@@ -16,9 +17,13 @@ const sound = read('../src/sound.js');
 const animationLab = read('../animation-lab.html');
 
 assert.equal(FIGHTERS.length,78,'expected all 78 fighters for sprite frame baking');
-assert.ok(SPRITE_FRAMES_PER_STATE>=10,'each animation state needs at least ten raster frames');
+assert.ok(SPRITE_FRAMES_PER_STATE>=32,'each animation state needs at least 32 raster frames');
 assert.equal(SPRITE_FRAME_STATES.length,55,'the sprite atlas must cover all 55 playable animation states');
-assert.equal(SPRITE_FRAMES_PER_FIGHTER,550,'each fighter must have exactly 550 raster animation frames');
+assert.equal(SPRITE_FRAMES_PER_FIGHTER,1760,'each fighter must have exactly 1,760 raster animation frames');
+assert.equal(SPRITE_FRAME_WIDTH,40,'atlas cells must use compact pixel-art width');
+assert.equal(SPRITE_FRAME_HEIGHT,52,'atlas cells must use compact pixel-art height');
+assert.ok(PIXEL_EFFECT_FAMILIES.length>=24,'pixel move effects must cover at least 24 distinct families');
+assert.ok(PIXEL_EFFECT_PATTERN_COUNT>=300,'pixel effect families must contain substantial bitmap patterns');
 for(const fighter of FIGHTERS){
  assert.equal(spriteFrameCountForFighter(fighter.id),SPRITE_FRAMES_PER_FIGHTER,'each fighter needs its own full sprite-frame atlas: '+fighter.id);
 }
@@ -80,8 +85,12 @@ for (const kind of characterProjectiles) {
 }
 assert.ok(sprite.includes('function drawMaterialHighlights'), 'material shading pass missing');
 assert.ok(sprite.includes('scheduleFrameAtlas(f)'), 'fighter render loop must schedule real raster sprite-frame baking');
-assert.ok(sprite.includes('ctx.drawImage(atlas.canvas,sx,sy,W,H'), 'live animation must sample the baked per-fighter atlas');
+assert.ok(sprite.includes('ctx.drawImage(atlas.canvas,sx,sy,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT'), 'live animation must sample the baked per-fighter atlas');
 assert.ok(sprite.includes('SPRITE_ATLAS_BATCH_SIZE'), 'sprite atlas generation must be split into safe animation-frame batches');
+assert.ok(sprite.includes('SPRITE_FRAME_WIDTH'), 'atlas must use compact nearest-neighbor pixel-art cells');
+assert.ok(sprite.includes('drawPixelMoveEffect(c,family,phase'), 'fighter attacks and specials must use bitmap pixel-art effects');
+assert.ok(sprite.includes('drawPixelWeaponTrail(c,'), 'weapon trails must use discrete pixel clusters');
+assert.ok(renderer.includes('drawPixelEffectMark(c,p)'), 'signature marks must use bitmap pixel art');
 assert.ok(sprite.includes('function snapSpritePixelGrid'), 'baked sprites must be quantized onto a crisp pixel-art grid');
 assert.ok(sprite.includes('snapSpritePixelGrid(this.b)'), 'every generated atlas frame must pass through pixel-grid rasterization');
 assert.ok(sprite.includes('frameAtlasCache.size>6'), 'sprite atlas cache must stay bounded for multi-player memory use');
@@ -115,4 +124,4 @@ for (const theme of ['nature', 'castle', 'city', 'space', 'forge', 'water', 'dre
 const braces = (css.match(/{/g) || []).length - (css.match(/}/g) || []).length;
 assert.equal(braces, 0, 'stylesheet braces must balance');
 
-console.log('Art coverage passed: 78 fighters, portraits, unique rigs, costume selectors, six-player select layout, 550 raster animation frames per fighter, eight-costume animation lab, special projectiles, material shading, weapon trails, SFX cues and themed stages are wired.');
+console.log('Art coverage passed: 78 fighters, portraits, unique rigs, costume selectors, six-player select layout, 1,760 raster animation frames per fighter, eight-costume animation lab, special projectiles, material shading, weapon trails, SFX cues and themed stages are wired.');
