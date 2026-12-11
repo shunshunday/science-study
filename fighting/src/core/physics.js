@@ -180,10 +180,13 @@ function special(f,input){
   Object.assign(f.attack,{moveKey:'signature-'+direction,moveName:signature.name,maxLife:life,life,age:0,windup:signature.windup,active:signature.active,recovery:signature.recovery,damage:signature.damage*power,base:signature.base*(fs.knockback||1),reach:Math.max(f.attack.reach,signature.radius*2),angle:signature.angle,hitHeight:signature.radius*2,hit:new Set(),hitAt:new Map(),rehit:0});
   f.attackCd=Math.max(.2,life);return null;
  }
- const projectileKind=signature.role==='beam'?'signature-beam':signature.role==='rush'?'signature-rush':signature.role==='trap'?'signature-trap':signature.role==='guard'?'signature-guard':'signature-area';
- const shot={owner:f.slot,fighterId:f.id,direction,x:f.x+f.facing*35,y:f.y-24,vx:f.facing*(signature.speed||460),vy:0,life:signature.life,r:signature.radius,damage:signature.damage*power,base:signature.base*(fs.knockback||1),angle:signature.angle,color:d.color,kind:projectileKind,fxKind:projectileKind,effect:signature.effect,moveName:signature.name,startup:signature.windup,active:signature.active,hit:new Set()};
+ const trajectory=signature.trajectory||'linear';
+ const projectileKind=trajectory==='homing'?'signature-area':trajectory==='returning'?'signature-area':signature.role==='beam'?'signature-beam':signature.role==='rush'?'signature-rush':signature.role==='trap'?'signature-trap':signature.role==='guard'?'signature-guard':'signature-area';
+ const curved=['orbit','wave','arc','field'].includes(trajectory);
+ const shot={owner:f.slot,fighterId:f.id,direction,x:f.x+f.facing*35,y:f.y-24,vx:trajectory==='orbit'||trajectory==='wave'||trajectory==='field'?0:f.facing*(signature.speed||460),vy:trajectory==='lob'||trajectory==='arc'?-185:0,life:signature.life,r:signature.radius,damage:signature.damage*power,base:signature.base*(fs.knockback||1),angle:signature.angle,color:d.color,kind:projectileKind,fxKind:projectileKind,effect:signature.effect,effectFamily:signature.effect,moveName:signature.name,startup:signature.windup,active:signature.active,trajectory,homing:trajectory==='homing',returning:trajectory==='returning',returnAt:.42,returnSpeed:Math.max(560,(signature.speed||460)*1.18),gravityless:!['lob','arc'].includes(trajectory),gravity:trajectory==='lob'?980:trajectory==='arc'?780:0,duration:signature.life,pathOriginX:f.x+f.facing*35,pathOriginY:f.y-24,pathAmplitude:signature.radius*(trajectory==='wave'?.9:trajectory==='arc'?1.55:.62),pathFrequency:trajectory==='orbit'?7.2:trajectory==='wave'?8.4:0,pathRadius:signature.radius*1.35,pathYRadius:signature.radius*.82,hit:new Set()};
+ if(trajectory==='field')shot.vx=0;
  if(direction==='down'&&signature.role==='guard'){f.shield=Math.max(f.shield,.7);shot.kind='field';shot.vx=0;shot.r=Math.max(30,signature.radius);shot.life=.45;}
- if(direction==='down'&&signature.role!=='guard'&&signature.role!=='mobility'){shot.vx*=.35;shot.vy=-110;}
+ if(direction==='down'&&signature.role!=='guard'&&signature.role!=='mobility'&&trajectory==='linear'){shot.vx*=.35;shot.vy=-110;}
  return shot;
 }
 export function updateFighter(f,input,dt,platforms){
@@ -391,7 +394,7 @@ export function tickProjectile(p,dt,fighters,stage){
  p.age=(p.age||0)+dt;
  if(p.age<(p.startup||0))return p.life>0;
  p.life-=dt;
- if(p.kind==='seeker'){
+ if(p.kind==='seeker'||p.homing){
   const target=fighters.filter(f=>f.alive&&f.slot!==p.owner).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
   if(target){p.vx=clamp(p.vx+Math.sign(target.x-p.x)*420*dt,-500,500);p.vy=clamp(p.vy+Math.sign(target.y-p.y)*350*dt,-320,320);}
  }
@@ -409,6 +412,27 @@ export function tickProjectile(p,dt,fighters,stage){
  if(p.kind==='mine'&&p.y>stage.floor-25){p.y=stage.floor-25;p.vy=0;p.vx=0;}
  const gravityless=p.gravityless??['field','ice-blizzard','final-smash','signature-beam','signature-guard','signature-area'].includes(p.kind);
  p.vy+=(gravityless?0:(p.gravity??1050))*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+ if(p.trajectory==='orbit'){
+  const angle=(p.age||0)*(p.pathFrequency||7.2),cx=p.pathOriginX??p.x,cy=p.pathOriginY??p.y;
+  p.x=cx+Math.cos(angle)*(p.pathRadius||p.r*1.35);
+  p.y=cy+Math.sin(angle)*(p.pathYRadius||p.r*.82);
+ }else if(p.trajectory==='wave'){
+  p.y=(p.pathOriginY??p.y)+Math.sin((p.age||0)*(p.pathFrequency||8.4))*(p.pathAmplitude||p.r*.8);
+ }else if(p.trajectory==='arc'){
+  const progress=Math.max(0,Math.min(1,(p.age||0)/Math.max(.01,p.duration||p.life||1)));
+  p.y=(p.pathOriginY??p.y)-Math.sin(progress*Math.PI)*(p.pathAmplitude||p.r*1.2);
+ }
+ if(p.returning&&p.kind!=='final-smash'){
+  if(p.age>=(p.returnAt??.52))p.returningHome=true;
+  if(p.returningHome){
+   const owner=fighters.find(f=>f.slot===p.owner&&f.alive);
+   if(owner){
+    const dx=owner.x-p.x,dy=(owner.y-18)-p.y,distance=Math.hypot(dx,dy),speed=p.returnSpeed||700;
+    if(distance<owner.w*.58+12){p.caught=true;p.life=0;}
+    else{p.vx=dx/distance*speed;p.vy=dy/distance*speed;}
+   }else p.returningHome=false;
+  }
+ }
  return p.life>0&&p.x>-260&&p.x<1540&&p.y>-300&&p.y<1000;
 }
 export function isKO(f,blast){
