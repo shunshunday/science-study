@@ -22,8 +22,8 @@ const animationLab = read('../animation-lab.html');
 
 assert.equal(FIGHTERS.length,78,'expected all 78 fighters for sprite frame baking');
 assert.ok(SPRITE_FRAMES_PER_STATE>=32,'each animation state needs at least 32 raster frames');
-assert.equal(SPRITE_FRAME_STATES.length,55,'the sprite atlas must cover all 55 playable animation states');
-assert.equal(SPRITE_FRAMES_PER_FIGHTER,1760,'each fighter must have exactly 1,760 raster animation frames');
+assert.equal(SPRITE_FRAME_STATES.length,71,'the sprite atlas must cover all 71 playable animation states, including sixteen exact attack clips');
+assert.equal(SPRITE_FRAMES_PER_FIGHTER,2272,'each fighter must have exactly 2,272 raster animation frames');
 assert.equal(SPRITE_FRAME_WIDTH,48,'atlas cells must preserve more character pixel detail');
 assert.equal(SPRITE_FRAME_HEIGHT,62,'atlas cells must preserve more character pixel detail');
 assert.equal(PIXEL_EFFECT_FAMILIES.length,38,'effect atlas must include the full 38-family pixel vocabulary');
@@ -85,6 +85,7 @@ for(const fighter of FIGHTERS){
 }
 drawPixelWorldEffect(pixelRecorder,{x:0,y:0,life:.3,max:1,type:'ko'});
 
+for(const move of ['jab','jab2','jab3','rapid','dash','ftilt','utilt','dtilt','fsmash','usmash','dsmash','nair','fair','bair','uair','dair'])assert.ok(SPRITE_FRAME_STATES.includes('attack-'+move),'atlas must bake a dedicated normal attack state: '+move);
 const glyphRowsByFighter=new Map(),specialGlyphRows=new Set(),specialGlyphCount={value:0},finalSmashGlyphRows=new Set(),finalSmashNames=new Set(),finalSmashEffects=new Set(),finalSmashPatterns=new Set();
 for(const fighter of FIGHTERS){
  const look=VISUALS[fighter.id],family=look.fx||'impact';
