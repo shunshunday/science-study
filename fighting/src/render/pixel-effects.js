@@ -24,21 +24,174 @@ const P={
  speed:["............","BB..........","BBBB........","..BBBB......","....BBBB....","......BBBB..","........BBBB","..........BB","............","............","............","............"],
  goo:["............","....BBBB....","..BBWWWWBB..",".BBWWKKWWBB.","BBWWKAAKWWBB","BBWWKAAKWWBB",".BBWWKKWWBB.","..BBWWWWBB..","....BBBB....","...B..B.....","..BB..BB....","............"],
  objection:["....BBBB....","...BWWWWB...","...BKKKKB...","...BKKKKB...","...BKKKKB...","...BKKKKB...","...BKKKKB...","....BBBB....",".....BB.....",".....BB.....","............",".....BB....."],
- retro:["............","..BBBBBBBB..","..BKKKKKKB..","..BKWWWWKB..","..BKWAAWKB..","..BKWWWWKB..","..BKKKKKKB..","..BBBBBBBB..","............","..BB....BB..","............","............"]
+ retro:["............","..BBBBBBBB..","..BKKKKKKB..","..BKWWWWKB..","..BKWAAWKB..","..BKWWWWKB..","..BKKKKKKB..","..BBBBBBBB..","............","..BB....BB..","............","............"],
+quake:["....B..B....","...BB..BB...","..B......B..","BBB.BBBB.BBB","...B.BB.B...","..BB.BB.BB..","BBBBBBBBBBBB","..BB.BB.BB..","...B.BB.B...","BBB.BBBB.BBB","..B......B..","............"],
+ ki:[".....B......","....BBB.....","...BAAAB....","..BAWWAAB...","BBAWWWWAABB.","BAWWKKWWAAB.","BAWWKKWWAAB.","BBAWWWWAABB.","..BAWWAAB...","...BAAAB....","....BBB.....",".....B......"],
+ smoke:["............","....BBBB....","..BB....BB...","BB...BB...BB.","B...BBBB...B.","B..BB..BB..B.","BB...BB...BB.","..BB....BB...","....BBBB....","...B....B....","............","............"],
+ crystal:[".....B......","....BBB.....","...BWWWB....","..BWWKWWB..."," .BWWKAAKWB..".replaceAll(" ",""),"BWWKAAAAKWWB.","BBWKAAAAKWBB."," .BWWKAAKWB..".replaceAll(" ",""),"..BWWKWWB....","...BWWWB.....","....BBB......",".....B......."],
+ bubble:["............","...BBBB......","..BWWWWB.....",".BWWKKWWB....",".BWWWWWWB..BBB","..BWWWWB..BWWB","...BBBB...BBBB",".........BWWB.","..........BBB.","............","............","............"],
+ rune:["....BBBB....","...BWWWWB...","..BWKAAKWB..",".BWK....KWB.","BWK..BB..KWB.","BW...BB...WB.","BW...BB...WB.","BWK..BB..KWB.",".BWK....KWB..","..BWKAAKWB...","...BWWWWB....","....BBBB....."],
+ sand:["............",".....BB.....","....BAAB....","...BAAABB...","..BAABBBAA..",".BAABB..BAAB","BAABB....BAAB",".BAABB..BAAB..","..BAABBBAA...","...BAAABB....","....BBBB.....","............"],
+ sonic:["B...........","BB..........","BBB.........","BBBB........","BBBBB.......","BBBBBB......","BBBBBBB.....","BBBBBBBB....","BBBBBBBBB...","BBBBBBBBBB..","BBBBBBBBBBB.","BBBBBBBBBBBB"],
+ spectral:["............","....BBBB....","..BBWWWWBB..."," .BWWKKWWB..".replaceAll(" ",""),"BWWKAAKWWB...","BWWAAAAWWB...","BWWKAAKWWB..."," .BWWKKWWB..".replaceAll(" ",""),"..BBWWWWBB...","....BBBB....","...B....B....","............"],
+ magma:["............",".....BB.....","....BAAB....","...BAAABB...","..BAABBBBAA..",".BAABBBBBBAAB","BAABBAKKBAABB","BAABBAKKBAABB",".BAABBBBBBAA.","..BAABBBBA....","...BAABBA.....","....BBBB......"],
+ steam:["............","....BBBB....","..BB....BB...","..B......B...","....BB.......","...B..B......","..B....B.....",".B......B....","BB........BB.","..BB....BB...","....BBBB.....","............"],
+ shard:[".....B......","....BBB.....","...BWWWB....","..BWWKWWB..."," .BWWKAAKWB..".replaceAll(" ",""),"BWWKAAAAKWWB.","BBWKAAAAKWBB.","BWWKAAAAKWWB."," .BWWKAAKWB..".replaceAll(" ",""),"..BWWKWWB....","...BWWWB.....","....BBB......",".....B......"]
 };
 for(const rows of Object.values(P))for(let i=0;i<rows.length;i++)rows[i]=rows[i].slice(0,12).padEnd(12,'.');
-const aliases={fire:"fire",explosion:"explosion",ice:"ice",electric:"electric",slash:"slash",psychic:"psychic",arcane:"arcane","blue-magic":"arcane",dark:"dark",chaos:"dark",aura:"psychic",wind:"wind",speed:"speed",tech:"tech",plasma:"tech",metal:"metal",nature:"nature",goo:"goo",star:"star",light:"light",heart:"heart",music:"music",objection:"objection",retro:"retro",ink:"ink",grid:"grid",glitch:"glitch",water:"water",poison:"poison",impact:"impact"};
+const aliases={fire:"fire",explosion:"explosion",ice:"ice",electric:"electric",slash:"slash",psychic:"psychic",arcane:"arcane","blue-magic":"arcane",dark:"dark",chaos:"dark",aura:"psychic",wind:"wind",speed:"speed",tech:"tech",plasma:"tech",metal:"metal",nature:"nature",goo:"goo",star:"star",light:"light",heart:"heart",music:"music",objection:"objection",retro:"retro",ink:"ink",grid:"grid",glitch:"glitch",water:"water",poison:"poison",impact:"impact",quake:"quake",ki:"ki",smoke:"smoke",crystal:"crystal",bubble:"bubble",rune:"rune",sand:"sand",sonic:"sonic",spectral:"spectral",magma:"magma",steam:"steam",shard:"shard"};
 const theme={impact:["#8ca9c4","#d7e9f4","#fff7df"],fire:["#ff704a","#ffc65b","#fff1ba"],explosion:["#e94d46","#ffbf56","#fff4cb"],ice:["#58bfe6","#b6f2ff","#f4ffff"],electric:["#e4c33e","#fff28b","#fffde5"],slash:["#6bc9ed","#d9f8ff","#ffffff"],psychic:["#9c78e7","#d5b5ff","#fbf2ff"],arcane:["#8258c9","#c6a4ff","#fff3ff"],dark:["#633b8f","#9c6ac8","#efdbff"],wind:["#72cce0","#c2f3fb","#ffffff"],speed:["#48b9e7","#c0f5ff","#ffffff"],tech:["#4a9fbd","#9fe6f4","#f3ffff"],nature:["#4f9f56","#9edb7b","#edffd7"],goo:["#66b77a","#b4eaa5","#f4ffe4"],star:["#e6ba4b","#ffe78b","#fffbd8"],light:["#e4c96f","#fff1ad","#fffdf1"],heart:["#dc6488","#ffaac8","#ffeaf1"],music:["#bd7fd7","#edb2ea","#fff0ff"],water:["#438bc8","#8edcf3","#effdff"],poison:["#78ad4b","#b9e879","#f2ffd7"],metal:["#8496a7","#c8d6df","#ffffff"],ink:["#33415e","#748db3","#edf7ff"],glitch:["#6a91d3","#9de6f2","#ffffff"],retro:["#d28b4c","#f3c87a","#fff0ca"],objection:["#d6a345","#ffe27c","#fff9dc"]};
-function familyOf(name="impact"){if(aliases[name])return aliases[name];const key=Object.keys(aliases).find(k=>name.includes(k));return aliases[key]||"impact";}
+Object.assign(theme,{
+ quake:["#71849b","#aebed0","#f3f7ff"],ki:["#e58d48","#ffd18b","#fff4d5"],
+ smoke:["#69758a","#b3bdc9","#f3f5f8"],crystal:["#5a9ac4","#a8e2f5","#f4ffff"],
+ bubble:["#5fafd0","#a9e9f4","#ffffff"],rune:["#8558bf","#c3a5ed","#fff2ff"],
+ sand:["#b17a42","#e5c184","#fff0c9"],sonic:["#3f9fc7","#9fe8f8","#ffffff"],
+ spectral:["#6f77b8","#c1c4f5","#ffffff"],magma:["#aa4637","#f08b44","#ffe0a1"],
+ steam:["#7b9eb6","#c6e1ef","#ffffff"],shard:["#548cbe","#a9d7fa","#f8ffff"]
+});
+
+function familyOf(name="impact"){
+ const value=String(name||"impact").toLowerCase();
+ if(aliases[value])return aliases[value];
+ const key=Object.keys(aliases).find(k=>value.includes(k));
+ return aliases[key]||"impact";
+}
 function paletteFor(family,color,light){const t=theme[family]||theme.impact;return {K:"#172238",D:"#344158",A:color||t[0],B:t[1],S:light||t[2],W:"#fffdf2"};}
 function drawBitmap(ctx,rows,x,y,scale,palette,flip=false){for(let row=0;row<rows.length;row++){const data=rows[row];for(let col=0;col<data.length;col++){const fill=palette[data[col]];if(!fill)continue;const px=Math.round(x+(flip?(data.length-1-col):col)*scale),py=Math.round(y+row*scale);ctx.fillStyle=fill;ctx.fillRect(px,py,scale,scale);}}}
 export const PIXEL_EFFECT_FAMILIES=Object.freeze(Object.keys(P));
 export const PIXEL_EFFECT_PATTERN_COUNT=Object.values(P).reduce((n,rows)=>n+rows.length,0);
 export function drawPixelEffectMark(ctx,p={}){const family=familyOf(p.effect||p.effectFamily||"impact"),rows=P[family]||P.impact,radius=Math.max(9,p.r||16),scale=Math.max(1,Math.min(7,Math.round(radius/8))),size=12*scale,pal=paletteFor(family,p.color,p.light);ctx.save();ctx.globalAlpha=p.alpha??.96;drawBitmap(ctx,rows,-size/2,-size/2,scale,pal,Boolean(p.flip));for(let i=0;i<8;i++){const a=(i*Math.PI/4)+(p.phase||0)*.08,dist=radius*(.72+(i%3)*.19),x=Math.round(Math.cos(a)*dist/scale)*scale,y=Math.round(Math.sin(a)*dist/scale)*scale;ctx.fillStyle=i%2?pal.A:pal.S;ctx.fillRect(x,y,scale,scale);}ctx.restore();}
-export function drawPixelMoveEffect(ctx,effect,phase=0,color,light,id="",state=""){const family=familyOf(effect),rows=P[family]||P.impact,pal=paletteFor(family,color,light),tick=Math.floor((phase||0)*1.7),step=tick%4===0?3:2,centerX=state==="special-side"?47:36,centerY=state==="special-up"?31:state==="special-down"?57:state.startsWith("smash")?43:45,size=12*step,seed=String(id).split("").reduce((n,ch)=>n+ch.charCodeAt(0),0);ctx.save();ctx.globalAlpha=.78+((tick%3)*.06);drawBitmap(ctx,rows,Math.round(centerX-size/2),Math.round(centerY-size/2),step,pal,(seed&1)===1);const echoX=centerX+(tick%2?13:-13),echoY=centerY+(tick%3-1)*8;drawBitmap(ctx,rows.slice(2,10),Math.round(echoX-8),Math.round(echoY-8),2,{...pal,A:pal.B,B:pal.S},(seed&2)===2);for(let i=0;i<10;i++){const x=7+((seed+i*17+tick*7)%58),y=9+((seed*3+i*13-tick*5+1000)%70),s=i%3===0?3:2;ctx.fillStyle=i%2?pal.S:pal.A;ctx.fillRect(Math.round(x/s)*s,Math.round(y/s)*s,s,s);if(i%3===0){ctx.fillStyle=pal.K;ctx.fillRect(Math.round(x/s)*s+s,Math.round(y/s)*s,2,2);}}ctx.restore();}
-export function drawPixelWeaponTrail(ctx,{phase=0,progress=0,color="#e7f4ff",light="#fff",weapon="sword",state=""}={}){const active=state==="jab"||state==="jab2"||state==="jab3"||state==="rapid"||state==="dash-attack"||state.startsWith("strong")||state.startsWith("smash")||state.startsWith("air")||state.startsWith("special-")||state==="getup-attack"||state==="ledge-attack";if(!active)return;const power=state.startsWith("smash")||state==="jab3"?1.25:state==="rapid"?.6:1,radius=weapon==="hammer"?27:weapon==="staff"?28:weapon==="claw"?24:34,start=-1.12+Math.max(0,Math.min(1,progress))*1.52+(phase*.025);ctx.save();ctx.globalAlpha=.84*power;for(let i=0;i<21;i++){const t=i/20,a=start+t*1.18,x=51+Math.cos(a)*radius,y=42+Math.sin(a)*radius*.75,px=Math.round(x/2)*2,py=Math.round(y/2)*2;ctx.fillStyle=i%4===0?light:color;ctx.fillRect(px,py,2,2);if(i%3===0){ctx.fillStyle="#172238";ctx.fillRect(px,py+2,2,2);}}ctx.restore();}
-
-
+function drawPixelStroke(ctx,points,color,size=2){
+ for(let i=1;i<points.length;i++){
+  const [x1,y1]=points[i-1],[x2,y2]=points[i],distance=Math.max(1,Math.hypot(x2-x1,y2-y1));
+  const steps=Math.ceil(distance/Math.max(1,size));
+  for(let n=0;n<=steps;n++){
+   const t=n/steps,px=Math.round((x1+(x2-x1)*t)/size)*size,py=Math.round((y1+(y2-y1)*t)/size)*size;
+   ctx.fillStyle=color;ctx.fillRect(px,py,size,size);
+  }
+ }
+}
+function drawFamilyAccent(ctx,family,cx,cy,radius,palette,frame,seed){
+ const wobble=(frame%4)-1.5,step=2;
+ if(family==="slash"||family==="shard"||family==="metal"){
+  for(let k=0;k<3;k++){
+   const shift=k*5+wobble;
+   drawPixelStroke(ctx,[[cx-radius*.75,cy+radius*.4+shift],[cx-radius*.25,cy-radius*.15+shift],[cx+radius*.32,cy-radius*.35+shift],[cx+radius*.72,cy-radius*.68+shift]],k===1?palette.S:palette.A,step);
+  }
+ }else if(family==="fire"||family==="magma"){
+  for(let k=0;k<5;k++){
+   const x=cx-radius*.48+k*radius*.23+((frame+k)%3-1)*2,top=cy-radius*.72+((seed+k)%3)*3;
+   drawPixelStroke(ctx,[[x,cy+radius*.58],[x-3,cy+radius*.18],[x+3,top+5],[x,top]],k%2?palette.B:palette.S,step);
+  }
+ }else if(family==="electric"){
+  for(let k=0;k<4;k++){
+   const x=cx-radius*.5+k*radius*.32;
+   drawPixelStroke(ctx,[[x,cy-radius*.62],[x-4,cy-radius*.18],[x+4,cy+2],[x-3,cy+radius*.42]],k%2?palette.S:palette.B,2);
+  }
+ }else if(family==="quake"){
+  for(let k=0;k<3;k++){
+   const y=cy+radius*.18+k*4;
+   drawPixelStroke(ctx,[[cx-radius*.8,y],[cx-radius*.35,y-3],[cx-radius*.12,y+3],[cx+radius*.12,y-4],[cx+radius*.42,y+2],[cx+radius*.8,y-2]],k===1?palette.S:palette.A,2);
+  }
+ }else if(family==="ice"||family==="crystal"){
+  for(let k=0;k<5;k++){
+   const x=cx-radius*.65+k*radius*.32,h=radius*(.4+((k+frame)%3)*.12);
+   drawPixelStroke(ctx,[[x-h*.35,cy+radius*.4],[x,cy-h],[x+h*.35,cy+radius*.4]],k%2?palette.S:palette.B,2);
+  }
+ }else if(family==="wind"||family==="speed"||family==="sonic"){
+  for(let k=0;k<4;k++){
+   const y=cy-radius*.42+k*radius*.27+((frame+k)%2)*2;
+   drawPixelStroke(ctx,[[cx-radius*.85, y+4],[cx-radius*.15,y],[cx+radius*.65,y-5]],k%2?palette.S:palette.B,2);
+  }
+ }else if(family==="psychic"||family==="arcane"||family==="rune"||family==="spectral"||family==="ki"){
+  for(let ring=0;ring<2;ring++){
+   const r=radius*(.54+ring*.25),segments=16+ring*8,phase=frame*.19+seed*.03;
+   for(let i=0;i<segments;i+=2){
+    const a=i/segments*Math.PI*2+phase,x=Math.round((cx+Math.cos(a)*r)/step)*step,y=Math.round((cy+Math.sin(a)*r*.72)/step)*step;
+    ctx.fillStyle=ring?palette.S:palette.B;ctx.fillRect(x,y,step,step);
+   }
+  }
+ }else if(family==="nature"||family==="sand"||family==="bubble"){
+  for(let k=0;k<7;k++){
+   const a=k*Math.PI/3.5+frame*.1,dist=radius*(.4+(k%3)*.16),x=cx+Math.cos(a)*dist,y=cy+Math.sin(a)*dist*.7;
+   ctx.fillStyle=k%2?palette.B:palette.S;ctx.fillRect(Math.round(x/3)*3,Math.round(y/3)*3,3,3);
+  }
+ }else if(family==="smoke"||family==="steam"||family==="goo"||family==="poison"){
+  for(let k=0;k<8;k++){
+   const a=k*Math.PI/4+frame*.16,r=radius*(.42+(k%3)*.13),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r*.7;
+   ctx.fillStyle=k%2?palette.A:palette.B;ctx.fillRect(Math.round(x/4)*4,Math.round(y/4)*4,4,4);
+  }
+ }else{
+  for(let k=0;k<8;k++){
+   const a=k*Math.PI/4+frame*.13,r=radius*(.52+(k%3)*.14),x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r*.7;
+   ctx.fillStyle=k%2?palette.S:palette.A;ctx.fillRect(Math.round(x/step)*step,Math.round(y/step)*step,step,step);
+  }
+ }
+}
+export function drawPixelMoveEffect(ctx,effect,phase=0,color,light,id="",state=""){
+ const family=familyOf(effect),rows=P[family]||P.impact,pal=paletteFor(family,color,light);
+ const tick=Math.floor((phase||0)*2.4),frame=((tick%6)+6)%6,seed=String(id).split("").reduce((n,ch)=>n+ch.charCodeAt(0),0);
+ const step=frame<2?2:frame<4?3:2,centerX=state==="special-side"?48:state==="special-up"?36:state==="special-down"?36:state.startsWith("smash")?36:36;
+ const centerY=state==="special-up"?29:state==="special-down"?58:state.startsWith("smash")?42:45;
+ const radius=(state.startsWith("smash")?24:state.startsWith("special-")?22:17)+(frame%3)*2;
+ const size=12*step;
+ ctx.save();
+ ctx.globalAlpha=.92-(frame%3)*.035;
+ drawBitmap(ctx,rows,Math.round(centerX-size/2),Math.round(centerY-size/2)+(frame%2?2:-1),step,pal,Boolean((seed+frame)&1));
+ // A smaller offset echo creates a layered, moving pixel silhouette rather than a static badge.
+ const echoX=centerX+(frame%2?radius*.54:-radius*.54),echoY=centerY+((frame%3)-1)*7;
+ drawBitmap(ctx,rows.slice(frame%3,10-(frame%3)),Math.round(echoX-8),Math.round(echoY-8),2,{...pal,A:pal.B,B:pal.S},Boolean(seed&2));
+ drawFamilyAccent(ctx,family,centerX,centerY,radius,pal,frame,seed);
+ for(let i=0;i<14;i++){
+  const a=(i*Math.PI/7)+(frame*.24)+(seed%11)*.03,dist=radius*(.8+(i%4)*.16),x=Math.round((centerX+Math.cos(a)*dist)/step)*step,y=Math.round((centerY+Math.sin(a)*dist*.72)/step)*step,s=i%4===0?3:2;
+  ctx.fillStyle=i%3===0?pal.S:i%2?pal.A:pal.B;ctx.fillRect(x,y,s,s);
+ }
+ ctx.restore();
+}
+export const PIXEL_WEAPON_TRAIL_TYPES=Object.freeze(["sword","staff","hammer","claw","fist"]);
+export function drawPixelWeaponTrail(ctx,{phase=0,progress=0,color="#e7f4ff",light="#fff",weapon="sword",state=""}={}){
+ const active=state==="jab"||state==="jab2"||state==="jab3"||state==="rapid"||state==="dash-attack"||state.startsWith("strong")||state.startsWith("smash")||state.startsWith("air")||state.startsWith("special-")||state==="getup-attack"||state==="ledge-attack";
+ if(!active)return;
+ const kind=PIXEL_WEAPON_TRAIL_TYPES.includes(String(weapon).toLowerCase())?String(weapon).toLowerCase():"fist";
+ const p=Math.max(0,Math.min(1,progress)),power=state.startsWith("smash")||state==="jab3"?1.3:state==="rapid"?.72:1;
+ const radius=kind==="hammer"?28:kind==="staff"?31:kind==="claw"?24:kind==="fist"?18:34;
+ const sweep=-1.22+p*1.55+phase*.018,step=2,alpha=.9*power;
+ ctx.save();ctx.globalAlpha=alpha;
+ if(kind==="sword"){
+  for(let layer=0;layer<3;layer++){
+   const points=[];
+   for(let i=0;i<=24;i++){const t=i/24,a=sweep+t*1.18,rr=radius-layer*4;points.push([51+Math.cos(a)*rr,42+Math.sin(a)*rr*.78]);}
+   drawPixelStroke(ctx,points,layer===1?light:color,step);
+  }
+  for(let i=0;i<7;i++){const t=i/7,a=sweep+t*1.18,x=51+Math.cos(a)*radius,y=42+Math.sin(a)*radius*.78;ctx.fillStyle=light;ctx.fillRect(Math.round(x/2)*2,Math.round(y/2)*2,3,3);}
+ }else if(kind==="hammer"){
+  const impactX=51+Math.cos(sweep+.62)*radius,impactY=42+Math.sin(sweep+.62)*radius*.78;
+  for(let i=0;i<9;i++){
+   const x=impactX+(i%3-1)*6,y=impactY+(Math.floor(i/3)-1)*6;
+   ctx.fillStyle=i%2?color:light;ctx.fillRect(Math.round(x/3)*3,Math.round(y/3)*3,4,4);
+  }
+  drawPixelStroke(ctx,[[51,42],[impactX-12,impactY-5],[impactX,impactY],[impactX+9,impactY+7]],color,4);
+  for(let i=0;i<6;i++){const a=i*Math.PI/3;ctx.fillStyle=light;ctx.fillRect(Math.round((impactX+Math.cos(a)*13)/2)*2,Math.round((impactY+Math.sin(a)*13)/2)*2,3,3);}
+ }else if(kind==="staff"){
+  const tipX=51+Math.cos(sweep+.7)*radius,tipY=42+Math.sin(sweep+.7)*radius*.78;
+  for(let ring=0;ring<2;ring++)for(let i=0;i<18;i+=2){const a=i/18*Math.PI*2+phase*.08+ring*.4,x=tipX+Math.cos(a)*(7+ring*5),y=tipY+Math.sin(a)*(7+ring*5);ctx.fillStyle=ring?color:light;ctx.fillRect(Math.round(x/2)*2,Math.round(y/2)*2,2,2);}
+  for(let i=0;i<8;i++){const a=i*Math.PI/4+phase*.1;ctx.fillStyle=i%2?light:color;ctx.fillRect(Math.round((tipX+Math.cos(a)*16)/2)*2,Math.round((tipY+Math.sin(a)*12)/2)*2,3,3);}
+ }else if(kind==="claw"){
+  for(let claw=0;claw<3;claw++){
+   const offset=(claw-1)*6;
+   drawPixelStroke(ctx,[[51,42+offset],[45,34+offset],[38,26+offset],[31,19+offset]],claw===1?light:color,2);
+   drawPixelStroke(ctx,[[48,45+offset],[42,39+offset],[36,32+offset]],color,2);
+  }
+ }else{
+  const x=51+Math.cos(sweep+.6)*radius,y=42+Math.sin(sweep+.6)*radius*.75;
+  for(let i=0;i<12;i++){
+   const a=i*Math.PI/6+phase*.06,dist=4+(i%3)*3;
+   ctx.fillStyle=i%3?color:light;ctx.fillRect(Math.round((x+Math.cos(a)*dist)/2)*2,Math.round((y+Math.sin(a)*dist)/2)*2,3,3);
+  }
+  drawPixelStroke(ctx,[[x-12,y+4],[x-5,y-2],[x+3,y-5]],light,2);
+ }
+ ctx.restore();
+}
 export const PIXEL_PROJECTILE_FAMILIES=Object.freeze({
  'kamehameha':'tech','galick-gun':'psychic','big-bang-attack':'explosion','final-flash':'light',
  'spirit-bomb':'star','gaster-blaster':'dark','bone-rush':'dark','dark-curse':'dark',
@@ -62,8 +215,33 @@ const PROJECTILE_BITMAPS={
  bomb:["....BBBB....","..BBWWWWBB..",".BBWWKKWWBB.","BBWWKAAKWWBB","BBWKAAAAKWBB","BBWKAAAAKWBB","BBWWKAAKWWBB",".BBWWKKWWBB.","..BBWWWWBB..","....BBBB....","...B..B.....","............"],
  skull:["....BBBB....","..BBWWWWBB..",".BWWWWWWWWB.","BWWKWWWWKWWB","BWWKWWWWKWWB","BWWWWWWWWWWB","BWWKAAKAAKWB",".BWWWWWWWWB.","..BBWWWWBB..","...BWWWWB...","....BBBB....","............"],
  bone:["............","BB..BB..BB..","BBBBBBBBBBBB","BB..BB..BB..","............","............","............","............","............","............","............","............"],
- pow:["BBBBBBBBBBBB","BWWWWWWWWWWB","BWWKKKKKKWWB","BWWKWWWWKWWB","BWWKWWWWKWWB","BWWKWWWWKWWB","BWWKKKKKKWWB","BWWWWWWWWWWB","BWWKKKKKKWWB","BWWKWWWWKWWB","BWWWWWWWWWWB","BBBBBBBBBBBB"]
+ pow:["BBBBBBBBBBBB","BWWWWWWWWWWB","BWWKKKKKKWWB","BWWKWWWWKWWB","BWWKWWWWKWWB","BWWKWWWWKWWB","BWWKKKKKKWWB","BWWWWWWWWWWB","BWWKKKKKKWWB","BWWKWWWWKWWB","BWWWWWWWWWWB","BBBBBBBBBBBB"],
+boomerang:["......BBBB..","....BBBWWB..","..BBB....B..",".BB......B..","BB.......B..","BB.......B..",".BB......B..","..BBB....B..","....BBBWWB..","......BBBB..","............","............"],
+ missile:["....BBBB....","...BWWWWB...","..BWWKKWWB..","BWWKAAAAKWWB","BWWKAAAAKWWB","BWWKAAAAKWWB","BWWKAAAAKWWB","BWWKAAAAKWWB","..BWWKKWWB..","...BWWWWB...","....BBBB....","...B..B....."],
+ turnip:["....BBBB....","...BWWWWB...","..BWWAAAAWB..",".BWWAAAAAAWB.","BWWAAAAAAKWWB","BWWAAAAAAKWWB",".BWWAAAAAAWB.","..BWWAAAAWB..","...BWWWWB...","....BBBB....","..B...B......","...BBB........"],
+ spore:["............",".....BB.....","...BBWWSBB...","..BWWKWWWB..",".BWWKAAKWWWB.","BWWAAAAAAWWS.","BWWAAAAAAWWB.",".BWWKAAKWWWB.","..BWWKWWWB...","...BBWWSBB...",".....BB.....","............"],
+ tornado:[".....BB.....","....BBBB....","...BB..BB....","..BB....BB...","....BBBB.....",".....BB......","....BBBB.....","...BB..BB....","..BB....BB...","...BBBB......","....BB.......","............"],
+ spring:["............","..BBBBBBBB..",".BW......WB.",".BW.BBBB.WB.","..BW....WB..","...BW..WB...","....BBBB....","....B..B.....","...BBBBBB....","..BB....BB...","............","............"],
+ starburst:[".....B......","...BBWWBB...","..BWWWWWWB..","BBBWWKKWWBBB","..BWWWWWWB..","...BBWWBB...",".....B......","....BBB.....","...B...B....","..B.....B...","............","............"],
+ capsule:["............","...BBBBBB...","..BWWWWWWB..",".BWWKKKKWWB.", "BWWKAAAAKWWB","BWWKAAAAKWWB","BWWKAAAAKWWB",".BWWKKKKWWB..","..BWWWWWWB...","...BBBBBB....","............","............"],
+ fireball:["............",".....BB.....","....BAAB....","...BAAABB...","..BAABBBBAA..",".BAABBBBBAAB.","BAABBBBBBAABB","BAABBBBBBAABB",".BAABBBBBAAB.","..BAABBBBAA...","...BAAABB....","....BBBB....."],
+ meteor:[".....BBBB...","...BBWWWWBB.","..BWWKKWWWWB.","BWWKAAAAKWWBB","BWWKAAAAKWWBB",".BWWKAAAAKWB.","..BWWKAAKWB..","...BWWWWB....","....BBBB.....",".....BB......","....BBBB.....","...BB..BB...."],
+ blade:["..........BB",".........BWWB","........BWWB.",".......BWWB..","......BWWB...",".....BWWB....","....BWWB.....","...BWWB......","..BWWB.......",".BWWB........","BWWB.........","BB............"],
+ leaf:[".....B......","....BBB.....","...BBWWB....","..BBWWKWB...",".BBWWKAAWB..","BBWWKAAAKWB.","BBWWKAAAKWB..",".BBWWKAAWB....","..BBWWKWB.....","...BBWWB......","....BBB.......",".....B........"],
+ hammer:["............","...BBBBBB...","..BWWWWWWB..","..BWWKKWWB..","...BBBBBB...","....BBBB.....",".....BB......",".....BB......","...BBBBBB....","..BB....BB...","............","............"],
+ shield:["....BBBB....","..BBWWWWBB..",".BWWKKKKWWB.","BWWKAAAAKWWB","BWWKAAAAKWWB","BWWKAAAAKWWB",".BWWKAAKWWB..","..BWWKWWB...","...BWWB.....","....BB......","............","............"],
+ orb:["............","....BBBB....","..BBWWWWBB..",".BWWKKKKWWB.","BWWKAAAAKWWB","BWWKAAAAKWWB","BWWKAAAAKWWB",".BWWKKKKWWB..","..BBWWWWBB...","....BBBB.....","............","............"],
+ shard:[".....B......","....BBB.....","...BWWWB....","..BWWKWWB..."," .BWWKAAKWB..".replaceAll(" ",""),"BWWKAAAAKWWB.","BBWKAAAAKWBB.","BWWKAAAAKWWB."," .BWWKAAKWB..".replaceAll(" ",""),"..BWWKWWB....","...BWWWB.....","....BBB......"]
 };
+
+export const PIXEL_PROJECTILE_SHAPES=Object.freeze({
+ "hero-arrow":"arrow","hero-boomerang":"boomerang","hero-bomb":"bomb","yoshi-egg":"egg","gaster-blaster":"skull","bone-rush":"bone","pow-block":"pow",
+ "samus-missile":"missile","samus-charge-shot":"capsule","samus-screw":"starburst","toad-turnip":"turnip","toad-spore":"spore","meta-tornado":"tornado",
+ "spring-ring":"spring","spin-charge":"starburst","star-cannon":"starburst","spirit-bomb":"meteor","dragon-fist":"fireball","super-dragon":"fireball",
+ "cross-slash":"blade","triforce-rush":"shield","titan-crash":"hammer","brave-tornado":"tornado","mewtwo-shadow-ball":"orb","geno-beam":"capsule",
+ "geno-flash":"starburst","signature-beam":"capsule","signature-rush":"starburst","signature-trap":"shield","signature-guard":"shield","signature-area":"orb"
+});
+
 function snap(value,step=2){return Math.round(value/step)*step;}
 function pixelBar(ctx,x,y,width,height,color,step=3){
  const left=snap(x,step),top=snap(y,step),right=snap(x+width,step),bottom=snap(y+height,step);
@@ -94,7 +272,8 @@ export function drawPixelProjectile(ctx,p={},kind="impact"){
  if(PIXEL_PROJECTILE_FAMILIES[classifiedName])family=PIXEL_PROJECTILE_FAMILIES[classifiedName];
  if(!P[family])for(const [candidate,re] of map)if(re.test(classifiedName)){family=candidate;break;}
  const pal=paletteFor(family,p.color,p.light),stampName=special?String(style):name;
- const rows=PROJECTILE_BITMAPS[stampName==="hero-arrow"?"arrow":stampName==="yoshi-egg"?"egg":stampName==="gaster-blaster"?"skull":stampName==="bone-rush"?"bone":stampName==="pow-block"?"pow":["bomb","hero-bomb","samus-bomb","sticky-bomb","mine"].includes(stampName)?"bomb":""];
+ const shapeKey=PIXEL_PROJECTILE_SHAPES[stampName]||(["bomb","hero-bomb","samus-bomb","sticky-bomb","mine"].includes(stampName)?"bomb":"");
+ const rows=PROJECTILE_BITMAPS[shapeKey]||null;
  ctx.save();ctx.shadowBlur=0;ctx.globalAlpha=.98;
  const beam=beamKinds.includes(name)||(special&&longBurst.some(s=>String(style).includes(s)));
  if(beam){
@@ -130,7 +309,7 @@ export function drawPixelWorldEffect(ctx,e={}){
  const family=e.effectFamily||e.effect|| (e.type==="final-smash"?"star":"impact");
  ctx.save();ctx.translate(snap(e.x||0),snap(e.y||0));ctx.globalAlpha=Math.max(.2,e.life/(e.max||1));
  if(e.type==="ko"){
-  for(let y=0;y<720;y+=6){pixelBar(ctx,-5,y,10,6,y%12===0?(e.color||"#fff"):"#293b59",2);}
+  const viewportHeight=ctx.canvas?.height||720;for(let y=0;y<viewportHeight;y+=6){pixelBar(ctx,-5,y,10,6,y%12===0?(e.color||"#fff"):"#293b59",2);}
  }else{
   for(let i=0;i<24;i++){
    const a=i*Math.PI/12,inner=radius*.45,outer=radius*(1.05+(i%4)*.12);
