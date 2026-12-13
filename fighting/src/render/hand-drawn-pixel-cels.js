@@ -501,6 +501,48 @@ const CEL_ROWS={
  '....BBBB......','...BBBBBBBB...','..BBBBWWBBBB..','..BBBBWWBBBB..',
  '...BBBBBBBB...','...BBBBBBBB...','..BB..BB.......','..BB..BB.......',
  '..TT..TT.......','..TT..TT.......'
+ ],
+ 'dark-link':[
+ '....KKKKKK....','...KKKKKKKK...','..KKKKKKKKKK..','..KKSSSSSSKK..',
+ '..KSKSSSSSKK..','..KKSSSSSSKK..','...KKKKKKKK...','....KKKK......',
+ '...KKKKKKKK....','..KKKKYYYYKK...','..KKKKYYYYKK...','...KKKKKKKK....',
+ '...KKKKKKKK....','..KKKKKKKKKK...','..BB..BB.......','..BB..BB.......',
+ '..TT..TT.......','..TT..TT.......'
+ ],
+ dante:[
+ '....RRRRRR....','...RRRRRRRR...','..RRRRKKRRRR..','..SSSSSSSSSS..',
+ '..SKSSSSSKSS..','..SSSSSSSSSS..','...SSKKSSSS...','....RRRR......',
+ '...RRRRRRRR....','..RRRRBBBBRR...','..RRRRBBBBRR...','...RRRRRRRR....',
+ '...RRRRRRRR....','..RRRRRRRRRR...','..RR..RR.......','..RR..RR.......',
+ '..TT..TT.......','..TT..TT.......'
+ ],
+ 'balloon-fighter':[
+ '.....BBBB......','....BBBBBB.....','...BBBBBBBB....','..BBBBKKBBBB...',
+ '..SSSSSSSSSS...','..SKSSSSSKSS...','..SSSSSSSSSS...','...SSKKSSSS....',
+ '....BBBB.......','...BBBBBBBB....','..BBBBYYYYBB...','...BBBBBBBB....',
+ '...BBBBBBBB....','..BBBBBBBBBB...','..BB..BB.......','..BB..BB.......',
+ '..RR....RR.....','..RR....RR.....'
+ ],
+ scizor:[
+ '....RRRRRR....','...RRRRRRRR...','..RRRRKKRRRR..','..RRWWWWWWRR..',
+ '..RRWWKKWWRR..','...RRRRRRRR...','....RRRRRR....','...RRRRRRRR...',
+ '..RRRRRRRRRR..','..RRRRYYYYRR..','..RRRRYYYYRR..','...RRRRRRRR...',
+ '...RRRRRRRR....','..RRRRRRRRRR...','..RR..RR.......','..RR..RR.......',
+ '..WW..WW.......','..WW..WW.......'
+ ],
+ sans:[
+ '.....WWWW.....','....WWWWWW....','...WWKKWWWW...','...WWWWWWWW...',
+ '...WWWWWWWW...','....WWWWWW....','.....WWWW.....','....BBBB......',
+ '...BBBBBBBB....','..BBBBWWBBBB...','..BBBBWWBBBB...','...BBBBBBBB....',
+ '...BBBBBBBB....','..BBBBBBBBBB...','..BB..BB.......','..BB..BB.......',
+ '..BB..BB.......','..BB..BB.......'
+ ],
+ 'nega-shantae':[
+ '.....PPPP......','....PPPPPP.....','...PPPPKKPP....','..PPRRRRRRPP...',
+ '..SSSSSSSSSS...','..SKSSSSSKSS...','..SSSSSSSSSS...','...SSKKSSSS....',
+ '....PPPP.......','...PPPPPPPP....','..PPPPYYYYPP...','..PPPPYYYYPP...',
+ '...PPPPPPPP....','...PPPPPPPP....','..PP..PP.......','..PP..PP.......',
+ '..TT..TT.......','..TT..TT.......'
  ]};
 for(const [id,rows] of Object.entries(CEL_ROWS)){
  if(rows.length!==18||rows.some(row=>row.length<14||row.length>16||(row.length>14&&!row.endsWith('.'.repeat(row.length-14)))))throw new Error('Invalid 14x18 authored pixel cel: '+id);
@@ -577,6 +619,12 @@ const CEL_PALETTES={
  rayman:{Y:'#e6c24f',K:'#273046',S:'#e8ba96',B:'#4c6fa4',R:'#cb4d55'},
  klonoa:{B:'#507db7',K:'#253044',S:'#efc8a1',Y:'#e2c45c',T:'#654b3e'},
  vegeta:{K:'#202333',S:'#e6b58e',B:'#375f9b',W:'#f0eadf',T:'#5a453a'},
+ 'dark-link':{K:'#22222d',S:'#b48c74',Y:'#c3a65a',B:'#466e9e',T:'#4d3b35'},
+ dante:{R:'#b94b4b',K:'#282a39',S:'#e4b28e',B:'#3d5e93',T:'#60483a'},
+ 'balloon-fighter':{B:'#426eac',K:'#253043',S:'#edc29b',Y:'#e3c156',R:'#c64d54',T:'#60473a'},
+ scizor:{R:'#bb4248',K:'#292532',W:'#eee9dc',Y:'#d9b852'},
+ sans:{W:'#f1edde',K:'#1c2639',B:'#426a9b'},
+ 'nega-shantae':{P:'#4c3a63',K:'#211e30',R:'#a63e49',S:'#d8ad92',Y:'#b79d61',T:'#483636'},
  sonic:{B:'#226dbb',K:'#17253d',R:'#d84245',W:'#fff6e4',S:'#edc29a'}
 };
 export const PIXEL_CEL_STATES=['idle','walk','jump','jab','smash','special-neutral','hurt','victory'];
