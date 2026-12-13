@@ -111,7 +111,7 @@ const CEL_ROWS={
  '..TT..TT.......','..TT..TT.......'
  ]};
 for(const [id,rows] of Object.entries(CEL_ROWS)){
- if(rows.length!==18||rows.some(row=>row.length!==14&&!(row.length===15&&row.endsWith('.'))))throw new Error('Invalid 14x18 authored pixel cel: '+id);
+ if(rows.length!==18||rows.some(row=>row.length<14||row.length>16||(row.length>14&&!row.endsWith('.'.repeat(row.length-14)))))throw new Error('Invalid 14x18 authored pixel cel: '+id);
 }
 const CEL_PALETTES={
  mario:{R:'#d93632',B:'#24518f',S:'#efbd91',K:'#182235',Y:'#f2ce55',T:'#634536',W:'#fff0d5'},
@@ -135,7 +135,7 @@ export const PIXEL_CEL_STATES=['idle','walk','jump','jab','smash','special-neutr
 export const FIGHTER_CEL_IDS=Object.freeze(Object.keys(CEL_ROWS));
 function shiftRow(row,offset){return offset>0?'.'.repeat(offset)+row.slice(0,14-offset):offset<0?row.slice(-offset)+'.'.repeat(-offset):row;}
 function frameGrid(id,state,frame){
- const rows=CEL_ROWS[id].map(row=>row.length===15?row.slice(0,14):row);
+ const rows=CEL_ROWS[id].map(row=>row.length>14?row.slice(0,14):row);
  const cycle=Math.floor((frame%32)/8),upper=(cycle===0?0:cycle===1?1:cycle===2?0:-1);
  if(state==='idle'||state==='victory'){
   for(let y=0;y<7;y++)rows[y]=shiftRow(rows[y],upper);
