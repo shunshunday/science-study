@@ -261,7 +261,9 @@ export class Renderer{
   const sky=c.createLinearGradient(0,0,0,h);sky.addColorStop(0,s.palette[0]);sky.addColorStop(.62,s.palette[1]);sky.addColorStop(1,'#9ac8c8');
   c.fillStyle=sky;c.fillRect(0,0,w,h);drawPixelBackdrop(c,s,state.elapsed||0);
   c.globalAlpha=.12;c.fillStyle='#fff';for(let i=0;i<16;i++){const x=(i*91+state.elapsed*4)%1360-40,y=55+(i*53)%240;c.fillRect(x,y,20+(i%4)*7,2);}c.globalAlpha=1;
-  c.save();if(state.shake>1)c.translate((Math.random()-.5)*state.shake,(Math.random()-.5)*state.shake);
+  c.save();
+  const shake=Math.max(0,state.shake||0),shakePhase=(state.elapsed||0)*92;
+  if(shake>.1)c.translate(Math.sin(shakePhase)*shake,Math.cos(shakePhase*1.17)*shake*.72);
   for(const p of state.platforms)if(!p.hidden)this.drawPlatform(c,p,s,state.elapsed||0);
   if(state.waterY!==null&&state.waterY!==undefined){
    c.fillStyle='rgba(55,171,224,.30)';c.fillRect(0,state.waterY,1280,720-state.waterY);
