@@ -85,7 +85,15 @@ function attackResolve(state){
      const multiplier=tipper?1.32:.86;
      hitAttack={...f.attack,damage:f.attack.damage*multiplier,base:f.attack.base*(tipper?1.28:.9),tipper};
     }
-    if(hitFighter(t,hitAttack,f)){f.attack.hit.add(t.slot);f.attack.hitAt.set(t.slot,f.attack.age);t.lastHitBy=f.slot;state.effects.push({type:'hit',x:t.x,y:t.y-12,color:fighter(f.id).color,fighterId:f.id,effectFamily:hitAttack.effectFamily||'impact',life:.32,max:.32});state.shake=Math.max(state.shake,3);state.hitstop=Math.max(state.hitstop,.035);}}
+    if(hitFighter(t,hitAttack,f)){
+     f.attack.hit.add(t.slot);f.attack.hitAt.set(t.slot,f.attack.age);t.lastHitBy=f.slot;
+     const force=Math.max(0,hitAttack.base||0),power=Math.max(0,hitAttack.damage||0);
+     const impact=clamp(Math.sqrt(power*.42+force*.2),1,8.5);
+     const isSmash=f.attack.kind==='smash'||String(f.attack.moveKey||'').includes('smash');
+     state.effects.push({type:'hit',x:t.x,y:t.y-12,color:fighter(f.id).color,fighterId:f.id,effectFamily:hitAttack.effectFamily||'impact',intensity:impact,moveKey:f.attack.moveKey||f.attack.kind,life:isSmash?.48:.32,max:isSmash?.48:.32});
+     state.shake=Math.max(state.shake,clamp(2+impact*(isSmash?1.15:.72),2,12));
+     state.hitstop=Math.max(state.hitstop,clamp(.022+power*.0012+force*.0007+(isSmash?.018:0),.022,isSmash?.11:.085));
+    }}
   }
   for(const target of state.targets||[]){
    if(target.hp>0&&rectsOverlap(box,{x:target.x-target.r,y:target.y-target.r,w:target.r*2,h:target.r*2})){target.hp=0;state.score+=100;state.effects.push({type:'hit',x:target.x,y:target.y,color:'#ffe07c',life:.5,max:.5});}
