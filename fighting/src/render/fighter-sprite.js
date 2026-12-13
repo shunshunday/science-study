@@ -1559,7 +1559,7 @@ const POSE_TRACKS={
  victory:[[0,-.1,-.2,-1.1,-.1,.1,-.4,1,0],[-2,-.16,-.6,-1.4,-.3,.2,-.7,.98,0],[-4,-.2,-.8,-1.55,-.4,.25,-.9,.96,0],[-2,-.12,-.45,-.8,-.2,.15,-.3,1,0]],
  ko:[[0,.45,1.4,.9,.5,-.4,.7,.96,0],[3,.72,1.6,1.2,.9,-.8,1.0,.9,0],[5,.82,1.7,1.3,1.2,-1.0,1.15,.86,0]]
 };
-const CHARACTER_POSE_TRACKS={
+export const CHARACTER_POSE_TRACKS={
  mario:{
   idle:[[0,0,.26,-.3,-.08,.06,0,1,0],[1,-.02,.08,-.12,.12,-.08,0,1.02,0],[0,.01,.32,-.22,-.12,.1,0,1,0]],
   jab:[[0,-.04,-.2,.12,-.1,.08,-.08,1,0],[0,-.16,-.95,-.3,-.22,.12,-.28,1,0],[1,.16,.1,-1.5,.16,-.08,-.95,1.03,0],[0,.06,.2,-.22,.08,-.04,-.15,1,0]],
@@ -2062,9 +2062,12 @@ export function poseTrackKeyFor(state){
  if(state==='spot-dodge'||state==='roll'||state==='air-dodge')return 'dodge';
  return state;
 }
-function samplePose(state,phase,clipFrames,fighterId){
+export function poseTrackForFighter(fighterId,state){
  const trackKey=poseTrackKeyFor(state);
- const frames=CHARACTER_POSE_TRACKS[fighterId]?.[trackKey]||POSE_TRACKS[trackKey]||POSE_TRACKS.idle;
+ return CHARACTER_POSE_TRACKS[fighterId]?.[trackKey]||POSE_TRACKS[trackKey]||POSE_TRACKS.idle;
+}
+function samplePose(state,phase,clipFrames,fighterId){
+ const frames=poseTrackForFighter(fighterId,state);
  const t=loopPoseStates.has(state)?((phase%Math.max(1,clipFrames))/Math.max(1,clipFrames))*frames.length:Math.max(0,Math.min(frames.length-1,(phase/Math.max(1,clipFrames-1))*(frames.length-1)));
  const i=Math.min(frames.length-1,Math.floor(t)),j=loopPoseStates.has(state)?(i+1)%frames.length:Math.min(frames.length-1,i+1),mix=t-Math.floor(t);
  return frames[i].map((value,index)=>value+(frames[j][index]-value)*mix);
