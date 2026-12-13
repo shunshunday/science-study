@@ -2053,7 +2053,7 @@ export class FighterSpriteRenderer{
   this.b=this.buffer.getContext('2d',{alpha:true});this.b.imageSmoothingEnabled=false;this.b.scale(PIXEL_SCALE,PIXEL_SCALE);
   this.frameAtlasCache=new Map();this.frameAtlasJobs=new Map();
   this.frameAtlasLastError=null;
-  this.authoredCelAssets={};this.authoredCelRevision=null;this.authoredCelImages=new Map();
+  this.authoredCelAssets={};this.authoredAtlases={};this.authoredCelRevision=null;this.authoredCelImages=new Map();this.authoredAtlasImages=new Map();
  }
  atlasKey(f){return f.id+':'+(f.variant||0)+':'+(f.formId||'base');}
  scheduleFrameAtlas(f){
@@ -2082,15 +2082,17 @@ export class FighterSpriteRenderer{
   requestAnimationFrame(step);
  }
  refreshAuthoredCelAssets(){
-  let revision='bundled',local={};
+  let revision='bundled',local={},localAtlases={};
   try{
    if(typeof localStorage!=='undefined'){
     revision=localStorage.getItem('fighting-handdrawn-cels-revision')||'0';
     const parsed=JSON.parse(localStorage.getItem('fighting-handdrawn-cels-v1')||'{}');
+    const atlasParsed=JSON.parse(localStorage.getItem('fighting-handdrawn-atlases-v1')||'{}');
     if(parsed&&typeof parsed==='object')local=parsed;
+    if(atlasParsed&&typeof atlasParsed==='object')localAtlases=atlasParsed;
    }
   }catch{}
-  const stamp=revision+':'+Object.keys(HAND_DRAWN_CEL_ASSETS.cels||{}).length;
+  const stamp=revision+':'+Object.keys(HAND_DRAWN_CEL_ASSETS.cels||{}).length+':'+Object.keys(localAtlases).join(',');
   if(stamp!==this.authoredCelRevision){
    const merged={...(HAND_DRAWN_CEL_ASSETS.cels||{})};
    for(const [id,states] of Object.entries(local)){
@@ -2100,8 +2102,10 @@ export class FighterSpriteRenderer{
     }
    }
    this.authoredCelAssets=merged;
+   this.authoredAtlases={...(HAND_DRAWN_CEL_ASSETS.atlases||{}),...localAtlases};
    this.authoredCelRevision=stamp;
    this.authoredCelImages.clear();
+   this.authoredAtlasImages.clear();
   }
   return true;
  }
@@ -2121,10 +2125,26 @@ export class FighterSpriteRenderer{
   }
   return drawHandDrawnSpriteSheetCel(ctx,id,state,frame,x,y,w,h);
  }
+ drawAuthoredAtlasFrame(ctx,f,state,sampleIndex,x,y,w,h){
+  this.refreshAuthoredCelAssets();
+  const source=this.authoredAtlases?.[f.id],stateIndex=SPRITE_STATE_INDEX.get(state);
+  if(typeof source!=='string'||!source.startsWith('data:image/png;base64,')||stateIndex===undefined)return false;
+  let image=this.authoredAtlasImages.get(f.id);
+  if(!image){
+   if(typeof Image==='undefined')return false;
+   image=new Image();this.authoredAtlasImages.set(f.id,image);image.src=source;return false;
+  }
+  if(!image.complete||!image.naturalWidth||image.naturalWidth!==SPRITE_FRAMES_PER_STATE*SPRITE_FRAME_WIDTH||image.naturalHeight!==SPRITE_FRAME_STATES.length*SPRITE_FRAME_HEIGHT)return false;
+  const frame=Math.max(0,Math.min(SPRITE_FRAMES_PER_STATE-1,Math.round(sampleIndex)));
+  ctx.save();ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(image,frame*SPRITE_FRAME_WIDTH,stateIndex*SPRITE_FRAME_HEIGHT,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT,x,y,w??SPRITE_FRAME_WIDTH,h??SPRITE_FRAME_HEIGHT);
+  ctx.restore();return true;
+ }
  getFrameAtlas(f){return this.frameAtlasCache.get(this.atlasKey(f))?.canvas||null;}
  getFrameAtlasStatus(f){const key=this.atlasKey(f);return this.frameAtlasCache.has(key)?'ready':this.frameAtlasJobs.has(key)?'building':'missing';}
  drawFrameCell(ctx,f,state,sampleIndex,x,y,w,h){
   if(this.drawAuthoredFrameIndex(ctx,f,state,sampleIndex,x,y,w,h))return true;
+  if(this.drawAuthoredAtlasFrame(ctx,f,state,sampleIndex,x,y,w,h))return true;
   const authoredState=authoredPixelCelState(state);
   if(authoredState&&drawAuthoredPixelCel(ctx,f.id,authoredState,sampleIndex,x,y,w,h))return true;
   const atlas=this.frameAtlasCache.get(this.atlasKey(f));if(!atlas)return false;
