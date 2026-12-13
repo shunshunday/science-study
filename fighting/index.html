@@ -4,6 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1020"><title>FIGHTING — All-Star Arena</title>
 <link rel="stylesheet" href="./styles.css">
+<style>
+#screen-art{width:min(1500px,96vw);margin:auto}.art-intro{color:#aebbd0;line-height:1.7;max-width:900px}.art-tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:18px 0}.art-tools input{background:#101a2c;border:1px solid #2b3b59;color:#fff;border-radius:9px;padding:12px;font:inherit;min-width:min(320px,100%)}.art-count{color:#9eacc5;font-size:12px}.art-roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}.art-card{background:linear-gradient(145deg,#19263d,#111a2b);border:1px solid #2b3b59;border-radius:12px;padding:12px;min-width:0}.art-card-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline;border-bottom:1px solid #ffffff17;padding-bottom:8px;margin-bottom:9px}.art-card h3{font-size:15px;margin:0}.art-id{font-size:10px;color:#8fa2bf}.art-poses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.art-pose{margin:0;text-align:center;background:#0b1424;border:1px solid #263653;border-radius:7px;padding:4px 2px}.art-pose canvas{display:block;width:100%;height:86px;image-rendering:pixelated;object-fit:contain}.art-pose figcaption{font-size:9px;color:#aebbd0}.art-card[hidden]{display:none}
+</style>
 </head>
 <body>
 <div class="shell">
@@ -19,7 +22,7 @@
   <button data-mode="stadium" class="menu-card"><b>STADIUM</b><span>ターゲット・組手</span></button>
   <button data-mode="records" class="menu-card"><b>DATA</b><span>戦績・解放状況</span></button>
   <button data-mode="options" class="menu-card"><b>OPTIONS</b><span>操作・ゲーム設定</span></button>
- <a class="menu-card art-gallery-link" href="./character-art.html"><b>CHARACTER PIXEL ART</b><span>全78キャラクター・ドット絵一覧</span></a>
+ <button data-screen="art" class="menu-card"><b>CHARACTER PIXEL ART</b><span>全78キャラクター・ドット絵一覧</span></button>
  </div><div class="roster-count"><strong id="roster-count">78</strong> FIGHTERS <span>·</span> <strong id="stage-count">78</strong> STAGES <span>·</span> UP TO 6 PLAYERS</div>
  </div>
  <footer><span>FIGHTING / ORIGINAL FAN ARENA</span><span>FREE BROWSER GAME</span></footer>
@@ -77,5 +80,32 @@
 <section id="screen-stadium" class="screen sub-screen"><button class="back" data-screen="title">← TITLE</button><div class="section-head"><div class="eyebrow">BONUS GAMES</div><h2>STADIUM</h2></div><div class="stadium-buttons"><button id="targets-start" class="menu-card"><b>TARGET RUSH</b><span>ターゲットを壊せ</span></button><button id="multi-start" class="menu-card"><b>MULTI-MAN</b><span>次々に現れる敵を倒せ</span></button></div></section>
 <section id="screen-records" class="screen sub-screen"><button class="back" data-screen="title">← TITLE</button><div class="section-head"><div class="eyebrow">PLAYER DATA</div><h2>RECORDS</h2></div><div id="records-box" class="records-box"></div><div id="unlock-box" class="unlock-box"></div></section>
 <section id="screen-options" class="screen sub-screen"><button class="back" data-screen="title">← TITLE</button><div class="section-head"><div class="eyebrow">CONFIGURATION</div><h2>OPTIONS</h2></div><div class="settings-grid"><label>画質<select id="quality"><option>高</option><option selected>標準</option><option>軽量</option></select></label><label>効果音<select id="sound"><option value="on">ON</option><option value="off">OFF</option></select></label><label class="range-setting">効果音音量 <output id="sound-volume-value">22%</output><input id="sound-volume" type="range" min="0" max="100" step="1" value="22"></label><label class="toggle"><input id="camera-shake" type="checkbox" checked> 画面揺れ・ヒット演出</label><label>操作プリセット<select id="control-preset"><option value="wasd">WASD</option><option value="arrows">矢印キー</option></select></label></div><p>J=弱攻撃、K=強攻撃、Shift+K=スマッシュ、L=必殺技、O=つかみ、1=アピール、P=最後の切りふだ（ゲージ100%）。画質・音量・画面揺れはこの端末に保存されます。</p></section>
+<section id="screen-art" class="screen sub-screen wide">
+ <button class="back" data-screen="title">← TITLE</button>
+ <div class="section-head"><div class="eyebrow">FIGHTER ART ARCHIVE</div><h2>全78キャラクター・ドット絵</h2></div>
+ <p class="art-intro">このページ内で全ファイターを1体ずつ確認できます。各キャラクターの待機・歩行・ジャンプ・攻撃・スマッシュ・必殺技・被弾・勝利の8ポーズを表示します。</p>
+ <div class="art-tools"><input id="art-search" type="search" placeholder="キャラクター名・IDで検索"><span class="art-count" id="art-count">78 / 78 キャラクター</span></div>
+ <div class="art-roster" id="art-roster"></div>
+</section>
 </main><footer><span>FIGHTING / ORIGINAL ALL-STAR ARENA</span><span>VERSION 2</span></footer>
-</div><script type="module" src="./src/main.js"></script></body></html>
+</div><script type="module">
+import {FIGHTERS} from './src/catalog/fighters.js';
+import {drawAuthoredPixelCel} from './src/render/hand-drawn-pixel-cels.js';
+const states=['idle','walk','jump','jab','smash','special-neutral','hurt','victory'];
+const labels=['待機','歩行','ジャンプ','攻撃','スマッシュ','必殺技','被弾','勝利'];
+const root=document.querySelector('#art-roster'),search=document.querySelector('#art-search'),count=document.querySelector('#art-count');
+if(root&&search&&count){
+ const cards=FIGHTERS.map(f=>{
+  const card=document.createElement('article');card.className='art-card';card.dataset.search=(f.name+' '+f.id+' '+f.world).toLowerCase();
+  const head=document.createElement('div');head.className='art-card-head';
+  const name=document.createElement('h3');name.textContent=f.name;
+  const id=document.createElement('span');id.className='art-id';id.textContent=f.id;head.append(name,id);card.append(head);
+  const poses=document.createElement('div');poses.className='art-poses';
+  states.forEach((state,i)=>{const fig=document.createElement('figure');fig.className='art-pose';const canvas=document.createElement('canvas');canvas.width=56;canvas.height=72;canvas.setAttribute('aria-label',f.name+' '+labels[i]);drawAuthoredPixelCel(canvas.getContext('2d'),f.id,state,12,0,0,56,72,1);fig.append(canvas);const cap=document.createElement('figcaption');cap.textContent=labels[i];fig.append(cap);poses.append(fig);});
+  card.append(poses);return card;
+ });
+ cards.forEach(card=>root.append(card));
+ search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();let n=0;cards.forEach(card=>{const show=card.dataset.search.includes(q);card.hidden=!show;if(show)n++;});count.textContent=n+' / '+FIGHTERS.length+' キャラクター';});
+}
+</script>
+<script type="module" src="./src/main.js"></script></body></html>
