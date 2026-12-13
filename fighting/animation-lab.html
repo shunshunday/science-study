@@ -159,7 +159,7 @@ saveAtlas.addEventListener('click',()=>{
   }
   const status=sprites.getFrameAtlasStatus(actor);
   if(status==='error'){
-   atlasStatus.textContent='全フレームの生成エラー: '+String(sprites.frameAtlasLastError||'unknown').slice(0,220);
+   atlasStatus.textContent='全フレームの生成エラー: '+String(sprites.frameAtlasLastError||'unknown').slice(0,1200);
    saveAtlas.disabled=false;return;
   }
   if(status==='missing')sprites.scheduleFrameAtlas(actor);
