@@ -184,7 +184,10 @@ function updateShots(state,dt){
     const owner=state.players.find(x=>x.slot===p.owner)||{slot:-1,team:-2,x:p.x-p.vx,y:p.y,facing:1,dealt:0};
     if(hitFighter(f,p,owner)){
      p.hit=p.hit||new Set();p.hit.add(f.slot);f.lastHitBy=owner.slot;
-     state.effects.push({type:'hit',x:f.x,y:f.y-12,color:p.color,fighterId:p.fighterId||undefined,effectFamily:p.effectFamily||p.effect||'impact',life:.35,max:.35});
+     const presentation=hitImpactPresentation(p,p.moveName||'',p.kind||'special');
+     state.effects.push({type:'hit',x:f.x,y:f.y-12,color:p.color,fighterId:p.fighterId||undefined,effectFamily:p.effectFamily||p.effect||'impact',intensity:presentation.intensity,moveKey:p.moveName||p.kind,life:presentation.life,max:presentation.life});
+     state.shake=Math.max(state.shake,presentation.shake*(p.shakeScale||1));
+     state.hitstop=Math.max(state.hitstop,presentation.hitstop*(p.hitstopScale||1));
      if(p.piercing){p.pierceRemaining=Math.max(0,(p.pierceRemaining||0)-1);if(p.pierceRemaining===0)p.life=0;}
     }
    }
