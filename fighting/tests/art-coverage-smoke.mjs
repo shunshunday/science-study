@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {FIGHTERS} from '../src/catalog/fighters.js';
 import {STAGES} from '../src/catalog/stages.js';
-import {SPRITE_FRAMES_PER_STATE,SPRITE_FRAME_STATES,SPRITE_FRAMES_PER_FIGHTER,spriteFrameCountForFighter,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT,weaponTrailTypeForProp,poseTrackKeyFor,poseTrackForFighter,CHARACTER_POSE_TRACKS} from '../src/render/fighter-sprite.js';
+import {SPRITE_FRAMES_PER_STATE,SPRITE_FRAME_STATES,SPRITE_FRAMES_PER_FIGHTER,spriteFrameCountForFighter,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT,weaponTrailTypeForProp,poseTrackKeyFor,poseTrackForFighter,CHARACTER_POSE_TRACKS,FIGHTER_ATTACK_POSE_TRACKS} from '../src/render/fighter-sprite.js';
 import {PIXEL_EFFECT_FAMILIES,PIXEL_EFFECT_PATTERN_COUNT,PIXEL_PROJECTILE_KINDS,PIXEL_PROJECTILE_SHAPES,PROJECTILE_BITMAPS,PIXEL_WEAPON_TRAIL_TYPES,drawPixelProjectile,drawPixelWorldEffect,drawPixelMoveEffect,drawPixelWeaponTrail,resolvePixelEffectFamily,pixelCharacterGlyphRows,drawPixelCharacterGlyph} from '../src/render/pixel-effects.js';
 import {VISUALS} from '../src/render/fighter-visuals.js';
 import {FIGHTER_CEL_IDS,PIXEL_CEL_STATES,HAND_DRAWN_PIXEL_CEL_COUNT,HAND_DRAWN_PIXEL_CELS_PER_FIGHTER,GENERATED_PIXEL_POSE_SAMPLE_COUNT,HAND_DRAWN_PIXEL_CEL_COVERAGE,drawAuthoredPixelCel} from '../src/render/hand-drawn-pixel-cels.js';
@@ -40,13 +40,16 @@ assert.equal(poseTrackKeyFor('roll'),'dodge','rolls must use the dodge animation
 assert.ok(poseTrackForFighter('mario','attack-fsmash').length>=4,'live smash states must resolve to multi-keyframe poses');
 assert.ok(poseTrackForFighter('mario','attack-dash').length>=4,'dash attacks must have a dedicated multi-keyframe pose track');
 assert.equal(Object.keys(CHARACTER_POSE_TRACKS).filter(id=>FIGHTER_CEL_IDS.includes(id)).length,78,'every roster member must have an individually authored pose profile');
+assert.equal(Object.keys(FIGHTER_ATTACK_POSE_TRACKS).length,78,'bespoke attack pose banks must cover all 78 roster members');
 for(const id of FIGHTER_CEL_IDS){
  assert.ok(CHARACTER_POSE_TRACKS[id]?.jab?.length>=3,id+' must have authored jab keyframes');
  assert.ok(CHARACTER_POSE_TRACKS[id]?.smash?.length>=4,id+' must have authored smash keyframes');
  for(const [move,track] of Object.entries(attackPoseTracks)){
-  const frames=poseTrackForFighter(id,'attack-'+move);
-  assert.ok(frames.length>=3,id+' '+move+' must resolve to a multi-keyframe animation');
-  assert.ok(frames.every(frame=>Array.isArray(frame)&&frame.length===9),id+' '+move+' keyframes must contain the full body rig channels');
+  const exact=CHARACTER_POSE_TRACKS[id]?.['attack-'+move];
+  assert.ok(exact?.length>=3,id+' '+move+' must have its own generated move keyframes');
+  assert.equal(poseTrackForFighter(id,'attack-'+move),exact,id+' '+move+' must render its exact move-specific keyframes, not the generic alias');
+  assert.equal(FIGHTER_ATTACK_POSE_TRACKS[id]?.[move]?.length,exact.length,id+' '+move+' public move track must match its live renderer track');
+  assert.ok(exact.every(frame=>Array.isArray(frame)&&frame.length===9),id+' '+move+' keyframes must contain the full body rig channels');
  }
 }
 
