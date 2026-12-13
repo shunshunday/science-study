@@ -1,1 +1,0 @@
-export const marioCelSheet='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAOAAAAJACAYAAACUrmomAAAcJElEQVR42u2dPW8VSZeAm9XE9sr5oiGaPw';
