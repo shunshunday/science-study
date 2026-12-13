@@ -49,7 +49,10 @@ for(const [shape,rows] of Object.entries(PROJECTILE_BITMAPS)){
 assert.deepEqual(PIXEL_WEAPON_TRAIL_TYPES,['sword','staff','hammer','claw','fist','gun','whip','club','tail','wing','fan'],'weapon trails must cover eleven distinct equipment archetypes');
 assert.equal(typeof drawPixelMoveEffect,'function','animated pixel move-effect renderer missing');
 assert.equal(typeof drawPixelWeaponTrail,'function','weapon-specific pixel trail renderer missing');
-const pixelRecorder={ops:0,depth:0,save(){this.depth++;},restore(){this.depth--;assert.ok(this.depth>=0,'pixel renderer must not pop caller context state');},translate(){},fillRect(){this.ops++;}};
+const pixelRecorder={ops:0,depth:0,save(){this.depth++;},restore(){this.depth--;assert.ok(this.depth>=0,'pixel renderer must not pop caller context state');},translate(){},scale(){},fillRect(){this.ops++;}};
+const authoredOpsStart=pixelRecorder.ops;
+for(const id of FIGHTER_CEL_IDS)for(const state of PIXEL_CEL_STATES)for(const sample of [0,8,16,24])assert.equal(drawAuthoredPixelCel(pixelRecorder,id,state,sample,0,0,56,72),true,id+' '+state+' must render every authored pixel pose');
+assert.ok(pixelRecorder.ops-authoredOpsStart>=256*12,'all authored pixel poses must render visible pixel clusters');
 for(const family of PIXEL_EFFECT_FAMILIES){
  drawPixelMoveEffect(pixelRecorder,family,2.75,'#cdeeff','#ffffff','mario','special-side');
  drawPixelWorldEffect(pixelRecorder,{x:0,y:0,life:.55,max:1,effectFamily:family,id:'pixel-test'});
