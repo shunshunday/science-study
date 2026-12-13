@@ -111,7 +111,7 @@ function spriteFrameActor(source,state,sampleIndex){
  const rate=spriteStateTempo(f.id,state);
  const fps=clip.fps*rate;
  const timedStates=new Set(['land','respawn','intro','turnaround','skid','spot-dodge','roll','air-dodge','hurt','launch','ko','downed','getup','getup-attack','getup-roll','taunt-up','taunt-side','taunt-down','pummel','throw','final-smash','special-neutral','special-side','special-up','special-down']);
- if(state.startsWith('jab')||state==='rapid'||state==='dash-attack'||state==='ledge-attack'||state.startsWith('strong')||state.startsWith('smash')||state.startsWith('air')){
+ if(f.attack&&(state.startsWith('jab')||state==='rapid'||state==='dash-attack'||state==='ledge-attack'||state.startsWith('strong')||state.startsWith('smash')||(state.startsWith('air')&&state!=='air-dodge'))){
   f.attack.age=sampleRatio*duration;
  }else if(!timedStates.has(state)){
   f.animClock=phase/Math.max(1,fps);
