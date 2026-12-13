@@ -158,6 +158,10 @@ saveAtlas.addEventListener('click',()=>{
    saveAtlas.textContent='完成したPNGを保存';saveAtlas.disabled=false;return;
   }
   const status=sprites.getFrameAtlasStatus(actor);
+  if(status==='error'){
+   atlasStatus.textContent='全フレームの生成エラー: '+String(sprites.frameAtlasLastError||'unknown').slice(0,220);
+   saveAtlas.disabled=false;return;
+  }
   if(status==='missing')sprites.scheduleFrameAtlas(actor);
   const job=sprites.frameAtlasJobs.get(sprites.atlasKey(actor));
   if(job)atlasStatus.textContent='全2,272コマを描画中… '+job.cursor.toLocaleString()+' / 2,272';
