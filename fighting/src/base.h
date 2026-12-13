@@ -90,7 +90,7 @@ struct Program{
   auto replaceAll=[](string& value,const string& from,const string& to){
    size_t at=0;while((at=value.find(from,at))!=string::npos){value.replace(at,from.size(),to);at+=to.size();}
   };
-  const string esVersion="#version 300 es\\nprecision highp float;\\nprecision highp int;\\nprecision highp sampler2D;\\nprecision highp sampler3D;\\n";
+  const string esVersion="#version 300 es\nprecision highp float;\nprecision highp int;\nprecision highp sampler2D;\nprecision highp sampler3D;\n";
   replaceAll(vertex,"#version 450 core",esVersion);
   replaceAll(fragment,"#version 450 core",esVersion);
   replaceAll(fragment,"layout(early_fragment_tests) in;","");
@@ -98,10 +98,10 @@ struct Program{
    replaceAll(vertex,"gl_ClipDistance[0]=pos.y+5.1;","periClip=pos.y+5.1;");
    size_t vp=vertex.find("void main()");
    if(vp==string::npos)fail("WebGL shader entry point missing");
-   vertex.insert(vp,"out float periClip;\\n");
+   vertex.insert(vp,"out float periClip;\n");
    size_t fp=fragment.find("void main()");
    if(fp==string::npos)fail("WebGL fragment entry point missing");
-   fragment.insert(fp,"in float periClip;\\nuniform int clipEnabled;\\n");
+   fragment.insert(fp,"in float periClip;\nuniform int clipEnabled;\n");
    replaceAll(fragment,"void main(){","void main(){if(clipEnabled!=0&&periClip<0.0)discard;");
   }
 #endif
