@@ -201,6 +201,16 @@ function signatureMove(def,index){
   active:round(.1+((seed>>>11)%8)*.018,3),
   recovery:round(.22+((seed>>>17)%9)*.025,3),
   effect:classifyEffect(name,role,def.archetype),
+  pathAmplitude:round(core.radius*(.46+((seed>>>2)%17)*.045)),
+  pathFrequency:round(4.8+((seed>>>9)%13)*.38),
+  pathPhase:round(((seed>>>14)%360)*Math.PI/180,4),
+  pathSpeed:round(core.speed*speed*(.86+((seed>>>20)%11)*.035)),
+  pathRadius:round(core.radius*(1.1+((seed>>>25)%7)*.12)),
+  returnAt:round(.3+((seed>>>3)%10)*.035,3),
+  splitCount:3+((seed>>>12)%3),
+  ricochets:1+((seed>>>17)%3),
+  hitstopScale:round(.86+((seed>>>22)%15)*.022),
+  shakeScale:round(.84+((seed>>>27)%13)*.025),
   hitboxProfile:hitboxTimeline(seed)
  };
 }
