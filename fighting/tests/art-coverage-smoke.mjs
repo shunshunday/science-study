@@ -30,8 +30,8 @@ assert.equal(FIGHTERS.length,78,'expected all 78 fighters for sprite frame bakin
 assert.ok(SPRITE_FRAMES_PER_STATE>=32,'each animation state needs at least 32 raster frames');
 assert.equal(SPRITE_FRAME_STATES.length,71,'the sprite atlas must cover all 71 playable animation states, including sixteen exact attack clips');
 assert.equal(SPRITE_FRAMES_PER_FIGHTER,2272,'each fighter must have exactly 2,272 raster animation frames');
-assert.equal(SPRITE_FRAME_WIDTH,56,'atlas cells must preserve more character pixel detail');
-assert.equal(SPRITE_FRAME_HEIGHT,72,'atlas cells must preserve more character pixel detail');
+assert.equal(SPRITE_FRAME_WIDTH,72,'atlas cells must preserve the native character drawing width without downsampling');
+assert.equal(SPRITE_FRAME_HEIGHT,92,'atlas cells must preserve the native character drawing height without downsampling');
 assert.deepEqual(FIGHTER_CEL_IDS,['mario','luigi','link','samus','yoshi','kirby','pikachu','sonic','donkey-kong','fox','bowser','peach','ness','captain-falcon','jigglypuff','marth','dr-mario','pichu','falco','ganondorf','mewtwo','mr-game-watch','meta-knight','wario','ice-climbers','snake','lucas','olimar','lucario','rob','toon-link','mega-man','ryu','ridley','banjo-kazooie','goku','ristar','toad','waluigi','evil-ryu','tails','knuckles','mach-rider','bomberman','krystal','saki','gooey','chun-li','shadow','geno','snivy','phoenix-wright','ashley','petey-piranha','tingle','crash','shantae','agumon','tetromino','sukapon','black-mage','heracross','goomba','patamon','little-mac','pac-man','duck-hunt','weegee','porky','rayman','klonoa','vegeta','dark-link','dante','balloon-fighter','scizor','sans','nega-shantae'],'the original pixel-art pass must cover all seventy-eight fighters');
 assert.equal(HAND_DRAWN_PIXEL_CELS_PER_FIGHTER,1,'each fighter contributes one authored low-resolution base design');
 assert.equal(HAND_DRAWN_PIXEL_CEL_COUNT,78,'count only the 78 authored base designs, not generated animation samples');
@@ -40,8 +40,8 @@ assert.equal(PIXEL_CEL_STATES.length,8,'the pixel cel set must provide eight act
 assert.equal(typeof drawAuthoredPixelCel,'function','live battle renderer must expose the original pixel cel drawing function');
 assert.equal(typeof drawHandDrawnSpriteSheetCel,'function','battle renderer must load committed PNG sprite sheets');
 assert.equal(HAND_DRAWN_CEL_ASSETS.format,'fighting-handdrawn-cels-v1','bundled hand-drawn cel asset format must be versioned');
-assert.equal(HAND_DRAWN_CEL_ASSETS.width,56,'bundled cel width must match the live renderer');
-assert.equal(HAND_DRAWN_CEL_ASSETS.height,72,'bundled cel height must match the live renderer');
+assert.equal(HAND_DRAWN_CEL_ASSETS.width,72,'bundled cel width must match the native live renderer');
+assert.equal(HAND_DRAWN_CEL_ASSETS.height,92,'bundled cel height must match the native live renderer');
 assert.ok(HAND_DRAWN_CEL_ASSETS.cels&&typeof HAND_DRAWN_CEL_ASSETS.cels==='object','bundled cel registry must provide character overrides');
 assert.ok(HAND_DRAWN_CEL_ASSETS.atlases&&typeof HAND_DRAWN_CEL_ASSETS.atlases==='object','bundled cel registry must provide full-fighter atlases');
 assert.equal(SPRITE_FRAME_STATES.length,71,'a full-fighter atlas must include every animation state');
