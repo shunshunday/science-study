@@ -411,7 +411,16 @@ export function tickProjectile(p,dt,fighters,stage){
   const target=fighters.filter(f=>f.alive&&f.slot!==p.owner).sort((a,b)=>Math.hypot(a.x-p.x,a.y-p.y)-Math.hypot(b.x-p.x,b.y-p.y))[0];
   if(target){p.vx=clamp(p.vx+Math.sign(target.x-p.x)*420*dt,-500,500);p.vy=clamp(p.vy+Math.sign(target.y-p.y)*350*dt,-320,320);}
  }
- if((p.kind==='mine'||p.behavior==='mine')&&p.y>stage.floor-25){p.y=stage.floor-25;p.vy=0;p.vx=0;p.armed=true;}
+ if(p.kind==='mine'||p.behavior==='mine'){
+  if(!p.armed){
+   p.vy+=(p.gravity??1050)*dt;
+   p.x+=p.vx*dt;
+   p.y+=p.vy*dt;
+   const restY=stage.floor-Math.max(8,p.r||10)-2;
+   if(p.y>=restY){p.y=restY;p.vx=0;p.vy=0;p.armed=true;}
+  }else{p.vx=0;p.vy=0;}
+  return p.life>0;
+ }
  const gravityless=p.gravityless??['field','ice-blizzard','final-smash','signature-beam','signature-guard','signature-area'].includes(p.kind);
  if(p.behavior==='charge'&&Math.abs(p.vx)>0)p.vx=clamp(p.vx+Math.sign(p.vx)*420*dt,-(p.maxSpeed||900),p.maxSpeed||900);
  p.vy+=(gravityless?0:(p.gravity??1050))*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
