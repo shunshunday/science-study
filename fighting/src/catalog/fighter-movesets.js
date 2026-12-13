@@ -111,6 +111,19 @@ function tuneAttack(id,archetype,key,base){
   active:round(base.active*(.94+((h>>>14)%7)*.02),3),
   recovery:round(base.recovery*(.94+((h>>>19)%7)*.02),3),
   angle:round(base.angle+(((h>>>23)%7)-3)*.025),
+  knockbackScale:round(.9+((h>>>7)%13)*.018),
+  stunScale:round(.9+((h>>>15)%13)*.018),
+  angleOffset:round((((h>>>21)% nine())-4)*.022,3),
+  hitstopScale:round(.88+((h>>>26)%13)*.02),
+  shakeScale:round(.86+((h>>>30)%11)*.028),
+  launchStyle:['standard','pop','spike','sweep','burst','float','meteor','lift'][(h>>>9)%8],
+  motion:{
+   anticipation:round(.7+((h>>>3)%13)*.05),
+   strike:round(.78+((h>>>12)%12)*.045),
+   followThrough:round(.72+((h>>>20)%14)*.05),
+   recoil:round(.65+((h>>>27)%12)*.055),
+   trailLength:round(.72+((h>>>6)%15)*.055)
+  },
   hitboxProfile:[
    {at:0,x:round(.2+((h>>>2)%8)*.018),y:round((((h>>>6)%7)-3)*.035),w:round(.62+((h>>>9)%7)*.035),h:round(.78+((h>>>12)%6)*.035)},
    {at:.24,x:round(.34+((h>>>15)%8)*.018),y:round((((h>>>18)%7)-3)*.04),w:round(.82+((h>>>21)%7)*.04),h:round(.9+((h>>>24)%5)*.04)},
