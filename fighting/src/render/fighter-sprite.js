@@ -2123,7 +2123,7 @@ export class FighterSpriteRenderer{
     return true;
    }
   }
-  return drawHandDrawnSpriteSheetCel(ctx,id,state,frame,x,y,w,h);
+  return false;
  }
  drawAuthoredAtlasFrame(ctx,f,state,sampleIndex,x,y,w,h){
   this.refreshAuthoredCelAssets();
@@ -2145,6 +2145,7 @@ export class FighterSpriteRenderer{
  drawFrameCell(ctx,f,state,sampleIndex,x,y,w,h){
   if(this.drawAuthoredFrameIndex(ctx,f,state,sampleIndex,x,y,w,h))return true;
   if(this.drawAuthoredAtlasFrame(ctx,f,state,sampleIndex,x,y,w,h))return true;
+  if(drawHandDrawnSpriteSheetCel(ctx,f.id,state,Math.max(0,Math.min(31,Math.round(sampleIndex))),x,y,w,h))return true;
   const authoredState=authoredPixelCelState(state);
   if(authoredState&&drawAuthoredPixelCel(ctx,f.id,authoredState,sampleIndex,x,y,w,h))return true;
   const atlas=this.frameAtlasCache.get(this.atlasKey(f));if(!atlas)return false;
@@ -2349,7 +2350,11 @@ export class FighterSpriteRenderer{
   ctx.globalAlpha=f.alive?1:Math.max(.12,(f.koTimer||0)/.9);
   ctx.translate(f.x,f.y+f.h/2);ctx.scale(f.facing<0?-1:1,1);
   const authoredFrame=Math.round(Math.max(0,Math.min(1,(clip.phase||0)/Math.max(1,(clip.frames||1)-1)))*(SPRITE_FRAMES_PER_STATE-1));
-  if(this.drawAuthoredFrameIndex(ctx,f,state,authoredFrame,-w/2,-h+8,w,h)){ctx.globalAlpha=1;ctx.restore();return;}
+  if(this.drawAuthoredFrameIndex(ctx,f,state,authoredFrame,-w/2,-h+8,w,h)||
+     this.drawAuthoredAtlasFrame(ctx,f,state,authoredFrame,-w/2,-h+8,w,h)||
+     drawHandDrawnSpriteSheetCel(ctx,f.id,state,authoredFrame,-w/2,-h+8,w,h)){
+   ctx.globalAlpha=1;ctx.restore();return;
+  }
   const authoredState=authoredPixelCelState(state);
   if(authoredState&&drawAuthoredPixelCel(ctx,f.id,authoredState,authoredFrame,-w/2,-h+8,w,h)){ctx.globalAlpha=1;ctx.restore();return;}
   if(atlas){
