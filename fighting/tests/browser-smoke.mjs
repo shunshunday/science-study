@@ -33,6 +33,21 @@ try{
  page.on('console',message=>{if(message.type()==='error')errors.push(message.text());});
  await page.goto('http://127.0.0.1:'+port+'/',{waitUntil:'networkidle'});
  assert.equal(await page.title(),'FIGHTING — All-Star Arena');
+ await page.locator('[data-mode="options"]').click();
+ assert.ok(await page.locator('#sound-volume').count(),'audio volume slider missing');
+ assert.ok(await page.locator('#camera-shake').count(),'camera shake setting missing');
+ await page.locator('#sound-volume').fill('63');
+ await page.locator('#camera-shake').uncheck();
+ await page.locator('#quality').selectOption('高');
+ const presentationPrefs=await page.evaluate(()=>({
+  volume:localStorage.getItem('fighting-volume'),
+  shake:localStorage.getItem('fighting-camera-shake'),
+  quality:localStorage.getItem('fighting-quality')
+ }));
+ assert.equal(presentationPrefs.volume,'0.63','master volume preference was not persisted');
+ assert.equal(presentationPrefs.shake,'off','camera shake preference was not persisted');
+ assert.equal(presentationPrefs.quality,'高','quality preference was not persisted');
+ await page.locator('#screen-options [data-screen="title"]').click();
  await page.locator('[data-mode="versus"]').click();
  await page.locator('#setup-next').click();
  await page.waitForFunction(()=>document.querySelectorAll('#fighter-roster .fighter-card').length>0);
