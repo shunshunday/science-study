@@ -31,6 +31,8 @@ footer{padding:16px;color:#8ea1c4;text-align:center;font-size:11px}
  <button id="frameNext" type="button">1コマ進む ▶</button>
  <span id="frameReadout" class="muted">1 / 32</span>
  <button id="saveFrame" type="button">選択コマをPNG保存</button>
+ <button id="saveAtlas" type="button">全2,272コマの作業用シートを書き出す</button>
+ <span id="atlasStatus" class="muted" aria-live="polite"></span>
 </div></header>
 <main id="grid"></main><footer>全キャラクターのスプライト、衣装、専用形態、アニメーションを一覧で確認できます。</footer>
 <script type="module">
@@ -39,7 +41,7 @@ import {FighterSpriteRenderer} from './src/render/fighter-sprite.js';
 import {variantLabel} from './src/render/fighter-visuals.js';
 import {formsForFighter,formLabel} from './src/catalog/fighter-forms.js';
 const grid=document.getElementById('grid'),pose=document.getElementById('pose'),variant=document.getElementById('variant'),search=document.getElementById('search'),count=document.getElementById('count');
-const frameRange=document.getElementById('frameRange'),frameReadout=document.getElementById('frameReadout'),framePrev=document.getElementById('framePrev'),frameNext=document.getElementById('frameNext'),saveFrame=document.getElementById('saveFrame');
+const frameRange=document.getElementById('frameRange'),frameReadout=document.getElementById('frameReadout'),framePrev=document.getElementById('framePrev'),frameNext=document.getElementById('frameNext'),saveFrame=document.getElementById('saveFrame'),saveAtlas=document.getElementById('saveAtlas'),atlasStatus=document.getElementById('atlasStatus');
 const sprites=new FighterSpriteRenderer();let cards=[],last=0,selectedFighterId=FIGHTERS[0]?.id||null,reviewFrame=0;
 function makeActor(d,i){
  return {id:d.id,slot:i,variant:Number(variant.value),formId:'base',alive:true,koTimer:0,koClock:0,ledge:0,dodge:0,stun:0,hitClock:0,shield:0,specialTimer:0,specialClock:0,specialDirection:'neutral',attack:null,grounded:true,landTimer:0,landClock:0,spawnTimer:0,spawnClock:0,victory:false,jumps:0,vx:0,vy:0,animClock:0,facing:1,introTimer:0,introClock:0,tauntTimer:0,tauntClock:0,tauntIndex:0,finalSmashTimer:0,finalSmashClock:0,grabAttempt:0,grabbing:-1,grabbedBy:-1,grabbedTimer:0,pummelTimer:0,pummelClock:0,throwTimer:0,throwClock:0,turnTimer:0,turnClock:0,skidTimer:0,skidClock:0,dodge:0,dodgeClock:0,dodgeType:'spot',crouching:false,crawling:false,downed:false,downedTimer:0,downedClock:0,getupTimer:0,getupClock:0,getupType:'stand'};
@@ -137,6 +139,26 @@ function setReviewFrame(value){reviewFrame=Math.max(0,Math.min(31,Number(value)|
 frameRange.addEventListener('input',()=>setReviewFrame(frameRange.value));
 framePrev.addEventListener('click',()=>setReviewFrame(reviewFrame-1));
 frameNext.addEventListener('click',()=>setReviewFrame(reviewFrame+1));
+saveAtlas.addEventListener('click',()=>{
+ const item=cards.find(entry=>entry.d.id===selectedFighterId);if(!item)return;
+ const actor={...item.actor,variant:Number(variant.value),formId:item.actor.formId||'base'};
+ atlasStatus.textContent='全'+(SPRITE_FRAME_STATES.length*32).toLocaleString()+'コマを作成中…';
+ saveAtlas.disabled=true;
+ sprites.scheduleFrameAtlas(actor);
+ const poll=()=>{
+  const atlas=sprites.getFrameAtlas(actor);
+  if(atlas){
+   const link=document.createElement('a');
+   link.download=selectedFighterId+'-2272-frame-work-sheet.png';
+   link.href=atlas.toDataURL('image/png');link.click();
+   atlasStatus.textContent=selectedFighterId+' の全2,272コマを出力しました。編集後はセル編集画面へ読み込めます。';
+   saveAtlas.disabled=false;return;
+  }
+  if(sprites.getFrameAtlasStatus(actor)==='missing')sprites.scheduleFrameAtlas(actor);
+  requestAnimationFrame(poll);
+ };
+ requestAnimationFrame(poll);
+});
 saveFrame.addEventListener('click',()=>{
  const item=cards.find(entry=>entry.d.id===selectedFighterId);if(!item)return;
  const link=document.createElement('a');link.download=selectedFighterId+'-'+reviewState()+'-frame-'+String(reviewFrame+1).padStart(2,'0')+'.png';
