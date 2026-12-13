@@ -7,7 +7,7 @@ import {FIGHTER_MOVESETS,movesetFor,attackSpec,specialSpec,finalSmashSpec,CHARAC
 import {ANIMATION_CLIPS} from '../src/render/fighter-animation.js';
 import {FIGHTER_ANIMATION_COVERAGE,FIGHTER_SPECIAL_POSE_TRACKS,FIGHTER_ATTACK_POSE_TRACKS,SPRITE_FRAME_STATES,spriteFrameActor} from '../src/render/fighter-sprite.js';
 import {PIXEL_PROJECTILE_FAMILIES,PIXEL_EFFECT_FAMILIES} from '../src/render/pixel-effects.js';
-import {tickProjectile} from '../src/core/physics.js';
+import {tickProjectile,updateFighter} from '../src/core/physics.js';
 import {soundTimbreFor} from '../src/sound.js';
 
 const read=(p)=>readFileSync(new URL(p,import.meta.url),'utf8');
@@ -17,6 +17,24 @@ const allSpecialSpecs=FIGHTERS.flatMap(def=>movesetFor(def.id).specials);
 assert.equal(allSpecialSpecs.length,312,'every fighter must have four special move signatures');
 assert.ok(allSpecialSpecs.every(move=>Number.isFinite(move.pathAmplitude)&&Number.isFinite(move.pathFrequency)&&Number.isFinite(move.pathPhase)&&Number.isFinite(move.pathSpeed)&&Number.isFinite(move.hitstopScale)&&Number.isFinite(move.shakeScale)),'every special must have authored path and impact tuning');
 assert.ok(new Set(allSpecialSpecs.map(move=>[move.pathAmplitude,move.pathFrequency,move.pathPhase,move.pathSpeed].join(':'))).size>=300,'special projectile motion envelopes must be individually tuned across the roster');
+let liveSpecials=0,liveSpecialShots=0;
+for(const def of FIGHTERS){
+ for(const direction of ['neutral','side','up','down']){
+  const state=createMatch({stageId:STAGES[0].id,players:[{slot:0,fighterId:def.id,kind:'human'}],rules:{stocks:3,time:0,mode:'free-for-all',items:'off'}});
+  const fighter=state.players[0];fighter.introTimer=0;fighter.prev={};fighter.specialCd=0;fighter.attackCd=0;
+  const input={special:true,...(direction==='side'?{right:true}:direction==='up'?{up:true}:direction==='down'?{down:true}:{})};
+  const shot=updateFighter(fighter,input,1/60,state.platforms);
+  assert.equal(fighter.specialMoveName,movesetFor(def.id).specials[({neutral:0,side:1,up:2,down:3})[direction]].name,def.id+' special name mismatch: '+direction);
+  liveSpecials++;
+  if(shot){
+   liveSpecialShots++;
+   assert.equal(shot.fighterId,def.id,def.id+' special projectile lost fighter identity');
+   assert.ok(shot.trajectory&&Number.isFinite(shot.pathPhase)&&Number.isFinite(shot.pathAmplitude)&&Number.isFinite(shot.hitstopScale)&&Number.isFinite(shot.shakeScale),def.id+' special projectile did not receive its unique path and impact profile');
+  }
+ }
+}
+assert.equal(liveSpecials,312,'all 312 character-specific special inputs must execute');
+assert.ok(liveSpecialShots>=180,'character-specific special projectile behavior must be exercised for the full roster');
 const projectileHitMatch=createMatch({stageId:STAGES[0].id,players:[{slot:0,fighterId:'mario',kind:'human'},{slot:1,fighterId:'link',kind:'human'}],rules:{stocks:3,time:0,mode:'free-for-all',items:'off'}});
 const projectileVictim=projectileHitMatch.players[1];projectileVictim.invul=0;projectileVictim.dodge=0;
 projectileHitMatch.projectiles=[{kind:'signature-area',owner:0,fighterId:'mario',x:projectileVictim.x,y:projectileVictim.y-18,vx:0,vy:0,life:1,r:26,damage:12,base:10,angle:.4,age:0,gravityless:true,hitstopScale:1.2,shakeScale:1.1,effectFamily:'fire',moveName:'test-signature',hit:new Set()}];
