@@ -2066,6 +2066,14 @@ export class FighterSpriteRenderer{
  }
  getFrameAtlas(f){return this.frameAtlasCache.get(this.atlasKey(f))?.canvas||null;}
  getFrameAtlasStatus(f){const key=this.atlasKey(f);return this.frameAtlasCache.has(key)?'ready':this.frameAtlasJobs.has(key)?'building':'missing';}
+ drawFrameCell(ctx,f,state,sampleIndex,x,y,w,h){
+  const atlas=this.frameAtlasCache.get(this.atlasKey(f));if(!atlas)return false;
+  const stateIndex=SPRITE_STATE_INDEX.get(state);if(stateIndex===undefined)return false;
+  const sample=Math.max(0,Math.min(SPRITE_FRAMES_PER_STATE-1,Math.round(sampleIndex)));
+  const index=stateIndex*SPRITE_FRAMES_PER_STATE+sample,sx=(index%atlas.columns)*SPRITE_FRAME_WIDTH,sy=Math.floor(index/atlas.columns)*SPRITE_FRAME_HEIGHT;
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(atlas.canvas,sx,sy,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT,x,y,w??SPRITE_FRAME_WIDTH,h??SPRITE_FRAME_HEIGHT);ctx.restore();
+  return true;
+ }
  atlasFrame(state,phase,frames){
   const stateIndex=SPRITE_STATE_INDEX.get(state)??SPRITE_STATE_INDEX.get('idle')??0;
   const ratio=Math.max(0,Math.min(1,(phase||0)/Math.max(1,(frames||1)-1)));
