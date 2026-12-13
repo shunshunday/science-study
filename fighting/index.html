@@ -31,41 +31,61 @@ input,select{background:#101a2c;border:1px solid #344968;color:#fff;border-radiu
 <main><div class="tools"><input id="search" type="search" placeholder="キャラクター名・ID・シリーズで検索" autocomplete="off"><select id="sort"><option value="roster">登録順</option><option value="name">名前順</option></select><span class="count" id="count">読み込み中…</span></div><section class="roster" id="roster" aria-label="第1弾・20ファイター"></section></main>
 <footer>FIGHTING · 第1弾 20 FIGHTERS</footer>
 <script type="module">
-import {FIGHTERS} from './src/catalog/fighters.js';
-import {FighterSpriteRenderer,spriteFrameActor,SPRITE_FRAME_STATES,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT} from './src/render/fighter-sprite.js';
-const renderer=new FighterSpriteRenderer();
-const labels={idle:'待機',walk:'歩行',run:'走行',jump:'ジャンプ',fall:'落下',jab:'弱攻撃',tilt:'強攻撃',smash:'スマッシュ', 'smash-forward':'横スマッシュ','special-neutral':'通常必殺','special-side':'横必殺',hurt:'被弾',shield:'ガード',victory:'勝利',taunt:'アピール'};
-const preferred=['idle','walk','jump','jab','smash','special-neutral','hurt','victory'];
-const states=preferred.filter(s=>SPRITE_FRAME_STATES.includes(s)).slice(0,8);
+const rosterFallback=[
+ ['mario','マリオ','Mario'],['donkey-kong','ドンキーコング','Donkey Kong'],['link','リンク','The Legend of Zelda'],['samus','サムス','Metroid'],['yoshi','ヨッシー','Yoshi'],
+ ['kirby','カービィ','Kirby'],['fox','フォックス','Star Fox'],['pikachu','ピカチュウ','Pokémon'],['luigi','ルイージ','Mario'],['ness','ネス','EarthBound'],
+ ['captain-falcon','キャプテン・ファルコン','F-Zero'],['jigglypuff','プリン','Pokémon'],['peach','ピーチ','Mario'],['bowser','クッパ','Mario'],['ice-climbers','アイスクライマー','Ice Climber'],
+ ['dr-mario','ドクターマリオ','Mario'],['pichu','ピチュー','Pokémon'],['falco','ファルコ','Star Fox'],['marth','マルス','Fire Emblem'],['ganondorf','ガノンドロフ','The Legend of Zelda']
+];
 const root=document.querySelector('#roster'),search=document.querySelector('#search'),sort=document.querySelector('#sort'),count=document.querySelector('#count');
-const cards=[];
-function drawFrame(canvas,f,state,frame=8){
- const actor=spriteFrameActor({...f,variant:0,formId:'base'},state,frame);
- renderer.renderBuffer(actor,actor.animClock||0);
- const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=false;
- ctx.drawImage(renderer.buffer,0,0,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT,0,0,canvas.width,canvas.height);
+const labels={idle:'待機',walk:'歩行',jump:'ジャンプ',jab:'弱攻撃',smash:'スマッシュ','special-neutral':'通常必殺',hurt:'被弾',victory:'勝利'};
+const preferred=['idle','walk','jump','jab','smash','special-neutral','hurt','victory'];
+let cards=[],renderer=null,states=preferred;
+function fallbackArt(canvas,index){
+ const c=canvas.getContext('2d');const colors=['#e34e3d','#9b6b43','#4b9b65','#d98e45','#79bd54','#d68cbd','#d9bd43'];
+ const color=colors[index%colors.length];c.imageSmoothingEnabled=false;c.clearRect(0,0,canvas.width,canvas.height);
+ c.fillStyle='#101c30';c.fillRect(0,0,canvas.width,canvas.height);
+ const s=Math.min(canvas.width/72,canvas.height/92);c.save();c.translate((canvas.width-72*s)/2,(canvas.height-92*s)/2);c.scale(s,s);
+ c.fillStyle='#f0c5a0';c.fillRect(25,9,22,20);c.fillStyle=color;c.fillRect(20,4,32,12);c.fillRect(19,27,34,30);c.fillRect(14,31,9,23);c.fillRect(50,31,9,23);c.fillRect(23,55,10,23);c.fillRect(42,55,10,23);c.fillStyle='#182235';c.fillRect(30,17,4,4);c.fillRect(40,17,4,4);c.restore();
 }
-function makeCard(f){
+function makeFallback(){
+ root.replaceChildren();cards=[];
+ rosterFallback.forEach(([id,name,world],i)=>{
+  const card=document.createElement('article');card.className='card';card.dataset.search=(id+' '+name+' '+world).toLocaleLowerCase();
+  const head=document.createElement('div');head.className='card-head';const h=document.createElement('h2');h.textContent=name;const meta=document.createElement('span');meta.className='meta';meta.textContent=id+' · '+world;head.append(h,meta);
+  const hero=document.createElement('div');hero.className='hero';const portrait=document.createElement('canvas');portrait.className='portrait';portrait.width=144;portrait.height=164;fallbackArt(portrait,i);
+  const bio=document.createElement('div');bio.className='bio';bio.textContent='第1弾ファイター';hero.append(portrait,bio);card.append(head,hero);
+  const poses=document.createElement('div');poses.className='poses';['待機','歩行','ジャンプ','攻撃','必殺','被弾','勝利','ポーズ'].forEach((label,j)=>{const fig=document.createElement('figure');fig.className='pose';const c=document.createElement('canvas');c.width=72;c.height=92;fallbackArt(c,i+j);const cap=document.createElement('figcaption');cap.textContent=label;fig.append(c,cap);poses.append(fig);});card.append(poses);root.append(card);cards.push({card,name,id,world});
+ });
+ count.textContent=cards.length+' / 20 ファイター';
+}
+function filter(){const q=search.value.trim().toLocaleLowerCase();let n=0;for(const item of cards){const ok=item.card.dataset.search.includes(q);item.card.hidden=!ok;if(ok)n++;}count.textContent=n+' / 20 ファイター';}
+function drawFrame(canvas,f,state,frame){
+ const actor=spriteFrameActor({...f,variant:0,formId:'base'},state,frame);renderer.renderBuffer(actor,actor.animClock||0);
+ const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(renderer.buffer,0,0,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT,0,0,canvas.width,canvas.height);
+}
+function makeNativeCard(f,i,api){
  const card=document.createElement('article');card.className='card';card.dataset.search=[f.name,f.id,f.world,f.title].filter(Boolean).join(' ').toLocaleLowerCase();
- const head=document.createElement('div');head.className='card-head';
- const h=document.createElement('h2');h.textContent=f.name;
- const meta=document.createElement('span');meta.className='meta';meta.textContent=f.id+' · '+f.world;
- head.append(h,meta);card.append(head);
- const hero=document.createElement('div');hero.className='hero';
- const portrait=document.createElement('canvas');portrait.className='portrait';portrait.width=144;portrait.height=164;
- renderer.drawPortrait(portrait.getContext('2d'),{...f,variant:0,formId:'base'},0,0,116,0);
- const bio=document.createElement('div');bio.className='bio';
- const line=document.createElement('div');line.innerHTML='<strong>タイプ：</strong>';line.append(document.createTextNode(f.title+' / '+f.archetype));
- const stats=document.createElement('div');stats.textContent='速度 '+f.speed+'　重量 '+f.weight+'　パワー '+f.power;
- const moves=document.createElement('div');moves.className='moves';
- (f.moves||[]).slice(0,4).forEach(m=>{const t=document.createElement('span');t.className='tag';t.textContent=m;moves.append(t);});
- bio.append(line,stats,moves);hero.append(portrait,bio);card.append(hero);
+ const head=document.createElement('div');head.className='card-head';const h=document.createElement('h2');h.textContent=f.name;const meta=document.createElement('span');meta.className='meta';meta.textContent=f.id+' · '+f.world;head.append(h,meta);card.append(head);
+ const hero=document.createElement('div');hero.className='hero';const portrait=document.createElement('canvas');portrait.className='portrait';portrait.width=144;portrait.height=164;
+ try{renderer.drawPortrait(portrait.getContext('2d'),{...f,variant:0,formId:'base'},0,0,116,0);}catch(e){fallbackArt(portrait,i);}
+ const bio=document.createElement('div');bio.className='bio';bio.textContent=(f.title||'ファイター')+' / '+(f.archetype||'');hero.append(portrait,bio);card.append(hero);
  const poses=document.createElement('div');poses.className='poses';
- states.forEach((state,i)=>{const fig=document.createElement('figure');fig.className='pose';const c=document.createElement('canvas');c.width=72;c.height=92;c.setAttribute('role','img');c.setAttribute('aria-label',f.name+' '+(labels[state]||state));drawFrame(c,f,state,[8,7,12,9,11,10,14,16][i]||8);const cap=document.createElement('figcaption');cap.textContent=labels[state]||state;fig.append(c,cap);poses.append(fig);});
+ states.forEach((state,j)=>{const fig=document.createElement('figure');fig.className='pose';const c=document.createElement('canvas');c.width=72;c.height=92;try{drawFrame(c,f,state,[8,7,12,9,11,10,14,16][j]||8);}catch(e){fallbackArt(c,i+j);}const cap=document.createElement('figcaption');cap.textContent=labels[state]||state;fig.append(c,cap);poses.append(fig);});
  card.append(poses);return card;
 }
-for(const f of FIGHTERS.slice(0,20)){const card=makeCard(f);root.append(card);cards.push({f,card});}
-function filter(){const q=search.value.trim().toLocaleLowerCase();let n=0;for(const {card} of cards){const ok=card.dataset.search.includes(q);card.hidden=!ok;if(ok)n++;}count.textContent=n+' / '+cards.length+' ファイター';}
-function reorder(){const ordered=[...cards];if(sort.value==='name')ordered.sort((a,b)=>a.f.name.localeCompare(b.f.name,'ja'));for(const x of ordered)root.append(x.card);filter();}
-search.addEventListener('input',filter);sort.addEventListener('change',reorder);filter();
+async function boot(){
+ makeFallback();
+ try{
+  const [catalog,paint]=await Promise.all([import('./src/catalog/fighters.js'),import('./src/render/fighter-sprite.js')]);
+  renderer=new paint.FighterSpriteRenderer();states=preferred.filter(s=>paint.SPRITE_FRAME_STATES.includes(s));
+  if(!states.length)throw new Error('No animation states exported');
+  const fighters=catalog.FIGHTERS.slice(0,20);if(fighters.length!==20)throw new Error('Roster has fewer than 20 fighters');
+  root.replaceChildren();cards=[];
+  fighters.forEach((f,i)=>{const card=makeNativeCard(f,i,paint);root.append(card);cards.push({card,name:f.name,id:f.id,world:f.world});});
+  filter();
+ }catch(error){console.error('Fighter gallery renderer failed; fallback art is active:',error);count.textContent='20 / 20 ファイター（簡易表示）';}
+}
+search.addEventListener('input',filter);sort.addEventListener('change',()=>{const ordered=[...cards];if(sort.value==='name')ordered.sort((a,b)=>(a.name||'').localeCompare(b.name||'','ja'));for(const item of ordered)root.append(item.card);filter();});
+boot();
 </script></body></html>
