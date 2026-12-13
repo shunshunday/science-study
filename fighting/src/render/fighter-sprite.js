@@ -1171,6 +1171,72 @@ function drawFaceExpression(c,v,state,phase){
  if((id==='goku'||id==='vegeta')&&attack){
   c.fillStyle='#fff0b2';c.fillRect(27,21,5,2);c.fillRect(40,21,5,2);
  }
+ if(id==='bowser'||id==='ridley'){
+  if(attack||state.startsWith('special-')){
+   line(c,[[24,17],[34,20]],'#39252c',3);line(c,[[39,20],[49,17]],'#39252c',3);
+   c.fillStyle=id==='bowser'?'#ed563d':'#c8a7d4';c.fillRect(28,22,5,2);c.fillRect(40,22,5,2);
+   poly(c,[[29,32],[34,35],[37,31],[41,35],[46,31],[42,39],[35,38]],'#f0e2c8',INK,1);
+  }else if(victory){
+   line(c,[[26,18],[33,15]],'#39252c',2);line(c,[[40,15],[47,18]],'#39252c',2);
+   poly(c,[[29,31],[36,35],[43,31],[40,37],[33,37]],'#f0e2c8',INK,1);
+  }
+ }
+ if(id==='yoshi'){
+  if(attack){ellipse(c,31,22,2.7,2.2,'#202c2f',null);ellipse(c,41,22,2.7,2.2,'#202c2f',null);line(c,[[33,31],[36,33],[40,31]],'#68433b',1.5);}
+  else if(victory){line(c,[[28,22],[32,24]],'#27333a',2);line(c,[[40,24],[44,22]],'#27333a',2);ellipse(c,36,32,3,2,'#6f4443',null);}
+ }
+ if(id==='kirby'||id==='jigglypuff'||id==='gooey'){
+  if(attack||state.startsWith('special-')){
+   ellipse(c,29,22,3.2,5,'#202238',null);ellipse(c,43,22,3.2,5,'#202238',null);
+   ellipse(c,36,34,3.8,4.5,'#652e48',null);ellipse(c,36,35,2.3,1.6,'#f28da7',null);
+  }else if(victory){
+   line(c,[[25,23],[30,20],[34,23]],'#202238',2);line(c,[[39,23],[43,20],[48,23]],'#202238',2);
+   line(c,[[31,34],[36,37],[42,34]],'#8b466e',1.6);
+  }
+ }
+ if(id==='pikachu'||id==='pichu'){
+  const glow=.55+.35*Math.sin(phase*2.6);
+  if(attack||state.startsWith('special-')){
+   c.globalAlpha=glow;ellipse(c,23,29,6,5,null,'#ffe36b',2);ellipse(c,49,29,6,5,null,'#ffe36b',2);c.globalAlpha=1;
+   line(c,[[26,17],[33,15]],'#3a2a28',2.2);line(c,[[40,15],[47,17]],'#3a2a28',2.2);
+  }else if(hurt){line(c,[[26,17],[34,21]],'#a63f43',2);line(c,[[40,21],[48,17]],'#a63f43',2);}
+ }
+ if(id==='fox'||id==='falco'||id==='duck-hunt'){
+  if(attack){line(c,[[25,18],[34,15]],'#293144',2.4);line(c,[[39,15],[48,18]],'#293144',2.4);line(c,[[31,34],[36,36],[42,33]],'#694b43',1.5);}
+  if(hurt){ellipse(c,30,22,2.5,1.5,'#fff3dc',null);ellipse(c,43,22,2.5,1.5,'#fff3dc',null);}
+ }
+ if(id==='meta-knight'){
+  const eye=attack||state.startsWith('special-')?'#b7f6ff':'#75d6f3';
+  c.fillStyle=eye;c.fillRect(27,20,7,2);c.fillRect(39,20,7,2);
+  if(attack||victory){c.globalAlpha=.65+.25*Math.sin(phase*2);c.fillRect(29,23,3,1);c.fillRect(41,23,3,1);c.globalAlpha=1;}
+ }
+ if(id==='mewtwo'){
+  if(attack||state.startsWith('special-')){
+   ellipse(c,30,22,2.7,3.8,'#d9b7ff',null);ellipse(c,43,22,2.7,3.8,'#d9b7ff',null);
+   c.globalAlpha=.55+.3*Math.sin(phase*2);ellipse(c,36,29,12,7,null,'#c5a2f0',1.3);c.globalAlpha=1;
+  }else if(victory){line(c,[[26,20],[33,18]],'#49345c',2);line(c,[[40,18],[47,20]],'#49345c',2);}
+ }
+ if(id==='goomba'){
+  if(attack||hurt){line(c,[[24,20],[33,23]],'#37252b',2.7);line(c,[[39,23],[48,20]],'#37252b',2.7);poly(c,[[29,34],[36,31],[43,34],[40,37],[32,37]],'#f0e3d1',INK,1);}
+  else if(victory){line(c,[[27,20],[33,18]],'#4d332a',1.7);line(c,[[40,18],[46,20]],'#4d332a',1.7);}
+ }
+ if(id==='pac-man'){
+  if(attack||state.startsWith('special-')){poly(c,[[34,31],[46,28],[46,39],[34,35]],'#273042',null);ellipse(c,28,24,2.2,2.5,'#243044',null);}
+  else if(victory){ellipse(c,28,25,2,3,'#263044',null);line(c,[[32,34],[38,38],[44,34]],'#8c5533',2);}
+ }
+ if(id==='black-mage'||id==='geno'){
+  if(attack||state.startsWith('special-')){
+   c.globalAlpha=.7+.25*Math.sin(phase*2);ellipse(c,29,22,4,2,'#ffe28a',null);ellipse(c,43,22,4,2,'#ffe28a',null);c.globalAlpha=1;
+  }
+ }
+ if(id==='donkey-kong'){
+  if(attack){ellipse(c,36,32,6,5,'#352a2b',null);c.fillStyle='#f4ead8';c.fillRect(30,29,12,2);c.fillRect(32,36,8,1);}
+  else if(victory){line(c,[[27,33],[36,37],[45,33]],'#32252a',2);}
+ }
+ if(id==='peach'||id==='chun-li'||id==='shantae'||id==='ashley'){
+  if(attack){line(c,[[27,18],[34,16]],'#4d3543',2);line(c,[[39,16],[46,18]],'#4d3543',2);line(c,[[32,34],[36,32],[41,34]],'#8e4055',1.5);}
+  else if(victory){line(c,[[26,21],[29,18],[33,21]],'#4d3543',1.5);line(c,[[40,21],[43,18],[47,21]],'#4d3543',1.5);line(c,[[30,33],[36,37],[43,33]],'#a34f67',1.5);}
+ }
 }
 function drawSignatureDetails(c,v,state,phase){
  const id=v.id;
