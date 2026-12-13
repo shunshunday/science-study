@@ -4,6 +4,7 @@ import {animationState,animationFrame,ANIMATION_CLIPS} from './fighter-animation
 import {movesetFor,finalSmashSpec} from '../catalog/fighter-movesets.js';
 import {drawPixelMoveEffect,drawPixelWeaponTrail} from './pixel-effects.js';
 import {drawAuthoredPixelCel,HAND_DRAWN_PIXEL_CEL_COUNT,HAND_DRAWN_PIXEL_CELS_PER_FIGHTER,HAND_DRAWN_PIXEL_CEL_COVERAGE} from './hand-drawn-pixel-cels.js';
+import {drawHandDrawnSpriteSheetCel,HAND_DRAWN_SPRITE_SHEETS} from './hand-drawn-sprite-sheets.js';
 
 const FINAL_SMASH_RENDER_DATA=Object.freeze(Object.fromEntries(FIGHTERS.map(def=>[def.id,finalSmashSpec(def.id)])));
 const W=72,H=92,PIXEL_SCALE=1,INK='#182235',WHITE='#f7f5e9';
@@ -2093,19 +2094,20 @@ export class FighterSpriteRenderer{
   }catch{return false;}
  }
  drawAuthoredFrameIndex(ctx,f,state,sampleIndex,x,y,w,h){
-  if(!this.refreshAuthoredCelAssets())return false;
+  this.refreshAuthoredCelAssets();
   const id=f.id,frame=Math.max(0,Math.min(31,Math.round(sampleIndex)));
   const source=this.authoredCelAssets?.[id]?.[state]?.[String(frame)];
-  if(typeof source!=='string'||!source.startsWith('data:image/png;base64,'))return false;
-  const key=id+'/'+state+'/'+frame;
-  let image=this.authoredCelImages.get(key);
-  if(!image){
-   if(typeof Image==='undefined')return false;
-   image=new Image();this.authoredCelImages.set(key,image);image.src=source;return false;
+  if(typeof source==='string'&&source.startsWith('data:image/png;base64,')){
+   const key=id+'/'+state+'/'+frame;
+   let image=this.authoredCelImages.get(key);
+   if(!image){
+    if(typeof Image!=='undefined'){image=new Image();this.authoredCelImages.set(key,image);image.src=source;}
+   }else if(image.complete&&image.naturalWidth){
+    ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(image,x,y,w??SPRITE_FRAME_WIDTH,h??SPRITE_FRAME_HEIGHT);ctx.restore();
+    return true;
+   }
   }
-  if(!image.complete||!image.naturalWidth)return false;
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(image,x,y,w??SPRITE_FRAME_WIDTH,h??SPRITE_FRAME_HEIGHT);ctx.restore();
-  return true;
+  return drawHandDrawnSpriteSheetCel(ctx,id,state,frame,x,y,w,h);
  }
  getFrameAtlas(f){return this.frameAtlasCache.get(this.atlasKey(f))?.canvas||null;}
  getFrameAtlasStatus(f){const key=this.atlasKey(f);return this.frameAtlasCache.has(key)?'ready':this.frameAtlasJobs.has(key)?'building':'missing';}
