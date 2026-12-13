@@ -72,7 +72,7 @@ const CEL_PALETTES={
  sonic:{B:'#226dbb',K:'#17253d',R:'#d84245',W:'#fff6e4',S:'#edc29a'}
 };
 const PIXEL_CEL_STATES=['idle','walk','jump','jab','smash','special-neutral','hurt','victory'];
-const FIGHTER_CEL_IDS=Object.freeze(Object.keys(CEL_ROWS));
+export const FIGHTER_CEL_IDS=Object.freeze(Object.keys(CEL_ROWS));
 function shiftRow(row,offset){return offset>0?'.'.repeat(offset)+row.slice(0,14-offset):offset<0?row.slice(-offset)+'.'.repeat(-offset):row;}
 function frameGrid(id,state,frame){
  const rows=CEL_ROWS[id].map(row=>row.length===15?row.slice(0,14):row);
