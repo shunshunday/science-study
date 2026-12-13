@@ -189,8 +189,8 @@ The above are code-rendering and deterministic smoke checks, not screenshot-base
 
 ### Initial authored pixel-grid sprite pass — 2026-12-13
 
-- Added original 14×18 pixel-grid character designs for Mario, Luigi, Link, Samus, Yoshi, Kirby, Pikachu, Sonic, Donkey Kong, Fox, Bowser, Peach, Ness, Captain Falcon, Jigglypuff, Marth, Dr. Mario, Pichu, Falco, Ganondorf, Mewtwo, Mr. Game & Watch, Meta Knight, Wario, Ice Climbers, Snake, Lucas, Olimar, Lucario, R.O.B., Toon Link and Mega Man.
-- Each of these 32 characters has eight authored action families (idle, walk, jump, jab, smash, neutral special, hurt and victory) with four distinct hand-specified key poses per action: **1,024 authored key-pose cels total**.
+- Added original 14×18 pixel-grid character designs for Mario, Luigi, Link, Samus, Yoshi, Kirby, Pikachu, Sonic, Donkey Kong, Fox, Bowser, Peach, Ness, Captain Falcon, Jigglypuff, Marth, Dr. Mario, Pichu, Falco, Ganondorf, Mewtwo, Mr. Game & Watch, Meta Knight, Wario, Ice Climbers, Snake, Lucas, Olimar, Lucario, R.O.B., Toon Link, Mega Man, Ryu, Ridley, Banjo-Kazooie, Goku, Ristar, Toad, Waluigi and Evil Ryu.
+- Each of these 40 characters has eight authored action families (idle, walk, jump, jab, smash, neutral special, hurt and victory) with four distinct hand-specified key poses per action: **1,280 authored key-pose cels total**.
 - The live renderer prefers the pixel-grid art for these covered actions, then user-saved individual PNG cels, then the generated atlas / procedural drawing for unsupported states. Covered fighters no longer spend time baking a generated atlas just to replace it.
 - The key-pose data is hand-authored original low-resolution pixel art. The four poses are sampled across the 32 animation phases; they are **not** 32 independently hand-painted frames for every action. The remaining 62 fighters still need their own sprite designs and a further frame-by-frame drawing pass.
 
