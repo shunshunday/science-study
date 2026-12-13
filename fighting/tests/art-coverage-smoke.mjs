@@ -32,6 +32,14 @@ for(const id of ['mewtwo','tails','bowser','snivy','lucario','yoshi','agumon','s
  assert.ok(backSource.includes("v.id==='"+id+"'"),id+' must use its own animated tail silhouette');
 }
 
+const wingStart=backSource.indexOf('if(v.wings');
+const wingEnd=backSource.indexOf("if(v.prop==='cape'",wingStart);
+const wingSource=backSource.slice(wingStart,wingEnd);
+for(const id of ['ridley','meta-knight','patamon','banjo-kazooie','balloon-fighter']){
+ assert.ok(wingSource.includes("v.id==='"+id+"'"),id+' must use its own animated wing or balloon silhouette');
+}
+
+
 
 for(const id of FIGHTER_CEL_IDS){
  assert.ok(signatureSource.includes("id==='"+id+"'"),id+' must have a unique signature pixel-art landmark in the live renderer');
