@@ -165,6 +165,62 @@ const CEL_ROWS={
  '...YYYYYYYY....','..YYYYPPPPYY...','..YYYYPPPPYY...','...YYYYYYYY....',
  '...YYYYYYYY....','..YYYYYYYYYY...','..YY..YY........','..YY..YY........',
  '..TT..TT........','..TT..TT........'
+ ],
+ 'ice-climbers':[
+ '....BBBBBB....','...BBBBBBBB...','..BBBBKKBBBB..','..SSSSSSSSSS..',
+ '..SKSSSSSKSS..','..SSSSSSSSSS..','...SSKKSSSS...','....PPPP......',
+ '...PPPPPPPP....','..PPPPPPPPPP...','..PPPPPPPPPP...','...PPPPPPPP....',
+ '...PPPPPPPP....','..PPPPPPPPPP...','..PP..PP.......','..PP..PP.......',
+ '..TT..TT.......','..TT..TT.......'
+ ],
+ snake:[
+ '.....GGGGGG....','....GGGGGGGG...','...GGGGKKGGGG..','..SSSSSSSSSS...',
+ '..SKSSSSSKSS...','..SSSSSSSSSS...','...SSKKSSSS....','....GGGGG......',
+ '...GGGGGGGG....','..GGGGGGGGGG...','..GGGGGGGGGG...','...GGGGGGGG....',
+ '...GGGGGGGG....','..GGGGGGGGGG...','..GG..GG.......','..GG..GG.......',
+ '..TT..TT.......','..TT..TT.......'
+ ],
+ lucas:[
+ '....YYYYYY....','...YYYYYYYY...','..YYYYKKYYYY..','..SSSSSSSSSS..',
+ '..SKSSSSSKSS..','..SSSSSSSSSS..','...SSKKSSSS...','....RRRR......',
+ '...RRRRRRRR....','..RRYYYYYYYY..','..RRYYYYYYYY..','...RRRRRRRR....',
+ '...BBBBBBBB....','..BBBBBBBBBB...','..BB..BB.......','..BB..BB.......',
+ '..TT..TT.......','..TT..TT.......'
+ ],
+ olimar:[
+ '.....RR.......','....RRRR......','....WWWW......','...WWWWWW.....',
+ '..WWKKKKWW....','..WWWWWWWW....','...WWWWWW.....','....RRRR......',
+ '...RRBBBBRR....','..RRBBBBBBRR...','..RRBBBBBBRR...','...RRBBBBRR....',
+ '...RRBBBBRR....','..RRBBBBBBBB...','..RR..RR.......','..RR..RR.......',
+ '..TT..TT.......','..TT..TT.......'
+ ],
+ lucario:[
+ '....BBBBBB....','...BBBBBBBB...','..BBBBKKBBBB..','..BBSSSSSSBB..',
+ '..BBSSKKSSBB..','..BBBBSSBBBB..','...BBBBBBBB...','....BBBB......',
+ '...BBBBBBBB....','..BBBBRRBBBB...','..BBBBRRBBBB...','...BBBBBBBB....',
+ '...BBBBBBBB....','..BBBBBBBBBB...','..BB..BB.......','..BB..BB.......',
+ '..BB....BB.....','..BB....BB.....'
+ ],
+ rob:[
+ '....WWWWWW....','...WWWWWWWW...','..WWWWKKWWWW..','..WWWWWWWWWW..',
+ '..WWRRWWRRWW..','...WWWWWWWW...','....WWWWWW....','..WWWWWWWWWW..',
+ '..WWWWWWWWWW..','...WWWWWWWW...','..WWWWWWWWWW..','..WWWWWWWWWW..',
+ '...WWWWWWWW....','...WWWWWWWW....','..RR..RR.......','..RR..RR.......',
+ '..KK..KK.......','..KK..KK.......'
+ ],
+ 'toon-link':[
+ '....GGGGGG....','...GGGGGGGG...','..GGGGKKGGGG..','..SSSSSSSSSS..',
+ '..SKSSSSSKSS..','..SSSSSSSSSS..','...SSKKSSSS...','....GGGG......',
+ '...GGGGGGGG....','..GGGGYYYYGG...','..GGGGYYYYGG...','...GGGGGGGG....',
+ '...GGGGGGGG....','..GGGGGGGGGG...','..BB..BB.......','..BB..BB.......',
+ '..TT..TT.......','..TT..TT.......'
+ ],
+ 'mega-man':[
+ '....BBBBBB....','...BBBBBBBB...','..BBBBKKBBBB..','..BBCCCCCCBB..',
+ '..BBCCKKCCBB..','...BBBBBBBB...','....BBBBBB....','...BBBBBBBB...',
+ '..BBBBBBBBBB..','..BBBBRRBBBB..','..BBBBRRBBBB..','...BBBBBBBB...',
+ '...BBBBBBBB...','..BBBBBBBBBB..','..BB..BBBB.....','..BB..BBBB.....',
+ '..TT..TT.......','..TT..TT.......'
  ]
 };
 for(const [id,rows] of Object.entries(CEL_ROWS)){
@@ -194,6 +250,14 @@ const CEL_PALETTES={
  'mr-game-watch':{K:'#182235',W:'#f5f0dc',R:'#cd5054',Y:'#d7bb58'},
  'meta-knight':{B:'#536a9b',K:'#202337',Y:'#d7b75c',W:'#ece9df',P:'#4b4275',T:'#564238'},
  wario:{Y:'#eacb4a',K:'#30243a',S:'#efbe91',P:'#70499b',T:'#56402e'},
+ 'ice-climbers':{B:'#667fba',K:'#293048',S:'#edc29d',P:'#8a73ae',T:'#69533f',W:'#f4eedd'},
+ snake:{G:'#4b6a4b',K:'#242c2b',S:'#d5a47f',T:'#5e4737'},
+ lucas:{Y:'#e3c65c',K:'#2c2b3b',S:'#edc098',R:'#c74d52',B:'#3b68a5',T:'#5c4637'},
+ olimar:{R:'#c84a45',W:'#f0f0e6',K:'#1e2635',B:'#466ca3',T:'#71523e'},
+ lucario:{B:'#3271ad',K:'#1d2b43',S:'#b7d9e8',R:'#ce4653',T:'#5a463f'},
+ rob:{W:'#e4e9e8',K:'#27313b',R:'#c74b4f',B:'#4c7597'},
+ 'toon-link':{G:'#42945d',K:'#263247',S:'#f0c79f',Y:'#e5c65a',B:'#4777aa',T:'#715039'},
+ 'mega-man':{B:'#2869b3',K:'#1d2a48',C:'#79d6e8',R:'#d34b4e',T:'#5f4838'},
  sonic:{B:'#226dbb',K:'#17253d',R:'#d84245',W:'#fff6e4',S:'#edc29a'}
 };
 export const PIXEL_CEL_STATES=['idle','walk','jump','jab','smash','special-neutral','hurt','victory'];
