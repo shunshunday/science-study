@@ -22,6 +22,10 @@ main{display:grid;grid-template-columns:minmax(340px,600px) minmax(260px,1fr);ga
 .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
 .row input[type=range]{flex:1;min-width:140px}
 #status{min-height:42px;color:#a9bddc;font-size:12px;line-height:1.5}
+.progress-wrap{margin:12px 0;padding:10px;border:1px solid #3b5275;border-radius:8px;background:#0d1a2d}
+.progress-track{height:9px;border-radius:9px;background:#263a59;overflow:hidden;margin:7px 0}
+#progressBar{height:100%;width:0;background:linear-gradient(90deg,#55c78b,#a4e6b8);transition:width .15s}
+#progressText{font-size:12px;color:#d9e8fb;font-variant-numeric:tabular-nums}
 .note{color:#a8b7ce;font-size:12px;line-height:1.55}
 h2{font-size:14px;margin:0 0 9px;color:#f1d58e}
 @media(max-width:850px){main{grid-template-columns:1fr;padding:10px}.stage,#cel{width:min(100%,448px);height:auto;aspect-ratio:56/72}header{position:static}}
@@ -52,6 +56,7 @@ h2{font-size:14px;margin:0 0 9px;color:#f1d58e}
    <button id="save" class="primary">このコマをゲームに保存</button>
    <button id="exportPng">PNG出力</button>
   </div>
+  <div class="progress-wrap"><strong>全キャラクター作画登録の進捗</strong><div class="progress-track"><div id="progressBar"></div></div><div id="progressText">0 / 177,216 フレーム</div></div>
   <div id="status" aria-live="polite">フレームを編集し、「このコマをゲームに保存」を押すと同じブラウザのFIGHTING本編に反映されます。</div>
  </section>
  <aside class="panel">
@@ -78,7 +83,7 @@ const colors=[
 ];
 const fighterSelect=document.getElementById('fighter'),stateSelect=document.getElementById('state'),frameRange=document.getElementById('frame');
 const canvas=document.getElementById('cel'),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
-const palette=document.getElementById('palette'),status=document.getElementById('status'),fileInput=document.getElementById('file'),sheetFileInput=document.getElementById('sheetFile'),atlasFileInput=document.getElementById('atlasFile');
+const palette=document.getElementById('palette'),status=document.getElementById('status'),progressBar=document.getElementById('progressBar'),progressText=document.getElementById('progressText'),fileInput=document.getElementById('file'),sheetFileInput=document.getElementById('sheetFile'),atlasFileInput=document.getElementById('atlasFile');
 const colorName=document.getElementById('colorName'),frameLabel=document.getElementById('frameLabel'),brushSize=document.getElementById('brushSize');
 const actorMap={};
 let data=loadStore(),atlases=loadAtlasStore(),tool='brush',selectedColor=0,undoStack=[],drawing=false,onionSkin=true,frameLoadToken=0;
@@ -88,7 +93,22 @@ function loadStore(){try{return JSON.parse(localStorage.getItem(STORE)||'{}');}c
 function loadAtlasStore(){try{return JSON.parse(localStorage.getItem('fighting-handdrawn-atlases-v1')||'{}');}catch{return {};}}
 function frameKey(){return [fighterSelect.value,stateSelect.value,frameRange.value].join('/');}
 function celData(){return data[fighterSelect.value]?.[stateSelect.value]?.[frameRange.value]||null;}
-function say(message){status.textContent=message;}
+function say(message){status.textContent=message;updateProgress();}
+function updateProgress(){
+ const total=FIGHTERS.length*SPRITE_FRAME_STATES.length*32;
+ let completed=0,current=0;
+ for(const def of FIGHTERS){
+  const id=def.id;
+  let count=0;
+  if(atlases[id])count=SPRITE_FRAME_STATES.length*32;
+  else for(const frames of Object.values(data[id]||{}))count+=Object.keys(frames||{}).length;
+  completed+=Math.min(SPRITE_FRAME_STATES.length*32,count);
+  if(id===fighterSelect.value)current=count;
+ }
+ const percent=completed/total*100;
+ progressBar.style.width=percent.toFixed(2)+'%';
+ progressText.textContent=completed.toLocaleString()+' / '+total.toLocaleString()+' フレーム（'+percent.toFixed(2)+'%） · 選択キャラ '+Math.min(2272,current).toLocaleString()+' / 2,272';
+}
 function drawBlank(){ctx.clearRect(0,0,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT);}
 async function loadFrame(){
  const token=++frameLoadToken;drawBlank();undoStack=[];
