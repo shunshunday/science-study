@@ -73,7 +73,12 @@ try{
  await page.waitForFunction(()=>document.querySelectorAll('#grid .card').length>=1);
  assert.ok(await page.locator('#saveAtlas').count(),'animation lab must expose full work-sheet export');
  await page.locator('#saveAtlas').click();
- await page.waitForFunction(()=>document.querySelector('#atlasStatus')?.textContent.includes('作成完了'),null,{timeout:180000});
+ await page.waitForFunction(()=>{
+  const status=document.querySelector('#atlasStatus')?.textContent||'';
+  return status.includes('作成完了')||status.includes('生成エラー');
+ },null,{timeout:45000});
+ const atlasStatusText=await page.locator('#atlasStatus').textContent();
+ assert.ok(atlasStatusText.includes('作成完了'),'full atlas generation failed: '+atlasStatusText);
  const atlasDownloadPromise=page.waitForEvent('download',{timeout:30000});
  await page.locator('#saveAtlas').click();
  const atlasDownload=await atlasDownloadPromise;
