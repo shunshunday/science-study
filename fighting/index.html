@@ -35,7 +35,7 @@ import {FIGHTERS} from './src/catalog/fighters.js';
 import {FighterSpriteRenderer,spriteFrameActor,SPRITE_FRAME_STATES,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT} from './src/render/fighter-sprite.js';
 const renderer=new FighterSpriteRenderer();
 const labels={idle:'待機',walk:'歩行',run:'走行',jump:'ジャンプ',fall:'落下',jab:'弱攻撃',tilt:'強攻撃',smash:'スマッシュ', 'smash-forward':'横スマッシュ','special-neutral':'通常必殺','special-side':'横必殺',hurt:'被弾',shield:'ガード',victory:'勝利',taunt:'アピール'};
-const preferred=['idle','walk','run','jump','fall','jab','smash-forward','special-neutral','hurt','shield','victory'];
+const preferred=['idle','walk','jump','jab','smash','special-neutral','hurt','victory'];
 const states=preferred.filter(s=>SPRITE_FRAME_STATES.includes(s)).slice(0,8);
 const root=document.querySelector('#roster'),search=document.querySelector('#search'),sort=document.querySelector('#sort'),count=document.querySelector('#count');
 const cards=[];
