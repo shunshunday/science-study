@@ -99,7 +99,13 @@ struct Renderer{
   if(W!=w||H!=h||detail!=q+1.f){
    w=W;h=H;detail=q+1.f;
    lens.make(glm::max(w/5,1),glm::max(h/5,1));
-   reflection.make(w/2,h/2,true);main.make(w,h,true);glBindTexture(GL_TEXTURE_2D,main.depth);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_COMPARE_MODE,GL_NONE);ms.resize(w,h,q>=2?4:0);for(int i=0;i<5;i++)blur[i].make(glm::max(1,w>>(i+1)),glm::max(1,h>>(i+1)));
+   reflection.make(w/2,h/2,true);main.make(w,h,true);glBindTexture(GL_TEXTURE_2D,main.depth);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_COMPARE_MODE,GL_NONE);#if defined(__EMSCRIPTEN__)
+   // Multisampled floating-point renderbuffers are optional in WebGL 2.
+   // Render directly into the main texture on the web build.
+   ms.resize(w,h,0);
+#else
+   ms.resize(w,h,q>=2?4:0);
+#endiffor(int i=0;i<5;i++)blur[i].make(glm::max(1,w>>(i+1)),glm::max(1,h>>(i+1)));
    int r=q==0?1024:q==1?1536:q==2?2048:3072;
    nearSh.make(r,r,true,true);farSh.make(r,r,true,true);screen();
   }
