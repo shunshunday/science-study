@@ -111,6 +111,11 @@ try{
  await page.goto('http://127.0.0.1:'+port+'/cel-editor.html',{waitUntil:'networkidle'});
  await page.locator('#fighter').selectOption('mario');
  await page.locator('#state').selectOption('idle');
+ assert.ok(await page.locator('#onionSkin').count(),'cel editor lacks onion-skin frame tracing');
+ await page.locator('#onionSkin').click();
+ assert.equal(await page.locator('#onionSkin').getAttribute('aria-pressed'),'false','onion skin must be switchable off');
+ await page.locator('#onionSkin').click();
+ assert.equal(await page.locator('#onionSkin').getAttribute('aria-pressed'),'true','onion skin must be switchable on');
  assert.ok(await page.locator('#importSheet').count(),'cel editor lacks 32-frame PNG import');
  assert.ok(await page.locator('#exportModule').count(),'cel editor lacks bundled asset export');
  const pngUrl=await page.evaluate(()=>{
