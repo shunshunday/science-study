@@ -43,8 +43,8 @@ function makeCard(f){
  const poses=document.createElement('div');poses.className='poses';
  states.forEach((state,i)=>{
   const figure=document.createElement('figure');figure.className='pose';
-  const canvas=document.createElement('canvas');canvas.width=112;canvas.height=144;canvas.setAttribute('aria-label',f.name+' '+labels[i]);
-  const ctx=canvas.getContext('2d');drawAuthoredPixelCel(ctx,f.id,state,12,28,0,56,72,1);
+  const canvas=document.createElement('canvas');canvas.width=56;canvas.height=72;canvas.setAttribute('aria-label',f.name+' '+labels[i]);
+  const ctx=canvas.getContext('2d');drawAuthoredPixelCel(ctx,f.id,state,12,0,0,56,72,1);
   figure.append(canvas);const caption=document.createElement('figcaption');caption.textContent=labels[i];figure.append(caption);poses.append(figure);
  });
  card.append(poses);return card;
