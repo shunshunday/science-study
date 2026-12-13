@@ -47,7 +47,7 @@ assert.equal(SPRITE_FRAME_STATES.length,71,'a full-fighter atlas must include ev
 assert.equal(SPRITE_FRAMES_PER_STATE,32,'a full-fighter atlas must include all 32 frames per state');
 assert.ok(sprite.includes('drawAuthoredAtlasFrame')&&sprite.includes('this.authoredAtlases'),'live gameplay renderer must draw imported full-frame atlases');
 assert.ok(celEditor.includes('id="importAtlas"')&&celEditor.includes('image.width!==width||image.height!==height'),'cel editor must validate and import full 2,272-frame fighter atlases');
-assert.ok(celEditor.includes('atlases:'+ 'JSON.stringify(atlases)'),'game bundle export must include full-fighter atlases');
+assert.ok(celEditor.includes("atlases:'+JSON.stringify(atlases)"),'game bundle export must include full-fighter atlases');
 assert.ok(sprite.includes("from './hand-drawn-cel-assets.js'")&&sprite.includes('HAND_DRAWN_CEL_ASSETS.cels'),'renderer must merge committed cel assets into its live cel store');
 assert.ok(celEditor.includes('id="importSheet"')&&celEditor.includes('image.width===56*32&&image.height===72'),'cel editor must import horizontal 32-frame sprite strips');
 assert.ok(celEditor.includes('image.width===56&&image.height===72*32'),'cel editor must import vertical 32-frame sprite strips');
@@ -243,7 +243,7 @@ assert.ok(sprite.includes('Math.round(pixels[i]/8)*8')&&sprite.includes('Math.ro
 assert.ok(sprite.includes('getFrameAtlasStatus(f)')&&sprite.includes('drawFrameCell(ctx,f,state,sampleIndex'),'frame-by-frame cel review must access exact stored atlas samples');
 assert.ok(sprite.includes('drawAuthoredFrameIndex(ctx,f,state,sampleIndex')&&sprite.includes('fighting-handdrawn-cels-v1'),'saved hand-drawn cels must override atlas frames in battle rendering');
 assert.ok(sprite.includes('drawAuthoredPixelCel(ctx,f.id,authoredState,authoredFrame')&&sprite.includes('HAND_DRAWN_PIXEL_CEL_COVERAGE[f.id]'),'original authored sprite designs must render in battle and bypass atlas baking for covered fighters');
-assert.ok(sprite.includes('drawHandDrawnSpriteSheetCel(ctx,id,state,frame,x,y,w,h)'),'committed PNG animation cels must override text-grid art in the live sprite renderer');
+assert.ok(sprite.includes('drawHandDrawnSpriteSheetCel(ctx,f.id,state')&&sprite.includes('drawAuthoredAtlasFrame(ctx,f,state'),'committed PNG sheets and complete authored atlases must override text-grid art in live gameplay');
 assert.ok(celEditor.includes('56 × 72')&&celEditor.includes('fighting-handdrawn-cels-v1')&&celEditor.includes('canvas.toDataURL(\'image/png\')'),'hand-drawn cel editor must save independent 56x72 character/state/frame PNG cels');
 for(const control of ['frame','brush','eraser','undo','copyPrev','exportJson','importJson','save'])assert.ok(celEditor.includes("getElementById('"+control+"')"),'cel editor missing control '+control);
 for(const control of ['frameRange','framePrev','frameNext','frameReadout','saveFrame','drawFrameCell(c,actor,reviewState(),reviewFrame'])assert.ok(animationLab.includes(control),'animation lab missing exact frame-review control '+control);
