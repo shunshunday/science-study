@@ -201,6 +201,10 @@ for(const token of ['fsMeter','drawSignatureMark'])assert.ok(renderer.includes(t
 assert.ok(Object.hasOwn(PIXEL_PROJECTILE_FAMILIES,'final-smash'),'pixel renderer missing Final Smash envelope');
 for(const token of ['signature-beam','signature-area'])assert.ok(Object.hasOwn(PIXEL_PROJECTILE_FAMILIES,token),'pixel renderer missing signature effect '+token);
 assert.ok(renderer.includes('drawPixelProjectile(c,p,kind)'), 'all live projectiles must use pixel-only rendering');
+assert.ok(match.includes('const impact=clamp(Math.sqrt(power*.42+force*.2),1,8.5)'), 'hitstop and camera shake must scale to impact strength');
+assert.ok(match.includes('clamp(.022+power*.0012+force*.0007'), 'impact freeze must be computed from the actual move power');
+assert.ok(renderer.includes('shakePhase')&&!renderer.includes('Math.random()-.5'), 'camera shake must be deterministic for reproducible combat');
+assert.ok(main.includes("if(smash)renderer.flash=Math.max(renderer.flash||0,.32)"), 'heavy attacks should trigger a short hit flash');
 for(const token of ["grab:['KeyO']","taunt:['Digit1']","finalSmash:['KeyP']"])assert.ok(main.includes(token),'keyboard mapping missing '+token);
 
 console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, 78 individually tuned movement signatures, 312 move-aware special pose tracks, 1,248 individual normal attack pose tracks, fighter-specific melee hit spark families, ten trajectory types across 312 specials, 13 stage hazard modes with live simulation checks, 25 Final Smash effect families including 78 unique motion envelopes and 14 choreography types, eight new character-specific special sets, homing, wave, orbit and arc trajectory runtime checks, returning boomerang travel and catch behavior, get-up actions, network-safe hit windows and move-specific effect families.');
