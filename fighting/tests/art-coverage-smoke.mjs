@@ -42,6 +42,12 @@ assert.equal(HAND_DRAWN_CEL_ASSETS.format,'fighting-handdrawn-cels-v1','bundled 
 assert.equal(HAND_DRAWN_CEL_ASSETS.width,56,'bundled cel width must match the live renderer');
 assert.equal(HAND_DRAWN_CEL_ASSETS.height,72,'bundled cel height must match the live renderer');
 assert.ok(HAND_DRAWN_CEL_ASSETS.cels&&typeof HAND_DRAWN_CEL_ASSETS.cels==='object','bundled cel registry must provide character overrides');
+assert.ok(HAND_DRAWN_CEL_ASSETS.atlases&&typeof HAND_DRAWN_CEL_ASSETS.atlases==='object','bundled cel registry must provide full-fighter atlases');
+assert.equal(SPRITE_FRAME_STATES.length,71,'a full-fighter atlas must include every animation state');
+assert.equal(SPRITE_FRAMES_PER_STATE,32,'a full-fighter atlas must include all 32 frames per state');
+assert.ok(sprite.includes('drawAuthoredAtlasFrame')&&sprite.includes('this.authoredAtlases'),'live gameplay renderer must draw imported full-frame atlases');
+assert.ok(celEditor.includes('id="importAtlas"')&&celEditor.includes('image.width!==width||image.height!==height'),'cel editor must validate and import full 2,272-frame fighter atlases');
+assert.ok(celEditor.includes('atlases:'+ 'JSON.stringify(atlases)'),'game bundle export must include full-fighter atlases');
 assert.ok(sprite.includes("from './hand-drawn-cel-assets.js'")&&sprite.includes('HAND_DRAWN_CEL_ASSETS.cels'),'renderer must merge committed cel assets into its live cel store');
 assert.ok(celEditor.includes('id="importSheet"')&&celEditor.includes('image.width===56*32&&image.height===72'),'cel editor must import horizontal 32-frame sprite strips');
 assert.ok(celEditor.includes('image.width===56&&image.height===72*32'),'cel editor must import vertical 32-frame sprite strips');
