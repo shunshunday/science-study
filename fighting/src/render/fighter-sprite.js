@@ -2037,6 +2037,7 @@ export class FighterSpriteRenderer{
   this.b=this.buffer.getContext('2d',{alpha:true});this.b.imageSmoothingEnabled=false;this.b.scale(PIXEL_SCALE,PIXEL_SCALE);
   this.frameAtlasCache=new Map();this.frameAtlasJobs=new Map();
   this.frameAtlasLastError=null;
+  this.authoredCelAssets={};this.authoredCelRevision=null;this.authoredCelImages=new Map();
  }
  atlasKey(f){return f.id+':'+(f.variant||0)+':'+(f.formId||'base');}
  scheduleFrameAtlas(f){
@@ -2064,9 +2065,38 @@ export class FighterSpriteRenderer{
   };
   requestAnimationFrame(step);
  }
+ refreshAuthoredCelAssets(){
+  if(typeof localStorage==='undefined')return false;
+  try{
+   const revision=localStorage.getItem('fighting-handdrawn-cels-revision')||'0';
+   if(revision!==this.authoredCelRevision){
+    const raw=localStorage.getItem('fighting-handdrawn-cels-v1')||'{}';
+    const parsed=JSON.parse(raw);
+    this.authoredCelAssets=parsed&&typeof parsed==='object'?parsed:{};
+    this.authoredCelRevision=revision;this.authoredCelImages.clear();
+   }
+   return true;
+  }catch{return false;}
+ }
+ drawAuthoredFrameIndex(ctx,f,state,sampleIndex,x,y,w,h){
+  if(!this.refreshAuthoredCelAssets())return false;
+  const id=f.id,frame=Math.max(0,Math.min(31,Math.round(sampleIndex)));
+  const source=this.authoredCelAssets?.[id]?.[state]?.[String(frame)];
+  if(typeof source!=='string'||!source.startsWith('data:image/png;base64,'))return false;
+  const key=id+'/'+state+'/'+frame;
+  let image=this.authoredCelImages.get(key);
+  if(!image){
+   if(typeof Image==='undefined')return false;
+   image=new Image();this.authoredCelImages.set(key,image);image.src=source;return false;
+  }
+  if(!image.complete||!image.naturalWidth)return false;
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(image,x,y,w??SPRITE_FRAME_WIDTH,h??SPRITE_FRAME_HEIGHT);ctx.restore();
+  return true;
+ }
  getFrameAtlas(f){return this.frameAtlasCache.get(this.atlasKey(f))?.canvas||null;}
  getFrameAtlasStatus(f){const key=this.atlasKey(f);return this.frameAtlasCache.has(key)?'ready':this.frameAtlasJobs.has(key)?'building':'missing';}
  drawFrameCell(ctx,f,state,sampleIndex,x,y,w,h){
+  if(this.drawAuthoredFrameIndex(ctx,f,state,sampleIndex,x,y,w,h))return true;
   const atlas=this.frameAtlasCache.get(this.atlasKey(f));if(!atlas)return false;
   const stateIndex=SPRITE_STATE_INDEX.get(state);if(stateIndex===undefined)return false;
   const sample=Math.max(0,Math.min(SPRITE_FRAMES_PER_STATE-1,Math.round(sampleIndex)));
@@ -2268,6 +2298,8 @@ export class FighterSpriteRenderer{
   ctx.save();ctx.imageSmoothingEnabled=false;
   ctx.globalAlpha=f.alive?1:Math.max(.12,(f.koTimer||0)/.9);
   ctx.translate(f.x,f.y+f.h/2);ctx.scale(f.facing<0?-1:1,1);
+  const authoredFrame=Math.round(Math.max(0,Math.min(1,(clip.phase||0)/Math.max(1,(clip.frames||1)-1)))*(SPRITE_FRAMES_PER_STATE-1));
+  if(this.drawAuthoredFrameIndex(ctx,f,state,authoredFrame,-w/2,-h+8,w,h)){ctx.globalAlpha=1;ctx.restore();return;}
   if(atlas){
    const index=this.atlasFrame(state,clip.phase,clip.frames),sx=(index%atlas.columns)*SPRITE_FRAME_WIDTH,sy=Math.floor(index/atlas.columns)*SPRITE_FRAME_HEIGHT;
    ctx.drawImage(atlas.canvas,sx,sy,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT,-w/2,-h+8,w,h);
