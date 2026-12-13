@@ -3,7 +3,7 @@ import {visual} from './fighter-visuals.js';
 import {animationState,animationFrame,ANIMATION_CLIPS} from './fighter-animation.js';
 import {movesetFor,finalSmashSpec} from '../catalog/fighter-movesets.js';
 import {drawPixelMoveEffect,drawPixelWeaponTrail} from './pixel-effects.js';
-import {drawAuthoredPixelCel,HAND_DRAWN_PIXEL_CEL_COUNT,HAND_DRAWN_PIXEL_CELS_PER_FIGHTER,HAND_DRAWN_PIXEL_CEL_COVERAGE} from './hand-drawn-pixel-cels.js';
+import {HAND_DRAWN_PIXEL_CEL_COUNT,HAND_DRAWN_PIXEL_CELS_PER_FIGHTER,HAND_DRAWN_PIXEL_CEL_COVERAGE} from './hand-drawn-pixel-cels.js';
 import {drawHandDrawnSpriteSheetCel,HAND_DRAWN_SPRITE_SHEETS} from './hand-drawn-sprite-sheets.js';
 import {HAND_DRAWN_CEL_ASSETS} from './hand-drawn-cel-assets.js';
 
@@ -2157,8 +2157,6 @@ export class FighterSpriteRenderer{
   if(this.drawAuthoredFrameIndex(ctx,f,state,sampleIndex,x,y,w,h))return true;
   if(this.drawAuthoredAtlasFrame(ctx,f,state,sampleIndex,x,y,w,h))return true;
   if(drawHandDrawnSpriteSheetCel(ctx,f.id,state,Math.max(0,Math.min(31,Math.round(sampleIndex))),x,y,w,h))return true;
-  const authoredState=authoredPixelCelState(state);
-  if(authoredState&&drawAuthoredPixelCel(ctx,f.id,authoredState,sampleIndex,x,y,w,h))return true;
   const atlas=this.frameAtlasCache.get(this.atlasKey(f));if(!atlas)return false;
   const stateIndex=SPRITE_STATE_INDEX.get(state);if(stateIndex===undefined)return false;
   const sample=Math.max(0,Math.min(SPRITE_FRAMES_PER_STATE-1,Math.round(sampleIndex)));
@@ -2353,9 +2351,10 @@ export class FighterSpriteRenderer{
   const state=animationState(f),clip=animationFrame(f,state,elapsed);
   if(state==='hidden')return;
   const key=this.atlasKey(f),atlas=this.frameAtlasCache.get(key);
-  const v=atlas?visual(f.id,f.variant||0,f.formId||'base'):this.renderBuffer(f,elapsed)?.v;
+  const rendered=atlas?null:this.renderBuffer(f,elapsed);
+  if(!atlas&&rendered)snapSpritePixelGrid(this.b);
+  const v=atlas?visual(f.id,f.variant||0,f.formId||'base'):rendered?.v;
   if(!v)return;
-  if(!atlas&&!HAND_DRAWN_PIXEL_CEL_COVERAGE[f.id])this.scheduleFrameAtlas(f);
   const size=v.size*(f.stun>0 ? .98 : 1),w=70*size,h=88*size;
   ctx.save();ctx.imageSmoothingEnabled=false;
   ctx.globalAlpha=f.alive?1:Math.max(.12,(f.koTimer||0)/.9);
@@ -2366,8 +2365,6 @@ export class FighterSpriteRenderer{
      drawHandDrawnSpriteSheetCel(ctx,f.id,state,authoredFrame,-w/2,-h+8,w,h)){
    ctx.globalAlpha=1;ctx.restore();return;
   }
-  const authoredState=authoredPixelCelState(state);
-  if(authoredState&&drawAuthoredPixelCel(ctx,f.id,authoredState,authoredFrame,-w/2,-h+8,w,h)){ctx.globalAlpha=1;ctx.restore();return;}
   if(atlas){
    const index=this.atlasFrame(state,clip.phase,clip.frames),sx=(index%atlas.columns)*SPRITE_FRAME_WIDTH,sy=Math.floor(index/atlas.columns)*SPRITE_FRAME_HEIGHT;
    ctx.drawImage(atlas.canvas,sx,sy,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT,-w/2,-h+8,w,h);
