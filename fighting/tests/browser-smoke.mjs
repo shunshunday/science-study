@@ -60,6 +60,15 @@ try{
  assert.ok(frameStats.colors>80,'battle canvas lacks rendered color detail');
  await page.screenshot({path:'/tmp/fighting-browser-smoke.png',fullPage:false});
  await page.goto('http://127.0.0.1:'+port+'/animation-lab.html',{waitUntil:'networkidle'});
+ await page.waitForFunction(()=>document.querySelectorAll('#grid .card').length===78);
+ await page.waitForTimeout(700);
+ const rosterPixels=await page.locator('#grid .card canvas').evaluateAll(canvases=>canvases.map(canvas=>{
+  const data=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+  let visible=0;for(let i=3;i<data.length;i+=4)if(data[i]>0)visible++;
+  return visible;
+ }));
+ assert.equal(rosterPixels.length,78,'animation lab must preview all 78 fighters');
+ assert.ok(rosterPixels.every(visible=>visible>80),'every fighter must have a visible rendered portrait in the lab');
  await page.locator('#search').fill('マリオ');
  await page.waitForFunction(()=>document.querySelectorAll('#grid .card').length>=1);
  assert.ok(await page.locator('#saveAtlas').count(),'animation lab must expose full work-sheet export');
