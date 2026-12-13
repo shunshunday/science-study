@@ -60,6 +60,8 @@ try{
  assert.ok(frameStats.colors>80,'battle canvas lacks rendered color detail');
  await page.screenshot({path:'/tmp/fighting-browser-smoke.png',fullPage:false});
  await page.goto('http://127.0.0.1:'+port+'/cel-editor.html',{waitUntil:'networkidle'});
+ await page.locator('#fighter').selectOption('mario');
+ await page.locator('#state').selectOption('idle');
  assert.ok(await page.locator('#importSheet').count(),'cel editor lacks 32-frame PNG import');
  assert.ok(await page.locator('#exportModule').count(),'cel editor lacks bundled asset export');
  const pngUrl=await page.evaluate(()=>{
@@ -76,6 +78,10 @@ try{
   return Object.keys(data.mario?.idle||{}).length;
  });
  assert.equal(savedFrames,32,'all 32 PNG cells must be saved as independent cels');
+ const savedId=await page.evaluate(()=>document.querySelector('#fighter').value);
+ const savedState=await page.evaluate(()=>document.querySelector('#state').value);
+ assert.equal(savedId,'mario','cel import should target the selected fighter');
+ assert.equal(savedState,'idle','cel import should target the selected animation state');
  const downloadPromise=page.waitForEvent('download');
  await page.locator('#exportModule').click();
  const download=await downloadPromise;
@@ -85,6 +91,8 @@ try{
  const moduleSource=await readExport(assetPath,'utf8');
  assert.ok(moduleSource.includes('HAND_DRAWN_CEL_ASSETS'),'bundle export is not a JS asset module');
  assert.ok(moduleSource.includes('mario'),'bundle export lost character cels');
+ const exportedModule=await import('data:text/javascript;base64,'+Buffer.from(moduleSource).toString('base64'));
+ assert.equal(Object.keys(exportedModule.HAND_DRAWN_CEL_ASSETS.cels.mario.idle).length,32,'exported JS module must be loadable and preserve all separate cels');
  assert.equal(errors.length,0,'browser reported runtime errors: '+errors.join(' | '));
  console.log('Browser QA passed: 78-stage picker, fighter select, full battle boot, live keyboard input, visible canvas render, 32-cel PNG import and distributable JS asset export.');
 }finally{
