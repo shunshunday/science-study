@@ -87,7 +87,7 @@ int main(){
 
   const auto context=emscripten_webgl_get_current_context();
   if(context){
-   const ext=emscripten_webgl_enable_extension(context,"EXT_color_buffer_float");
+   const EMSCRIPTEN_RESULT ext=emscripten_webgl_enable_extension(context,"EXT_color_buffer_float");
    floatColorTargets=ext==EMSCRIPTEN_RESULT_SUCCESS;
    note(floatColorTargets?"WebGL floating-point color targets enabled":"WebGL float targets unavailable; using RGBA8 fallback");
   }
