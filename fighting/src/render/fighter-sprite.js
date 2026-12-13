@@ -44,7 +44,7 @@ function spriteStateTempo(id,state){
   state==='victory'||state==='intro'||state==='final-smash'?tempo.victory:
   state==='guard'||state==='ledge'?tempo.idle:tempo.attack;
 }
-function spriteFrameActor(source,state,sampleIndex){
+export function spriteFrameActor(source,state,sampleIndex){
  const clip=ANIMATION_CLIPS[state]||ANIMATION_CLIPS.idle;
  const sampleRatio=sampleIndex/(SPRITE_FRAMES_PER_STATE-1);
  const phase=sampleRatio*Math.max(0,clip.frames-1);
