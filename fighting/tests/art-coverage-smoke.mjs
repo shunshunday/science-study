@@ -36,6 +36,10 @@ assert.ok(propSource.includes('Math.sin(phase*1.65)'), 'signature flames must an
 const backStart=sprite.indexOf('function drawBack');
 const backEnd=sprite.indexOf('function drawBodyWithRig',backStart);
 const backSource=sprite.slice(backStart,backEnd);
+
+assert.ok(backSource.includes("id==='duck-hunt'")&&backSource.includes('A separate duck rides behind the dog'),'Duck Hunt must render the dog and duck as separate silhouettes');
+assert.ok(backSource.includes("id==='olimar'")&&backSource.includes('Three tiny Pikmin follow'),'Olimar must render distinct following Pikmin companions');
+
 assert.ok(backSource.includes("Nana is a second, pink-parka silhouette")&&backSource.includes("'#bf82a7'"),'Ice Climbers must visibly distinguish Nana from Popo with separate costume colors');
 for(const id of ['mewtwo','tails','bowser','snivy','lucario','yoshi','agumon','sonic','shadow']){
  assert.ok(backSource.includes("v.id==='"+id+"'"),id+' must use its own animated tail silhouette');
