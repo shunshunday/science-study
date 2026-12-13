@@ -334,6 +334,62 @@ const CEL_ROWS={
  '...BBBBBBBB....','..BBBBWWBBBB...','..BBBBWWBBBB...','...BBBBBBBB....',
  '...BBBBBBBB....','..BBBBBBBBBB...','..BB..BB.......','..BB..BB.......',
  '..TT..TT.......','..TT..TT.......'
+ ],
+ shadow:[
+ '....KKKKKK....','...KKKKKKKK...','..KKKKKKKKKK..','..KKRRKKRRKK..',
+ '..KKKKKKKKKK..','...KKKKKKKK...','....KKKKKK....','...KKRRKK......',
+ '..KKKKKKRRKK...','..KKKKKKRRKK...','...KKKKKKKK....','...KKRRRRKK....',
+ '...KKRRRRKK....','..KKKKKKKKKK...','..KK..KK.......','..KK..KK.......',
+ '..RR..RR.......','..RR..RR.......'
+ ],
+ geno:[
+ '....BBBBBB....','...BBBBBBBB...','..BBBBKKBBBB..','..BBBBWWBBBB..',
+ '..BBSSSSSSBB..','..BBSSKKSSBB..','...BBBBBBBB...','....BBBB......',
+ '...BBBBYYYY....','..BBBBBYYYYBB..','..BBBBBYYYYBB..','...BBBBBBBB....',
+ '...BBBBBBBB....','..BBBBBBBBBB...','..BB..BB.......','..BB..BB.......',
+ '..TT..TT.......','..TT..TT.......'
+ ],
+ snivy:[
+ '.....GGGG......','....GGGGGG.....','...GGGGKKGGG...','..GGGGGGGGGG...',
+ '..GGWWGGGGGG...','...GGGGGGGG....','....GGGGGG.....','.....GGGG......',
+ '....GGGGGG......','...GGGGGGGG.....','..GGGGGGGGGG....','..GGGGGGGGGG....',
+ '...GGGGGGGG.....','....GGGGGG......','.....GG..GG.....','.....GG..GG.....',
+ '....GG....GG....','....GG....GG....'
+ ],
+ 'phoenix-wright':[
+ '.....BBBB......','....BBBBBB.....','...BBBBBBBB....','..BBBBKKBBBB...',
+ '..SSSSSSSSSS...','..SKSSSSSKSS...','..SSSSSSSSSS...','...SSKKSSSS....',
+ '....BBBB.......','...BBBBBBBB....','..BBBBBBBBBB...','..BBBBYYYYBB...',
+ '...BBBBBBBB....','...BBBBBBBB....','..BB..BB.......','..BB..BB.......',
+ '..TT..TT.......','..TT..TT.......'
+ ],
+ ashley:[
+ '.....KKKK......','....KKKKKK.....','...KKKKKKKK....','..KKRRKKRRKK...',
+ '..SSSSSSSSSS...','..SKSSSSSKSS...','..SSSSSSSSSS...','...SSKKSSSS....',
+ '....KKKK.......','...KKPPPPKK....','..KKPPPPPPKK...','..KKPPPPPPKK...',
+ '...KKPPPPKK....','...KKPPPPKK....','..KK..KK.......','..KK..KK.......',
+ '..TT..TT.......','..TT..TT.......'
+ ],
+ 'petey-piranha':[
+ '....GGGGGG.....','...GGGGGGGG....','..GGGGKKGGGG...','..GGWWGGWWGG...',
+ '.GGGGWWWWGGGG..','.GGGGWWWWGGGG..','..GGGGGGGGGG...','...GGKKKKGG....',
+ '....GGGGGG......','...GGGGGGGG....','..GGGGGGGGGG...','..GGGGGGGGGG...',
+ '...GGGGGGGG....','....GGGGGG.....','...GG..GG.......','...GG..GG.......',
+ '..TT..TT.......','..TT..TT.......'
+ ],
+ tingle:[
+ '.....RRRR......','....RRRRRR.....','...RRRRRRRR....','..RRWWRRWWRR...',
+ '..SSSSSSSSSS...','..SKSSSSSKSS...','..SSSSSSSSSS...','...SSKKSSSS....',
+ '....RRRR.......','...RRRRRRRR....','..RRRRYYYYRR...','..RRRRYYYYRR...',
+ '...RRRRRRRR....','...RRRRRRRR....','..RR..RR.......','..RR..RR.......',
+ '..TT..TT.......','..TT..TT.......'
+ ],
+ crash:[
+ '.....OOOO......','....OOOOOO.....','...OOOOOOOO....','..OOOOOOOOKK...',
+ '..SSSSSSSSSS...','..SKSSSSSKSS...','..SSSSSSSSSS...','...SSKKSSSS....',
+ '....OOOO.......','...OOOOOOOO....','..OOOOYYYYOO...','..OOOOYYYYOO...',
+ '...OOOOOOOO....','...OOOOOOOO....','..OO..OO.......','..OO..OO.......',
+ '..TT..TT.......','..TT..TT.......'
  ]};
 for(const [id,rows] of Object.entries(CEL_ROWS)){
  if(rows.length!==18||rows.some(row=>row.length<14||row.length>16||(row.length>14&&!row.endsWith('.'.repeat(row.length-14)))))throw new Error('Invalid 14x18 authored pixel cel: '+id);
@@ -386,6 +442,14 @@ const CEL_PALETTES={
  saki:{B:'#365f98',K:'#20283b',W:'#e8e9e8',S:'#dcae91',Y:'#d8b75a',R:'#c94b50',T:'#5d4637'},
  gooey:{B:'#447ab2',K:'#1d2c43',W:'#f2f0df'},
  'chun-li':{B:'#3f71b2',K:'#26283a',S:'#f0c6a4',W:'#f5eee0',T:'#5c4738'},
+ shadow:{K:'#1f202c',R:'#c23b48',W:'#f1eee2',T:'#694638'},
+ geno:{B:'#3d568e',K:'#20243a',W:'#e8e6dc',Y:'#e1c25c',S:'#c3a27c',T:'#654c3d'},
+ snivy:{G:'#72a84b',K:'#29352e',W:'#e9efd9',T:'#604b39'},
+ 'phoenix-wright':{B:'#365e9a',K:'#222a3d',S:'#ebbd98',Y:'#e0bf57',T:'#61483a'},
+ ashley:{K:'#25233b',R:'#bd4556',S:'#edc4a6',P:'#573d72',T:'#5f4838'},
+ 'petey-piranha':{G:'#56a346',K:'#21342b',W:'#f1e7d1',T:'#6a4b37'},
+ tingle:{R:'#d3464c',W:'#f4ebd6',S:'#eabe9c',Y:'#d8b957',K:'#2c2837',T:'#654637'},
+ crash:{O:'#d9833e',K:'#30252b',S:'#e6ae83',Y:'#e2c153',T:'#674938'},
  sonic:{B:'#226dbb',K:'#17253d',R:'#d84245',W:'#fff6e4',S:'#edc29a'}
 };
 export const PIXEL_CEL_STATES=['idle','walk','jump','jab','smash','special-neutral','hurt','victory'];
