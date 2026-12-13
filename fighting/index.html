@@ -1,55 +1,134 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#050914">
-<title>PERIHELION — 近日点</title>
-<style>
-*{box-sizing:border-box}
-html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#050914}
-body{display:grid;place-items:center;color:#e8eef8;font-family:system-ui,"Yu Gothic UI",sans-serif}
-#canvas{display:block;width:100vw;height:100vh;object-fit:contain;background:#050914;outline:none;touch-action:none}
-#status{position:fixed;inset:0;display:grid;place-content:center;gap:12px;text-align:center;background:#050914;color:#dce7f5;pointer-events:none}
-#status strong{font-size:clamp(24px,5vw,48px);letter-spacing:.16em}
-#status span{color:#8ea4c2;font-size:14px}
-#status small{color:#7188a7}
-body.ready #status{display:none}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#080d18">
+  <meta name="description" content="PERIHELION 近日点 — ruminotaiによるオリジナル3D宇宙戦闘ゲーム。">
+  <title>PERIHELION 近日点</title>
+  <style>
+    :root{color-scheme:dark;background:#080d18;color:#e8eef8;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#17243a 0,#080d18 58%);color:#e8eef8}
+    main{width:min(1180px,100%);margin:0 auto;padding:24px 18px 34px}
+    header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin:0 0 14px}
+    h1{font-size:clamp(25px,4vw,42px);letter-spacing:.16em;margin:0;font-weight:750}
+    .sub{color:#91a7c3;font-size:13px;letter-spacing:.12em;margin:2px 0 0}
+    .source{color:#8fbce9;font-size:13px;white-space:nowrap}
+    .screen{position:relative;width:100%;aspect-ratio:16/9;background:#02050b;border:1px solid #3d506b;border-radius:12px;overflow:hidden;box-shadow:0 24px 70px #0009}
+    canvas{display:block;width:100%;height:100%;outline:none;background:#02050b}
+    .overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:linear-gradient(180deg,#06101be8,#07101af0)}
+    .overlay.hidden{display:none}
+    .mark{font-size:clamp(30px,6vw,70px);font-weight:800;letter-spacing:.2em;text-shadow:0 0 28px #4d9ad866}
+    .tagline{color:#a8bad0;letter-spacing:.14em;margin:4px 0 22px;font-size:13px}
+    .status{color:#a8bad0;font-size:14px;margin:0 0 16px;max-width:90%;overflow-wrap:anywhere}
+    button{appearance:none;border:1px solid #d58a58;border-radius:7px;background:#ad542d;color:#fff;font-size:15px;font-weight:700;padding:12px 28px;cursor:pointer;box-shadow:0 5px 22px #0007}
+    button:disabled{opacity:.48;cursor:wait}
+    .hint{font-size:12px;color:#7187a2;margin:14px 0 0}
+    .details{display:flex;flex-wrap:wrap;gap:9px 20px;align-items:center;margin:14px 2px 0;color:#9aacc2;font-size:13px}
+    a{color:#91c6fb;text-decoration:none}a:hover{text-decoration:underline}
+    .error{color:#ffab9f;white-space:pre-wrap;max-width:100%;font-size:13px}
+    @media(max-width:620px){main{padding:12px 8px 24px}header{align-items:flex-start;flex-direction:column;gap:4px}.screen{border-radius:6px}.mark{letter-spacing:.1em}}
+  </style>
 </head>
 <body>
-<canvas id="canvas" width="1280" height="720" tabindex="0"></canvas>
-<div id="status"><strong>PERIHELION</strong><span>近日点 — 元のゲームを読み込んでいます</span><small id="detail">WebAssembly / WebGL 2</small></div>
-<script>
-var statusNode=document.getElementById("status");
-var detailNode=document.getElementById("detail");
-var audioActivated=false;
-var Module={
- canvas:document.getElementById("canvas"),
- print:function(text){console.log(text)},
- printErr:function(text){console.error(text)},
- setStatus:function(text){if(detailNode&&text)detailNode.textContent=text},
- monitorRunDependencies:function(left){
-  if(detailNode)detailNode.textContent=left?"ゲームデータを準備中… 残り "+left:"起動しています…";
- },
- onRuntimeInitialized:function(){document.body.classList.add("ready")},
- onAbort:function(reason){
-  if(detailNode)detailNode.textContent="起動エラー: "+reason;
-  document.body.classList.remove("ready");
- }
-};
-function beginAudioFromGesture(){
- const canvas=Module.canvas;
- if(canvas&&document.activeElement!==canvas)canvas.focus({preventScroll:true});
- if(!audioActivated&&typeof Module._startAudio==="function"){
-  Module._startAudio();
-  audioActivated=true;
- }
-}
-window.addEventListener("pointerdown",beginAudioFromGesture,{passive:true});
-window.addEventListener("keydown",beginAudioFromGesture);
-Module.canvas.addEventListener("contextmenu",function(event){event.preventDefault()});
-</script>
-<script src="web/perihelion.js"></script>
+  <main>
+    <header>
+      <div>
+        <h1>PERIHELION</h1>
+        <p class="sub">近日点 / ORIGINAL 3D SPACE COMBAT</p>
+      </div>
+      <a class="source" href="https://github.com/ruminotai/perihelion" target="_blank" rel="noopener">ORIGINAL PROJECT ↗</a>
+    </header>
+
+    <section class="screen" aria-label="PERIHELION game">
+      <canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()" aria-label="PERIHELIONゲーム画面"></canvas>
+      <div class="overlay" id="overlay">
+        <div class="mark">PERIHELION</div>
+        <p class="tagline">近日点 — ORIGINAL GAME</p>
+        <p class="status" id="status">元のゲームデータを読み込んでいます…</p>
+        <button id="start" type="button" disabled>読み込み中…</button>
+        <p class="hint">初回は画像・音声データの読み込みに時間がかかります。</p>
+        <p class="error" id="error" hidden></p>
+      </div>
+    </section>
+
+    <div class="details">
+      <span>操作ガイド: <a href="docs/controls-ja.txt" target="_blank" rel="noopener">日本語操作方法</a></span>
+      <span>説明: <a href="README.md" target="_blank" rel="noopener">README</a></span>
+      <span>ライセンス: <a href="LICENSE" target="_blank" rel="noopener">MIT License</a></span>
+      <span>素材クレジット: <a href="NOTICE.txt" target="_blank" rel="noopener">NOTICE</a></span>
+    </div>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const overlay = document.getElementById("overlay");
+    const statusLine = document.getElementById("status");
+    const startButton = document.getElementById("start");
+    const errorLine = document.getElementById("error");
+    let runtimeReady = false;
+
+    function showError(reason) {
+      const message = String(reason && reason.message ? reason.message : reason);
+      statusLine.textContent = "ゲームを起動できませんでした。";
+      errorLine.hidden = false;
+      errorLine.textContent = message;
+      startButton.disabled = true;
+    }
+
+    // These preload scripts must run before the original C++ game module.
+    // The game itself starts with its original title/menu; this page is only its loader.
+    var Module = window.Module = {
+      canvas,
+      print: (...args) => console.log("[PERIHELION]", ...args),
+      printErr: (...args) => console.error("[PERIHELION]", ...args),
+      setStatus: text => { if (text) statusLine.textContent = text; },
+      monitorRunDependencies: left => {
+        if (left > 0) statusLine.textContent = "ゲームデータを準備中… (" + left + ")";
+      },
+      onRuntimeInitialized: () => {
+        runtimeReady = true;
+        statusLine.textContent = "準備完了。クリックすると元のPERIHELIONが起動します。";
+        startButton.disabled = false;
+        startButton.textContent = "ゲームを開始";
+      },
+      onAbort: showError,
+      onError: showError,
+      locateFile: path => path
+    };
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = src;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error(src + " の読み込みに失敗しました"));
+        document.head.appendChild(script);
+      });
+    }
+
+    (async () => {
+      try {
+        await loadScript("visual.js");
+        await loadScript("audio.js");
+        await loadScript("perihelion.js");
+      } catch (error) {
+        showError(error);
+      }
+    })();
+
+    startButton.addEventListener("click", () => {
+      if (!runtimeReady || typeof Module._startAudio !== "function") return;
+      try {
+        // Called synchronously from the user's click to satisfy browser audio policies.
+        Module._startAudio();
+        overlay.classList.add("hidden");
+        canvas.focus();
+      } catch (error) {
+        showError(error);
+      }
+    });
+  </script>
 </body>
 </html>
