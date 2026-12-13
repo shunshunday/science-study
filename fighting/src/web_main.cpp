@@ -12,25 +12,50 @@ static double previousTime=0.0;
 static bool audioStarted=false;
 
 static void webFrame(){
- if(app.quit){emscripten_cancel_main_loop();return;}
- const double now=glfwGetTime();
- const float dt=float(std::min(.10,now-previousTime));
- previousTime=now;
+ try{
+  if(app.quit){emscripten_cancel_main_loop();return;}
+  const double now=glfwGetTime();
+  const float dt=float(std::min(.10,now-previousTime));
+  previousTime=now;
 
- input.clear();
- glfwPollEvents();
- glfwGetFramebufferSize(window,&width,&height);
- if(width<1||height<1)return;
+  input.clear();
+  glfwPollEvents();
+  glfwGetFramebufferSize(window,&width,&height);
+  if(width<1||height<1)return;
 
- aspect=float(width)/float(height);
- // Keep rendering active when the browser tab loses focus. Only sample
- // gameplay input while focused; otherwise the original pause screen can
- // still be drawn and the canvas will not appear permanently blank.
- if(app.focused)input.sample();
- app.handle();
- if(app.focused)app.update(dt);
- app.frame();
- glfwSwapBuffers(window);
+  aspect=float(width)/float(height);
+  // Keep rendering active when the browser tab loses focus. Only sample
+  // gameplay input while focused; otherwise the original pause screen can
+  // still be drawn and the canvas will not appear permanently blank.
+  if(app.focused)input.sample();
+  app.handle();
+  if(app.focused)app.update(dt);
+  app.frame();
+  glfwSwapBuffers(window);
+ }catch(const std::exception& e){
+  note(string("Web frame failed: ")+e.what());
+  emscripten_console_error(e.what());
+  EM_ASM({
+   const overlay=document.getElementById("overlay");
+   const status=document.getElementById("status");
+   const error=document.getElementById("error");
+   if(overlay)overlay.classList.remove("hidden");
+   if(status)status.textContent="3D描画を開始できませんでした。";
+   if(error){error.hidden=false;error.textContent=UTF8ToString($0);}
+  },e.what());
+  emscripten_cancel_main_loop();
+ }catch(...){
+  emscripten_console_error("Unknown PERIHELION rendering error");
+  EM_ASM({
+   const overlay=document.getElementById("overlay");
+   const status=document.getElementById("status");
+   const error=document.getElementById("error");
+   if(overlay)overlay.classList.remove("hidden");
+   if(status)status.textContent="3D描画を開始できませんでした。";
+   if(error){error.hidden=false;error.textContent="不明な描画エラー";}
+  });
+  emscripten_cancel_main_loop();
+ }
 }
 
 // Web Audio is started only after a real user gesture, as required by browsers.
@@ -61,7 +86,11 @@ int main(){
   glfwSwapInterval(1);
 
   const auto context=emscripten_webgl_get_current_context();
-  if(context)emscripten_webgl_enable_extension(context,"EXT_color_buffer_float");
+  if(context){
+   const ext=emscripten_webgl_enable_extension(context,"EXT_color_buffer_float");
+   floatColorTargets=ext==EMSCRIPTEN_RESULT_SUCCESS;
+   note(floatColorTargets?"WebGL floating-point color targets enabled":"WebGL float targets unavailable; using RGBA8 fallback");
+  }
 
   ui.init();
   render.init(nullptr);
