@@ -15,7 +15,7 @@ permissions:
 jobs:
   fighting-check:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -35,3 +35,16 @@ jobs:
         run: node fighting/tests/art-coverage-smoke.mjs
       - name: Run complete roster combat test
         run: node fighting/tests/fighter-combat-smoke.mjs
+      - name: Install Playwright Chromium
+        run: |
+          npm install --no-save @playwright/test@1.56.0
+          npx playwright install --with-deps chromium
+      - name: Run Chromium browser QA
+        run: node fighting/tests/browser-smoke.mjs
+      - name: Upload battle screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fighting-browser-smoke
+          path: /tmp/fighting-browser-smoke.png
+          if-no-files-found: ignore
