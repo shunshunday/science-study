@@ -37,7 +37,7 @@ footer{padding:16px;color:#8ea1c4;text-align:center;font-size:11px}
 <main id="grid"></main><footer>全キャラクターのスプライト、衣装、専用形態、アニメーションを一覧で確認できます。</footer>
 <script type="module">
 import {FIGHTERS} from './src/catalog/fighters.js';
-import {FighterSpriteRenderer} from './src/render/fighter-sprite.js';
+import {FighterSpriteRenderer,SPRITE_FRAME_STATES} from './src/render/fighter-sprite.js';
 import {variantLabel} from './src/render/fighter-visuals.js';
 import {formsForFighter,formLabel} from './src/catalog/fighter-forms.js';
 const grid=document.getElementById('grid'),pose=document.getElementById('pose'),variant=document.getElementById('variant'),search=document.getElementById('search'),count=document.getElementById('count');
