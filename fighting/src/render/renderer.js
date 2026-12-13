@@ -21,6 +21,30 @@ function pixelCloud(c,x,y,s=1,a=.28){
  c.save();c.globalAlpha=a;c.fillStyle='#fff';c.fillRect(x+5*s,y,20*s,5*s);c.fillRect(x,y+5*s,34*s,7*s);c.fillRect(x+8*s,y+12*s,20*s,4*s);c.restore();
 }
 function drawSignatureMark(c,p){drawPixelEffectMark(c,p);}
+
+function drawStageAtmosphere(c,stage,time){
+ const seed=stageSeed(stage),kind=sceneKind(stage),t=time||0;
+ c.save();c.imageSmoothingEnabled=false;
+ const count=kind==='space'?92:kind==='dream'?42:kind==='water'?24:18;
+ for(let i=0;i<count;i++){
+  const x=((i*137+seed%997)+(t*(kind==='space'?2.2:.45)*(i%3+1)))%1320-20;
+  const y=34+(i*67+seed%211)%390,size=1+(i%4===0?2:0);
+  c.fillStyle=kind==='space'?(i%5===0?'rgba(210,235,255,.9)':'rgba(154,190,232,.48)'):kind==='water'?'rgba(190,237,244,.34)':kind==='dream'?'rgba(255,232,173,.66)':'rgba(235,244,255,.24)';
+  c.fillRect(Math.floor(x/2)*2,Math.floor(y/2)*2,size*2,size*2);
+ }
+ c.globalAlpha=.42;
+ if(kind==='nature'){
+  for(let i=0;i<11;i++){const x=(i*151+seed%113)%1340-30,h=35+(i*29+seed)%76;c.fillStyle=i%2?'#163e35':'#214c3c';c.fillRect(x+12,500-h,9,h);c.fillRect(x,500-h-15,34,24);c.fillRect(x+5,500-h-29,24,18);}
+ }else if(kind==='city'){
+  for(let i=0;i<13;i++){const x=(i*109+seed%83)%1320-20,h=35+(i*31+seed)%88;c.fillStyle='#17263b';c.fillRect(x,500-h,45,h);c.fillRect(x+8,500-h-9,29,9);c.fillStyle='rgba(255,220,135,.65)';for(let row=0;row<3;row++)c.fillRect(x+8+(row%2)*12,500-h+13+row*17,4,5);}
+ }else if(kind==='castle'||kind==='forge'){
+  c.fillStyle=kind==='forge'?'#39252e':'#202b42';for(let i=0;i<9;i++){const x=(i*157+seed%97)%1320-20,h=45+(i*23+seed)%80;c.fillRect(x,500-h,54,h);c.fillRect(x+8,500-h-13,12,13);c.fillRect(x+34,500-h-13,12,13);}
+ }else if(kind==='water'){
+  for(let i=0;i<34;i++){const x=(i*41+Math.floor(t*13)+seed%37)%1300;c.fillStyle=i%3?'rgba(170,229,241,.25)':'rgba(230,249,250,.4)';c.fillRect(x,492+(i%4)*7,18+(i%4)*5,2);}
+ }
+ c.restore();
+}
+
 function drawPixelBackdrop(c,stage,time){
  const kind=sceneKind(stage);c.save();
  if(kind==='nature'){
@@ -254,16 +278,16 @@ function platformPalette(stage){
 
 export class Renderer{
  constructor(canvas){
-  this.canvas=canvas;this.ctx=canvas.getContext('2d');this.sprites=new FighterSpriteRenderer();this.flash=0;
+  this.canvas=canvas;this.ctx=canvas.getContext('2d');this.sprites=new FighterSpriteRenderer();this.flash=0;this.shakeEnabled=localStorage.getItem('fighting-camera-shake')!=='off';
  }
  draw(state){
   const c=this.ctx,cw=this.canvas.width,ch=this.canvas.height,w=1280,h=720,s=state.stage;
   c.save();c.scale(cw/1280,ch/720);
   const sky=c.createLinearGradient(0,0,0,h);sky.addColorStop(0,s.palette[0]);sky.addColorStop(.62,s.palette[1]);sky.addColorStop(1,'#9ac8c8');
-  c.fillStyle=sky;c.fillRect(0,0,w,h);drawPixelBackdrop(c,s,state.elapsed||0);
+  c.imageSmoothingEnabled=false;c.fillStyle=sky;c.fillRect(0,0,w,h);drawPixelBackdrop(c,s,state.elapsed||0);drawStageAtmosphere(c,s,state.elapsed||0);
   c.globalAlpha=.12;c.fillStyle='#fff';for(let i=0;i<16;i++){const x=(i*91+state.elapsed*4)%1360-40,y=55+(i*53)%240;c.fillRect(x,y,20+(i%4)*7,2);}c.globalAlpha=1;
   c.save();
-  const shake=Math.max(0,state.shake||0),shakePhase=(state.elapsed||0)*92;
+  const shake=this.shakeEnabled?Math.max(0,state.shake||0):0,shakePhase=(state.elapsed||0)*92;
   if(shake>.1)c.translate(Math.sin(shakePhase)*shake,Math.cos(shakePhase*1.17)*shake*.72);
   for(const p of state.platforms)if(!p.hidden)this.drawPlatform(c,p,s,state.elapsed||0);
   if(state.waterY!==null&&state.waterY!==undefined){
@@ -292,6 +316,7 @@ export class Renderer{
   if(this.flash>0){c.fillStyle='rgba(255,255,255,'+(this.flash*.45)+')';c.fillRect(0,0,w,h);this.flash=Math.max(0,this.flash-.08);}
   c.restore();
  }
+ setShakeEnabled(value){this.shakeEnabled=!!value;}
  drawPlatform(c,p,stage,elapsed){
   const [side,top,front,edge]=platformPalette(stage),kind=sceneKind(stage);
   c.save();c.shadowColor='rgba(8,17,30,.48)';c.shadowBlur=11;c.shadowOffsetY=6;
