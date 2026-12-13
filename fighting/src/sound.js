@@ -64,11 +64,17 @@ export class SoundBank{
   this.context=null;
   this.master=null;
   this.muted=localStorage.getItem('fighting-sound')==='off';
+  this.volume=Math.max(0,Math.min(1,Number(localStorage.getItem('fighting-volume')??.22)));
  }
  setMuted(value){
   this.muted=!!value;
   localStorage.setItem('fighting-sound',this.muted?'off':'on');
-  if(this.master)this.master.gain.setTargetAtTime(this.muted?0:.22,this.context.currentTime,.025);
+  if(this.master)this.master.gain.setTargetAtTime(this.muted?0:this.volume,this.context.currentTime,.025);
+ }
+ setVolume(value){
+  this.volume=Math.max(0,Math.min(1,Number(value)||0));
+  localStorage.setItem('fighting-volume',String(this.volume));
+  if(this.master)this.master.gain.setTargetAtTime(this.muted?0:this.volume,this.context.currentTime,.025);
  }
  unlock(){
   if(this.muted)return;
@@ -77,7 +83,7 @@ export class SoundBank{
   if(!this.context){
    this.context=new Audio();
    this.master=this.context.createGain();
-   this.master.gain.value=.22;
+   this.master.gain.value=this.muted?0:this.volume;
    this.master.connect(this.context.destination);
   }
   if(this.context.state==='suspended')this.context.resume().catch(()=>{});
