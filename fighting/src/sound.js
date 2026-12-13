@@ -44,9 +44,20 @@ export function soundTimbreFor(signature){
  else if(['brawler','beast'].includes(def.archetype))kind='brawler';
  else if(['rush','aerial'].includes(def.archetype))kind='speed';
  else if(['engineer','trickster'].includes(def.archetype))kind='tech';
- const seed=[id,move].join(':').split('').reduce((n,ch)=>(Math.imul(n,31)+ch.charCodeAt(0))>>>0,0);
- const base=timbres[kind],movePitch=move.includes('smash')?1.04:move.includes('air')?1.08:move.includes('special')?1.12:1;
- return {...base,kind,pitch:base.pitch*movePitch*(.96+(seed%9)*.01),phase:(seed>>>5)%5};
+ const hash=value=>String(value).split('').reduce((n,ch)=>(Math.imul(n,31)+ch.charCodeAt(0))>>>0,0);
+ const fighterSeed=hash(id),moveSeed=hash(move),seed=hash(id+':'+move);
+ const base=timbres[kind],movePitch=move.includes('smash')?1.04:move.includes('air')?1.08:move.includes('special')?1.12:move.includes('throw')?1.06:1;
+ const fighterPitch=.91+((fighterSeed>>>3)%19)*.01;
+ const personalLayerRatio=.86+((fighterSeed>>>9)%23)*.012;
+ const personalLayerLevel=Math.min(.42,Math.max(.12,base.layerLevel*(.82+((fighterSeed>>>15)%13)*.035)));
+ return {
+  ...base,kind,
+  pitch:base.pitch*movePitch*fighterPitch*(.985+(moveSeed%5)*.007),
+  layerRatio:base.layerRatio*personalLayerRatio,
+  layerLevel:personalLayerLevel,
+  phase:(fighterSeed>>>5)%7,
+  texture:(seed>>>5)%3
+ };
 }
 export class SoundBank{
  constructor(){
@@ -77,10 +88,10 @@ export class SoundBank{
   if(!this.context||!this.master)return;
   const recipe=patterns[name];if(!recipe)return;
   let seed=0;for(let i=0;i<String(signature).length;i++)seed=(Math.imul(seed,31)+String(signature).charCodeAt(i))>>>0;
-  const timbre=soundTimbreFor(signature),pitch=timbre.pitch*(.96+(seed%9)*.01),texture=(seed>>>5)%3,now=this.context.currentTime;
+  const timbre=soundTimbreFor(signature),pitch=timbre.pitch,texture=timbre.texture,now=this.context.currentTime;
   const amp=Math.max(.15,Math.min(1,intensity));
   for(const [index,[frequency,duration,slide,volume,wave]] of recipe.entries()){
-   const start=now+index*.035,osc=this.context.createOscillator(),gain=this.context.createGain();
+   const start=now+index*.035+(timbre.phase||0)*.0015,osc=this.context.createOscillator(),gain=this.context.createGain();
    const selectedWave=['attack','smash','special','throw','hit'].includes(name)?timbre.wave:wave;
    osc.type=texture===0?selectedWave:texture===1&&selectedWave==='triangle'?'sine':texture===2&&selectedWave==='sine'?'triangle':selectedWave;
    osc.frequency.setValueAtTime(Math.max(35,frequency*pitch),start);
