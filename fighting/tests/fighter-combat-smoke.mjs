@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {FIGHTERS} from '../src/catalog/fighters.js';
 import {STAGES} from '../src/catalog/stages.js';
-import {createMatch,updateMatch,hitImpactPresentation} from '../src/core/match.js';
+import {createMatch,updateMatch,hitImpactPresentation,resetTraining} from '../src/core/match.js';
 import {FIGHTER_MOVESETS,movesetFor,attackSpec,specialSpec,finalSmashSpec,CHARACTER_FINAL_SMASHES} from '../src/catalog/fighter-movesets.js';
 import {ANIMATION_CLIPS} from '../src/render/fighter-animation.js';
 import {FIGHTER_ANIMATION_COVERAGE,FIGHTER_SPECIAL_POSE_TRACKS,FIGHTER_ATTACK_POSE_TRACKS,SPRITE_FRAME_STATES,spriteFrameActor} from '../src/render/fighter-sprite.js';
@@ -12,6 +12,33 @@ import {soundTimbreFor} from '../src/sound.js';
 
 const read=(p)=>readFileSync(new URL(p,import.meta.url),'utf8');
 assert.equal(FIGHTERS.length,78,'the roster should remain 78 fighters');
+
+const spawnRules={stocks:3,time:0,mode:'free-for-all',items:'off'};
+const fourPlayerMatch=createMatch({stageId:STAGES[0].id,players:FIGHTERS.slice(0,4).map((def,slot)=>({slot,fighterId:def.id,kind:'human'})),rules:spawnRules});
+const fourSpawns=fourPlayerMatch.players.map(f=>f.x);
+assert.equal(new Set(fourSpawns).size,4,'four-player mode must never stack players on identical spawn X coordinates');
+for(let i=0;i<fourSpawns.length;i++)for(let j=i+1;j<fourSpawns.length;j++){
+ assert.ok(Math.abs(fourSpawns[i]-fourSpawns[j])>=200,'four-player fighters must spawn with enough horizontal separation');
+}
+assert.ok(Math.abs(fourSpawns.reduce((sum,x)=>sum+x,0)/fourSpawns.length-640)<1,'four-player spawn positions must be centered across the stage');
+assert.ok(fourPlayerMatch.players.every(f=>f.spawnX===f.x&&f.spawnY===f.y),'every fighter must retain its unique respawn coordinates');
+const sixPlayerMatch=createMatch({stageId:STAGES[0].id,players:FIGHTERS.slice(0,6).map((def,slot)=>({slot,fighterId:def.id,kind:'human'})),rules:spawnRules});
+const sixSpawns=sixPlayerMatch.players.map(f=>f.x);
+assert.equal(new Set(sixSpawns).size,6,'six-player mode must use six distinct spawn positions');
+for(let i=0;i<sixSpawns.length;i++)for(let j=i+1;j<sixSpawns.length;j++){
+ assert.ok(Math.abs(sixSpawns[i]-sixSpawns[j])>=150,'six-player fighters must retain non-overlapping spawn spacing');
+}
+const respawning=fourPlayerMatch.players[3],respawnX=respawning.spawnX,respawnY=respawning.spawnY;
+respawning.alive=false;respawning.respawn=.001;respawning.stocks=2;respawning.x=640;respawning.y=420;
+updateFighter(respawning,{},.01,fourPlayerMatch.platforms);
+assert.equal(respawning.alive,true,'a fighter with stocks remaining must respawn');
+assert.equal(respawning.x,respawnX,'the fourth fighter must return to its own spawn point, not player one');
+assert.equal(respawning.y,respawnY,'respawn must restore the assigned spawn height');
+respawning.x=640;respawning.y=420;
+resetTraining(fourPlayerMatch);
+assert.equal(respawning.x,respawnX,'training reset must preserve per-fighter spawn X');
+assert.equal(respawning.y,respawnY+50,'training reset must preserve per-fighter spawn height offset');
+
 assert.equal(Object.keys(FIGHTER_MOVESETS).length,78,'every fighter must have a combat profile');
 const allSpecialSpecs=FIGHTERS.flatMap(def=>movesetFor(def.id).specials);
 assert.equal(allSpecialSpecs.length,312,'every fighter must have four special move signatures');
