@@ -47,6 +47,14 @@ for(const id of FIGHTER_CEL_IDS){
 const faceStart=sprite.indexOf('function drawFaceIdentity');
 const faceEnd=sprite.indexOf('function drawFaceExpression',faceStart);
 const faceSource=sprite.slice(faceStart,faceEnd);
+
+const expressionStart=sprite.indexOf('function drawFaceExpression');
+const expressionEnd=sprite.indexOf('function drawSignatureDetails',expressionStart);
+const expressionSource=sprite.slice(expressionStart,expressionEnd);
+for(const id of ['bowser','ridley','yoshi','kirby','jigglypuff','gooey','pikachu','pichu','fox','falco','duck-hunt','meta-knight','mewtwo','goomba','pac-man','black-mage','geno','donkey-kong','peach','chun-li','shantae','ashley']){
+ assert.ok(expressionSource.includes("id==='"+id+"'"),id+' must have animated fighter-specific facial expressions');
+}
+
 for(const id of FIGHTER_CEL_IDS){
  assert.ok(faceSource.includes("id==='"+id+"'"),id+' must have character-specific facial identity pixels');
 }
