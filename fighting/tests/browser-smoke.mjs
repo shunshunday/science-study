@@ -59,6 +59,26 @@ try{
  assert.ok(frameStats.lit>150000,'battle canvas did not draw a visible arena');
  assert.ok(frameStats.colors>80,'battle canvas lacks rendered color detail');
  await page.screenshot({path:'/tmp/fighting-browser-smoke.png',fullPage:false});
+ const liveRosterRender=await page.evaluate(async()=>{
+  const [{FIGHTERS},{FighterSpriteRenderer,SPRITE_FRAME_STATES,spriteFrameActor}]=await Promise.all([
+   import('./src/catalog/fighters.js'),import('./src/render/fighter-sprite.js')
+  ]);
+  const renderer=new FighterSpriteRenderer();let rendered=0,visible=0;
+  for(const fighter of FIGHTERS){
+   for(const state of SPRITE_FRAME_STATES){
+    const actor=spriteFrameActor({id:fighter.id,variant:0,formId:'base'},state,16);
+    renderer.renderBuffer(actor,actor.animClock||0);
+    rendered++;
+    if(rendered%79===0){
+     const data=renderer.b.getImageData(0,0,renderer.buffer.width,renderer.buffer.height).data;
+     for(let i=3;i<data.length;i+=4)if(data[i]>0)visible++;
+    }
+   }
+  }
+  return {fighters:FIGHTERS.length,states:SPRITE_FRAME_STATES.length,rendered,visible};
+ });
+ assert.equal(liveRosterRender.rendered,78*71,'Chromium must render every animation state for every fighter');
+ assert.ok(liveRosterRender.visible>1000,'full-roster live animation rendering must produce visible character pixels');
  await page.goto('http://127.0.0.1:'+port+'/animation-lab.html',{waitUntil:'networkidle'});
  await page.waitForFunction(()=>document.querySelectorAll('#grid .card').length===78);
  await page.waitForTimeout(700);
