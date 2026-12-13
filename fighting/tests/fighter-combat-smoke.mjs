@@ -13,6 +13,14 @@ import {soundTimbreFor} from '../src/sound.js';
 const read=(p)=>readFileSync(new URL(p,import.meta.url),'utf8');
 assert.equal(FIGHTERS.length,78,'the roster should remain 78 fighters');
 assert.equal(Object.keys(FIGHTER_MOVESETS).length,78,'every fighter must have a combat profile');
+const fighterSoundProfiles=FIGHTERS.map(def=>soundTimbreFor(def.id+':jab'));
+const soundVariants=new Set(fighterSoundProfiles.map(profile=>[
+ profile.kind,profile.pitch.toFixed(4),profile.layerRatio.toFixed(3),profile.layerLevel.toFixed(3),profile.phase
+].join(':')));
+assert.ok(soundVariants.size>=60,'most fighters must have distinct deterministic sound timbres, not only eight shared archetypes');
+assert.deepEqual(soundTimbreFor('mario:jab'),soundTimbreFor('mario:jab'),'a fighter/move sound signature must remain deterministic');
+assert.ok(FIGHTERS.some(def=>soundTimbreFor(def.id+':jab').pitch!==soundTimbreFor(def.id+':smash').pitch),'move identity must alter sound pitch within the same fighter');
+assert.ok(FIGHTERS.some(def=>soundTimbreFor(def.id+':jab').texture!==soundTimbreFor(def.id+':smash').texture),'move identity must alter oscillator texture within the same fighter');
 const lightImpact=hitImpactPresentation({base:3,damage:2},'jab','jab');
 const heavyImpact=hitImpactPresentation({base:34,damage:24},'fsmash','smash');
 assert.ok(heavyImpact.intensity>lightImpact.intensity,'stronger attacks must create larger impact particles');
