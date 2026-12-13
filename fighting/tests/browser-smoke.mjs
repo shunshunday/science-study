@@ -59,6 +59,19 @@ try{
  assert.ok(frameStats.lit>150000,'battle canvas did not draw a visible arena');
  assert.ok(frameStats.colors>80,'battle canvas lacks rendered color detail');
  await page.screenshot({path:'/tmp/fighting-browser-smoke.png',fullPage:false});
+ await page.goto('http://127.0.0.1:'+port+'/animation-lab.html',{waitUntil:'networkidle'});
+ await page.locator('#search').fill('マリオ');
+ await page.waitForFunction(()=>document.querySelectorAll('#grid .card').length===1);
+ assert.ok(await page.locator('#saveAtlas').count(),'animation lab must expose full work-sheet export');
+ const atlasDownloadPromise=page.waitForEvent('download');
+ await page.locator('#saveAtlas').click();
+ const atlasDownload=await atlasDownloadPromise;
+ const atlasWorkPath='/tmp/'+atlasDownload.suggestedFilename();
+ await atlasDownload.saveAs(atlasWorkPath);
+ const {readFile:readAtlasPng}=await import('node:fs/promises');
+ const atlasBytes=await readAtlasPng(atlasWorkPath);
+ assert.equal(atlasBytes.readUInt32BE(16),1792,'animation lab work sheet must be 32 cells wide');
+ assert.equal(atlasBytes.readUInt32BE(20),5112,'animation lab work sheet must contain all 71 animation states');
  await page.goto('http://127.0.0.1:'+port+'/cel-editor.html',{waitUntil:'networkidle'});
  await page.locator('#fighter').selectOption('mario');
  await page.locator('#state').selectOption('idle');
@@ -122,7 +135,7 @@ try{
  assert.equal(Object.keys(exportedModule.HAND_DRAWN_CEL_ASSETS.cels.mario.idle).length,32,'exported JS module must be loadable and preserve all separate cels');
  assert.ok(exportedModule.HAND_DRAWN_CEL_ASSETS.atlases.mario?.startsWith('data:image/png;base64,'),'exported JS module must bundle the complete fighter atlas too');
  assert.equal(errors.length,0,'browser reported runtime errors: '+errors.join(' | '));
- console.log('Browser QA passed: 78-stage picker, fighter select, full battle boot, live keyboard input, visible canvas render, 32-cel PNG import, full 2,272-frame atlas import/render and distributable JS asset export.');
+ console.log('Browser QA passed: 78-stage picker, fighter select, full battle boot, live keyboard input, visible canvas render, 32-cel PNG import, full 2,272-frame atlas import/render/export and distributable JS asset export.');
 }finally{
  await browser.close();
  await new Promise(resolveClose=>server.close(resolveClose));
