@@ -147,6 +147,8 @@ try{
  await page.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('2,272コマを読み込みました'));
  const bundledAtlases=await page.evaluate(()=>JSON.parse(localStorage.getItem('fighting-handdrawn-atlases-v1')||'{}'));
  assert.ok(bundledAtlases.mario?.startsWith('data:image/png;base64,'),'complete fighter atlas must be stored as one compact PNG asset');
+ const progressText=await page.locator('#progressText').textContent();
+ assert.ok(progressText.includes('2,272 / 177,216'),'all-roster authored-frame progress must count the imported complete fighter atlas');
  const atlasDraw=await page.evaluate(async()=>{
   localStorage.setItem('fighting-handdrawn-cels-v1','{}');
   localStorage.setItem('fighting-handdrawn-cels-revision',String(Date.now()));
