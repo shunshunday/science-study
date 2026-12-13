@@ -44,7 +44,7 @@ h2{font-size:14px;margin:0 0 9px;color:#f1d58e}
   <div class="stage"><canvas id="cel" width="56" height="72"></canvas></div>
   <div class="tools">
    <button id="brush" class="primary">ペン</button><button id="eraser">消しゴム</button>
-   <button id="undo">元に戻す</button><button id="clear">全消去</button><button id="copyPrev">前コマを複製</button>
+   <button id="undo">元に戻す</button><button id="clear">全消去</button><button id="copyPrev">前コマを複製</button><button id="onionSkin" aria-pressed="true">前コマ透かし ON</button>
   </div>
   <div class="row"><label>色:</label><span id="colorName">インク</span><label>ブラシサイズ <select id="brushSize"><option>1</option><option>2</option><option>3</option><option>4</option></select></label></div>
   <div id="palette" class="palette"></div>
@@ -81,7 +81,7 @@ const canvas=document.getElementById('cel'),ctx=canvas.getContext('2d');ctx.imag
 const palette=document.getElementById('palette'),status=document.getElementById('status'),fileInput=document.getElementById('file'),sheetFileInput=document.getElementById('sheetFile'),atlasFileInput=document.getElementById('atlasFile');
 const colorName=document.getElementById('colorName'),frameLabel=document.getElementById('frameLabel'),brushSize=document.getElementById('brushSize');
 const actorMap={};
-let data=loadStore(),atlases=loadAtlasStore(),tool='brush',selectedColor=0,undoStack=[],drawing=false;
+let data=loadStore(),atlases=loadAtlasStore(),tool='brush',selectedColor=0,undoStack=[],drawing=false,onionSkin=true,frameLoadToken=0;
 for(const fighter of FIGHTERS){const option=document.createElement('option');option.value=fighter.id;option.textContent=fighter.name;fighterSelect.append(option);}
 for(const state of SPRITE_FRAME_STATES){const option=document.createElement('option');option.value=state;option.textContent=state;stateSelect.append(option);}
 function loadStore(){try{return JSON.parse(localStorage.getItem(STORE)||'{}');}catch{return {};}}
@@ -90,14 +90,35 @@ function frameKey(){return [fighterSelect.value,stateSelect.value,frameRange.val
 function celData(){return data[fighterSelect.value]?.[stateSelect.value]?.[frameRange.value]||null;}
 function say(message){status.textContent=message;}
 function drawBlank(){ctx.clearRect(0,0,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT);}
-function loadFrame(){
- drawBlank();undoStack=[];
- const source=celData(),atlasSource=atlases[fighterSelect.value],atlasState=SPRITE_FRAME_STATES.indexOf(stateSelect.value);
- if(source){const image=new Image();image.onload=()=>{drawBlank();ctx.drawImage(image,0,0,56,72);};image.src=source;}
- else if(atlasSource&&atlasState>=0){const image=new Image();image.onload=()=>{drawBlank();ctx.drawImage(image,Number(frameRange.value)*56,atlasState*72,56,72,0,0,56,72);};image.src=atlasSource;}
- frameLabel.textContent=String(Number(frameRange.value)+1).padStart(2,'0')+' / 32';
+async function loadFrame(){
+ const token=++frameLoadToken;drawBlank();undoStack=[];
+ const source=celData(),atlasSource=atlases[fighterSelect.value],atlasState=SPRITE_FRAME_STATES.indexOf(stateSelect.value),frame=Number(frameRange.value);
+ const imageFor=src=>new Promise((resolve,reject)=>{const image=new Image();image.onload=()=>resolve(image);image.onerror=reject;image.src=src;});
+ try{
+  let atlasImage=null;
+  if(atlasSource&&atlasState>=0)atlasImage=await imageFor(atlasSource);
+  if(token!==frameLoadToken)return;
+  if(onionSkin&&frame>0){
+   const previous=data[fighterSelect.value]?.[stateSelect.value]?.[String(frame-1)];
+   if(previous){
+    const ghost=await imageFor(previous);
+    if(token!==frameLoadToken)return;
+    ctx.globalAlpha=.22;ctx.drawImage(ghost,0,0,56,72);ctx.globalAlpha=1;
+   }else if(atlasImage){
+    ctx.globalAlpha=.22;ctx.drawImage(atlasImage,(frame-1)*56,atlasState*72,56,72,0,0,56,72);ctx.globalAlpha=1;
+   }
+  }
+  if(source){
+   const image=await imageFor(source);
+   if(token!==frameLoadToken)return;
+   ctx.globalAlpha=1;ctx.drawImage(image,0,0,56,72);
+  }else if(atlasImage){
+   ctx.globalAlpha=1;ctx.drawImage(atlasImage,frame*56,atlasState*72,56,72,0,0,56,72);
+  }
+ }catch(error){if(token===frameLoadToken)say('フレーム画像を読み込めません: '+error.message);}
+ frameLabel.textContent=String(frame+1).padStart(2,'0')+' / 32';
  const saved=Object.keys(data[fighterSelect.value]?.[stateSelect.value]||{}).length;
- say((source?'保存済みの手描きコマを表示中':'未作成のコマ（元の描画を使用）')+' · この状態の保存済みコマ: '+saved);
+ say((source?'保存済みの手描きコマを表示中':'未作成のコマ（元の描画を使用）')+' · この状態の保存済みコマ: '+saved+(onionSkin?' · 前コマ透かしON':' · 前コマ透かしOFF'));
 }
 function makePalette(){
  palette.innerHTML='';
@@ -127,6 +148,10 @@ document.getElementById('brush').addEventListener('click',()=>{tool='brush';say(
 document.getElementById('eraser').addEventListener('click',()=>{tool='eraser';say('消しゴムモード');});
 document.getElementById('undo').addEventListener('click',()=>{const source=undoStack.pop();if(!source)return;const image=new Image();image.onload=()=>{drawBlank();ctx.drawImage(image,0,0);};image.src=source;});
 document.getElementById('clear').addEventListener('click',()=>{undoStack.push(canvas.toDataURL('image/png'));drawBlank();});
+document.getElementById('onionSkin').addEventListener('click',event=>{
+ onionSkin=!onionSkin;event.currentTarget.textContent='前コマ透かし '+(onionSkin?'ON':'OFF');
+ event.currentTarget.setAttribute('aria-pressed',String(onionSkin));loadFrame();
+});
 document.getElementById('copyPrev').addEventListener('click',()=>{const frame=Math.max(0,Number(frameRange.value)-1);const source=data[fighterSelect.value]?.[stateSelect.value]?.[frame];if(!source){say('ひとつ前のコマはまだ保存されていません。');return;}const image=new Image();image.onload=()=>{drawBlank();ctx.drawImage(image,0,0,56,72);};image.src=source;});
 function saveFrame(){
  const id=fighterSelect.value,state=stateSelect.value,frame=frameRange.value;
