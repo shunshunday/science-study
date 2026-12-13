@@ -288,7 +288,15 @@ export function specialSpec(id,direction='neutral'){
 }
 const characterFinalSmashes=FINAL_SMASH_SIGNATURES;
 export function finalSmashSpec(id){
- const set=movesetFor(id),base=set.finalSmash,custom=characterFinalSmashes[id]||{};
- return {...base,...custom,effectFamily:custom.effectFamily||set.specials[0]?.effect||'impact'};
+ const set=movesetFor(id),base=set.finalSmash,custom=characterFinalSmashes[id]||{},seed=hash(id+':final-smash-impact');
+ const launchStyles=['standard','pop','spike','sweep','burst','float','meteor','lift'];
+ return {
+  ...base,...custom,
+  hitstopScale:custom.hitstopScale??round(.94+((seed>>>4)%11)*.025),
+  shakeScale:custom.shakeScale??round(.96+((seed>>>12)%11)*.035),
+  angleOffset:custom.angleOffset??round((((seed>>>21)%9)-4)*.018,3),
+  launchStyle:custom.launchStyle||launchStyles[(seed>>>9)%launchStyles.length],
+  effectFamily:custom.effectFamily||set.specials[0]?.effect||'impact'
+ };
 }
 export const CHARACTER_FINAL_SMASHES=Object.freeze(characterFinalSmashes);
