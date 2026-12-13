@@ -2072,18 +2072,23 @@ export class FighterSpriteRenderer{
   this.frameAtlasJobs.set(key,job);
   const step=()=>{
    if(!this.frameAtlasJobs.has(key))return;
-   for(let n=0;n<SPRITE_ATLAS_BATCH_SIZE&&job.cursor<SPRITE_FRAMES_PER_FIGHTER;n++,job.cursor++){
-    const stateIndex=Math.floor(job.cursor/SPRITE_FRAMES_PER_STATE),sampleIndex=job.cursor%SPRITE_FRAMES_PER_STATE;
-    const state=SPRITE_FRAME_STATES[stateIndex],actor=spriteFrameActor(job.source,state,sampleIndex);
-    this.renderBuffer(actor,actor.animClock||0);
-    snapSpritePixelGrid(this.b);
-    const x=(job.cursor%SPRITE_ATLAS_COLUMNS)*SPRITE_FRAME_WIDTH,y=Math.floor(job.cursor/SPRITE_ATLAS_COLUMNS)*SPRITE_FRAME_HEIGHT;
-    ctx.drawImage(this.buffer,x,y,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT);
+   try{
+    for(let n=0;n<SPRITE_ATLAS_BATCH_SIZE&&job.cursor<SPRITE_FRAMES_PER_FIGHTER;n++,job.cursor++){
+     const stateIndex=Math.floor(job.cursor/SPRITE_FRAMES_PER_STATE),sampleIndex=job.cursor%SPRITE_FRAMES_PER_STATE;
+     const state=SPRITE_FRAME_STATES[stateIndex],actor=spriteFrameActor(job.source,state,sampleIndex);
+     this.renderBuffer(actor,actor.animClock||0);
+     snapSpritePixelGrid(this.b);
+     const x=(job.cursor%SPRITE_ATLAS_COLUMNS)*SPRITE_FRAME_WIDTH,y=Math.floor(job.cursor/SPRITE_ATLAS_COLUMNS)*SPRITE_FRAME_HEIGHT;
+     ctx.drawImage(this.buffer,x,y,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT);
+    }
+    if(job.cursor>=SPRITE_FRAMES_PER_FIGHTER){
+     this.frameAtlasJobs.delete(key);this.frameAtlasCache.set(key,{canvas,frames:SPRITE_FRAMES_PER_FIGHTER,columns:SPRITE_ATLAS_COLUMNS});
+     while(this.frameAtlasCache.size>6)this.frameAtlasCache.delete(this.frameAtlasCache.keys().next().value);
+    }else requestAnimationFrame(step);
+   }catch(error){
+    this.frameAtlasLastError=String(error?.stack||error);
+    this.frameAtlasJobs.delete(key);
    }
-   if(job.cursor>=SPRITE_FRAMES_PER_FIGHTER){
-    this.frameAtlasJobs.delete(key);this.frameAtlasCache.set(key,{canvas,frames:SPRITE_FRAMES_PER_FIGHTER,columns:SPRITE_ATLAS_COLUMNS});
-    while(this.frameAtlasCache.size>6)this.frameAtlasCache.delete(this.frameAtlasCache.keys().next().value);
-   }else requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
  }
@@ -2147,7 +2152,7 @@ export class FighterSpriteRenderer{
   ctx.restore();return true;
  }
  getFrameAtlas(f){return this.frameAtlasCache.get(this.atlasKey(f))?.canvas||null;}
- getFrameAtlasStatus(f){const key=this.atlasKey(f);return this.frameAtlasCache.has(key)?'ready':this.frameAtlasJobs.has(key)?'building':'missing';}
+ getFrameAtlasStatus(f){const key=this.atlasKey(f);return this.frameAtlasCache.has(key)?'ready':this.frameAtlasJobs.has(key)?'building':this.frameAtlasLastError?'error':'missing';}
  drawFrameCell(ctx,f,state,sampleIndex,x,y,w,h){
   if(this.drawAuthoredFrameIndex(ctx,f,state,sampleIndex,x,y,w,h))return true;
   if(this.drawAuthoredAtlasFrame(ctx,f,state,sampleIndex,x,y,w,h))return true;
