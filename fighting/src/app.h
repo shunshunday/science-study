@@ -35,6 +35,10 @@ struct Input{
  void clear(){for(auto& k:pushed)k=false;for(auto& k:pressed)k=false;dx=dy=0;scroll=0;move=false;wing=0;}
  void reset(){clear();for(auto& k:held)k=false;for(auto& k:button)k=false;}
  void sample(){
+#if defined(__EMSCRIPTEN__)
+  // The bundled GLFW WebGL port does not expose joystick polling.
+  pad=false;
+#else
   if(!glfwGetGamepadState(GLFW_JOYSTICK_1,&gp)){pad=false;return;}
   pad=true;
   int keys[]={GLFW_KEY_ENTER,GLFW_KEY_ESCAPE,GLFW_KEY_Q,GLFW_KEY_E,GLFW_KEY_TAB,GLFW_KEY_LEFT_SHIFT,GLFW_KEY_F1,GLFW_KEY_ESCAPE,0,GLFW_KEY_C,GLFW_KEY_F2,GLFW_KEY_UP,GLFW_KEY_RIGHT,GLFW_KEY_DOWN,GLFW_KEY_LEFT};
@@ -48,6 +52,7 @@ struct Input{
    }
    last[i]=gp.buttons[i];
   }
+#endif
  }
  float analog(int i){
   if(!pad)return 0;
