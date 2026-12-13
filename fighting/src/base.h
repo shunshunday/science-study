@@ -1,8 +1,12 @@
 #pragma once
 #define GLFW_INCLUDE_NONE
+#if defined(__EMSCRIPTEN__)
+#include <GLES3/gl3.h>
+#else
 #include <windows.h>
 #include <timeapi.h>
 #include <glad/gl.h>
+#endif
 #include <GLFW/glfw3.h>
 #include <glm/glm.hpp>
 #include <glm/gtc/matrix_transform.hpp>
@@ -81,6 +85,26 @@ struct Camera{
 struct Program{
  GLuint id=0;std::map<string,int> loc;
  void init(const string& vs,const string& fs){
+  string vertex=vs,fragment=fs;
+#if defined(__EMSCRIPTEN__)
+  auto replaceAll=[](string& value,const string& from,const string& to){
+   size_t at=0;while((at=value.find(from,at))!=string::npos){value.replace(at,from.size(),to);at+=to.size();}
+  };
+  const string esVersion="#version 300 es\\nprecision highp float;\\nprecision highp int;\\nprecision highp sampler2D;\\nprecision highp sampler3D;\\n";
+  replaceAll(vertex,"#version 450 core",esVersion);
+  replaceAll(fragment,"#version 450 core",esVersion);
+  replaceAll(fragment,"layout(early_fragment_tests) in;","");
+  if(vertex.find("gl_ClipDistance[0]")!=string::npos){
+   replaceAll(vertex,"gl_ClipDistance[0]=pos.y+5.1;","periClip=pos.y+5.1;");
+   size_t vp=vertex.find("void main()");
+   if(vp==string::npos)fail("WebGL shader entry point missing");
+   vertex.insert(vp,"out float periClip;\\n");
+   size_t fp=fragment.find("void main()");
+   if(fp==string::npos)fail("WebGL fragment entry point missing");
+   fragment.insert(fp,"in float periClip;\\nuniform int clipEnabled;\\n");
+   replaceAll(fragment,"void main(){","void main(){if(clipEnabled!=0&&periClip<0.0)discard;");
+  }
+#endif
   id=glCreateProgram();
   auto add=[&](GLenum type,const string&s){
    GLuint sh=glCreateShader(type);const char* p=s.c_str();glShaderSource(sh,1,&p,nullptr);glCompileShader(sh);
@@ -88,7 +112,7 @@ struct Program{
    if(!ok){char msg[4096];glGetShaderInfoLog(sh,sizeof msg,0,msg);fail("Shader: "+string(msg));}
    glAttachShader(id,sh);glDeleteShader(sh);
   };
-  add(GL_VERTEX_SHADER,vs);add(GL_FRAGMENT_SHADER,fs);glLinkProgram(id);
+  add(GL_VERTEX_SHADER,vertex);add(GL_FRAGMENT_SHADER,fragment);glLinkProgram(id);
   int ok;glGetProgramiv(id,GL_LINK_STATUS,&ok);if(!ok){char msg[4096];glGetProgramInfoLog(id,sizeof msg,0,msg);fail(msg);}
  }
  void use(){glUseProgram(id);}
@@ -108,7 +132,9 @@ GLuint texture(string name,int count=4,bool tile=true,bool mip=true){
  if(mip)glGenerateMipmap(GL_TEXTURE_2D);
  glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,mip?GL_LINEAR_MIPMAP_LINEAR:GL_LINEAR);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_LINEAR);
  for(int d:{GL_TEXTURE_WRAP_S,GL_TEXTURE_WRAP_T})glTexParameteri(GL_TEXTURE_2D,d,tile?GL_REPEAT:GL_CLAMP_TO_EDGE);
+#if !defined(__EMSCRIPTEN__)
  if(GLAD_GL_EXT_texture_filter_anisotropic&&mip)glTexParameterf(GL_TEXTURE_2D,GL_TEXTURE_MAX_ANISOTROPY_EXT,4.f);
+#endif
  return t;
 }
 void attrib(int a,int n,int stride,size_t off,int div=0){glEnableVertexAttribArray(a);glVertexAttribPointer(a,n,GL_FLOAT,GL_FALSE,stride,(void*)off);glVertexAttribDivisor(a,div);}
@@ -124,7 +150,14 @@ struct Target{
    if(dep){glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_COMPARE_MODE,GL_COMPARE_REF_TO_TEXTURE);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_COMPARE_FUNC,GL_LEQUAL);}
    glFramebufferTexture2D(GL_FRAMEBUFFER,dep?GL_DEPTH_ATTACHMENT:GL_COLOR_ATTACHMENT0,GL_TEXTURE_2D,t,0);
   };
-  if(only){glDrawBuffer(GL_NONE);glReadBuffer(GL_NONE);}else attach(color,false);
+  if(only){
+#if defined(__EMSCRIPTEN__)
+   GLenum none=GL_NONE;glDrawBuffers(1,&none);
+#else
+   glDrawBuffer(GL_NONE);
+#endif
+   glReadBuffer(GL_NONE);
+  }else attach(color,false);
   if(z)attach(depth,true);
   if(glCheckFramebufferStatus(GL_FRAMEBUFFER)!=GL_FRAMEBUFFER_COMPLETE)fail("Invalid render target");
  }
