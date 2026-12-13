@@ -17,6 +17,14 @@ const signatureStart=sprite.indexOf('function drawSignatureDetails');
 const signatureEnd=sprite.indexOf('function drawFormDetails',signatureStart);
 assert.ok(signatureStart>=0&&signatureEnd>signatureStart,'signature landmark renderer must be discoverable');
 const signatureSource=sprite.slice(signatureStart,signatureEnd);
+
+const propStart=sprite.indexOf('function drawProp(c');
+const propEnd=sprite.indexOf('function drawFace(c',propStart);
+const propSource=sprite.slice(propStart,propEnd);
+assert.ok(propSource.includes("p==='dark-flame'"),'Nega-Shantae must render its animated dark-flame signature prop');
+assert.ok(propSource.includes("p==='feet'"),'Jigglypuff must render its own foot design rather than an empty prop');
+assert.ok(propSource.includes('Math.sin(phase*1.65)'), 'signature flames must animate across their pose frames');
+
 for(const id of FIGHTER_CEL_IDS){
  assert.ok(signatureSource.includes("id==='"+id+"'"),id+' must have a unique signature pixel-art landmark in the live renderer');
 }
