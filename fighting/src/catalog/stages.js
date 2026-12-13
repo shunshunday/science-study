@@ -207,6 +207,11 @@ function stageTheme(name){
  if(/dream|magic|arcane|distortion|subcon|magicant|pac|tetris|q\*bert|flatzone/.test(n))return 'dream';
  return 'sky';
 }
+function stageVisualSeed(name,index){
+ let value=2166136261;
+ for(const char of String(name))value=Math.imul(value^char.charCodeAt(0),16777619);
+ return (value^Math.imul(index+1,2246822519))>>>0;
+}
 function stageLayout(name,i){
  const base=specialLayouts[name]||layouts[(i*7+Math.floor(i/4))%layouts.length];
  const groundY=base[0].y+((i%5)-2)*3;
@@ -239,7 +244,7 @@ export const STAGES=names.map((name,i)=>{
  const theme=stageTheme(name),paletteSet=themePalettes[theme]||themePalettes.sky;
  return {
   id:'stage-'+String(i+1).padStart(2,'0'),name,world:({sky:'Sky',water:'Sea',forge:'Forge',dream:'Arcane',nature:'Wild',space:'Space',city:'City',castle:'Castle'}[theme]||'Sky'),
-  theme,layout:stageLayout(name,i),hazard:stageHazard(name,i,theme),hazardDirection:i%2===0?1:-1,
+  theme,visualSeed:stageVisualSeed(name,i),layout:stageLayout(name,i),hazard:stageHazard(name,i,theme),hazardDirection:i%2===0?1:-1,
   hazardEvery:3.7+(i%7)*.48,unlockAt:i<12?0:900+(i-12)*125,
   palette:paletteSet[(i+Math.floor(i/8))%paletteSet.length],
   accent:[['#f5d879','#93d9e8'],['#f6a96c','#e4e9f3'],['#b5e68b','#f3b2d2']][i%3]
