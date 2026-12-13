@@ -9,11 +9,12 @@ export function hitImpactPresentation(attack,moveKey='',kind=''){
  const force=Math.max(0,attack?.base||0),power=Math.max(0,attack?.damage||0);
  const intensity=clamp(Math.sqrt(power*.42+force*.2),1,8.5);
  const isSmash=kind==='smash'||String(moveKey||'').includes('smash');
+ const hitstopScale=attack?.hitstopScale||1,shakeScale=attack?.shakeScale||1;
  return Object.freeze({
   intensity,
-  shake:clamp(2+intensity*(isSmash?1.15:.72),2,12),
-  hitstop:clamp(.022+power*.0012+force*.0007+(isSmash?.018:0),.022,isSmash?.11:.085),
-  life:isSmash?.48:.32,
+  shake:clamp((2+intensity*(isSmash?1.15:.72))*shakeScale,2,13),
+  hitstop:clamp((.022+power*.0012+force*.0007+(isSmash?.018:0))*hitstopScale,.022,isSmash?.12:.09),
+  life:(isSmash?.48:.32)*(attack?.motion?.followThrough||1),
   isSmash
  });
 }
