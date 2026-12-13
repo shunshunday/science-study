@@ -63,6 +63,14 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
+      - name: Set up Emscripten
+        uses: emscripten-core/setup-emsdk@v16
+        with:
+          version: latest
+
+      - name: Build original PERIHELION for the browser
+        run: bash fighting/build-web.sh
+
       - name: Upload website
         uses: actions/upload-pages-artifact@v3
         with:
