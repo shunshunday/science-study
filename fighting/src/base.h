@@ -68,6 +68,10 @@ void note(string m){logF<<m<<std::endl;}
 GLFWwindow* window;
 int width=1920,height=1080;float aspect=16.f/9.f;
 bool hidden=false, capture=false,bench=false;
+#if defined(__EMSCRIPTEN__)
+// Set after asking the browser for EXT_color_buffer_float.
+bool floatColorTargets=false;
+#endif
 struct Camera{
  V eye=O,forward=F,up=Y,right=X;
  float fov=61,nearP=.32f;
@@ -144,7 +148,14 @@ struct Target{
   w=W;h=H;if(fb){glDeleteFramebuffers(1,&fb);glDeleteTextures(1,&color);glDeleteTextures(1,&depth);}
   glGenFramebuffers(1,&fb);glBindFramebuffer(GL_FRAMEBUFFER,fb);
   auto attach=[&](GLuint& t,bool dep){
-   glGenTextures(1,&t);glBindTexture(GL_TEXTURE_2D,t);glTexStorage2D(GL_TEXTURE_2D,1,dep?GL_DEPTH_COMPONENT32F:srgbOutput?GL_RGBA8:GL_R11F_G11F_B10F,w,h);
+   glGenTextures(1,&t);glBindTexture(GL_TEXTURE_2D,t);#if defined(__EMSCRIPTEN__)
+   // WebGL 2 guarantees RGBA8 and DEPTH_COMPONENT24. Keep HDR when the
+   // optional float color-buffer extension is available.
+   const GLenum format=dep?GL_DEPTH_COMPONENT24:(srgbOutput||!floatColorTargets?GL_RGBA8:GL_R11F_G11F_B10F);
+#else
+   const GLenum format=dep?GL_DEPTH_COMPONENT32F:srgbOutput?GL_RGBA8:GL_R11F_G11F_B10F;
+#endif
+   glTexStorage2D(GL_TEXTURE_2D,1,format,w,h);
    for(int p:{GL_TEXTURE_MIN_FILTER,GL_TEXTURE_MAG_FILTER})glTexParameteri(GL_TEXTURE_2D,p,GL_LINEAR);
    for(int p:{GL_TEXTURE_WRAP_S,GL_TEXTURE_WRAP_T})glTexParameteri(GL_TEXTURE_2D,p,GL_CLAMP_TO_EDGE);
    if(dep){glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_COMPARE_MODE,GL_COMPARE_REF_TO_TEXTURE);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_COMPARE_FUNC,GL_LEQUAL);}
