@@ -1,91 +1,16 @@
 <!doctype html>
 <html lang="ja">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#080d18">
-<title>ファイター図鑑｜第1弾20体 | FIGHTING</title>
-<style>
-:root{color-scheme:dark;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:#080d18;color:#f4f7ff}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#233b62 0,transparent 55%),#080d18}
-header{padding:28px max(20px,calc((100vw - 1600px)/2));border-bottom:1px solid #263750;background:#0b1424}
-.kicker{font-size:11px;letter-spacing:.22em;color:#8ebaff;font-weight:800}h1{margin:8px 0 4px;font-size:clamp(26px,4vw,42px)}.lead{margin:8px 0;color:#aebbd0;line-height:1.7;max-width:900px}
-main{width:min(1600px,calc(100% - 32px));margin:22px auto 60px}.tools{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:18px 0}
-input,select{background:#101a2c;border:1px solid #344968;color:#fff;border-radius:9px;padding:12px 14px;font:inherit}input{width:min(440px,100%)}.count{color:#aebbd0;font-size:13px}
-.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}
-.card{background:linear-gradient(145deg,#19263d,#101827);border:1px solid #2c405f;border-radius:14px;padding:14px;min-width:0;box-shadow:0 8px 26px #0003}
-.card-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;border-bottom:1px solid #ffffff18;padding-bottom:10px;margin-bottom:10px}
-.card h2{font-size:17px;margin:0}.meta{font-size:10px;color:#8fa2bf}.hero{display:grid;grid-template-columns:116px 1fr;gap:12px;align-items:center;margin-bottom:12px}
-.portrait{width:116px;height:130px;display:block;background:#0a1425;border:1px solid #344968;border-radius:9px;image-rendering:pixelated}
-.bio{font-size:12px;color:#c4d1e4;line-height:1.65}.bio strong{color:#fff}
-.moves{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}.tag{font-size:10px;padding:3px 7px;border-radius:5px;background:#263b5a;color:#cfe0fa}
-.poses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-.pose{margin:0;text-align:center;background:#091221;border:1px solid #273a58;border-radius:8px;padding:5px 3px;min-width:0}
-.pose canvas{display:block;width:100%;height:112px;image-rendering:pixelated;object-fit:contain}
-.pose figcaption{font-size:10px;color:#bdc9dc;padding:3px 0 1px}
-.card[hidden]{display:none}footer{text-align:center;color:#71839f;border-top:1px solid #1e2d44;padding:22px;font-size:11px}
-@media(max-width:480px){.roster{grid-template-columns:1fr}.hero{grid-template-columns:100px 1fr}.portrait{width:100px;height:118px}}
-</style></head>
-<body>
-<header><div class="kicker">FIGHTING / FIGHTER VISUAL ARCHIVE</div><h1>ファイター図鑑</h1>
-<p class="lead">第1弾は20体。対戦本編と同じ72×92のファイターレンダラーで、キャラクターごとの顔・体格・衣装・装備・固有シルエットと動作見本を表示します。</p></header>
-<main><div class="tools"><input id="search" type="search" placeholder="キャラクター名・ID・シリーズで検索" autocomplete="off"><select id="sort"><option value="roster">登録順</option><option value="name">名前順</option></select><span class="count" id="count">読み込み中…</span></div><section class="roster" id="roster" aria-label="第1弾・20ファイター"></section></main>
-<footer>FIGHTING · 第1弾 20 FIGHTERS</footer>
-<script type="module">
-const rosterFallback=[
- ['mario','マリオ','Mario'],['donkey-kong','ドンキーコング','Donkey Kong'],['link','リンク','The Legend of Zelda'],['samus','サムス','Metroid'],['yoshi','ヨッシー','Yoshi'],
- ['kirby','カービィ','Kirby'],['fox','フォックス','Star Fox'],['pikachu','ピカチュウ','Pokémon'],['luigi','ルイージ','Mario'],['ness','ネス','EarthBound'],
- ['captain-falcon','キャプテン・ファルコン','F-Zero'],['jigglypuff','プリン','Pokémon'],['peach','ピーチ','Mario'],['bowser','クッパ','Mario'],['ice-climbers','アイスクライマー','Ice Climber'],
- ['dr-mario','ドクターマリオ','Mario'],['pichu','ピチュー','Pokémon'],['falco','ファルコ','Star Fox'],['marth','マルス','Fire Emblem'],['ganondorf','ガノンドロフ','The Legend of Zelda']
-];
-const root=document.querySelector('#roster'),search=document.querySelector('#search'),sort=document.querySelector('#sort'),count=document.querySelector('#count');
-const labels={idle:'待機',walk:'歩行',jump:'ジャンプ',jab:'弱攻撃',smash:'スマッシュ','special-neutral':'通常必殺',hurt:'被弾',victory:'勝利'};
-const preferred=['idle','walk','jump','jab','smash','special-neutral','hurt','victory'];
-let cards=[],renderer=null,states=preferred;
-function fallbackArt(canvas,index){
- const c=canvas.getContext('2d');const colors=['#e34e3d','#9b6b43','#4b9b65','#d98e45','#79bd54','#d68cbd','#d9bd43'];
- const color=colors[index%colors.length];c.imageSmoothingEnabled=false;c.clearRect(0,0,canvas.width,canvas.height);
- c.fillStyle='#101c30';c.fillRect(0,0,canvas.width,canvas.height);
- const s=Math.min(canvas.width/72,canvas.height/92);c.save();c.translate((canvas.width-72*s)/2,(canvas.height-92*s)/2);c.scale(s,s);
- c.fillStyle='#f0c5a0';c.fillRect(25,9,22,20);c.fillStyle=color;c.fillRect(20,4,32,12);c.fillRect(19,27,34,30);c.fillRect(14,31,9,23);c.fillRect(50,31,9,23);c.fillRect(23,55,10,23);c.fillRect(42,55,10,23);c.fillStyle='#182235';c.fillRect(30,17,4,4);c.fillRect(40,17,4,4);c.restore();
-}
-function makeFallback(){
- root.replaceChildren();cards=[];
- rosterFallback.forEach(([id,name,world],i)=>{
-  const card=document.createElement('article');card.className='card';card.dataset.search=(id+' '+name+' '+world).toLocaleLowerCase();
-  const head=document.createElement('div');head.className='card-head';const h=document.createElement('h2');h.textContent=name;const meta=document.createElement('span');meta.className='meta';meta.textContent=id+' · '+world;head.append(h,meta);
-  const hero=document.createElement('div');hero.className='hero';const portrait=document.createElement('canvas');portrait.className='portrait';portrait.width=144;portrait.height=164;fallbackArt(portrait,i);
-  const bio=document.createElement('div');bio.className='bio';bio.textContent='第1弾ファイター';hero.append(portrait,bio);card.append(head,hero);
-  const poses=document.createElement('div');poses.className='poses';['待機','歩行','ジャンプ','攻撃','必殺','被弾','勝利','ポーズ'].forEach((label,j)=>{const fig=document.createElement('figure');fig.className='pose';const c=document.createElement('canvas');c.width=72;c.height=92;fallbackArt(c,i+j);const cap=document.createElement('figcaption');cap.textContent=label;fig.append(c,cap);poses.append(fig);});card.append(poses);root.append(card);cards.push({card,name,id,world});
- });
- count.textContent=cards.length+' / 20 ファイター';
-}
-function filter(){const q=search.value.trim().toLocaleLowerCase();let n=0;for(const item of cards){const ok=item.card.dataset.search.includes(q);item.card.hidden=!ok;if(ok)n++;}count.textContent=n+' / 20 ファイター';}
-function drawFrame(canvas,f,state,frame){
- const actor=spriteFrameActor({...f,variant:0,formId:'base'},state,frame);renderer.renderBuffer(actor,actor.animClock||0);
- const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.imageSmoothingEnabled=false;ctx.drawImage(renderer.buffer,0,0,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT,0,0,canvas.width,canvas.height);
-}
-function makeNativeCard(f,i,api){
- const card=document.createElement('article');card.className='card';card.dataset.search=[f.name,f.id,f.world,f.title].filter(Boolean).join(' ').toLocaleLowerCase();
- const head=document.createElement('div');head.className='card-head';const h=document.createElement('h2');h.textContent=f.name;const meta=document.createElement('span');meta.className='meta';meta.textContent=f.id+' · '+f.world;head.append(h,meta);card.append(head);
- const hero=document.createElement('div');hero.className='hero';const portrait=document.createElement('canvas');portrait.className='portrait';portrait.width=144;portrait.height=164;
- try{renderer.drawPortrait(portrait.getContext('2d'),{...f,variant:0,formId:'base'},0,0,116,0);}catch(e){fallbackArt(portrait,i);}
- const bio=document.createElement('div');bio.className='bio';bio.textContent=(f.title||'ファイター')+' / '+(f.archetype||'');hero.append(portrait,bio);card.append(hero);
- const poses=document.createElement('div');poses.className='poses';
- states.forEach((state,j)=>{const fig=document.createElement('figure');fig.className='pose';const c=document.createElement('canvas');c.width=72;c.height=92;try{drawFrame(c,f,state,[8,7,12,9,11,10,14,16][j]||8);}catch(e){fallbackArt(c,i+j);}const cap=document.createElement('figcaption');cap.textContent=labels[state]||state;fig.append(c,cap);poses.append(fig);});
- card.append(poses);return card;
-}
-async function boot(){
- makeFallback();
- try{
-  const [catalog,paint]=await Promise.all([import('./src/catalog/fighters.js'),import('./src/render/fighter-sprite.js')]);
-  renderer=new paint.FighterSpriteRenderer();states=preferred.filter(s=>paint.SPRITE_FRAME_STATES.includes(s));
-  if(!states.length)throw new Error('No animation states exported');
-  const fighters=catalog.FIGHTERS.slice(0,20);if(fighters.length!==20)throw new Error('Roster has fewer than 20 fighters');
-  root.replaceChildren();cards=[];
-  fighters.forEach((f,i)=>{const card=makeNativeCard(f,i,paint);root.append(card);cards.push({card,name:f.name,id:f.id,world:f.world});});
-  filter();
- }catch(error){console.error('Fighter gallery renderer failed; fallback art is active:',error);count.textContent='20 / 20 ファイター（簡易表示）';}
-}
-search.addEventListener('input',filter);sort.addEventListener('change',()=>{const ordered=[...cards];if(sort.value==='name')ordered.sort((a,b)=>(a.name||'').localeCompare(b.name||'','ja'));for(const item of ordered)root.append(item.card);filter();});
-boot();
-</script></body></html>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+  <style>
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      background: #fff;
+    }
+  </style>
+</head>
+<body></body>
+</html>
