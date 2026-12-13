@@ -6,7 +6,7 @@ import {drawPixelMoveEffect,drawPixelWeaponTrail} from './pixel-effects.js';
 
 const FINAL_SMASH_RENDER_DATA=Object.freeze(Object.fromEntries(FIGHTERS.map(def=>[def.id,finalSmashSpec(def.id)])));
 const W=72,H=92,PIXEL_SCALE=1,INK='#182235',WHITE='#f7f5e9';
-export const SPRITE_FRAME_WIDTH=48,SPRITE_FRAME_HEIGHT=62;
+export const SPRITE_FRAME_WIDTH=56,SPRITE_FRAME_HEIGHT=72;
 export const SPRITE_FRAMES_PER_STATE=32;
 // The legacy 'dodge' alias is not emitted by animationState; its live equivalents are spot-dodge, roll and air-dodge.
 export const SPRITE_FRAME_STATES=Object.freeze(Object.keys(ANIMATION_CLIPS).filter(state=>state!=='dodge'));
@@ -23,9 +23,9 @@ function snapSpritePixelGrid(ctx){
  for(let i=0;i<pixels.length;i+=4){
   if(pixels[i+3]<112){pixels[i]=0;pixels[i+1]=0;pixels[i+2]=0;pixels[i+3]=0;continue;}
   pixels[i+3]=255;
-  pixels[i]=Math.round(pixels[i]/17)*17;
-  pixels[i+1]=Math.round(pixels[i+1]/17)*17;
-  pixels[i+2]=Math.round(pixels[i+2]/17)*17;
+  pixels[i]=Math.round(pixels[i]/8)*8;
+  pixels[i+1]=Math.round(pixels[i+1]/8)*8;
+  pixels[i+2]=Math.round(pixels[i+2]/8)*8;
  }
  ctx.putImageData(image,0,0);
 }
@@ -2036,6 +2036,7 @@ export class FighterSpriteRenderer{
   this.buffer=document.createElement('canvas');this.buffer.width=Math.round(W*PIXEL_SCALE);this.buffer.height=Math.round(H*PIXEL_SCALE);
   this.b=this.buffer.getContext('2d',{alpha:true});this.b.imageSmoothingEnabled=false;this.b.scale(PIXEL_SCALE,PIXEL_SCALE);
   this.frameAtlasCache=new Map();this.frameAtlasJobs=new Map();
+  this.frameAtlasLastError=null;
  }
  atlasKey(f){return f.id+':'+(f.variant||0)+':'+(f.formId||'base');}
  scheduleFrameAtlas(f){
@@ -2063,6 +2064,8 @@ export class FighterSpriteRenderer{
   };
   requestAnimationFrame(step);
  }
+ getFrameAtlas(f){return this.frameAtlasCache.get(this.atlasKey(f))?.canvas||null;}
+ getFrameAtlasStatus(f){const key=this.atlasKey(f);return this.frameAtlasCache.has(key)?'ready':this.frameAtlasJobs.has(key)?'building':'missing';}
  atlasFrame(state,phase,frames){
   const stateIndex=SPRITE_STATE_INDEX.get(state)??SPRITE_STATE_INDEX.get('idle')??0;
   const ratio=Math.max(0,Math.min(1,(phase||0)/Math.max(1,(frames||1)-1)));
