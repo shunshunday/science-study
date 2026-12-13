@@ -163,8 +163,8 @@ try{
  await atlasDownload.saveAs(atlasWorkPath);
  const {readFile:readAtlasPng}=await import('node:fs/promises');
  const atlasBytes=await readAtlasPng(atlasWorkPath);
- assert.equal(atlasBytes.readUInt32BE(16),1792,'animation lab work sheet must be 32 cells wide');
- assert.equal(atlasBytes.readUInt32BE(20),5112,'animation lab work sheet must contain all 71 animation states');
+ assert.equal(atlasBytes.readUInt32BE(16),2304,'animation lab work sheet must be 32 native 72-pixel cells wide');
+ assert.equal(atlasBytes.readUInt32BE(20),6532,'animation lab work sheet must contain all 71 native 92-pixel animation rows');
  await page.goto('http://127.0.0.1:'+port+'/cel-editor.html',{waitUntil:'networkidle'});
  await page.locator('#fighter').selectOption('mario');
  await page.locator('#state').selectOption('idle');
@@ -176,9 +176,9 @@ try{
  assert.ok(await page.locator('#importSheet').count(),'cel editor lacks 32-frame PNG import');
  assert.ok(await page.locator('#exportModule').count(),'cel editor lacks bundled asset export');
  const pngUrl=await page.evaluate(()=>{
-  const c=document.createElement('canvas');c.width=56*32;c.height=72;
+  const c=document.createElement('canvas');c.width=72*32;c.height=92;
   const x=c.getContext('2d');
-  for(let i=0;i<32;i++){x.fillStyle='rgb('+((i*37)%255)+','+((i*71)%255)+','+((i*113)%255)+')';x.fillRect(i*56,0,56,72);}
+  for(let i=0;i<32;i++){x.fillStyle='rgb('+((i*37)%255)+','+((i*71)%255)+','+((i*113)%255)+')';x.fillRect(i*72,0,72,92);}
   return c.toDataURL('image/png');
  });
  const png=Buffer.from(pngUrl.split(',')[1],'base64');
@@ -194,9 +194,9 @@ try{
  assert.equal(savedId,'mario','cel import should target the selected fighter');
  assert.equal(savedState,'idle','cel import should target the selected animation state');
  const atlasUrl=await page.evaluate(()=>{
-  const c=document.createElement('canvas');c.width=1792;c.height=72*71;
+  const c=document.createElement('canvas');c.width=2304;c.height=92*71;
   const x=c.getContext('2d');
-  for(let row=0;row<71;row++){x.fillStyle='rgb('+((row*37+90)%255)+','+((row*71+45)%255)+','+((row*113+20)%255)+')';x.fillRect(0,row*72,56,72);}
+  for(let row=0;row<71;row++){x.fillStyle='rgb('+((row*37+90)%255)+','+((row*71+45)%255)+','+((row*113+20)%255)+')';x.fillRect(0,row*92,72,92);}
   return c.toDataURL('image/png');
  });
  const atlasPng=Buffer.from(atlasUrl.split(',')[1],'base64');
@@ -210,17 +210,17 @@ try{
   localStorage.setItem('fighting-handdrawn-cels-v1','{}');
   localStorage.setItem('fighting-handdrawn-cels-revision',String(Date.now()));
   const {FighterSpriteRenderer}=await import('./src/render/fighter-sprite.js');
-  const renderer=new FighterSpriteRenderer(),canvas=document.createElement('canvas');canvas.width=56;canvas.height=72;
+  const renderer=new FighterSpriteRenderer(),canvas=document.createElement('canvas');canvas.width=72;canvas.height=92;
   const ctx=canvas.getContext('2d');
-  renderer.drawAuthoredAtlasFrame(ctx,{id:'mario'},'idle',0,0,0,56,72);
+  renderer.drawAuthoredAtlasFrame(ctx,{id:'mario'},'idle',0,0,0,72,92);
   const image=renderer.authoredAtlasImages.get('mario');
   await image.decode();
-  const drawn=renderer.drawAuthoredAtlasFrame(ctx,{id:'mario'},'idle',0,0,0,56,72);
+  const drawn=renderer.drawAuthoredAtlasFrame(ctx,{id:'mario'},'idle',0,0,0,72,92);
   const pixel=ctx.getImageData(4,4,1,1).data;
   return {drawn,color:[pixel[0],pixel[1],pixel[2]],size:[image.naturalWidth,image.naturalHeight]};
  });
  assert.equal(atlasDraw.drawn,true,'live renderer must crop a single authored frame from the full fighter atlas');
- assert.deepEqual(atlasDraw.size,[1792,5112],'full fighter atlas must use the exact 32×71 frame layout');
+ assert.deepEqual(atlasDraw.size,[2304,6532],'full fighter atlas must use the exact native 72×92, 32×71 frame layout');
  assert.ok(atlasDraw.color[0]>40,'the imported frame pixels must be visible after atlas drawing');
  const downloadPromise=page.waitForEvent('download');
  await page.locator('#exportModule').click();
