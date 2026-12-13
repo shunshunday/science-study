@@ -82,6 +82,33 @@ try{
  const savedState=await page.evaluate(()=>document.querySelector('#state').value);
  assert.equal(savedId,'mario','cel import should target the selected fighter');
  assert.equal(savedState,'idle','cel import should target the selected animation state');
+ const atlasUrl=await page.evaluate(()=>{
+  const c=document.createElement('canvas');c.width=1792;c.height=72*71;
+  const x=c.getContext('2d');
+  for(let row=0;row<71;row++){x.fillStyle='rgb('+((row*37+90)%255)+','+((row*71+45)%255)+','+((row*113+20)%255)+')';x.fillRect(0,row*72,56,72);}
+  return c.toDataURL('image/png');
+ });
+ const atlasPng=Buffer.from(atlasUrl.split(',')[1],'base64');
+ await page.locator('#atlasFile').setInputFiles({name:'full-fighter-atlas.png',mimeType:'image/png',buffer:atlasPng});
+ await page.waitForFunction(()=>document.querySelector('#status')?.textContent.includes('2,272コマを読み込みました'));
+ const bundledAtlases=await page.evaluate(()=>JSON.parse(localStorage.getItem('fighting-handdrawn-atlases-v1')||'{}'));
+ assert.ok(bundledAtlases.mario?.startsWith('data:image/png;base64,'),'complete fighter atlas must be stored as one compact PNG asset');
+ const atlasDraw=await page.evaluate(async()=>{
+  localStorage.setItem('fighting-handdrawn-cels-v1','{}');
+  localStorage.setItem('fighting-handdrawn-cels-revision',String(Date.now()));
+  const {FighterSpriteRenderer}=await import('./src/render/fighter-sprite.js');
+  const renderer=new FighterSpriteRenderer(),canvas=document.createElement('canvas');canvas.width=56;canvas.height=72;
+  const ctx=canvas.getContext('2d');
+  renderer.drawAuthoredAtlasFrame(ctx,{id:'mario'},'idle',0,0,0,56,72);
+  const image=renderer.authoredAtlasImages.get('mario');
+  await image.decode();
+  const drawn=renderer.drawAuthoredAtlasFrame(ctx,{id:'mario'},'idle',0,0,0,56,72);
+  const pixel=ctx.getImageData(4,4,1,1).data;
+  return {drawn,color:[pixel[0],pixel[1],pixel[2]],size:[image.naturalWidth,image.naturalHeight]};
+ });
+ assert.equal(atlasDraw.drawn,true,'live renderer must crop a single authored frame from the full fighter atlas');
+ assert.deepEqual(atlasDraw.size,[1792,5112],'full fighter atlas must use the exact 32×71 frame layout');
+ assert.ok(atlasDraw.color[0]>100,'the imported frame pixels must be visible after atlas drawing');
  const downloadPromise=page.waitForEvent('download');
  await page.locator('#exportModule').click();
  const download=await downloadPromise;
@@ -93,8 +120,9 @@ try{
  assert.ok(moduleSource.includes('mario'),'bundle export lost character cels');
  const exportedModule=await import('data:text/javascript;base64,'+Buffer.from(moduleSource).toString('base64'));
  assert.equal(Object.keys(exportedModule.HAND_DRAWN_CEL_ASSETS.cels.mario.idle).length,32,'exported JS module must be loadable and preserve all separate cels');
+ assert.ok(exportedModule.HAND_DRAWN_CEL_ASSETS.atlases.mario?.startsWith('data:image/png;base64,'),'exported JS module must bundle the complete fighter atlas too');
  assert.equal(errors.length,0,'browser reported runtime errors: '+errors.join(' | '));
- console.log('Browser QA passed: 78-stage picker, fighter select, full battle boot, live keyboard input, visible canvas render, 32-cel PNG import and distributable JS asset export.');
+ console.log('Browser QA passed: 78-stage picker, fighter select, full battle boot, live keyboard input, visible canvas render, 32-cel PNG import, full 2,272-frame atlas import/render and distributable JS asset export.');
 }finally{
  await browser.close();
  await new Promise(resolveClose=>server.close(resolveClose));
