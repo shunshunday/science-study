@@ -202,6 +202,8 @@ assert.ok(sprite.includes('SPRITE_ATLAS_BATCH_SIZE'), 'sprite atlas generation m
 assert.ok(sprite.includes('SPRITE_FRAME_WIDTH'), 'atlas must use compact nearest-neighbor pixel-art cells');
 assert.ok(sprite.includes('Math.round(pixels[i]/8)*8')&&sprite.includes('Math.round(pixels[i+1]/8)*8')&&sprite.includes('Math.round(pixels[i+2]/8)*8'),'atlas color quantization must preserve more shade steps');
 assert.ok(sprite.includes('getFrameAtlasStatus(f)')&&sprite.includes('drawFrameCell(ctx,f,state,sampleIndex'),'frame-by-frame cel review must access exact stored atlas samples');
+for(const control of ['frameRange','framePrev','frameNext','frameReadout','saveFrame','drawFrameCell(c,actor,reviewState(),reviewFrame'])assert.ok(animationLab.includes(control),'animation lab missing exact frame-review control '+control);
+assert.ok(animationLab.includes('toDataURL(\'image/png\')'),'animation lab must export the selected frame as a PNG');
 assert.ok(sprite.includes('drawPixelMoveEffect(c,family,phase'), 'fighter attacks and specials must use bitmap pixel-art effects');
 assert.ok(sprite.includes('drawPixelWeaponTrail(c,'), 'weapon trails must use discrete pixel clusters');
 assert.ok(renderer.includes('drawPixelEffectMark(c,p)'), 'signature marks must use bitmap pixel art');
