@@ -629,31 +629,61 @@ const CEL_PALETTES={
 };
 export const PIXEL_CEL_STATES=['idle','walk','jump','jab','smash','special-neutral','hurt','victory'];
 export const FIGHTER_CEL_IDS=Object.freeze(Object.keys(CEL_ROWS));
-function shiftRow(row,offset){return offset>0?'.'.repeat(offset)+row.slice(0,14-offset):offset<0?row.slice(-offset)+'.'.repeat(-offset):row;}
+function shiftRow(row,offset){
+ const cells=row.split('');
+ for(let x=0;x<14;x++){
+  const target=x+offset;
+  if(target>=0&&target<14&&cells[x]!=='.')cells[target]=cells[x];
+ }
+ return cells.join('');
+}
+function setPixel(rows,x,y,value){
+ if(y<0||y>=rows.length||x<0||x>=14)return;
+ const cells=rows[y].split('');cells[x]=value;rows[y]=cells.join('');
+}
 function frameGrid(id,state,frame){
- const rows=CEL_ROWS[id].map(row=>row.length>14?row.slice(0,14):row);
- const cycle=Math.floor((frame%32)/8),upper=(cycle===0?0:cycle===1?1:cycle===2?0:-1);
+ const rows=CEL_ROWS[id].map(row=>(row.length>14?row.slice(0,14):row).padEnd(14,'.'));
+ const cycle=Math.floor((frame%32)/8),sub=frame%8;
+ const wave=[0,1,2,3,3,2,1,0][sub],micro=[0,0,1,1,0,-1,-1,0][sub];
+ const recoil=[0,0,0,-1,-2,-1,0,1][sub];
  if(state==='idle'||state==='victory'){
-  for(let y=0;y<7;y++)rows[y]=shiftRow(rows[y],upper);
+  for(let y=0;y<7;y++)rows[y]=shiftRow(rows[y],(cycle===1?1:cycle===3?-1:0)+(sub===2||sub===3?1:0));
+  if(state==='victory'){
+   for(let y=7;y<11;y++)rows[y]=shiftRow(rows[y],Math.max(0,wave-1));
+   if(sub>2)setPixel(rows,11,8,'W');
+  }
  }
  if(state==='walk'||state==='run'||state==='dash'){
-  rows[14]=shiftRow(rows[14],cycle===0?-1:cycle===2?1:0);
-  rows[15]=shiftRow(rows[15],cycle===0?1:cycle===2?-1:0);
-  rows[16]=shiftRow(rows[16],cycle===1?-1:cycle===3?1:0);
+  const stride=[-2,-1,0,1,2,1,0,-1][sub];
+  rows[14]=shiftRow(rows[14],(cycle===0?-1:cycle===2?1:0)+stride);
+  rows[15]=shiftRow(rows[15],(cycle===0?1:cycle===2?-1:0)-stride);
+  rows[16]=shiftRow(rows[16],(cycle===1?-1:cycle===3?1:0)+Math.sign(stride));
+  rows[17]=shiftRow(rows[17],-(Math.sign(stride)));
+  for(let y=8;y<12;y++)rows[y]=shiftRow(rows[y],Math.sign(-stride));
  }
  if(state==='jump'||state==='doubleJump'||state==='fall'){
-  rows[14]=shiftRow(rows[14],-1);rows[15]=shiftRow(rows[15],1);
-  rows[16]=shiftRow(rows[16],-1);rows[17]=shiftRow(rows[17],1);
+  const tuck=wave>1?1:0;
+  rows[14]=shiftRow(rows[14],-1+tuck);rows[15]=shiftRow(rows[15],1-tuck);
+  rows[16]=shiftRow(rows[16],-1-tuck);rows[17]=shiftRow(rows[17],1+tuck);
+  if(sub===3||sub===4){setPixel(rows,4,9,'W');setPixel(rows,9,9,'W');}
  }
  if(state==='jab'||state.startsWith('attack-')||state.startsWith('special-')){
-  for(let y=7;y<12;y++)rows[y]=shiftRow(rows[y],cycle===0?0:cycle===1?1:cycle===2?2:1);
+  const reach=[0,1,2,3,4,4,2,1][sub];
+  for(let y=7;y<12;y++)rows[y]=shiftRow(rows[y],(cycle===0?0:cycle===1?1:cycle===2?2:1)+Math.max(0,reach-2));
+  setPixel(rows,Math.min(13,8+reach),9,'W');
+  if(sub===4||sub===5){setPixel(rows,13,8,'W');setPixel(rows,13,10,'W');}
  }
  if(state==='smash'||state.startsWith('smash')){
-  for(let y=6;y<13;y++)rows[y]=shiftRow(rows[y],cycle===0?-1:cycle===1?0:cycle===2?2:1);
+  const strike=[0,0,1,2,4,4,2,0][sub];
+  for(let y=6;y<13;y++)rows[y]=shiftRow(rows[y],(cycle===0?-1:cycle===1?0:cycle===2?2:1)+strike-1);
   rows[3]=shiftRow(rows[3],cycle===2?1:0);
+  setPixel(rows,13,7+Math.min(4,strike),'Y');
+  if(strike>=3){setPixel(rows,12,6,'W');setPixel(rows,13,6,'W');}
  }
  if(state==='hurt'||state==='launch'||state==='ko'){
-  for(let y=4;y<15;y++)rows[y]=shiftRow(rows[y],cycle%2?1:-1);
+  const lean=(cycle%2?1:-1)*(1+Math.floor(wave/2));
+  for(let y=4;y<15;y++)rows[y]=shiftRow(rows[y],lean+micro);
+  if(sub===3||sub===4){setPixel(rows,0,7,'W');setPixel(rows,13,11,'W');}
  }
  return rows;
 }
