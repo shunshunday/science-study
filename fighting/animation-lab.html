@@ -118,7 +118,7 @@ function renderCards(){
  const formCount=FIGHTERS.reduce((n,d)=>n+formsForFighter(d.id).length,0);
  count.textContent=cards.length+' fighters · '+formCount+' selectable forms';
 }
-function reviewState(){return pose.value==='special'?'special-neutral':pose.value;}
+function reviewState(){const p=pose.value;if(p==='special')return 'special-neutral';return ['jab','jab2','jab3','rapid','dash','ftilt','utilt','dtilt','fsmash','usmash','dsmash','nair','fair','bair','uair','dair'].includes(p)?'attack-'+p:p;}
 function frame(now){
  const t=now/1000;
  for(const item of cards){
