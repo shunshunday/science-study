@@ -3,6 +3,7 @@ import {visual} from './fighter-visuals.js';
 import {animationState,animationFrame,ANIMATION_CLIPS} from './fighter-animation.js';
 import {movesetFor,finalSmashSpec} from '../catalog/fighter-movesets.js';
 import {drawPixelMoveEffect,drawPixelWeaponTrail} from './pixel-effects.js';
+import {drawAuthoredPixelCel,HAND_DRAWN_PIXEL_CEL_COUNT,HAND_DRAWN_PIXEL_CEL_COVERAGE} from './hand-drawn-pixel-cels.js';
 
 const FINAL_SMASH_RENDER_DATA=Object.freeze(Object.fromEntries(FIGHTERS.map(def=>[def.id,finalSmashSpec(def.id)])));
 const W=72,H=92,PIXEL_SCALE=1,INK='#182235',WHITE='#f7f5e9';
@@ -2020,11 +2021,24 @@ export const FIGHTER_SPECIAL_POSE_TRACKS=Object.freeze(Object.fromEntries(FIGHTE
   Object.freeze(CHARACTER_POSE_TRACKS[def.id]['special-'+direction].map(frame=>Object.freeze([...frame])))
  ])))
 ])));
+export {HAND_DRAWN_PIXEL_CEL_COUNT,HAND_DRAWN_PIXEL_CEL_COVERAGE};
 export const FIGHTER_ANIMATION_COVERAGE=Object.freeze(Object.fromEntries(FIGHTERS.map(d=>[d.id,Object.freeze(Object.keys(CHARACTER_POSE_TRACKS[d.id]))])));
 const missingCharacterPoseProfiles=FIGHTERS.map(d=>d.id).filter(id=>!CHARACTER_POSE_TRACKS[id]);
 if(missingCharacterPoseProfiles.length)throw new Error('Missing character-specific pose profiles: '+missingCharacterPoseProfiles.join(', '));
 
 const loopPoseStates=new Set(['idle','walk','run','dash','jump','fall','guard','ledge','crouch','crawl','grabbing','grabbed']);
+function authoredPixelCelState(state){
+ if(state==='idle'||state==='victory')return state;
+ if(state==='walk'||state==='run'||state==='dash')return 'walk';
+ if(state==='jump'||state==='doubleJump'||state==='fall')return 'jump';
+ if(state==='hurt'||state==='launch'||state==='ko')return 'hurt';
+ if(state.startsWith('special-'))return 'special-neutral';
+ if(state.startsWith('attack-'))return state.includes('smash')?'smash':'jab';
+ if(['jab','jab2','jab3','rapid','dash-attack'].includes(state))return 'jab';
+ if(state.startsWith('smash'))return 'smash';
+ if(state.startsWith('strong')||state.startsWith('air'))return 'jab';
+ return null;
+}
 function samplePose(state,phase,clipFrames,fighterId){
  const frames=CHARACTER_POSE_TRACKS[fighterId]?.[state]||POSE_TRACKS[state]||POSE_TRACKS.idle;
  const t=loopPoseStates.has(state)?((phase%Math.max(1,clipFrames))/Math.max(1,clipFrames))*frames.length:Math.max(0,Math.min(frames.length-1,(phase/Math.max(1,clipFrames-1))*(frames.length-1)));
@@ -2097,6 +2111,8 @@ export class FighterSpriteRenderer{
  getFrameAtlasStatus(f){const key=this.atlasKey(f);return this.frameAtlasCache.has(key)?'ready':this.frameAtlasJobs.has(key)?'building':'missing';}
  drawFrameCell(ctx,f,state,sampleIndex,x,y,w,h){
   if(this.drawAuthoredFrameIndex(ctx,f,state,sampleIndex,x,y,w,h))return true;
+  const authoredState=authoredPixelCelState(state);
+  if(authoredState&&drawAuthoredPixelCel(ctx,f.id,authoredState,sampleIndex,x,y,w,h))return true;
   const atlas=this.frameAtlasCache.get(this.atlasKey(f));if(!atlas)return false;
   const stateIndex=SPRITE_STATE_INDEX.get(state);if(stateIndex===undefined)return false;
   const sample=Math.max(0,Math.min(SPRITE_FRAMES_PER_STATE-1,Math.round(sampleIndex)));
@@ -2300,6 +2316,8 @@ export class FighterSpriteRenderer{
   ctx.translate(f.x,f.y+f.h/2);ctx.scale(f.facing<0?-1:1,1);
   const authoredFrame=Math.round(Math.max(0,Math.min(1,(clip.phase||0)/Math.max(1,(clip.frames||1)-1)))*(SPRITE_FRAMES_PER_STATE-1));
   if(this.drawAuthoredFrameIndex(ctx,f,state,authoredFrame,-w/2,-h+8,w,h)){ctx.globalAlpha=1;ctx.restore();return;}
+  const authoredState=authoredPixelCelState(state);
+  if(authoredState&&drawAuthoredPixelCel(ctx,f.id,authoredState,authoredFrame,-w/2,-h+8,w,h)){ctx.globalAlpha=1;ctx.restore();return;}
   if(atlas){
    const index=this.atlasFrame(state,clip.phase,clip.frames),sx=(index%atlas.columns)*SPRITE_FRAME_WIDTH,sy=Math.floor(index/atlas.columns)*SPRITE_FRAME_HEIGHT;
    ctx.drawImage(atlas.canvas,sx,sy,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT,-w/2,-h+8,w,h);
