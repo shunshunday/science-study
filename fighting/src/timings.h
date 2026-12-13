@@ -1,4 +1,11 @@
 #pragma once
+#if defined(__EMSCRIPTEN__)
+struct Timings{
+ bool on=false;
+ void stage(int){}
+ void report(){}
+}timings;
+#else
 struct Timings{
  bool on=false;
  static constexpr int span=32,n=10;
@@ -34,3 +41,5 @@ struct Timings{
   frame=0;
  }
 }timings;
+
+#endif
