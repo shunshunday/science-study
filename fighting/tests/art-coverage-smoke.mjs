@@ -25,8 +25,8 @@ assert.equal(FIGHTERS.length,78,'expected all 78 fighters for sprite frame bakin
 assert.ok(SPRITE_FRAMES_PER_STATE>=32,'each animation state needs at least 32 raster frames');
 assert.equal(SPRITE_FRAME_STATES.length,71,'the sprite atlas must cover all 71 playable animation states, including sixteen exact attack clips');
 assert.equal(SPRITE_FRAMES_PER_FIGHTER,2272,'each fighter must have exactly 2,272 raster animation frames');
-assert.equal(SPRITE_FRAME_WIDTH,48,'atlas cells must preserve more character pixel detail');
-assert.equal(SPRITE_FRAME_HEIGHT,62,'atlas cells must preserve more character pixel detail');
+assert.equal(SPRITE_FRAME_WIDTH,56,'atlas cells must preserve more character pixel detail');
+assert.equal(SPRITE_FRAME_HEIGHT,72,'atlas cells must preserve more character pixel detail');
 assert.equal(PIXEL_EFFECT_FAMILIES.length,38,'effect atlas must include the full 38-family pixel vocabulary');
 assert.ok(PIXEL_EFFECT_PATTERN_COUNT>=450,'38 families must carry 12-row bitmap motifs, not a single generic mark');
 assert.equal(typeof drawPixelProjectile,'function','every named projectile needs a pixel-art renderer');
@@ -200,6 +200,8 @@ assert.ok(sprite.includes('scheduleFrameAtlas(f)'), 'fighter render loop must sc
 assert.ok(sprite.includes('ctx.drawImage(atlas.canvas,sx,sy,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT'), 'live animation must sample the baked per-fighter atlas');
 assert.ok(sprite.includes('SPRITE_ATLAS_BATCH_SIZE'), 'sprite atlas generation must be split into safe animation-frame batches');
 assert.ok(sprite.includes('SPRITE_FRAME_WIDTH'), 'atlas must use compact nearest-neighbor pixel-art cells');
+assert.ok(sprite.includes('Math.round(pixels[i]/8)*8')&&sprite.includes('Math.round(pixels[i+1]/8)*8')&&sprite.includes('Math.round(pixels[i+2]/8)*8'),'atlas color quantization must preserve more shade steps');
+assert.ok(sprite.includes('getFrameAtlasStatus(f)')&&sprite.includes('drawFrameCell(ctx,f,state,sampleIndex'),'frame-by-frame cel review must access exact stored atlas samples');
 assert.ok(sprite.includes('drawPixelMoveEffect(c,family,phase'), 'fighter attacks and specials must use bitmap pixel-art effects');
 assert.ok(sprite.includes('drawPixelWeaponTrail(c,'), 'weapon trails must use discrete pixel clusters');
 assert.ok(renderer.includes('drawPixelEffectMark(c,p)'), 'signature marks must use bitmap pixel art');
