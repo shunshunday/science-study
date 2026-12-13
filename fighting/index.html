@@ -32,6 +32,7 @@
     .details{display:flex;flex-wrap:wrap;gap:9px 20px;align-items:center;margin:14px 2px 0;color:#9aacc2;font-size:13px}
     a{color:#91c6fb;text-decoration:none}a:hover{text-decoration:underline}
     .error{color:#ffab9f;white-space:pre-wrap;max-width:100%;font-size:13px}
+    .render-debug{position:absolute;left:10px;bottom:10px;z-index:5;max-width:calc(100% - 20px);padding:6px 9px;border:1px solid #64748b;border-radius:5px;background:#020817dd;color:#d7e6f8;font:11px/1.4 ui-monospace,monospace;pointer-events:none}
     @media(max-width:620px){main{padding:12px 8px 24px}header{align-items:flex-start;flex-direction:column;gap:4px}.screen{border-radius:6px}.mark{letter-spacing:.1em}}
   </style>
 </head>
@@ -48,6 +49,7 @@
     <section class="screen" aria-label="PERIHELION game">
       <canvas id="canvas" tabindex="0" oncontextmenu="event.preventDefault()" aria-label="PERIHELIONゲーム画面"></canvas>
       <button class="fullscreen" id="fullscreen" type="button">全画面</button>
+      <div class="render-debug" id="render-debug">WebGL描画診断を開始しています…</div>
       <div class="overlay" id="overlay">
         <div class="mark">PERIHELION</div>
         <p class="tagline">近日点 — ORIGINAL GAME</p>
