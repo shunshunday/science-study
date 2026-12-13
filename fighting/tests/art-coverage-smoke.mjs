@@ -25,6 +25,14 @@ assert.ok(propSource.includes("p==='dark-flame'"),'Nega-Shantae must render its 
 assert.ok(propSource.includes("p==='feet'"),'Jigglypuff must render its own foot design rather than an empty prop');
 assert.ok(propSource.includes('Math.sin(phase*1.65)'), 'signature flames must animate across their pose frames');
 
+const backStart=sprite.indexOf('function drawBack');
+const backEnd=sprite.indexOf('function drawBodyWithRig',backStart);
+const backSource=sprite.slice(backStart,backEnd);
+for(const id of ['mewtwo','tails','bowser','snivy','lucario','yoshi','agumon','sonic','shadow']){
+ assert.ok(backSource.includes("v.id==='"+id+"'"),id+' must use its own animated tail silhouette');
+}
+
+
 for(const id of FIGHTER_CEL_IDS){
  assert.ok(signatureSource.includes("id==='"+id+"'"),id+' must have a unique signature pixel-art landmark in the live renderer');
 }
