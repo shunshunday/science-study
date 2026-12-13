@@ -17,7 +17,7 @@ function setMelee(f,kind,dir){
   kind,dir,moveKey:kind.startsWith('jab')?kind:kind==='rapid'?'rapid':kind==='dash'?'dash':kind==='tilt'?(dir==='up'?'utilt':dir==='down'?'dtilt':'ftilt'):kind==='smash'?(dir==='up'?'usmash':dir==='down'?'dsmash':'fsmash'):kind==='air'?(dir==='up'?'uair':dir==='down'?'dair':dir==='back'?'bair':dir==='neutral'?'nair':'fair'):'ftilt',
   moveName:spec.label,effectFamily:spec.effectFamily||'impact',life,maxLife:life,age:0,windup:spec.windup,active:spec.active,recovery:spec.recovery,
   damage:spec.damage*power*aura,base:spec.base*(fs.knockback||1)*aura,reach:spec.reach*d.power*(fs.reach||1),
-  angle:spec.angle,hitHeight:spec.hitHeight,hitboxProfile:spec.hitboxProfile,hit:new Set(),hitAt:new Map(),rehit:kind==='rapid' ? .17 : 0,stun:(kind==='smash'||kind==='jab3') ? .34 : .18,
+  angle:spec.angle,angleOffset:spec.angleOffset,knockbackScale:spec.knockbackScale,stunScale:spec.stunScale,hitstopScale:spec.hitstopScale,shakeScale:spec.shakeScale,launchStyle:spec.launchStyle,motion:spec.motion,hitHeight:spec.hitHeight,hitboxProfile:spec.hitboxProfile,hit:new Set(),hitAt:new Map(),rehit:kind==='rapid' ? .17 : 0,stun:(kind==='smash'||kind==='jab3') ? .34 : .18,
   formId:f.formId||'base',marthMode:fm.marthMode||null
  };
  f.attackCd=Math.max(.16,spec.windup+spec.active+spec.recovery*.62);
@@ -354,11 +354,20 @@ export function hitFighter(target,attack,attacker){
  else{
   target.damage=clamp(target.damage+damage,0,999);
   const targetForm=formStats(target.id,target.formId),weight=targetForm.weight||1;
-  const knock=(attack.base+target.damage*.115)*42/Math.sqrt(weight);
+  const knock=(attack.base+target.damage*.115)*42/Math.sqrt(weight)*(attack.knockbackScale||1);
   const direction=Math.sign(target.x-attacker.x)||attacker.facing;
-  target.vx=Math.cos(attack.angle??.32)*knock*direction;
-  target.vy=-Math.sin(attack.angle??.32)*knock-80;
-  target.stun=Math.min(.65,.12+knock*.006);target.hitDuration=target.stun;target.hitClock=0;target.hitFlash=.12;target.grounded=false;target.jumps=Math.max(target.jumps,1);
+  const launchAngle=(attack.angle??.32)+(attack.angleOffset||0);
+  const launchStyle=attack.launchStyle||'standard';
+  const styleScale=launchStyle==='meteor'?1.12:launchStyle==='spike'?1.08:launchStyle==='float'?.86:1;
+  target.vx=Math.cos(launchAngle)*knock*direction*styleScale;
+  target.vy=-Math.sin(launchAngle)*knock*(launchStyle==='lift'?1.18:1)-80;
+  if(launchStyle==='sweep')target.vx*=1.12;
+  if(launchStyle==='burst'){target.vx*=1.08;target.vy-=36;}
+  if(launchStyle==='pop')target.vy-=44;
+  if(launchStyle==='float')target.vy-=28;
+  if(launchStyle==='meteor')target.vy+=35;
+  target.launchStyle=launchStyle;target.launchClock=0;
+  target.stun=Math.min(.72,(.12+knock*.006)*(attack.stunScale||1));target.hitDuration=target.stun;target.hitClock=0;target.hitFlash=.12;target.grounded=false;target.jumps=Math.max(target.jumps,1);
   if(knock>370){target.downedOnLanding=true;target.downed=false;target.getupTimer=0;}
   target.invul=.13;target.fsMeter=Math.min(100,(target.fsMeter||0)+damage*.82);
  }
