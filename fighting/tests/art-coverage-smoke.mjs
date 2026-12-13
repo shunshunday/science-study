@@ -43,6 +43,13 @@ for(const id of ['ridley','meta-knight','patamon','banjo-kazooie','balloon-fight
 
 for(const id of FIGHTER_CEL_IDS){
  assert.ok(signatureSource.includes("id==='"+id+"'"),id+' must have a unique signature pixel-art landmark in the live renderer');
+
+const faceStart=sprite.indexOf('function drawFaceIdentity');
+const faceEnd=sprite.indexOf('function drawFaceExpression',faceStart);
+const faceSource=sprite.slice(faceStart,faceEnd);
+for(const id of FIGHTER_CEL_IDS){
+ assert.ok(faceSource.includes("id==='"+id+"'"),id+' must have character-specific facial identity pixels');
+}
 }
 
 const renderer = read('../src/render/renderer.js');
