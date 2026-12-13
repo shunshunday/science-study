@@ -126,6 +126,17 @@ assert.ok(HAND_DRAWN_CEL_ASSETS.atlases&&typeof HAND_DRAWN_CEL_ASSETS.atlases===
 assert.equal(SPRITE_FRAME_STATES.length,71,'a full-fighter atlas must include every animation state');
 assert.equal(SPRITE_FRAMES_PER_STATE,32,'a full-fighter atlas must include all 32 frames per state');
 assert.ok(sprite.includes('drawAuthoredAtlasFrame')&&sprite.includes('this.authoredAtlases'),'live gameplay renderer must draw imported full-frame atlases');
+
+const attackPoseStart=sprite.indexOf('function specializeAttackTrack');
+const attackPoseEnd=sprite.indexOf('for(const def of FIGHTERS)',attackPoseStart);
+const attackPoseBuilder=sprite.slice(attackPoseStart,attackPoseEnd);
+assert.ok(attackPoseBuilder.includes('weaponTrailTypeForProp(prop)'), 'attack poses must resolve each fighter equipment archetype');
+for(const type of ['sword','gun','staff','fan','hammer','club','claw','tail','wing','whip']){
+ assert.ok(attackPoseBuilder.includes("weaponStyle==='"+type+"'"),type+' users must have a dedicated attack body silhouette');
+}
+assert.ok(attackPoseBuilder.includes('frame[3]+=.24*strike'), 'ranged attacks must pose their cannon or blaster arm');
+assert.ok(attackPoseBuilder.includes('frame[6]-=.18*strike'), 'sword swings must pose the weapon arm distinctly');
+
 const liveDrawStart=sprite.indexOf(' draw(ctx,f,elapsed){');
 const liveDrawEnd=sprite.indexOf(' drawPortrait(ctx',liveDrawStart);
 assert.ok(liveDrawStart>=0&&liveDrawEnd>liveDrawStart,'live fighter draw method must remain discoverable');
