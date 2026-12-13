@@ -5,7 +5,7 @@ import {STAGES} from '../src/catalog/stages.js';
 import {createMatch,updateMatch,hitImpactPresentation} from '../src/core/match.js';
 import {FIGHTER_MOVESETS,movesetFor,attackSpec,specialSpec,finalSmashSpec,CHARACTER_FINAL_SMASHES} from '../src/catalog/fighter-movesets.js';
 import {ANIMATION_CLIPS} from '../src/render/fighter-animation.js';
-import {FIGHTER_ANIMATION_COVERAGE,FIGHTER_SPECIAL_POSE_TRACKS,FIGHTER_ATTACK_POSE_TRACKS} from '../src/render/fighter-sprite.js';
+import {FIGHTER_ANIMATION_COVERAGE,FIGHTER_SPECIAL_POSE_TRACKS,FIGHTER_ATTACK_POSE_TRACKS,SPRITE_FRAME_STATES,spriteFrameActor} from '../src/render/fighter-sprite.js';
 import {PIXEL_PROJECTILE_FAMILIES,PIXEL_EFFECT_FAMILIES} from '../src/render/pixel-effects.js';
 import {tickProjectile} from '../src/core/physics.js';
 import {soundTimbreFor} from '../src/sound.js';
@@ -130,6 +130,20 @@ assert.ok(new Set(authoredImpactSpecs.map(spec=>spec.knockbackScale.toFixed(3)))
 const authoredImpactReadouts=authoredImpactSpecs.map(spec=>hitImpactPresentation({...spec,damage:spec.damage,base:spec.base},'','tilt'));
 assert.ok(new Set(authoredImpactReadouts.map(result=>result.hitstop.toFixed(4))).size>=10,'hitstop must respond to each move signature');
 assert.ok(new Set(authoredImpactReadouts.map(result=>result.shake.toFixed(3))).size>=10,'camera shake must respond to each move signature');
+let sampledRosterFrames=0;
+for(const def of FIGHTERS){
+ for(const state of SPRITE_FRAME_STATES){
+  for(let frame=0;frame<32;frame++){
+   const actor=spriteFrameActor({id:def.id,variant:0,formId:'base'},state,frame);
+   assert.ok(actor&&actor.id===def.id,def.id+' failed to construct '+state+' frame '+frame);
+   if(state.startsWith('attack-')||['jab','jab2','jab3','rapid','dash-attack','strong','strong-up','strong-down','smash','smash-up','smash-down','air','air-back','air-up','air-down','ledge-attack'].includes(state)){
+    assert.ok(actor.attack&&Number.isFinite(actor.attack.age),def.id+' attack frame missing move clock: '+state+' #'+frame);
+   }
+   sampledRosterFrames++;
+  }
+ }
+}
+assert.equal(sampledRosterFrames,78*71*32,'all 177,216 fighter/state/frame combinations must construct without runtime errors');
 
 const stageHazardRuntime=new Map();
 for(const hazard of new Set(STAGES.map(stage=>stage.hazard))){
