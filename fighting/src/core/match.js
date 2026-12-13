@@ -112,6 +112,7 @@ function attackResolve(state){
  }
 }
 function updateShots(state,dt){
+ const spawned=[];
  for(const p of state.projectiles){
   if(!tickProjectile(p,dt,state.players,{floor:state.stage.layout[0].y}))continue;
   if(p.kind==='final-smash'&&p.pattern){
@@ -151,6 +152,18 @@ function updateShots(state,dt){
    }
   }
   if((p.age||0)<(p.startup||0))continue;
+  if(p.splitCount&&!p.splitDone&&(p.age||0)>=(p.splitAt||.14)){
+   p.splitDone=true;
+   const baseAngle=Math.atan2(p.vy||0,p.vx||1),speed=Math.max(300,Math.hypot(p.vx||0,p.vy||0));
+   for(let i=0;i<p.splitCount;i++){
+    const offset=(i-(p.splitCount-1)/2)*(p.behavior==='split'?.22:.34),angle=baseAngle+offset;
+    spawned.push({...p,x:p.x,y:p.y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+     life:Math.min(p.life,.62),damage:p.damage*(p.behavior==='split'?.58:.68),base:p.base*.72,r:Math.max(5,p.r*.72),
+     trajectory:'linear',behavior:'none',splitCount:0,splitDone:true,piercing:false,pierceRemaining:0,
+     ricochetsRemaining:0,hit:new Set()});
+   }
+   p.life=0;
+  }
   if(p.kind==='ice-blizzard'){
    const radius=p.pullRadius||116;
    for(const target of state.players){
@@ -168,11 +181,16 @@ function updateShots(state,dt){
    const d=Math.hypot(f.x-p.x,f.y-18-p.y);
    if(d<f.w*.55+(p.r||10)){
     const owner=state.players.find(x=>x.slot===p.owner)||{slot:-1,team:-2,x:p.x-p.vx,y:p.y,facing:1,dealt:0};
-    if(hitFighter(f,p,owner)){p.hit=p.hit||new Set();p.hit.add(f.slot);f.lastHitBy=owner.slot;state.effects.push({type:'hit',x:f.x,y:f.y-12,color:p.color,fighterId:p.fighterId||undefined,effectFamily:p.effectFamily||p.effect||'impact',life:.35,max:.35});}
+    if(hitFighter(f,p,owner)){
+     p.hit=p.hit||new Set();p.hit.add(f.slot);f.lastHitBy=owner.slot;
+     state.effects.push({type:'hit',x:f.x,y:f.y-12,color:p.color,fighterId:p.fighterId||undefined,effectFamily:p.effectFamily||p.effect||'impact',life:.35,max:.35});
+     if(p.piercing){p.pierceRemaining=Math.max(0,(p.pierceRemaining||0)-1);if(p.pierceRemaining===0)p.life=0;}
+    }
    }
   }
  }
- state.projectiles=state.projectiles.filter(p=>p.life>0&&(p.kind==='ice-blizzard'||p.kind==='final-smash'||p.kind==='signature-area'||p.kind==='signature-guard'||!p.hit||p.hit.size===0));
+ state.projectiles.push(...spawned);
+ state.projectiles=state.projectiles.filter(p=>p.life>0&&(p.kind==='ice-blizzard'||p.kind==='mine'||p.kind==='final-smash'||p.kind==='signature-area'||p.kind==='signature-guard'||p.piercing||(p.behavior==='mine'&&p.armed)||!p.hit||p.hit.size===0));
 }
 function updateItems(state,dt){
  if(state.rules.items==='off')return;
