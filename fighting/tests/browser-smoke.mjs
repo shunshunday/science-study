@@ -73,6 +73,25 @@ try{
  assert.ok(frameStats.opaque>500000,'battle canvas remained mostly transparent');
  assert.ok(frameStats.lit>150000,'battle canvas did not draw a visible arena');
  assert.ok(frameStats.colors>80,'battle canvas lacks rendered color detail');
+ const stageVisualCoverage=await page.evaluate(async()=>{
+  const [{STAGES},{createMatch},{Renderer}]=await Promise.all([
+   import('./src/catalog/stages.js'),import('./src/core/match.js'),import('./src/render/renderer.js')
+  ]);
+  const canvas=document.createElement('canvas');canvas.width=640;canvas.height=360;
+  const renderer=new Renderer(canvas);renderer.setShakeEnabled(false);
+  const signatures=new Set();
+  for(const stage of STAGES){
+   const match=createMatch({stageId:stage.id,players:[{slot:0,kind:'human',fighterId:'mario'}],rules:{mode:'ffa',stocks:3,time:0,items:'off',hazards:true}});
+   renderer.draw(match);
+   const data=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+   let signature='';
+   for(let y=12;y<350;y+=19)for(let x=9;x<630;x+=23){const i=(y*canvas.width+x)*4;signature+=data[i]+','+data[i+1]+','+data[i+2]+';';}
+   signatures.add(signature);
+  }
+  return {stages:STAGES.length,uniqueScenes:signatures.size};
+ });
+ assert.equal(stageVisualCoverage.stages,78,'all 78 stage scenes must be rendered in Chromium');
+ assert.ok(stageVisualCoverage.uniqueScenes>=70,'stage renderer must produce distinct pixel output for at least 70 of 78 arenas');
  await page.screenshot({path:'/tmp/fighting-browser-smoke.png',fullPage:false});
  const liveRosterRender=await page.evaluate(async()=>{
   const [{FIGHTERS},{FighterSpriteRenderer,SPRITE_FRAME_STATES,spriteFrameActor}]=await Promise.all([
