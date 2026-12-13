@@ -1,28 +1,112 @@
 <!doctype html>
 <html lang="ja">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PERIHELION 近日点</title>
-  <style>
-    *{box-sizing:border-box}body{margin:0;background:#080d18;color:#e8eef8;font-family:system-ui,sans-serif;line-height:1.7}
-    main{max-width:850px;margin:8vh auto;padding:32px}h1{letter-spacing:.12em;font-size:clamp(2rem,6vw,4rem);margin:0}
-    p{color:#b9c6d9}.panel{margin-top:28px;padding:22px;border:1px solid #34445c;border-radius:14px;background:#101a2b}
-    a{color:#8bc5ff}.tag{display:inline-block;border:1px solid #58718f;border-radius:999px;padding:3px 10px;font-size:.8rem;color:#b8d8fa}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>PERIHELION — 近日点</title>
+<style>
+:root{color-scheme:dark;--cyan:#8cecff;--gold:#ffd38b;--red:#ff647c}*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#030711;color:#e8f4ff;font-family:system-ui,"Segoe UI",sans-serif}
+#game{display:block;width:100%;height:100%;touch-action:none}
+.hud{position:fixed;inset:0;pointer-events:none;padding:clamp(10px,2vw,24px);display:flex;flex-direction:column;justify-content:space-between}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.brand{font-weight:900;letter-spacing:.22em;font-size:clamp(14px,2vw,21px);text-shadow:0 0 18px #6beaff}.sub{font-size:10px;letter-spacing:.22em;color:#86a9c6;margin-top:3px}
+.readouts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.readout{background:#071525b8;border:1px solid #5abbd44a;padding:7px 11px;min-width:88px;backdrop-filter:blur(8px)}.readout small{display:block;color:#82a6bf;font-size:9px;letter-spacing:.16em}.readout b{font-size:14px;letter-spacing:.08em}
+.bottom{display:flex;justify-content:space-between;align-items:flex-end;gap:12px}.status{max-width:360px;background:#071525b8;border-left:2px solid var(--cyan);padding:10px 13px;font-size:12px;color:#b8d8e8}.status strong{color:white;letter-spacing:.12em}.help{text-align:right;color:#82a6bf;font-size:10px;line-height:1.8}
+.bar{height:5px;background:#173148;margin-top:5px;width:130px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#5be5ed,#b6f7ff);width:100%}
+.overlay{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at center,#0b2340b8,#020711ed 70%);padding:20px}
+.panel{width:min(560px,94vw);border:1px solid #5fcde65c;background:linear-gradient(145deg,#0c2036f2,#050c19f5);box-shadow:0 0 70px #1689bd22;padding:clamp(22px,5vw,42px);position:relative}
+.eyebrow{font-size:10px;color:var(--cyan);letter-spacing:.32em}.panel h1{font-size:clamp(34px,8vw,60px);line-height:1;margin:12px 0;letter-spacing:.12em}.panel p{color:#a9c3d8;font-size:13px;line-height:1.8}.shiprow{display:flex;gap:8px;margin:22px 0}.ship{flex:1;text-align:left;padding:12px 10px;background:#0a192b;border:1px solid #34516b;color:#c9e4f4;cursor:pointer}.ship.active{border-color:var(--cyan);background:#123047}.ship b{display:block;font-size:12px}.ship small{color:#88a9c0;font-size:10px}
+button.primary{width:100%;border:0;background:linear-gradient(90deg,#65ddeb,#a4f2ff);color:#04101c;font-weight:900;letter-spacing:.2em;padding:15px;cursor:pointer}
+.note{font-size:10px!important;color:#7999b3!important}
+#pause{display:none}.touch{position:fixed;bottom:22px;left:16px;display:none;gap:7px;pointer-events:auto}.touch button{width:48px;height:48px;border:1px solid #8cecff66;background:#07152599;color:white;border-radius:50%;font-size:18px}.fire{position:fixed;bottom:24px;right:18px;display:none;pointer-events:auto}.fire button{width:74px;height:74px;border-radius:50%;border:1px solid #ff8c9d;background:#6d1b3488;color:#fff;font-weight:900}
+@media(pointer:coarse){.touch,.fire{display:flex}.help{display:none}}
+</style>
 </head>
-<body><main>
-  <span class="tag">SOURCE IMPORTED</span>
+<body>
+<canvas id="game"></canvas>
+<div class="hud">
+ <div class="top">
+  <div><div class="brand">PERIHELION <span style="color:#8cecff">/</span> 近日点</div><div class="sub">DEEP SPACE COMBAT SYSTEM</div></div>
+  <div class="readouts">
+   <div class="readout"><small>HULL</small><b id="hull">100%</b><div class="bar"><i id="hullbar"></i></div></div>
+   <div class="readout"><small>SCORE</small><b id="score">000000</b></div>
+   <div class="readout"><small>WAVE</small><b id="wave">01</b></div>
+  </div>
+ </div>
+ <div class="bottom"><div class="status" id="status"><strong>READY FOR LAUNCH</strong><br>出撃準備完了 — 敵機を迎撃せよ。</div><div class="help">移動：WASD / 矢印キー　射撃：SPACE / 左クリック<br>ブースト：SHIFT　回避：Q　視点：C　ポーズ：P / ESC</div></div>
+</div>
+<div class="overlay" id="start">
+ <div class="panel">
+  <div class="eyebrow">SINGLE PLAYER // INTERCEPTOR SQUADRON</div>
   <h1>PERIHELION</h1>
-  <p>近日点 — Windows向けシングルプレイ3D宇宙戦闘ゲーム</p>
-  <section class="panel">
-    <h2>このページについて</h2>
-    <p>ゲームのソースコード・画像・音声・開発資料を収録しています。元作品はC++20 / OpenGL 4.5で作られたWindows用アプリのため、GitHub Pages上でそのままプレイすることはできません。</p>
-    <p><a href="README.md">README（ゲーム概要・ビルド方法）</a></p>
-    <p><a href="docs/controls-ja.txt">日本語操作ガイド</a></p>
-    <p><a href="docs/development.md">開発・テスト資料</a></p>
-    <p><a href="LICENSE">MIT License</a> ・ <a href="NOTICE.txt">素材クレジット</a></p>
-  </section>
-  <p>Original project: <a href="https://github.com/ruminotai/perihelion">ruminotai/perihelion</a></p>
-  <p>Copyright (c) 2026 ruminotai. Original code is distributed under the MIT License.</p>
-</main></body></html>
+  <div style="letter-spacing:.3em;color:#8cecff;font-size:11px">THE LAST ORBIT</div>
+  <p>地球軌道防衛線が突破された。僚機とともに敵艦隊を迎撃し、宙域を守り抜け。</p>
+  <div class="shiprow">
+   <button class="ship active" data-ship="0"><b>KESTREL</b><small>標準型 / バランス</small></button>
+   <button class="ship" data-ship="1"><b>NEEDLE</b><small>高速型 / 機動力</small></button>
+   <button class="ship" data-ship="2"><b>HARRIER</b><small>重装型 / 耐久力</small></button>
+  </div>
+  <button class="primary" id="launch">LAUNCH MISSION　▶</button>
+  <p class="note">ブラウザ版プロトタイプ — PC：矢印/WASD・Space・Shift・Q・C　|　スマホ：画面ボタン</p>
+ </div>
+</div>
+<div class="overlay" id="pause"><div class="panel"><div class="eyebrow">MISSION PAUSED</div><h1 style="font-size:42px">PAUSED</h1><p>戦闘を一時停止中。</p><button class="primary" id="resume">RESUME　▶</button></div></div>
+<div class="overlay" id="end" style="display:none"><div class="panel"><div class="eyebrow">MISSION REPORT</div><h1 id="endtitle">MISSION OVER</h1><p id="endreport"></p><button class="primary" id="retry">REDEPLOY　↻</button></div></div>
+<div class="touch" id="pad"><button data-key="ArrowLeft">◀</button><button data-key="ArrowUp">▲</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button></div>
+<div class="fire"><button id="fire">FIRE</button></div>
+<script>
+(()=>{
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W=innerWidth,H=innerHeight,dpr=Math.min(devicePixelRatio||1,2);
+function resize(){W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(dpr,0,0,dpr,0,0)}
+addEventListener('resize',resize);resize();
+const $=id=>document.getElementById(id),keys={},stars=[],shots=[],foes=[],sparks=[];
+let running=false,paused=false,over=false,shipType=0,player,score=0,wave=1,spawn=0,last=0,shake=0,cam=0,boost=0;
+const ships=[{name:'KESTREL',speed:1,hp:100,rate:1},{name:'NEEDLE',speed:1.35,hp:78,rate:1.25},{name:'HARRIER',speed:.78,hp:145,rate:.8}];
+for(let i=0;i<180;i++)stars.push({x:Math.random(),y:Math.random(),z:Math.random(),s:.4+Math.random()*1.7});
+function reset(){const s=ships[shipType];player={x:W/2,y:H*.77,hp:s.hp,max:s.hp,inv:0,cool:0,roll:0};score=0;wave=1;spawn=0;shots.length=foes.length=sparks.length=0;shake=0;updateHud();$('end').style.display='none';$('start').style.display='none';running=true;paused=false;over=false;setStatus('BLUE HOUR // EARTH ORBIT','敵編隊を迎撃し、軌道を防衛せよ。')}
+function setStatus(a,b){$('status').innerHTML='<strong>'+a+'</strong><br>'+b}
+function updateHud(){$('hull').textContent=Math.max(0,Math.round(player.hp/player.max*100))+'%';$('hullbar').style.width=Math.max(0,player.hp/player.max*100)+'%';$('score').textContent=String(score).padStart(6,'0');$('wave').textContent=String(wave).padStart(2,'0')}
+function burst(x,y,color,n=12){for(let i=0;i<n;i++){let a=Math.random()*Math.PI*2,v=1+Math.random()*4;sparks.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:25+Math.random()*25,color})}}
+function spawnEnemy(){let boss=wave%4===0&&foes.filter(f=>f.boss).length===0;let x=70+Math.random()*(W-140);foes.push({x,y:-60,hp:boss?34:4,max:boss?34:4,r:boss?38:18,speed:boss?1.0+wave*.06:1.4+Math.random()*1.2+wave*.08,phase:Math.random()*7,fire:60+Math.random()*100,boss,points:boss?1500:150})}
+function shoot(){if(!running||paused||over)return;let s=ships[shipType];if(player.cool>0)return;player.cool=10/s.rate;shots.push({x:player.x-9,y:player.y-20,vy:-12,side:0},{x:player.x+9,y:player.y-20,vy:-12,side:0});if(shipType===1)shots.push({x:player.x,y:player.y-27,vy:-14,side:0})}
+function enemyFire(f){shots.push({x:f.x,y:f.y+f.r*.7,vy:4+wave*.12,enemy:true, vx:(player.x-f.x)*.006})}
+function endGame(win=false){running=false;over=true;$('end').style.display='grid';$('endtitle').textContent=win?'SECTOR SECURED':'MISSION FAILED';$('endreport').textContent='撃墜スコア：'+score.toLocaleString()+'　／　到達ウェーブ：'+wave+'。'+(win?'宙域を防衛した。':'機体の損傷が限界に達した。');}
+function update(dt){if(!running||paused)return;let s=ships[shipType],step=Math.min(dt/16.67,2);
+let dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),dy=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);
+let fast=keys.ShiftLeft||keys.ShiftRight;boost=Math.max(0,boost-(fast?-.6:1)*step);let mult=s.speed*(fast?1.8:1);
+player.x=Math.max(28,Math.min(W-28,player.x+dx*5.2*mult*step));player.y=Math.max(H*.43,Math.min(H-55,player.y+dy*4.3*mult*step));player.roll+=(dx*0.12-player.roll)*.12;player.inv=Math.max(0,player.inv-step);player.cool=Math.max(0,player.cool-step);
+if(keys.Space||keys.Mouse)shoot();
+spawn-=step;if(spawn<=0){spawn=Math.max(24,85-wave*4)+Math.random()*30;spawnEnemy();if(wave>2&&Math.random()<.28)spawnEnemy()}
+for(let f of foes){f.y+=f.speed*step;f.x+=Math.sin(f.y*.012+f.phase)*1.1*step;f.fire-=step;if(f.fire<=0&&f.y>0&&f.y<H*.65){enemyFire(f);f.fire=100+Math.random()*80}}
+for(let b of shots){b.x+=(b.vx||0)*step;b.y+=b.vy*step}
+for(let b of shots){if(b.enemy){if(player.inv<=0&&Math.hypot(b.x-player.x,b.y-player.y)<22){player.hp-=8;player.inv=38;shake=8;burst(player.x,player.y,'#ff718a',8)}}else for(let f of foes){if(f.hp>0&&Math.hypot(b.x-f.x,b.y-f.y)<f.r+5){f.hp--;b.dead=true;burst(b.x,b.y,'#a8f7ff',3);if(f.hp<=0){score+=f.points;burst(f.x,f.y,f.boss?'#ffbd76':'#ff8eaa',f.boss?50:18);if(f.boss){wave++;setStatus('SECTOR CLEAR // WAVE '+wave,'敵旗艦を撃破。次の増援に備えろ。')}updateHud()}break}}}
+for(let f of foes){if(f.y>H+60&&f.hp>0){f.hp=0;if(f.boss)player.hp-=18}}
+for(let sp of sparks){sp.x+=sp.vx*step;sp.y+=sp.vy*step;sp.vx*=.98;sp.vy*=.98;sp.life-=step}
+for(let st of stars){st.y+=((st.z*1.8)+(fast?4:0))*step/H;if(st.y>1){st.y=0;st.x=Math.random()}}
+for(let a of [shots,foes,sparks])for(let i=a.length-1;i>=0;i--)if(a[i].dead||(a[i].life!==undefined&&a[i].life<=0)||(a[i].hp!==undefined&&a[i].hp<=0)||(a[i].y>H+100))a.splice(i,1);
+player.hp=Math.min(player.max,player.hp);if(player.hp<=0)endGame();updateHud();shake*=.88;
+}
+function planet(){let x=W*.76,y=H*.34,r=Math.min(W,H)*.22;let g=ctx.createRadialGradient(x-r*.35,y-r*.4,2,x,y,r);g.addColorStop(0,'#d7e9d8');g.addColorStop(.25,'#578eaa');g.addColorStop(.7,'#173e68');g.addColorStop(1,'#07172f');ctx.save();ctx.globalAlpha=.88;ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#80d9ff55';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,r*1.55,r*.32,-.18,0,Math.PI*2);ctx.stroke();ctx.restore()}
+function drawShip(x,y,scale,color,enemy=false,roll=0){ctx.save();ctx.translate(x,y);ctx.rotate(roll);ctx.scale(scale,scale);ctx.shadowBlur=18;ctx.shadowColor=color;ctx.fillStyle=color;ctx.beginPath();if(enemy){ctx.moveTo(0,24);ctx.lineTo(-23,-13);ctx.lineTo(-7,-8);ctx.lineTo(0,-24);ctx.lineTo(7,-8);ctx.lineTo(23,-13)}else{ctx.moveTo(0,-30);ctx.lineTo(10,-4);ctx.lineTo(27,16);ctx.lineTo(8,11);ctx.lineTo(0,22);ctx.lineTo(-8,11);ctx.lineTo(-27,16);ctx.lineTo(-10,-4)}ctx.closePath();ctx.fill();ctx.fillStyle='#e4fbff';ctx.globalAlpha=.8;ctx.beginPath();ctx.ellipse(0,-2,3,10,0,0,Math.PI*2);ctx.fill();ctx.globalAlpha=1;ctx.fillStyle=enemy?'#ffbd76':'#58eaff';ctx.fillRect(-3,enemy?17:14,6,12);ctx.restore()}
+function render(){ctx.save();if(shake>1)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);let bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#040a18');bg.addColorStop(.6,'#081a30');bg.addColorStop(1,'#030713');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);planet();
+for(let st of stars){ctx.fillStyle='rgba(175,224,255,'+(.25+st.z*.65)+')';ctx.fillRect(st.x*W,st.y*H,st.s*(st.z+0.5),st.s*(st.z+0.5)*(keys.ShiftLeft?3:1))}
+ctx.strokeStyle='#4dbbd51a';ctx.lineWidth=1;for(let i=0;i<8;i++){let y=H*.5+i*i*3;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+for(let f of foes){drawShip(f.x,f.y,f.boss?1.6:1,f.boss?'#ff9a74':'#ff7892',true);if(f.boss){ctx.fillStyle='#ffb7a1';ctx.fillRect(f.x-34,f.y-52,68,3);ctx.fillStyle='#ff617d';ctx.fillRect(f.x-34,f.y-52,68*f.hp/f.max,3)}}
+for(let b of shots){ctx.shadowBlur=12;ctx.shadowColor=b.enemy?'#ff657f':'#75efff';ctx.fillStyle=b.enemy?'#ff718c':'#a9f8ff';ctx.fillRect(b.x-2,b.y-9,4,15)}ctx.shadowBlur=0;
+for(let sp of sparks){ctx.globalAlpha=Math.max(0,sp.life/40);ctx.fillStyle=sp.color;ctx.fillRect(sp.x,sp.y,3,3)}ctx.globalAlpha=1;
+if(player&&running){if(player.inv<=0||Math.floor(performance.now()/80)%2===0)drawShip(player.x,player.y,1,shipType===2?'#ffc879':'#86f4ff',false,player.roll);if(keys.ShiftLeft||keys.ShiftRight){ctx.fillStyle='#73dfff';ctx.globalAlpha=.55;ctx.beginPath();ctx.moveTo(player.x-7,player.y+17);ctx.lineTo(player.x,player.y+65+Math.random()*15);ctx.lineTo(player.x+7,player.y+17);ctx.fill();ctx.globalAlpha=1}}
+ctx.restore();requestAnimationFrame(loop)}
+function loop(t){let dt=Math.min(40,t-(last||t));last=t;update(dt);render()}
+requestAnimationFrame(loop);
+document.querySelectorAll('[data-ship]').forEach(b=>b.addEventListener('click',()=>{shipType=+b.dataset.ship;document.querySelectorAll('[data-ship]').forEach(x=>x.classList.toggle('active',x===b))}));
+$('launch').onclick=reset;$('retry').onclick=reset;$('resume').onclick=()=>{paused=false;$('pause').style.display='none'};
+function togglePause(){if(!running||over)return;paused=!paused;$('pause').style.display=paused?'grid':'none'}
+addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();keys[e.code]=true;if(e.code==='KeyP'||e.code==='Escape')togglePause();if(e.code==='KeyC')cam=(cam+1)%2;if(e.code==='KeyQ'&&running){player.inv=55;burst(player.x,player.y,'#7deeff',16)}});
+addEventListener('keyup',e=>keys[e.code]=false);
+canvas.addEventListener('pointerdown',()=>{keys.Mouse=true;shoot()});addEventListener('pointerup',()=>keys.Mouse=false);
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+$('fire').addEventListener('pointerdown',e=>{e.preventDefault();keys.Space=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>$('fire').addEventListener(ev,()=>keys.Space=false));
+})();
+</script>
+</body></html>
