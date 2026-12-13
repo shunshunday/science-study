@@ -1,0 +1,42 @@
+PERIHELION   /   近日点
+Copyright (c) 2026 ruminotai
+
+Original game code is licensed under the MIT License. See LICENSE.
+Third-party components retain their respective licenses and notices.
+
+Credits and third-party notices
+
+The spacecraft, stations, interface, panel maps, effects, game systems and shot choreography were developed for this project. No footage, models, music or logos from the reference games or posts are bundled.
+
+PLANET SURFACES & STARS
+Earth day, night and cloud maps, Moon, Mars, Jupiter, Saturn, Saturn rings, Stars + Milky Way
+Solar System Scope / INOVE
+https://www.solarsystemscope.com/textures/
+Creative Commons Attribution 4.0 International
+https://creativecommons.org/licenses/by/4.0/
+Non-rendering metadata was removed from the texture files. The maps are shaded, projected, lit, layered and color graded in real time. The rendered imagery appears in the game, screenshots and trailer.
+
+SOUND
+Powered by Stability AI
+Original music and sound effects generated locally with Stable Audio 3 Small-Music and Small-SFX. Excerpts have been selected, trimmed, looped, mastered and mixed. Model weights are not included.
+https://huggingface.co/stabilityai/stable-audio-3-small-music
+https://huggingface.co/stabilityai/stable-audio-3-small-sfx
+This Stability AI Model is licensed under the Stability AI Community License, Copyright © Stability AI Ltd. All Rights Reserved.
+See licenses/Stability-Community.md.
+
+TYPE
+Oxanium by the Oxanium project contributors, SIL Open Font License 1.1
+https://github.com/google/fonts/tree/main/ofl/oxanium
+Noto Sans JP by the Noto project contributors, SIL Open Font License 1.1
+https://github.com/google/fonts/tree/main/ofl/notosansjp
+The UI uses a pregenerated bitmap atlas.
+
+RUNTIME
+GLFW 3.4                  https://www.glfw.org/
+GLM 1.0.1                 https://github.com/g-truc/glm
+glad 2.0.8 / Khronos      https://github.com/Dav1dde/glad
+miniaudio 0.11.22         https://miniaud.io/
+stb_image / image_write   https://github.com/nothings/stb
+See the licenses folder for license texts.
+
+FFmpeg and NVIDIA NVENC were used to encode the trailer. No FFmpeg binaries are required for gameplay or distributed with the game.

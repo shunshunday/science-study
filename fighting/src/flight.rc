@@ -1,0 +1,22 @@
+1 ICON "src/flight.ico"
+GLFW_ICON ICON "src/flight.ico"
+1 VERSIONINFO
+FILEVERSION 1,0,0,0
+PRODUCTVERSION 1,0,0,0
+FILETYPE 1
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "040904B0"
+  BEGIN
+   VALUE "ProductName", "PERIHELION"
+   VALUE "FileDescription", "PERIHELION | Orbital Fleet Combat"
+   VALUE "FileVersion", "1.0"
+   VALUE "ProductVersion", "1.0"
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+  VALUE "Translation", 0x409, 1200
+ END
+END

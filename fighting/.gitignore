@@ -1,0 +1,36 @@
+# Local builds and tool output
+/build/
+/sounds/
+/aud.wav
+__pycache__/
+*.py[cod]
+*.pdb
+*.exp
+*.res
+*.obj
+*.lib
+*.exe
+*.dll
+*.zip
+*.mp4
+*.f32
+
+# Personal settings, captures and local measurements
+pilot.ini
+game.log
+*.log
+benchmark.txt
+Screenshots/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+Desktop.ini
+Thumbs.db
+.DS_Store

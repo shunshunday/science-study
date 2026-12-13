@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.png binary
+*.jpg binary
+*.wav binary
+*.dat binary
+*.ico binary
+*.ttf binary
+/vendor/** linguist-vendored
+/data/** linguist-generated
