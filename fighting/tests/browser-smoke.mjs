@@ -126,24 +126,30 @@ try{
    for(let i=0;i<pixels.length;i+=4){hash^=pixels[i];hash=Math.imul(hash,16777619);hash^=pixels[i+1];hash=Math.imul(hash,16777619);hash^=pixels[i+2];hash=Math.imul(hash,16777619);hash^=pixels[i+3];hash=Math.imul(hash,16777619);}
    return hash>>>0;
   };
-  let tested=0,changing=0,uniqueSamples=0;
+  let tested=0,changing=0,uniqueSamples=0;const idleShapes=new Set(),smashShapes=new Set();
   for(const fighter of FIGHTERS){
    for(const state of states){
     const hashes=new Set();
     for(const sample of samples){
      const actor=spriteFrameActor({id:fighter.id,variant:0,formId:'base'},state,sample);
      renderer.renderBuffer(actor,actor.animClock||0);
-     hashes.add(fingerprint(renderer.buffer));
+     const frameHash=fingerprint(renderer.buffer);hashes.add(frameHash);
+     if(sample===16&&state==='idle')idleShapes.add(frameHash);
+     if(sample===16&&state==='attack-fsmash')smashShapes.add(frameHash);
     }
     tested++;uniqueSamples+=hashes.size;
     if(hashes.size>=2)changing++;
    }
   }
-  return {fighters:FIGHTERS.length,states:states.length,tested,changing,uniqueSamples};
+  return {fighters:FIGHTERS.length,states:states.length,tested,changing,uniqueSamples,idleShapes:idleShapes.size,smashShapes:smashShapes.size};
  });
  assert.equal(poseFrameDiversity.tested,78*20,'Chromium must sample every key animation family for every fighter');
  assert.ok(poseFrameDiversity.changing>=78*18,'at least eighteen animation families per fighter must visibly change between keyframes');
  assert.ok(poseFrameDiversity.uniqueSamples>=78*20*2,'rendered animation samples must not collapse into static poses');
+
+ assert.ok(poseFrameDiversity.idleShapes>=72,'at least 72 fighters must have individually distinguishable idle silhouettes');
+ assert.ok(poseFrameDiversity.smashShapes>=72,'at least 72 fighters must have individually distinguishable smash silhouettes');
+
 
  const liveMoveCoverage=await page.evaluate(async()=>{
   const [{FIGHTERS},{STAGES}]=await Promise.all([import('./src/catalog/fighters.js'),import('./src/catalog/stages.js')]);
