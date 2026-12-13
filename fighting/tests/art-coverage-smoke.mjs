@@ -32,6 +32,7 @@ const match = read('../src/core/match.js');
 const pixelEffects = read('../src/render/pixel-effects.js');
 const animationLab = read('../animation-lab.html');
 const celEditor = read('../cel-editor.html');
+const spriteSheets=read('../src/render/hand-drawn-sprite-sheets.js');
 const marioSheetBytes=readFileSync(new URL('../assets/hand-drawn-cels/mario-32-frames.png',import.meta.url));
 
 assert.equal(FIGHTERS.length,78,'expected all 78 fighters for sprite frame baking');
@@ -98,6 +99,11 @@ assert.deepEqual(HAND_DRAWN_SPRITE_SHEETS.mario,{url:new URL('../../assets/hand-
 assert.equal(marioSheetBytes.subarray(0,8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a])),true,'committed sprite sheet must be a real PNG file');
 assert.equal(marioSheetBytes.readUInt32BE(16),224,'sprite sheet must contain four 56-pixel columns');
 assert.equal(marioSheetBytes.readUInt32BE(20),576,'sprite sheet must contain eight 72-pixel rows');
+
+assert.ok(spriteSheets.includes('function transparentEdgeMatte(source)'),'legacy Mario sprite sheet must remove its opaque edge matte');
+assert.ok(spriteSheets.includes('pixels[index*4]-18')&&spriteSheets.includes('pixels[index*4+1]-28')&&spriteSheets.includes('pixels[index*4+2]-44'),'Mario sheet matte key must target only its known background palette colour');
+assert.ok(spriteSheets.includes('const visited=new Uint8Array(total),queue=new Int32Array(total)'),'matte removal must flood-fill only edge-connected pixels and preserve internal dark outlines');
+
 for(const id of FIGHTER_CEL_IDS)assert.equal(HAND_DRAWN_PIXEL_CEL_COVERAGE[id].length,8,id+' must cover all eight authored cel actions');
 assert.equal(PIXEL_EFFECT_FAMILIES.length,38,'effect atlas must include the full 38-family pixel vocabulary');
 assert.ok(PIXEL_EFFECT_PATTERN_COUNT>=450,'38 families must carry 12-row bitmap motifs, not a single generic mark');
