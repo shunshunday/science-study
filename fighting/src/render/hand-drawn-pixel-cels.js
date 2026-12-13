@@ -71,7 +71,7 @@ const CEL_PALETTES={
  pikachu:{Y:'#f1cd43',R:'#d84d52',K:'#272437',W:'#fff3d9'},
  sonic:{B:'#226dbb',K:'#17253d',R:'#d84245',W:'#fff6e4',S:'#edc29a'}
 };
-const PIXEL_CEL_STATES=['idle','walk','jump','jab','smash','special-neutral','hurt','victory'];
+export const PIXEL_CEL_STATES=['idle','walk','jump','jab','smash','special-neutral','hurt','victory'];
 export const FIGHTER_CEL_IDS=Object.freeze(Object.keys(CEL_ROWS));
 function shiftRow(row,offset){return offset>0?'.'.repeat(offset)+row.slice(0,14-offset):offset<0?row.slice(-offset)+'.'.repeat(-offset):row;}
 function frameGrid(id,state,frame){
