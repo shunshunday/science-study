@@ -143,6 +143,26 @@ function classifyTrajectory(name,role,index){
  if(role==='beam')return 'linear';
  return index===2?'arc':'linear';
 }
+function classifySpecialBehavior(name,role,trajectory,seed){
+ const n=String(name||'');
+ if(/貫通|レーザー|貫く|pierc|laser/i.test(n))return 'pierce';
+ if(/分裂|分身|多重|split|clone/i.test(n))return 'split';
+ if(/地雷|設置|罠|トラップ|mine|trap/i.test(n))return 'mine';
+ if(/反射|跳弾|跳ね返|ricochet|bounce/i.test(n))return 'ricochet';
+ if(/チャージ|溜め|ため|charge/i.test(n))return 'charge';
+ if(/拡散|散弾|連射|multi.?shot|spread/i.test(n))return 'spread';
+ if(trajectory==='returning')return 'return';
+ if(trajectory==='homing')return 'seek';
+ const family={
+  beam:['pierce','charge','spread'],
+  rush:['dash','ricochet','charge'],
+  mobility:['dash','ricochet','split'],
+  guard:['field','burst','mine'],
+  trap:['mine','split','pierce'],
+  area:['burst','spread','split']
+ }[role]||['spread','charge','ricochet'];
+ return family[(seed>>>9)%family.length];
+}
 function signatureMove(def,index){
  const name=def.moves[index]||def.name+'・必殺技';
  const role=classifySpecial(name,def.archetype),seed=hash(def.id+':special:'+index);
@@ -157,6 +177,7 @@ function signatureMove(def,index){
  }[role];
  return {
   name,role,trajectory:classifyTrajectory(name,role,index),
+  behavior:classifySpecialBehavior(name,role,classifyTrajectory(name,role,index),seed),
   damage:round(core.damage*(.94+(seed%11)*.017)*(def.power||1)),
   base:round(core.base*(.96+((seed>>>4)%9)*.018)),
   radius:round(core.radius*(.91+((seed>>>8)%13)*.018)),
