@@ -325,7 +325,7 @@ const CEL_ROWS={
  '.....BBBB......','...BBBBBBBB....','..BBBBBBBBBB...','.BBBBBBBBBBBB..',
  '.BBBBBKKBBBBBB..','.BBBBBBBBBBBB..','..BBBBBBBBBB...','...BBBBBBBB....',
  '....BBBBBBBB....','...BBBBWWBBBB...','..BBBBWWWWBBBB..','..BBBBWWWWBBBB..',
- '...BBBBWWBBBB....','....BBBBBBBB....','.....BB..BB.....','.....BB..BB.....',
+ '...BBBBWWBBBB.','....BBBBBBBB....','.....BB..BB.....','.....BB..BB.....',
  '....BB....BB....','....BB....BB....'
  ],
  'chun-li':[
