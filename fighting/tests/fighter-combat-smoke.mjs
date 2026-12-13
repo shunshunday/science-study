@@ -88,6 +88,11 @@ for(const def of FIGHTERS){
  const tracks=directions.map(direction=>JSON.stringify(FIGHTER_SPECIAL_POSE_TRACKS[def.id][direction]));
  assert.ok(new Set(tracks).size>=3,def.id+' should have distinct directional special poses');
 }
+const specialBehaviors=FIGHTERS.flatMap(def=>directions.map(direction=>specialSpec(def.id,direction).behavior));
+const allowedBehaviors=new Set(['pierce','split','mine','ricochet','charge','spread','return','seek','dash','field','burst']);
+assert.equal(specialBehaviors.length,312,'all 312 specials must define a physical gameplay behavior');
+for(const behavior of specialBehaviors)assert.ok(allowedBehaviors.has(behavior),'unknown special behavior: '+behavior);
+assert.ok(new Set(specialBehaviors).size>=8,'the special roster must include at least eight distinct physical behavior types');
 const specialTrajectories=FIGHTERS.flatMap(def=>directions.map(direction=>specialSpec(def.id,direction).trajectory));
 const allowedTrajectories=new Set(['linear','returning','homing','lob','orbit','wave','dash','mobility','field','arc']);
 assert.equal(specialTrajectories.length,312,'all 312 specials must define a motion trajectory');
@@ -173,6 +178,23 @@ assert.ok(Math.hypot(orbitShot.x-200,orbitShot.y-120)>20,'orbit specials must ci
 const arcShot={kind:'signature-area',owner:0,x:300,y:180,pathOriginX:300,pathOriginY:180,vx:200,vy:0,life:1,r:12,age:0,duration:1,trajectory:'arc',pathAmplitude:58,gravityless:true};
 tickProjectile(arcShot,.25,[homingSource,homingTarget],{floor:620});
 assert.ok(arcShot.x>300&&arcShot.y<180,'arc specials must advance through a distinct vertical arc');
+const chargeShot={kind:'signature-area',behavior:'charge',owner:0,x:100,y:100,vx:320,vy:0,life:1,r:10,age:0,gravityless:true,maxSpeed:760};
+tickProjectile(chargeShot,.1,[homingSource,homingTarget],{floor:620});
+assert.ok(chargeShot.vx>320,'charge behavior must accelerate projectiles over time');
+const burstShot={kind:'signature-area',behavior:'burst',owner:0,x:150,y:130,vx:100,vy:0,life:1,r:10,baseRadius:20,age:.2,gravityless:true};
+tickProjectile(burstShot,.2,[homingSource,homingTarget],{floor:620});
+assert.ok(burstShot.r>20&&burstShot.vx===0,'burst behavior must stop and expand its hit area');
+const ricochetShot={kind:'signature-area',behavior:'ricochet',owner:0,x:1200,y:150,vx:240,vy:0,life:1,r:10,age:0,gravityless:true,ricochetsRemaining:2};
+tickProjectile(ricochetShot,.1,[homingSource,homingTarget],{floor:620});
+assert.ok(ricochetShot.x<=1206&&ricochetShot.vx<0&&ricochetShot.ricochetsRemaining===1,'ricochet behavior must reflect from the arena boundary');
+const mineShot={kind:'mine',behavior:'mine',owner:0,x:220,y:605,vx:0,vy:60,life:2,r:10,age:0,gravityless:false,gravity:1180};
+tickProjectile(mineShot,.1,[homingSource,homingTarget],{floor:620});
+tickProjectile(mineShot,.1,[homingSource,homingTarget],{floor:620});
+assert.ok(mineShot.armed&&mineShot.vx===0&&mineShot.vy===0,'mine behavior must settle and arm on the stage floor');
+const splitMatch=createMatch({stageId:STAGES[0].id,players:[{slot:0,fighterId:'mario',kind:'human'},{slot:1,fighterId:'link',kind:'human'}],rules:{stocks:3,time:0,mode:'free-for-all',items:'off'}});
+splitMatch.projectiles=[{kind:'signature-area',owner:0,fighterId:'mario',x:430,y:260,vx:420,vy:0,life:1,r:12,baseRadius:12,damage:4,base:3,age:0,startup:0,gravityless:true,behavior:'split',splitCount:4,splitAt:.1,splitDone:false,hit:new Set()}];
+updateMatch(splitMatch,{},.2);
+assert.equal(splitMatch.projectiles.length,4,'split behavior must replace one projectile with four live child projectiles');
 const returningBoomerang={kind:'hero-boomerang',owner:0,x:380,y:102,vx:-240,vy:0,life:2,age:0,r:13,returning:true,returnAt:.12,returnSpeed:700,gravityless:true};
 assert.equal(tickProjectile(returningBoomerang,.13,[returnOwner],{floor:620}),true,'boomerang should survive its outbound phase');
 assert.equal(returningBoomerang.returningHome,true,'boomerang should switch to its return phase at the configured time');
@@ -222,4 +244,4 @@ assert.ok(renderer.includes('shakePhase')&&!renderer.includes('Math.random()-.5'
 assert.ok(main.includes("if(smash)renderer.flash=Math.max(renderer.flash||0,.32)"), 'heavy attacks should trigger a short hit flash');
 for(const token of ["grab:['KeyO']","taunt:['Digit1']","finalSmash:['KeyP']"])assert.ok(main.includes(token),'keyboard mapping missing '+token);
 
-console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, 78 individually tuned movement signatures, 312 move-aware special pose tracks, 1,248 individual normal attack pose tracks, fighter-specific melee hit spark families, ten trajectory types across 312 specials, 13 stage hazard modes with live simulation checks, 25 Final Smash effect families including 78 unique motion envelopes and 14 choreography types, eight new character-specific special sets, homing, wave, orbit and arc trajectory runtime checks, returning boomerang travel and catch behavior, get-up actions, network-safe hit windows and move-specific effect families.');
+console.log('Combat smoke passed: 78 move profiles, 1,014 normal attacks, 312 specials, 78 final smashes, directional throws, action clips, 78 individually tuned movement signatures, 312 move-aware special pose tracks, 1,248 individual normal attack pose tracks, fighter-specific melee hit spark families, ten trajectory types and eleven physical behavior classes across 312 specials, 13 stage hazard modes with live simulation checks, 25 Final Smash effect families including 78 unique motion envelopes and 14 choreography types, eight new character-specific special sets, homing, wave, orbit and arc trajectory runtime checks, returning boomerang travel and catch behavior, get-up actions, network-safe hit windows and move-specific effect families.');
