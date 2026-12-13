@@ -147,13 +147,20 @@ function limbBack(c,x,y,len,width,angle,color){
 }
 function drawBack(c,v,state,pose,motion){
  if(v.id==='ice-climbers'&&(v.formId||'base')==='base'){
-  // Draw Nana behind the lead climber so the pair reads as two separate fighters.
-  c.save();c.globalAlpha=.95;
-  ellipse(c,18,22,11,10,'#d6e7f2',INK,1.5);
-  rounded(c,9,29,19,24,5,'#9bb5cf',INK,1.5);
-  rounded(c,11,48,8,15,3,'#7799bd',INK,1);rounded(c,20,48,8,15,3,'#7799bd',INK,1);
-  poly(c,[[7,19],[10,8],[18,12],[26,8],[29,20]],'#e9ecf1',INK,1.2);
-  ellipse(c,14,22,1.5,2,INK,null);ellipse(c,21,22,1.5,2,INK,null);
+  // Nana is a second, pink-parka silhouette, offset left and behind Popo.
+  c.save();c.globalAlpha=.98;
+  ellipse(c,13,22,10,10,'#e7c9d9',INK,1.4);
+  poly(c,[[4,20],[5,9],[13,5],[22,9],[24,20],[18,16],[10,17]],'#f3edf0',INK,1.2);
+  rounded(c,4,29,20,25,5,'#bf82a7',INK,1.5);
+  rounded(c,3,30,22,6,3,'#f2e9e8',INK,1);
+  poly(c,[[7,35],[14,40],[21,35],[20,50],[6,50]],'#d99cbd',INK,1);
+  line(c,[[14,40],[14,52]],'#f3dce9',1.4);
+  rounded(c,5,44,6,8,2,'#e9b8d1',INK,1);rounded(c,17,44,6,8,2,'#e9b8d1',INK,1);
+  ellipse(c,10,22,1.35,1.9,INK,null);ellipse(c,16,22,1.35,1.9,INK,null);
+  line(c,[[11,27],[14,28],[17,27]],'#8d526e',1);
+  rounded(c,6,52,7,12,2,'#a66f96',INK,1);rounded(c,15,52,7,12,2,'#a66f96',INK,1);
+  rounded(c,4,62,10,5,2,'#b4a9b6',INK,1);rounded(c,15,62,10,5,2,'#b4a9b6',INK,1);
+  line(c,[[5,38],[1,47],[7,50]],'#f0dce6',3);ellipse(c,3,49,3,3,'#f3e9e5',INK,.8);
   c.restore();
  }
  if(v.tail||v.prop.includes('tail')){
