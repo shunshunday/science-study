@@ -6,6 +6,7 @@ import {SPRITE_FRAMES_PER_STATE,SPRITE_FRAME_STATES,SPRITE_FRAMES_PER_FIGHTER,sp
 import {PIXEL_EFFECT_FAMILIES,PIXEL_EFFECT_PATTERN_COUNT,PIXEL_PROJECTILE_KINDS,PIXEL_PROJECTILE_SHAPES,PROJECTILE_BITMAPS,PIXEL_WEAPON_TRAIL_TYPES,drawPixelProjectile,drawPixelWorldEffect,drawPixelMoveEffect,drawPixelWeaponTrail,resolvePixelEffectFamily,pixelCharacterGlyphRows,drawPixelCharacterGlyph} from '../src/render/pixel-effects.js';
 import {VISUALS} from '../src/render/fighter-visuals.js';
 import {FIGHTER_CEL_IDS,PIXEL_CEL_STATES,HAND_DRAWN_PIXEL_CEL_COUNT,HAND_DRAWN_PIXEL_CELS_PER_FIGHTER,HAND_DRAWN_PIXEL_CEL_COVERAGE,drawAuthoredPixelCel} from '../src/render/hand-drawn-pixel-cels.js';
+import {HAND_DRAWN_SPRITE_SHEETS,drawHandDrawnSpriteSheetCel} from '../src/render/hand-drawn-sprite-sheets.js';
 import {finalSmashSpec} from '../src/catalog/fighter-movesets.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -22,6 +23,7 @@ const match = read('../src/core/match.js');
 const pixelEffects = read('../src/render/pixel-effects.js');
 const animationLab = read('../animation-lab.html');
 const celEditor = read('../cel-editor.html');
+const marioSheetBytes=readFileSync(new URL('../assets/hand-drawn-cels/mario-32-frames.png',import.meta.url));
 
 assert.equal(FIGHTERS.length,78,'expected all 78 fighters for sprite frame baking');
 assert.ok(SPRITE_FRAMES_PER_STATE>=32,'each animation state needs at least 32 raster frames');
@@ -34,6 +36,11 @@ assert.equal(HAND_DRAWN_PIXEL_CELS_PER_FIGHTER,32,'each initial fighter design m
 assert.equal(HAND_DRAWN_PIXEL_CEL_COUNT,2496,'the full hand-authored pixel pass must contain 2,496 unique key cels');
 assert.equal(PIXEL_CEL_STATES.length,8,'the pixel cel set must provide eight action families');
 assert.equal(typeof drawAuthoredPixelCel,'function','live battle renderer must expose the original pixel cel drawing function');
+assert.equal(typeof drawHandDrawnSpriteSheetCel,'function','battle renderer must load committed PNG sprite sheets');
+assert.deepEqual(HAND_DRAWN_SPRITE_SHEETS.mario,{url:new URL('../assets/hand-drawn-cels/mario-32-frames.png',import.meta.url).href,columns:4,rows:8,cellWidth:56,cellHeight:72,frames:32,states:8},'Mario must use a committed 32-cel 4x8 sprite sheet');
+assert.equal(marioSheetBytes.toString('ascii',0,8),'\x89PNG\r\n\x1a\n','committed sprite sheet must be a real PNG file');
+assert.equal(marioSheetBytes.readUInt32BE(16),224,'sprite sheet must contain four 56-pixel columns');
+assert.equal(marioSheetBytes.readUInt32BE(20),576,'sprite sheet must contain eight 72-pixel rows');
 for(const id of FIGHTER_CEL_IDS)assert.equal(HAND_DRAWN_PIXEL_CEL_COVERAGE[id].length,8,id+' must cover all eight authored cel actions');
 assert.equal(PIXEL_EFFECT_FAMILIES.length,38,'effect atlas must include the full 38-family pixel vocabulary');
 assert.ok(PIXEL_EFFECT_PATTERN_COUNT>=450,'38 families must carry 12-row bitmap motifs, not a single generic mark');
@@ -49,10 +56,15 @@ for(const [shape,rows] of Object.entries(PROJECTILE_BITMAPS)){
 assert.deepEqual(PIXEL_WEAPON_TRAIL_TYPES,['sword','staff','hammer','claw','fist','gun','whip','club','tail','wing','fan'],'weapon trails must cover eleven distinct equipment archetypes');
 assert.equal(typeof drawPixelMoveEffect,'function','animated pixel move-effect renderer missing');
 assert.equal(typeof drawPixelWeaponTrail,'function','weapon-specific pixel trail renderer missing');
-const pixelRecorder={ops:0,depth:0,save(){this.depth++;},restore(){this.depth--;assert.ok(this.depth>=0,'pixel renderer must not pop caller context state');},translate(){},scale(){},fillRect(){this.ops++;}};
+const pixelRecorder={ops:0,imageOps:0,depth:0,save(){this.depth++;},restore(){this.depth--;assert.ok(this.depth>=0,'pixel renderer must not pop caller context state');},translate(){},scale(){},fillRect(){this.ops++;},drawImage(){this.imageOps++;}};
 const authoredOpsStart=pixelRecorder.ops;
 for(const id of FIGHTER_CEL_IDS)for(const state of PIXEL_CEL_STATES)for(const sample of [0,8,16,24])assert.equal(drawAuthoredPixelCel(pixelRecorder,id,state,sample,0,0,56,72),true,id+' '+state+' must render every authored pixel pose');
 assert.ok(pixelRecorder.ops-authoredOpsStart>=2496*12,'all authored pixel poses must render visible pixel clusters');
+const previousImage=globalThis.Image;
+globalThis.Image=class{constructor(){this.complete=true;this.naturalWidth=224;this.naturalHeight=576;}set src(value){this._src=value;}};
+for(let frame=0;frame<32;frame++){drawHandDrawnSpriteSheetCel(pixelRecorder,'mario','idle',frame,0,0,56,72);}
+globalThis.Image=previousImage;
+assert.equal(pixelRecorder.imageOps,32,'every individually authored Mario PNG cel must be drawn by the sprite-sheet runtime');
 for(const family of PIXEL_EFFECT_FAMILIES){
  drawPixelMoveEffect(pixelRecorder,family,2.75,'#cdeeff','#ffffff','mario','special-side');
  drawPixelWorldEffect(pixelRecorder,{x:0,y:0,life:.55,max:1,effectFamily:family,id:'pixel-test'});
@@ -215,6 +227,7 @@ assert.ok(sprite.includes('Math.round(pixels[i]/8)*8')&&sprite.includes('Math.ro
 assert.ok(sprite.includes('getFrameAtlasStatus(f)')&&sprite.includes('drawFrameCell(ctx,f,state,sampleIndex'),'frame-by-frame cel review must access exact stored atlas samples');
 assert.ok(sprite.includes('drawAuthoredFrameIndex(ctx,f,state,sampleIndex')&&sprite.includes('fighting-handdrawn-cels-v1'),'saved hand-drawn cels must override atlas frames in battle rendering');
 assert.ok(sprite.includes('drawAuthoredPixelCel(ctx,f.id,authoredState,authoredFrame')&&sprite.includes('HAND_DRAWN_PIXEL_CEL_COVERAGE[f.id]'),'original authored sprite designs must render in battle and bypass atlas baking for covered fighters');
+assert.ok(sprite.includes('drawHandDrawnSpriteSheetCel(ctx,id,state,frame,x,y,w,h)'),'committed PNG animation cels must override text-grid art in the live sprite renderer');
 assert.ok(celEditor.includes('56 × 72')&&celEditor.includes('fighting-handdrawn-cels-v1')&&celEditor.includes('canvas.toDataURL(\'image/png\')'),'hand-drawn cel editor must save independent 56x72 character/state/frame PNG cels');
 for(const control of ['frame','brush','eraser','undo','copyPrev','exportJson','importJson','save'])assert.ok(celEditor.includes("getElementById('"+control+"')"),'cel editor missing control '+control);
 for(const control of ['frameRange','framePrev','frameNext','frameReadout','saveFrame','drawFrameCell(c,actor,reviewState(),reviewFrame'])assert.ok(animationLab.includes(control),'animation lab missing exact frame-review control '+control);
