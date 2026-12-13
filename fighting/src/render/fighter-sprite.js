@@ -265,12 +265,38 @@ function drawLegs(c,v,pose,phase,motion,rig={}){
   limbBack(c,x,66,len,width,angle,front?v.color:v.shade);
   const fx=x+Math.cos(angle)*len,fy=66+Math.sin(angle)*len;
   if(v.species==='puff'||v.species==='orb'||v.species==='blob'){
-   ellipse(c,fx+2,fy,8,4,v.accent);
+   ellipse(c,fx+2,fy,8,4,v.id==='jigglypuff'?'#d9567e':v.accent);
   }else if(v.species==='robot'||v.species==='armor'||v.species==='toy-robot'){
    rounded(c,fx-3,fy-2,12,7,2,'#7d8b9e');
    c.fillStyle='#c6d6df';c.fillRect(fx,fy-1,5,2);
+  }else if(v.id==='bowser'||v.id==='ridley'||v.id==='agumon'){
+   const claw=v.id==='bowser'?'#d4c1a1':v.id==='ridley'?'#b9a6bb':'#dc934f';
+   poly(c,[[fx-3,fy-2],[fx+4,fy-4],[fx+9,fy],[fx+7,fy+4],[fx-1,fy+3]],claw,INK,1);
+   for(let k=0;k<3;k++)poly(c,[[fx+2+k*2,fy+1],[fx+5+k*2,fy+1],[fx+7+k*2,fy+5]],'#eee4d2',INK,.7);
+  }else if(['ryu','evil-ryu'].includes(v.id)){
+   ellipse(c,fx+3,fy+1,7,3.3,'#e9bd9e',INK,1);
+   for(let k=0;k<3;k++)ellipse(c,fx+7+k*1.7,fy+1.5,1.1,.8,'#f2d1b3',null);
+  }else if(v.id==='chun-li'){
+   rounded(c,fx-3,fy-3,14,8,2,'#eee8df',INK,1.3);
+   c.fillStyle='#d8dce7';c.fillRect(fx-1,fy-1,8,2);
+  }else if(v.id==='pikachu'||v.id==='pichu'){
+   ellipse(c,fx+3,fy,7,3.2,'#ad7a4c',INK,.8);
+   for(let k=0;k<3;k++)ellipse(c,fx+6+k*2,fy+1,1,1,'#e4c38b',null);
+  }else if(v.id==='mewtwo'){
+   ellipse(c,fx+3,fy,7,3.2,'#a78cc7',INK,.9);
+   for(let k=0;k<3;k++)line(c,[[fx+5+k*2,fy],[fx+6+k*2,fy+3]],'#e1d0f2',.8);
+  }else if(v.id==='lucario'){
+   poly(c,[[fx-3,fy],[fx+2,fy-4],[fx+9,fy-1],[fx+7,fy+4],[fx,fy+3]],'#314b79',INK,1);
+   for(let k=0;k<3;k++)ellipse(c,fx+5+k*2,fy+1,1,1,'#d7e6f0',null);
+  }else if(v.id==='donkey-kong'){
+   rounded(c,fx-3,fy-2,13,7,3,'#6c4936',INK,1);
+   c.fillStyle='#b58b5f';c.fillRect(fx,fy-1,6,1);
   }else{
-   const boot=v.mark==='red-shoes'?'#d64c46':v.mark==='white-boots'?'#e8e8e0':v.gear==='boxing-kit'?'#f0d35e':v.shade;
+   let boot=v.mark==='red-shoes'?'#d64c46':v.mark==='white-boots'?'#e8e8e0':v.gear==='boxing-kit'?'#f0d35e':v.shade;
+   if(v.id==='yoshi'||v.id==='crash')boot='#df643f';
+   if(v.id==='sonic'||v.id==='shadow')boot='#d64b45';
+   if(v.id==='meta-knight')boot='#5d6380';
+   if(v.id==='ice-climbers')boot='#b7cbdc';
    rounded(c,fx-3,fy-3,13,7,2,boot,INK,1.5);
    c.fillStyle=v.light;c.fillRect(fx,fy-2,5,1);
   }
