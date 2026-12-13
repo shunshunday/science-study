@@ -148,7 +148,8 @@ struct Target{
   w=W;h=H;if(fb){glDeleteFramebuffers(1,&fb);glDeleteTextures(1,&color);glDeleteTextures(1,&depth);}
   glGenFramebuffers(1,&fb);glBindFramebuffer(GL_FRAMEBUFFER,fb);
   auto attach=[&](GLuint& t,bool dep){
-   glGenTextures(1,&t);glBindTexture(GL_TEXTURE_2D,t);#if defined(__EMSCRIPTEN__)
+   glGenTextures(1,&t);glBindTexture(GL_TEXTURE_2D,t);
+#if defined(__EMSCRIPTEN__)
    // WebGL 2 guarantees RGBA8 and DEPTH_COMPONENT24. Keep HDR when the
    // optional float color-buffer extension is available.
    const GLenum format=dep?GL_DEPTH_COMPONENT24:(srgbOutput||!floatColorTargets?GL_RGBA8:GL_R11F_G11F_B10F);
