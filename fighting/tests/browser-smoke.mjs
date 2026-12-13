@@ -79,6 +79,29 @@ try{
  });
  assert.equal(liveRosterRender.rendered,78*71,'Chromium must render every animation state for every fighter');
  assert.ok(liveRosterRender.visible>1000,'full-roster live animation rendering must produce visible character pixels');
+ const liveMoveCoverage=await page.evaluate(async()=>{
+  const [{FIGHTERS},{STAGES}]=await Promise.all([import('./src/catalog/fighters.js'),import('./src/catalog/stages.js')]);
+  const {createMatch,updateMatch}=await import('./src/core/match.js');
+  let specials=0,projectiles=0,finalSmashes=0;
+  for(const def of FIGHTERS){
+   for(const direction of ['neutral','side','up','down']){
+    const state=createMatch({stageId:STAGES[0].id,players:[{slot:0,fighterId:def.id,kind:'human'}],rules:{stocks:3,time:0,mode:'free-for-all',items:'off'}});
+    const fighter=state.players[0];fighter.introTimer=0;fighter.prev={};fighter.specialCd=0;fighter.attackCd=0;
+    const input={special:true,...(direction==='side'?{right:true}:direction==='up'?{up:true}:direction==='down'?{down:true}:{})};
+    updateMatch(state,{0:input},1/60);
+    if(fighter.specialMoveName)specials++;
+    if(state.projectiles.some(p=>p.owner===0)){projectiles++;const shot=state.projectiles.find(p=>p.owner===0);if(!shot.trajectory||!Number.isFinite(shot.pathPhase))throw new Error(def.id+' '+direction+' lost its move-specific trajectory');}
+   }
+   const state=createMatch({stageId:STAGES[0].id,players:[{slot:0,fighterId:def.id,kind:'human'}],rules:{stocks:3,time:0,mode:'free-for-all',items:'off'}});
+   const fighter=state.players[0];fighter.introTimer=0;fighter.prev={};fighter.fsMeter=100;
+   updateMatch(state,{0:{finalSmash:true}},1/60);
+   if(state.projectiles.some(p=>p.kind==='final-smash'&&p.fighterId===def.id))finalSmashes++;
+  }
+  return {specials,projectiles,finalSmashes};
+ });
+ assert.equal(liveMoveCoverage.specials,312,'Chromium must execute all 312 directional special moves');
+ assert.ok(liveMoveCoverage.projectiles>=100,'Chromium must simulate projectile-producing specials across the full roster');
+ assert.equal(liveMoveCoverage.finalSmashes,78,'Chromium must execute every fighter Final Smash');
  await page.goto('http://127.0.0.1:'+port+'/animation-lab.html',{waitUntil:'networkidle'});
  await page.waitForFunction(()=>document.querySelectorAll('#grid .card').length===78);
  await page.waitForTimeout(700);
