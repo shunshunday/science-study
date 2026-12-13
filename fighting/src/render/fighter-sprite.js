@@ -2063,8 +2063,11 @@ export function poseTrackKeyFor(state){
  return state;
 }
 export function poseTrackForFighter(fighterId,state){
+ const fighterTracks=CHARACTER_POSE_TRACKS[fighterId];
  const trackKey=poseTrackKeyFor(state);
- return CHARACTER_POSE_TRACKS[fighterId]?.[trackKey]||POSE_TRACKS[trackKey]||POSE_TRACKS.idle;
+ // Exact per-move tracks are generated from each fighter's moveset and must win.
+ // Aliases are only fallbacks for states that do not have a dedicated authored track.
+ return fighterTracks?.[state]||fighterTracks?.[trackKey]||POSE_TRACKS[state]||POSE_TRACKS[trackKey]||POSE_TRACKS.idle;
 }
 function samplePose(state,phase,clipFrames,fighterId){
  const frames=poseTrackForFighter(fighterId,state);
