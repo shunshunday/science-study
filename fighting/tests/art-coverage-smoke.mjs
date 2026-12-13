@@ -246,7 +246,8 @@ assert.ok(sprite.includes('drawAuthoredPixelCel(ctx,f.id,authoredState,authoredF
 assert.ok(sprite.includes('drawHandDrawnSpriteSheetCel(ctx,f.id,state')&&sprite.includes('drawAuthoredAtlasFrame(ctx,f,state'),'committed PNG sheets and complete authored atlases must override text-grid art in live gameplay');
 assert.ok(celEditor.includes('56 × 72')&&celEditor.includes('fighting-handdrawn-cels-v1')&&celEditor.includes('canvas.toDataURL(\'image/png\')'),'hand-drawn cel editor must save independent 56x72 character/state/frame PNG cels');
 for(const control of ['frame','brush','eraser','undo','copyPrev','exportJson','importJson','save'])assert.ok(celEditor.includes("getElementById('"+control+"')"),'cel editor missing control '+control);
-for(const control of ['importSheet','importAtlas','exportAtlas','exportModule'])assert.ok(celEditor.includes('id="'+control+'"'),'cel editor missing atlas workflow control '+control);
+for(const control of ['importSheet','importAtlas','exportAtlas','exportModule','onionSkin'])assert.ok(celEditor.includes('id="'+control+'"'),'cel editor missing atlas/drawing workflow control '+control);
+assert.ok(celEditor.includes('ctx.globalAlpha=.22')&&celEditor.includes('前コマ透かし'),'cel editor must provide onion-skin frame tracing for hand-drawn animation');
 for(const control of ['frameRange','framePrev','frameNext','frameReadout','saveFrame','drawFrameCell(c,actor,reviewState(),reviewFrame'])assert.ok(animationLab.includes(control),'animation lab missing exact frame-review control '+control);
 assert.ok(animationLab.includes('id="saveAtlas"')&&animationLab.includes('scheduleFrameAtlas(actor)'),'animation lab must export complete 2,272-frame work sheets');
 assert.ok(animationLab.includes('toDataURL(\'image/png\')'),'animation lab must export the selected frame as a PNG');
