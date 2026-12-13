@@ -52,7 +52,7 @@ The relay uses host-run simulation and client input forwarding for casual matche
 
 Open `/fighting/animation-lab.html` to inspect all fighters' animation states. These sprites are procedural original artwork, not extracted sprite sheets from Crusade or other games.
 
-Open `/fighting/cel-editor.html` to edit and save a specific pixel frame. The original pixel-grid sprite pass is connected to battle rendering for 40 fighters; the remaining roster still uses the procedural renderer until its own authored designs are added.
+Open `/fighting/cel-editor.html` to edit and save a specific pixel frame. The original pixel-grid sprite pass is connected to battle rendering for 48 fighters; the remaining roster still uses the procedural renderer until its own authored designs are added.
 
 
 Detailed character-animation documentation: [CHARACTER-ANIMATION.md](./CHARACTER-ANIMATION.md).
