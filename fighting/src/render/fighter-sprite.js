@@ -163,6 +163,30 @@ function drawBack(c,v,state,pose,motion){
   line(c,[[5,38],[1,47],[7,50]],'#f0dce6',3);ellipse(c,3,49,3,3,'#f3e9e5',INK,.8);
   c.restore();
  }
+ if(v.id==='duck-hunt'){
+  // A separate duck rides behind the dog instead of collapsing the duo into one head.
+  const flap=Math.sin(pose*1.5)*2.2;
+  ellipse(c,55,17,7,6,'#b98751',INK,1.1);
+  ellipse(c,60,15,4,4,'#d9b26d',INK,.8);
+  poly(c,[[62,17],[71,18],[63,21]],'#e6b748',INK,.8);
+  ellipse(c,60,14,1,1.5,INK,null);
+  poly(c,[[50,21],[44,17-flap],[47,26],[56,24]],'#9b6e42',INK,1);
+  line(c,[[54,22],[57,20-flap]],'#e8c57b',1.2);
+ }
+ if(v.id==='olimar'){
+  // Three tiny Pikmin follow at different heights and keep their own head colours.
+  const pikmin=[['#d94c49',8,58],['#4b91c7',17,64],['#e1c44e',26,59]];
+  for(let i=0;i<pikmin.length;i++){
+   const [color,x,y]=pikmin[i],bob=Math.sin(pose*1.2+i*1.7)*1.5;
+   line(c,[[x+3,y-7+bob],[x+3,y-12+bob]],'#6ca85a',1.2);
+   ellipse(c,x+3,y-14+bob,2.3,3,color,INK,.7);
+   poly(c,[[x+3,y-16+bob],[x+6,y-22+bob],[x+5,y-15+bob]],'#6da65a',INK,.6);
+   rounded(c,x,y-10+bob,6,9,2,color,INK,.8);
+   line(c,[[x+1,y-3+bob],[x,y+1+bob]],'#4e596b',1);
+   line(c,[[x+5,y-3+bob],[x+6,y+1+bob]],'#4e596b',1);
+   ellipse(c,x+1,y-11+bob,.7,1,INK,null);ellipse(c,x+4,y-11+bob,.7,1,INK,null);
+  }
+ }
  if(v.tail||v.prop.includes('tail')){
   const tailWag=state==='idle'?Math.sin(pose*1.25)*3:state==='walk'||state==='run'?Math.sin(pose*Math.PI/3)*5:state.startsWith('special-')?-4:state.startsWith('attack-')?Math.sin(pose*.8)*2:0;
   if(v.id==='mewtwo'){
