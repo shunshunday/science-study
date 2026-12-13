@@ -213,7 +213,7 @@ atlasFileInput.addEventListener('change',async()=>{
   });
   atlases[fighterSelect.value]=dataUrl;
   saveAll();
-  frameRange.value='0';loadFrame();
+  frameRange.value='0';await loadFrame();
   say(fighterSelect.value+' の全'+(32*SPRITE_FRAME_STATES.length).toLocaleString()+'コマを読み込みました。各状態・各コマはシート上で独立しています。');
  }catch(error){say('全フレームPNGを読み込めませんでした: '+error.message);}
  finally{if(url)URL.revokeObjectURL(url);atlasFileInput.value='';}
@@ -235,7 +235,7 @@ sheetFileInput.addEventListener('change',async()=>{
    ctx.drawImage(image,sx,sy,56,72,0,0,56,72);
    data[id][state][String(frame)]=canvas.toDataURL('image/png');
   }
-  saveAll();frameRange.value='0';loadFrame();
+  saveAll();frameRange.value='0';await loadFrame();
   say(id+' / '+state+' の32コマを一括登録しました。JSアセットを書き出すと他の端末にも配布できます。');
  }catch(error){say('PNGを読み込めませんでした: '+error.message);}
  finally{if(url)URL.revokeObjectURL(url);sheetFileInput.value='';}
