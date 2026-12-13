@@ -9,7 +9,8 @@ import {HAND_DRAWN_CEL_ASSETS} from './hand-drawn-cel-assets.js';
 
 const FINAL_SMASH_RENDER_DATA=Object.freeze(Object.fromEntries(FIGHTERS.map(def=>[def.id,finalSmashSpec(def.id)])));
 const W=72,H=92,PIXEL_SCALE=1,INK='#182235',WHITE='#f7f5e9';
-export const SPRITE_FRAME_WIDTH=56,SPRITE_FRAME_HEIGHT=72;
+// Match the native 72×92 drawing buffer exactly: atlas baking must not downsample character pixels.
+export const SPRITE_FRAME_WIDTH=W,SPRITE_FRAME_HEIGHT=H;
 export const SPRITE_FRAMES_PER_STATE=32;
 // The legacy 'dodge' alias is not emitted by animationState; its live equivalents are spot-dodge, roll and air-dodge.
 export const SPRITE_FRAME_STATES=Object.freeze(Object.keys(ANIMATION_CLIPS).filter(state=>state!=='dodge'));
@@ -2355,7 +2356,7 @@ export class FighterSpriteRenderer{
   if(!atlas&&rendered)snapSpritePixelGrid(this.b);
   const v=atlas?visual(f.id,f.variant||0,f.formId||'base'):rendered?.v;
   if(!v)return;
-  const size=v.size*(f.stun>0 ? .98 : 1),w=70*size,h=88*size;
+  const size=v.size*(f.stun>0 ? .98 : 1),w=72*size,h=92*size;
   ctx.save();ctx.imageSmoothingEnabled=false;
   ctx.globalAlpha=f.alive?1:Math.max(.12,(f.koTimer||0)/.9);
   ctx.translate(f.x,f.y+f.h/2);ctx.scale(f.facing<0?-1:1,1);
