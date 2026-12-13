@@ -1980,10 +1980,12 @@ function specializeAttackTrack(track,spec,moveKey,fighterId){
  const reach=Math.max(-.2,Math.min(.65,((spec.reach||48)-45)/70));
  const high=spec.angle>.82,low=spec.angle<-.35,aerial=['nair','fair','bair','uair','dair'].includes(moveKey);
  const smash=moveKey.includes('smash'),rapid=moveKey==='rapid',dash=moveKey==='dash';
+ const motion=spec.motion||{};
+ const launch=spec.launchStyle||'standard';
  return frames.map((source,index)=>{
   const frame=[...source],t=frames.length<=1?1:index/(frames.length-1);
-  const anticipation=Math.sin(t*Math.PI),strike=Math.sin(Math.max(0,Math.min(1,(t-.2)/.8))*Math.PI),recoil=Math.max(0,(t-.7)/.3);
-  const spread=(signature>>>0)%11-5,guard=(signature>>>6)%13-6,follow=(signature>>>12)%13-6;
+  const anticipation=Math.sin(t*Math.PI)*(motion.anticipation||1),strike=Math.sin(Math.max(0,Math.min(1,(t-.2)/.8))*Math.PI)*(motion.strike||1),recoil=Math.max(0,(t-.7)/.3)*(motion.recoil||1);
+  const spread=(signature>>>0)%11-5,guard=(signature>>>6)%13-6,follow=((signature>>>12)%13-6)*(motion.followThrough||1)*(motion.trailLength||1);
   const legs=(signature>>>18)%9-4,weapon=(signature>>>23)%9-4;
   frame[1]+=(-.035-damage*.045+(spread*.008))*anticipation+(dash?-recoil*.12:recoil*.035);
   frame[2]+=(guard*.012-(smash?.26:rapid?.05:.1)*damage)*strike+(aerial?.06:0)*anticipation;
@@ -1993,6 +1995,10 @@ function specializeAttackTrack(track,spec,moveKey,fighterId){
   frame[6]+=(weapon*.012+(spec.reach||48)/500)*strike+(smash?-.1:0)*anticipation;
   frame[7]+=(-.025*damage+(smash?-.045:0)+(aerial?.025:0))*anticipation;
   frame[8]+=((signature>>>3)%5-2)*.05*anticipation;
+  if(launch==='spike'||launch==='meteor'){frame[4]+=.1*strike;frame[5]+=.08*strike;}
+  if(launch==='lift'){frame[2]-=.12*strike;frame[3]-=.08*strike;}
+  if(launch==='sweep'){frame[1]-=.08*strike;frame[3]+=.1*strike;}
+  if(launch==='burst'||launch==='pop'){frame[7]-=.035*strike;}
   return frame;
  });
 }
