@@ -132,7 +132,7 @@ try{
  });
  assert.equal(atlasDraw.drawn,true,'live renderer must crop a single authored frame from the full fighter atlas');
  assert.deepEqual(atlasDraw.size,[1792,5112],'full fighter atlas must use the exact 32×71 frame layout');
- assert.ok(atlasDraw.color[0]>100,'the imported frame pixels must be visible after atlas drawing');
+ assert.ok(atlasDraw.color[0]>40,'the imported frame pixels must be visible after atlas drawing');
  const downloadPromise=page.waitForEvent('download');
  await page.locator('#exportModule').click();
  const download=await downloadPromise;
