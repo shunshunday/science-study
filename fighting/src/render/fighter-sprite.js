@@ -1531,6 +1531,7 @@ const POSE_TRACKS={
  walk:[[0,.04,.42,-.28,-.42,.36,.12,1,0],[1,.02,.18,-.08,-.18,.16,.06,1.02,0],[0,-.04,-.24,.38,.34,-.42,-.09,1,0],[-1,-.02,-.4,.18,.46,-.28,-.12,.985,0]],
  run:[[0,.16,.82,-.75,-.88,.62,.24,1.02,0],[-2,.08,.42,-.24,-.5,.32,.14,1.04,0],[0,-.12,-.42,.84,.72,-.86,-.2,.98,0],[2,-.16,-.82,.46,.9,-.5,-.25,.96,0],[0,.08,-.25,.72,.5,-.72,-.1,1.03,0],[-1,.14,.7,-.72,-.78,.7,.2,1.02,0]],
  dash:[[1,-.24,1.05,-.92,-1.05,.72,.32,.92,0],[0,-.3,.85,-.75,-.9,.55,.25,.94,0],[-1,-.25,.62,-.5,-.6,.35,.18,.97,0],[0,-.18,1.05,-.92,-1.05,.72,.32,.92,0]],
+ 'dash-attack':[[0,-.18,-.75,-.25,-.4,.22,-.2,.98,0],[-2,-.28,-1.0,-.72,-.65,.42,-.38,.94,0],[-4,-.34,-1.25,-1.12,-.82,.55,-.62,.9,0],[1,-.12,-.1,-1.45,.18,-.12,-.82,1.04,0],[0,-.06,.16,-.3,.08,-.05,-.16,1,0]],
  jump:[[-2,-.12,.65,-.48,-.72,.62,-.18,.97,8],[-5,-.18,.88,-.72,-.95,.72,-.25,.94,12],[-3,-.1,.72,-.54,-.75,.6,-.18,.98,7]],
  doubleJump:[[-5,-.2,1.15,-.9,-1.1,.82,-.4,.92,15],[-8,-.28,1.25,-1.02,-1.25,.92,-.46,.9,18],[-4,-.16,.92,-.76,-.86,.72,-.3,.95,12],[0,-.08,.55,-.35,-.6,.48,-.16,1,6]],
  fall:[[1,.1,.9,-.78,.85,-.82,.12,1,6],[2,.16,1.05,-.92,1.05,-.95,.18,1.02,8]],
@@ -2048,8 +2049,22 @@ function authoredPixelCelState(state){
  if(state.startsWith('strong')||state.startsWith('air'))return 'jab';
  return null;
 }
+const ATTACK_POSE_TRACKS=Object.freeze({
+ jab:'jab',jab2:'jab',jab3:'jab',rapid:'jab',dash:'dash-attack',
+ ftilt:'strong',utilt:'strong-up',dtilt:'strong-down',
+ fsmash:'smash',usmash:'smash-up',dsmash:'smash-down',
+ nair:'air',fair:'air',bair:'air',uair:'air-up',dair:'air-down'
+});
+export function poseTrackKeyFor(state){
+ if(state.startsWith('attack-'))return ATTACK_POSE_TRACKS[state.slice(7)]||'jab';
+ if(state==='dash-attack')return 'dash-attack';
+ if(state==='doubleJump')return 'jump';
+ if(state==='spot-dodge'||state==='roll'||state==='air-dodge')return 'dodge';
+ return state;
+}
 function samplePose(state,phase,clipFrames,fighterId){
- const frames=CHARACTER_POSE_TRACKS[fighterId]?.[state]||POSE_TRACKS[state]||POSE_TRACKS.idle;
+ const trackKey=poseTrackKeyFor(state);
+ const frames=CHARACTER_POSE_TRACKS[fighterId]?.[trackKey]||POSE_TRACKS[trackKey]||POSE_TRACKS.idle;
  const t=loopPoseStates.has(state)?((phase%Math.max(1,clipFrames))/Math.max(1,clipFrames))*frames.length:Math.max(0,Math.min(frames.length-1,(phase/Math.max(1,clipFrames-1))*(frames.length-1)));
  const i=Math.min(frames.length-1,Math.floor(t)),j=loopPoseStates.has(state)?(i+1)%frames.length:Math.min(frames.length-1,i+1),mix=t-Math.floor(t);
  return frames[i].map((value,index)=>value+(frames[j][index]-value)*mix);
