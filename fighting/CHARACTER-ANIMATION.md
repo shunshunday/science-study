@@ -112,7 +112,7 @@ This section supersedes the older variant and animation counts above where they 
 
 - The renderer now defines **71 playable animation states × 32 sampled raster frames = 2,272 frame images per fighter** (177,216 raster frames across the 78 base roster entries when each is baked once).
 - Each base fighter, costume, and selectable form is assigned a separate lazy-built atlas key. The atlas is baked in small animation-frame batches to avoid freezing the battle loop; up to six atlases are kept in memory for six-player matches.
-- Every 72×92 pose is alpha-thresholded and color-quantized, then stored in a 56×72 atlas cell; the live canvas nearest-neighbor scales the cell back to fighter display size. Once the atlas for that appearance is ready, live battle drawing samples the corresponding cell by animation state and normalized clip phase; before that it uses the normal live Canvas render.
+- Every pose is now stored in a 72×92 atlas cell matching the renderer's native drawing buffer; atlas baking no longer downsamples each pose to 56×72 before live display. Live battle drawing samples the corresponding cell by animation state and normalized clip phase; before the atlas is ready it uses the normal live Canvas render.
 - The 2,272 count is the number of generated raster animation frames, **not 2,272 separately hand-pixeled drawings**. They are sampled from this project's original per-character drawing rules, rigs and pose tracks. The new atlas system does not turn the existing shared procedural body construction into 78 hand-authored sprite sheets, and it does not establish visual parity with Crusade.
 - CI now checks the 2,272-frame count for every roster entry, confirms the atlas is consumed by the live renderer, and verifies the pixel-grid pass is part of baking. This is structural/source coverage; an actual browser screenshot review is still required.
 
@@ -129,7 +129,7 @@ This section supersedes the older variant and animation counts above where they 
 - Replaced smooth circular/blurred special-move overlays and vector weapon arcs with bitmap effects built from discrete pixel cells. The effect renderer has 24+ named families, including fire, explosion, ice, electric, slash, psychic, wind, tech, nature, star, water, poison, dark, light, metal, ink, glitch and retro.
 - Every family has a hand-authored 12×12 bitmap silhouette with palette ramps, dark outline pixels, bright core pixels and animated pixel debris. Fighter ID, move state, direction, palette and pose phase alter placement, flip and burst timing.
 - Sword, staff, hammer and claw trails use stepped pixel clusters rather than anti-aliased Canvas arcs. Signature marks used by special projectiles and Final Smash are also bitmap stamps.
-- Animation density is 71 live states ×32 samples = **2,272 raster frames per fighter**. Each atlas is a 32-column sheet with 56×72 cells, nearest-neighbor expanded for crisp presentation. Six appearance atlases remain the memory cap and generation is batched.
+- Animation density is 71 live states ×32 samples = **2,272 raster frames per fighter**. Each atlas is a 32-column sheet with 72×92 native-resolution cells. The existing committed Mario 32-cel strip remains a legacy 56×72 asset and is scaled with nearest-neighbor sampling. Six appearance atlases remain the memory cap and generation is batched.
 - These are procedural pixel-art bitmap compositions generated from authored patterns and the existing fighter-specific pose renderer. They are not 1,760 separately hand-drawn full-body images and do not prove visual parity with Crusade. Full browser screenshot review is still required.
 
 
@@ -202,7 +202,7 @@ The above are code-rendering and deterministic smoke checks, not screenshot-base
 
 ### Higher-detail raster atlas cells — 2026-12-11
 
-- Increased sampled animation atlas cells from 48×62 to **56×72 pixels**, preserving more of the original 72×92 character drawing before nearest-neighbor display scaling. Color quantization now rounds in 8-step increments instead of 17-step increments, retaining finer highlights and shadows.
+- Historical note: sampled animation atlas cells were increased from 48×62 to **56×72 pixels** at that stage. The 2026-12-13 native-resolution update below supersedes that intermediate size. Color quantization now rounds in 8-step increments instead of 17-step increments, retaining finer highlights and shadows.
 - Expanded the atlas from 55 to 71 states and from 1,760 to 2,272 raster samples per base fighter and six-atlas cache ceiling; this raises worst-case six-atlas pixel storage by about 44%, so it remains a deliberate quality/memory trade-off rather than a free increase.
 - CI now asserts the larger frame dimensions. This remains generated raster animation, not 2,272 independent hand-drawn frames per fighter.
 
@@ -216,8 +216,8 @@ The above are code-rendering and deterministic smoke checks, not screenshot-base
 
 ### Complete fighter atlas editing and runtime integration — 2026-12-13
 
-- The animation lab can build a starter atlas for one selected fighter by baking all 71 animation states × 32 samples into a **1,792×5,112 PNG** (32 columns; rows follow `SPRITE_FRAME_STATES`). It can also export an individual 56×72 sample.
-- The cel editor accepts a complete atlas PNG, validates its exact dimensions, previews the selected state/frame, and can export the imported atlas back to PNG. It also accepts one-action strips in either 1,792×72 or 56×2,304 layouts.
+- The animation lab can build a starter atlas for one selected fighter by baking all 71 animation states × 32 samples into a **2,304×6,532 PNG** (32 columns; rows follow `SPRITE_FRAME_STATES`). It can also export an individual 72×92 native-resolution sample.
+- The cel editor accepts a complete 2,304×6,532 native-resolution atlas PNG, validates its exact dimensions, previews the selected state/frame, and can export the imported atlas back to PNG. It also accepts one-action strips in either 2,304×92 or 72×2,944 layouts, plus legacy 1,792×72 and 56×2,304 sheets.
 - Full atlases are stored as one PNG data URL per fighter rather than thousands of separately encoded files. During battle rendering, an explicitly saved individual cel takes priority, then the fighter's full atlas cell, then the existing starter pixel-sheet/key-pose artwork and procedural fallback.
 - The editor can export `HAND_DRAWN_CEL_ASSETS` as a JavaScript module. Replacing `src/render/hand-drawn-cel-assets.js` with that module commits the artwork into the game bundle, so it is not restricted to the browser's local storage.
 - The Chromium smoke test imports a 2,272-cell atlas, decodes it, draws a selected frame through the live renderer, exports the JS asset module, and checks the PNG work-sheet dimensions from the animation lab.
@@ -231,3 +231,11 @@ The above are code-rendering and deterministic smoke checks, not screenshot-base
 - Combat smoke tests execute all 312 special inputs and validate projectile metadata, all 78 Final Smash impact profiles, all 1,248 normal-attack signatures, and all 177,216 fighter/state/frame actor combinations.
 - Chromium QA renders the 5,538 fighter/state combinations (78 × 71) and separately tests a complete 2,272-cell atlas import, rendering, and export. The cel editor now includes onion-skin tracing and a 177,216-frame registration counter to help manage independent frame authoring.
 - These are substantial move-system and verification improvements, but the atlas samples are still generated starter frames until replaced by hand-drawn cels. The repository still does **not** contain 177,216 individually hand-drawn frames, 312 completely bespoke special cinematics, or 78 unique Final Smash cutscenes.
+
+
+### Native-resolution pixel-art frames — 2026-12-13
+
+- Public Crusade pages and credits describe a 2D pixel-sprite workflow and identify individual sprite/animation artists, but do not publish one fixed width×height for every fighter frame. The roster includes character-specific resprites, so a universal official cell size cannot be asserted from the available documentation.
+- This project now uses **72×92 pixels per frame**, exactly matching its native fighter drawing buffer. The previous 56×72 atlas cell downsampled every pose before storing it; the new 72×92 atlas removes that avoidable loss. The battle renderer draws at 72×92 source dimensions and keeps nearest-neighbor scaling.
+- The cel editor, PNG strip importer, full-atlas importer, bundled asset metadata, and CI checks now share the 72×92 standard. Legacy 56×72 Mario artwork and strips remain importable as lower-resolution legacy art.
+- This is a resolution/pipeline improvement, not proof of hand-drawn art completion. The 78 individual sprite sheets and per-state frame art still need to be drawn and visually reviewed; generated raster samples are not counted as hand-drawn cels.
