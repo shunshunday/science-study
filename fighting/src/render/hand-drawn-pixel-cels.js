@@ -221,6 +221,62 @@ const CEL_ROWS={
  '..BBBBBBBBBB..','..BBBBRRBBBB..','..BBBBRRBBBB..','...BBBBBBBB...',
  '...BBBBBBBB...','..BBBBBBBBBB..','..BB..BBBB.....','..BB..BBBB.....',
  '..TT..TT.......','..TT..TT.......'
+ ],
+ ryu:[
+ '....KKKKKK....','...KKKKKKKK...','..KKKKKKKKKK..','..SSSSSSSSSS..',
+ '..SKSSSSSKSS..','..SSSSSSSSSS..','...SSKKSSSS...','....RRRR......',
+ '...WWWWWWWW....','..WWWWRRWWWW...','..WWWWRRWWWW...','...WWWWWWWW....',
+ '...WWWWWWWW....','..WWWWWWWWWW...','..WW..WW.......','..WW..WW.......',
+ '..TT..TT.......','..TT..TT.......'
+ ],
+ ridley:[
+ '...PPPPPPPP...','..PPPPPPPPPP..','.PPPPPKKPPPPPP.','.PPPPYYYYPPPP..',
+ '..PPPPPPPPPP...','...PPPPPPPP....','..PPPPPPPPPP...','..PPPPPPPPPP...',
+ '...PPPPPPPP....','..PPPPPPPPPP...','..PPPPPPPPPP...','...PPPPPPPP....',
+ '..PPPPPPPPPP...','..PPPPPPPPPP...','..PP..PP.......','..PP..PP.......',
+ '...PP....PP....','...PP....PP....'
+ ],
+ 'banjo-kazooie':[
+ '....TTTTTT....','...TTTTTTTT...','..TTTTKKTTTT..','..SSSTTTTSSS..',
+ '..TTSSSSSSSTT.','..TTTTTTTTTT..','...TTTTTTTT...','....TTYY......',
+ '...TTYYYYTT....','..TTYYYYYYTT...','..TTTTYYYYTT...','...TTBBBBTT....',
+ '...TTBBBBTT....','..TTBBBBBBBB...','..TT..TT.......','..TT..TT.......',
+ '..TT..TT.......','..TT..TT.......'
+ ],
+ goku:[
+ '....KKKKKK....','...KKKKKKKK...','..KKKKKKKKKK..','..KKSSSSSSKK..',
+ '..SKSSSSSSKS..','..SSSSSSSSSS..','...SSKKSSSS...','....OOOO......',
+ '...OOOOOOOO....','..OOOBBOOOO....','..OOOBBOOOO....','...OOOOOOOO....',
+ '...OOOOOOOO....','..OOOOOOOOOO...','..OO..OO.......','..OO..OO.......',
+ '..BB..BB.......','..BB..BB.......'
+ ],
+ ristar:[
+ '.....YYYY......','...YYYYYYYY....','..YYYYYYYYYY...','.YYYYYYYYYYYY..',
+ '..YYYYKKYYYY...','..YYYYYYYYYY...','...YYYYYYYY....','....YYYYYY.....',
+ '...RRYYYYRR.....','..RRRRYYYYRR....','...RRRRRRRR.....','...RRRRRRRR.....',
+ '....RRRRRR......','....RRRRRR......','...RR....RR.....','...RR....RR.....',
+ '..TT......TT....','..TT......TT....'
+ ],
+ toad:[
+ '.....RRRR......','...RRRRRRRR....','..RRWWRRWWRR...','..RRRRRRRRRR...',
+ '..SSSSSSSSSS...','..SKSSSSSKSS...','..SSSSSSSSSS...','...SSKKSSSS....',
+ '....BBBB.......','...BBBBBBBB....','..BBBBBBBBBB...','..BBBBBBBBBB...',
+ '...BBBBBBBB....','...BBBBBBBB....','...BB..BB.......','...BB..BB.......',
+ '..TT..TT.......','..TT..TT.......'
+ ],
+ waluigi:[
+ '....PPPPPP....','...PPPPPPPP...','..PPPPKKPPPP..','..SSSSSSSSSS..',
+ '..SKSSSSSKSS..','..SSSSSSSSSS..','...SSKKSSSS...','....PPPP......',
+ '...PPPPPPPP....','..PPPPYYYYPP...','..PPPPYYYYPP...','...PPPPPPPP....',
+ '...PPPPPPPP....','..PPPPPPPPPP...','..PP..PP.......','..PP..PP.......',
+ '..TT....TT.....','..TT....TT.....'
+ ],
+ 'evil-ryu':[
+ '....KKKKKK....','...KKKKKKKK...','..KKKKKKKKKK..','..SSSSSSSSSS..',
+ '..SKSSSSSKSS..','..SSSSSSSSSS..','...SSKKSSSS...','....RRRR......',
+ '...PPPPPPPP....','..PPPPRRPPPP...','..PPPPRRPPPP...','...PPPPPPPP....',
+ '...PPPPPPPP....','..PPPPPPPPPP...','..PP..PP.......','..PP..PP.......',
+ '..TT..TT.......','..TT..TT.......'
  ]
 };
 for(const [id,rows] of Object.entries(CEL_ROWS)){
@@ -258,6 +314,14 @@ const CEL_PALETTES={
  rob:{W:'#e4e9e8',K:'#27313b',R:'#c74b4f',B:'#4c7597'},
  'toon-link':{G:'#42945d',K:'#263247',S:'#f0c79f',Y:'#e5c65a',B:'#4777aa',T:'#715039'},
  'mega-man':{B:'#2869b3',K:'#1d2a48',C:'#79d6e8',R:'#d34b4e',T:'#5f4838'},
+ ryu:{K:'#1e2536',S:'#edc49c',R:'#c4494e',W:'#f0eadc',T:'#624c3d'},
+ ridley:{P:'#704b8a',K:'#30243c',Y:'#dfbf53',R:'#b74d54',W:'#e6d6c6'},
+ 'banjo-kazooie':{T:'#8c5839',K:'#30231e',S:'#c48d67',Y:'#e1c65c',B:'#3d679b',R:'#bd4b49'},
+ goku:{K:'#242434',S:'#edc29c',O:'#e77e32',B:'#315c9a',W:'#e9e5d7'},
+ ristar:{Y:'#f0cb45',K:'#202338',R:'#c7484b',T:'#604b3f',W:'#fff2d2'},
+ toad:{R:'#d64c4d',W:'#fff3e5',S:'#f0c39b',K:'#293044',B:'#4b79a5',T:'#644836'},
+ waluigi:{P:'#71469c',K:'#2a2035',S:'#edc09a',Y:'#eccb5b',T:'#634c3c'},
+ 'evil-ryu':{K:'#1a1d29',S:'#dfa985',R:'#c43f46',P:'#514052',T:'#4c3730'},
  sonic:{B:'#226dbb',K:'#17253d',R:'#d84245',W:'#fff6e4',S:'#edc29a'}
 };
 export const PIXEL_CEL_STATES=['idle','walk','jump','jab','smash','special-neutral','hurt','victory'];
