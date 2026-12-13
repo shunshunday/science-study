@@ -522,7 +522,8 @@ export function drawPixelWorldEffect(ctx,e={}){
   }
   drawBitmap(ctx,P[family]||P.impact,-18,-18,3,pal,(tick&1)===1);
   drawFamilyAccent(ctx,family,0,0,radius,pal,tick,seed);
-  for(let i=0;i<32;i++){
+  const particleCount=Math.round(32+Math.max(0,intensity-1)*18);
+  for(let i=0;i<particleCount;i++){
    const a=(i*Math.PI/16)+tick*.075+(seed%9)*.02,distance=radius*(.78+(i%5)*.12);
    const x=snap(Math.cos(a)*distance),y=snap(Math.sin(a)*distance*.74),size=i%6===0?4:i%3===0?3:2;
    pixelBar(ctx,x,y,size,size,i%4===0?pal.S:i%2?pal.A:pal.B,2);
