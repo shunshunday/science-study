@@ -211,7 +211,7 @@ function special(f,input){
  return shot;
 }
 export function updateFighter(f,input,dt,platforms){
- if(!f.alive){f.animClock=(f.animClock||0)+dt;f.koClock=(f.koClock||0)+dt;f.koTimer=Math.max(0,(f.koTimer||0)-dt);f.respawn-=dt;if(f.respawn<=0&&f.stocks>0){f.alive=true;f.x=250+(f.slot%3)*390;f.y=300;f.vx=0;f.vy=0;f.damage=0;f.jumps=0;f.invul=1.4;f.attack=null;f.koTimer=0;f.landTimer=0;f.specialTimer=0;if(f.id==='agumon'&&f.formTimer>0){f.formId='base';f.formTimer=0;f.formReturnTo='base';f.evolutionMeter=0;f._evolutionDamageSeen=f.dealt;}f.spawnTimer=.48;f.spawnClock=0;}return null;}
+ if(!f.alive){f.animClock=(f.animClock||0)+dt;f.koClock=(f.koClock||0)+dt;f.koTimer=Math.max(0,(f.koTimer||0)-dt);f.respawn-=dt;if(f.respawn<=0&&f.stocks>0){f.alive=true;f.x=Number.isFinite(f.spawnX)?f.spawnX:250+(f.slot%3)*390;f.y=Number.isFinite(f.spawnY)?f.spawnY:300;f.vx=0;f.vy=0;f.damage=0;f.jumps=0;f.invul=1.4;f.attack=null;f.koTimer=0;f.landTimer=0;f.specialTimer=0;if(f.id==='agumon'&&f.formTimer>0){f.formId='base';f.formTimer=0;f.formReturnTo='base';f.evolutionMeter=0;f._evolutionDamageSeen=f.dealt;}f.spawnTimer=.48;f.spawnClock=0;}return null;}
  const d=fighter(f.id);
  f.animClock=(f.animClock||0)+dt;
  if(f.formTimer>0){f.formTimer=Math.max(0,f.formTimer-dt);if(f.formTimer===0)f.formId=f.formReturnTo||'base';}
