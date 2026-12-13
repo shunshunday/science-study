@@ -548,7 +548,7 @@ const CEL_ROWS={
 for(const [id,rows] of Object.entries(CEL_ROWS)){
  if(rows.length!==18||rows.some(row=>row.length<14||row.length>16||(row.length>14&&!row.endsWith('.'.repeat(row.length-14)))))throw new Error('Invalid 14x18 authored pixel cel: '+id);
 }
-const CEL_PALETTES={
+export const CEL_PALETTES={
  mario:{R:'#d93632',B:'#24518f',S:'#efbd91',K:'#182235',Y:'#f2ce55',T:'#634536',W:'#fff0d5'},
  luigi:{G:'#27834f',B:'#294f94',S:'#efbd91',K:'#182235',Y:'#f2ce55',T:'#634536',W:'#fff0d5'},
  link:{G:'#328852',B:'#28538f',S:'#efc59a',K:'#182235',Y:'#e4c65e',T:'#715039',W:'#f8f0d9'},
