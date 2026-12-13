@@ -45,14 +45,19 @@ The relay uses host-run simulation and client input forwarding for casual matche
 - `src/render/fighter-visuals.js` contains individual silhouette, outfit, headgear, weapon, wing, tail, and species descriptors for the full roster.
 - `src/render/fighter-animation.js` maps simulation state to 71 atlas states, including sixteen distinct normal-attack clips, four special directions, walk/run/dash, get-up actions, launch, respawn, victory, and KO. The sprite layer has 1,248 character-specific normal-attack pose tracks and 312 move-aware special pose tracks.
 - `src/render/fighter-sprite.js` draws crisp low-resolution pixel-art sprites with articulated limbs, signature weapons, species-specific silhouettes, and per-character FX families. The same renderer is used in matches, portraits, and character select. The form catalog includes Solo Climbers, Marth playstyles, Classic Game & Watch, Auraless Lucario, Smash Mega Man/Little Mac, Shantae transformations, and Greymon.
-- `animation-lab.html` is a roster-wide preview page for inspecting poses and palette variants, selecting a fighter, stepping through exact stored animation-atlas cels, and exporting the selected frame as PNG.
-- `cel-editor.html` is a pixel-level 56×72 workshop for drawing, undoing, saving, importing and exporting an individual fighter/action/frame cel. Saved cels replace the matching live battle frame on the same site origin.
+- `animation-lab.html` is a roster-wide preview page for inspecting poses and palette variants, stepping through exact animation samples, exporting a selected cel, and building a complete 2,272-cell work sheet for the selected fighter.
+- `cel-editor.html` is a pixel-level 56×72 workshop for drawing individual cels, importing 32-frame strips (1,792×72 / 56×2,304) or a full 71-state × 32-frame fighter atlas (1,792×5,112), and exporting PNG or a game-bundled JavaScript asset module. Individual cels and full atlases are consumed by live battle rendering.
 - `src/core/match.js` and `src/catalog/stages.js` implement arena-specific hazards, including gravity wells, conveyors, vanishing/spring platforms, laser sweeps, shockwaves and meteor rain; the HUD identifies the active arena rule.
 - `src/sound.js` synthesizes fighter and weapon-family timbres with layered overtones and receives each attack/special move identity.
 
-Open `/fighting/animation-lab.html` to inspect all fighters' animation states. These sprites are procedural original artwork, not extracted sprite sheets from Crusade or other games.
+### Full-frame art workflow
 
-Open `/fighting/cel-editor.html` to edit and save a specific pixel frame. The original pixel-grid sprite pass is connected to battle rendering for all 78 fighters still uses the procedural renderer until its own authored designs are added.
+1. Open `/fighting/animation-lab.html`, search for a fighter, and choose **全2,272コマの作業用シートを書き出す**. The output is a 32-column × 71-row PNG (1,792×5,112 pixels), in the exact state order used by `SPRITE_FRAME_STATES`.
+2. Redraw each 56×72 cell independently in a pixel-art editor. Keep the cell order and dimensions unchanged; every column is one sample from 0–31 and every row is one animation state.
+3. Open `/fighting/cel-editor.html`, select the same fighter, and choose **全2,272コマPNGを一括取込**. The selected fighter's full atlas will be used by live battle rendering. Smaller 32-frame action strips can be imported separately.
+4. Choose **ゲーム同梱JSを書き出す**. Replace `fighting/src/render/hand-drawn-cel-assets.js` with the generated module and commit it to the development branch. This bundles the PNG data for every user/device; browser-local storage alone is only a local override. **全アトラスPNG出力** exports an imported full atlas without conversion.
+
+The animation-lab work sheet is a procedural starting/reference sheet, not a hand-drawn finished asset. The repository currently contains 2,496 hand-authored key-pose cels (four per action family) and one committed 32-cel PNG sheet; a complete set of 177,216 independently hand-drawn frames across 78 fighters is still an ongoing art-production task. The game prioritizes explicitly imported individual cels, then a fighter's complete authored atlas, then the starter pixel artwork and procedural fallback.
 
 
 Detailed character-animation documentation: [CHARACTER-ANIMATION.md](./CHARACTER-ANIMATION.md).
