@@ -219,10 +219,11 @@ export function drawPixelMoveEffect(ctx,effect,phase=0,color,light,id="",state="
 }
 export const PIXEL_WEAPON_TRAIL_TYPES=Object.freeze(["sword","staff","hammer","claw","fist","gun","whip","club","tail","wing","fan"]);
 export function drawPixelWeaponTrail(ctx,{phase=0,progress=0,color="#e7f4ff",light="#fff",weapon="sword",state=""}={}){
- const active=state==="jab"||state==="jab2"||state==="jab3"||state==="rapid"||state==="dash-attack"||state==="pummel"||state==="throw"||state.startsWith("strong")||state.startsWith("smash")||state.startsWith("air")||state.startsWith("special-")||state==="getup-attack"||state==="ledge-attack";
+ const moveKey=state.startsWith("attack-")?state.slice(7):state;
+ const active=state.startsWith("attack-")||state==="jab"||state==="jab2"||state==="jab3"||state==="rapid"||state==="dash-attack"||state==="pummel"||state==="throw"||state.startsWith("strong")||state.startsWith("smash")||state.startsWith("air")||state.startsWith("special-")||state==="getup-attack"||state==="ledge-attack";
  if(!active)return;
  const kind=PIXEL_WEAPON_TRAIL_TYPES.includes(String(weapon).toLowerCase())?String(weapon).toLowerCase():"fist";
- const p=Math.max(0,Math.min(1,progress)),power=state.startsWith("smash")||state==="jab3"?1.3:state==="rapid"?.72:1;
+ const p=Math.max(0,Math.min(1,progress)),power=moveKey.includes("smash")||moveKey==="jab3"?1.3:moveKey==="rapid"?.72:1;
  const radius=kind==="hammer"?28:kind==="staff"?31:kind==="claw"?24:kind==="fist"?18:kind==="gun"?18:kind==="club"?29:kind==="tail"?27:kind==="wing"?25:kind==="fan"?30:34;
  const sweep=-1.22+p*1.55+phase*.018,step=2,alpha=.9*power;
  ctx.save();ctx.globalAlpha=alpha;
