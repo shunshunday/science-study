@@ -203,6 +203,9 @@ const finalSmashNames=FIGHTERS.map(def=>finalSmashSpec(def.id).name);
 assert.equal(new Set(finalSmashNames).size,78,'every fighter should have a named Final Smash');
 const finalSmashFamilies=FIGHTERS.map(def=>finalSmashSpec(def.id).effectFamily);
 assert.ok(new Set(finalSmashFamilies).size>=10,'Final Smash should use fighter-specific special effect families');
+assert.ok(finalSmashProfiles.every(profile=>Number.isFinite(profile.hitstopScale)&&Number.isFinite(profile.shakeScale)&&Number.isFinite(profile.angleOffset)&&typeof profile.launchStyle==='string'),'every Final Smash must carry its own impact and launch signature');
+assert.ok(new Set(finalSmashProfiles.map(profile=>profile.hitstopScale.toFixed(3))).size>=10,'Final Smash hitstop must vary across characters');
+assert.ok(new Set(finalSmashProfiles.map(profile=>profile.launchStyle)).size>=7,'Final Smash launch responses must use distinct styles');
 for(const key of normalKeys){
  const profiles=FIGHTERS.map(def=>JSON.stringify(movesetFor(def.id).attacks[key].hitboxProfile));
  assert.ok(new Set(profiles).size>=70,'fighter-specific hitbox paths should differ for '+key);
