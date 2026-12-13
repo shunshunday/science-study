@@ -13,6 +13,14 @@ import {finalSmashSpec} from '../src/catalog/fighter-movesets.js';
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const fighters = read('../src/catalog/fighters.js');
 const sprite = read('../src/render/fighter-sprite.js');
+
+const legStart=sprite.indexOf('function drawLegs(');
+const legEnd=sprite.indexOf('function drawBody(',legStart);
+const legSource=sprite.slice(legStart,legEnd);
+for(const id of ['bowser','ridley','agumon','ryu','evil-ryu','chun-li','pikachu','pichu','mewtwo','lucario','donkey-kong','yoshi','crash','sonic','shadow','meta-knight','ice-climbers']){
+ assert.ok(legSource.includes("v.id==='"+id+"'")||legSource.includes("['ryu','evil-ryu'].includes(v.id)")&&['ryu','evil-ryu'].includes(id),id+' must have dedicated foot or claw pixels');
+}
+
 const signatureStart=sprite.indexOf('function drawSignatureDetails');
 const signatureEnd=sprite.indexOf('function drawFormDetails',signatureStart);
 assert.ok(signatureStart>=0&&signatureEnd>signatureStart,'signature landmark renderer must be discoverable');
