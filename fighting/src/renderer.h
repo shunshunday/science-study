@@ -174,8 +174,11 @@ struct Renderer{
   }
  }
  void batch(){for(auto& piece:wrecks)piece.draw();for(auto& a:models)for(auto& m:a)m.draw();}
- void deckDepth(const M& vp){
+ void deckDepth(const M& vp,bool clip=false){
   prepass.use();prepass.set("vp",vp);
+#if defined(__EMSCRIPTEN__)
+  prepass.set("clipEnabled",clip?1:0);
+#endif
   glColorMask(GL_FALSE,GL_FALSE,GL_FALSE,GL_FALSE);
   batch();
   glColorMask(GL_TRUE,GL_TRUE,GL_TRUE,GL_TRUE);
@@ -210,9 +213,20 @@ struct Renderer{
    reflection.bind();glClearColor(.002,.005,.009,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
    if(zOrder>=3&&cam.up.y>.985f&&abs(cam.forward.y)<.075f){glEnable(GL_SCISSOR_TEST);glScissor(0,0,reflection.w,int(reflection.h*.69f));}
    M mirror=cam.vp*tr({0,-11,0})*sc(V(1,-1,1));
-   hull.set("vp",mirror);hull.set("hangar",2);hull.set("eye",V(cam.eye.x,-11-cam.eye.y,cam.eye.z));glEnable(GL_CLIP_DISTANCE0);
-   if(zOrder==2||zOrder==4)deckDepth(mirror);
-   batch();glDisable(GL_CLIP_DISTANCE0);glDisable(GL_SCISSOR_TEST);glDepthFunc(GL_LESS);
+   hull.set("vp",mirror);hull.set("hangar",2);hull.set("eye",V(cam.eye.x,-11-cam.eye.y,cam.eye.z));
+#if defined(__EMSCRIPTEN__)
+   hull.set("clipEnabled",1);
+#else
+   glEnable(GL_CLIP_DISTANCE0);
+#endif
+   if(zOrder==2||zOrder==4)deckDepth(mirror,true);
+   batch();
+#if defined(__EMSCRIPTEN__)
+   hull.set("clipEnabled",0);prepass.set("clipEnabled",0);
+#else
+   glDisable(GL_CLIP_DISTANCE0);
+#endif
+   glDisable(GL_SCISSOR_TEST);glDepthFunc(GL_LESS);
    main.bind();if(ms.fbo)glBindFramebuffer(GL_FRAMEBUFFER,ms.fbo);
    hull.set("vp",cam.vp);hull.set("eye",cam.eye);hull.tex("reflection",6,reflection.color);
   }
