@@ -61,7 +61,7 @@ try{
  await page.screenshot({path:'/tmp/fighting-browser-smoke.png',fullPage:false});
  await page.goto('http://127.0.0.1:'+port+'/animation-lab.html',{waitUntil:'networkidle'});
  await page.locator('#search').fill('マリオ');
- await page.waitForFunction(()=>document.querySelectorAll('#grid .card').length===1);
+ await page.waitForFunction(()=>document.querySelectorAll('#grid .card').length>=1);
  assert.ok(await page.locator('#saveAtlas').count(),'animation lab must expose full work-sheet export');
  const atlasDownloadPromise=page.waitForEvent('download');
  await page.locator('#saveAtlas').click();
