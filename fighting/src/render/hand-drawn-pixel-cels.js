@@ -76,7 +76,7 @@ const FIGHTER_CEL_IDS=Object.freeze(Object.keys(CEL_ROWS));
 function shiftRow(row,offset){return offset>0?'.'.repeat(offset)+row.slice(0,14-offset):offset<0?row.slice(-offset)+'.'.repeat(-offset):row;}
 function frameGrid(id,state,frame){
  const rows=CEL_ROWS[id].map(row=>row.length===15?row.slice(0,14):row);
- const cycle=frame%4,upper=(cycle===0?0:cycle===1?1:cycle===2?0:-1);
+ const cycle=Math.floor((frame%32)/8),upper=(cycle===0?0:cycle===1?1:cycle===2?0:-1);
  if(state==='idle'||state==='victory'){
   for(let y=0;y<7;y++)rows[y]=shiftRow(rows[y],upper);
  }
@@ -113,4 +113,5 @@ export function drawAuthoredPixelCel(ctx,id,state,sampleIndex,x,y,w,h,facing=1){
  ctx.restore();return true;
 }
 export const HAND_DRAWN_PIXEL_CEL_COVERAGE=Object.freeze(Object.fromEntries(FIGHTER_CEL_IDS.map(id=>[id,Object.freeze([...PIXEL_CEL_STATES]) ])));
-export const HAND_DRAWN_PIXEL_CEL_COUNT=FIGHTER_CEL_IDS.length*PIXEL_CEL_STATES.length*32;
+export const HAND_DRAWN_PIXEL_CELS_PER_FIGHTER=PIXEL_CEL_STATES.length*4;
+export const HAND_DRAWN_PIXEL_CEL_COUNT=FIGHTER_CEL_IDS.length*HAND_DRAWN_PIXEL_CELS_PER_FIGHTER;
