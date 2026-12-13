@@ -3,7 +3,7 @@ import {visual} from './fighter-visuals.js';
 import {animationState,animationFrame,ANIMATION_CLIPS} from './fighter-animation.js';
 import {movesetFor,finalSmashSpec} from '../catalog/fighter-movesets.js';
 import {drawPixelMoveEffect,drawPixelWeaponTrail} from './pixel-effects.js';
-import {drawAuthoredPixelCel,HAND_DRAWN_PIXEL_CEL_COUNT,HAND_DRAWN_PIXEL_CEL_COVERAGE} from './hand-drawn-pixel-cels.js';
+import {drawAuthoredPixelCel,HAND_DRAWN_PIXEL_CEL_COUNT,HAND_DRAWN_PIXEL_CELS_PER_FIGHTER,HAND_DRAWN_PIXEL_CEL_COVERAGE} from './hand-drawn-pixel-cels.js';
 
 const FINAL_SMASH_RENDER_DATA=Object.freeze(Object.fromEntries(FIGHTERS.map(def=>[def.id,finalSmashSpec(def.id)])));
 const W=72,H=92,PIXEL_SCALE=1,INK='#182235',WHITE='#f7f5e9';
@@ -2021,7 +2021,7 @@ export const FIGHTER_SPECIAL_POSE_TRACKS=Object.freeze(Object.fromEntries(FIGHTE
   Object.freeze(CHARACTER_POSE_TRACKS[def.id]['special-'+direction].map(frame=>Object.freeze([...frame])))
  ])))
 ])));
-export {HAND_DRAWN_PIXEL_CEL_COUNT,HAND_DRAWN_PIXEL_CEL_COVERAGE};
+export {HAND_DRAWN_PIXEL_CEL_COUNT,HAND_DRAWN_PIXEL_CELS_PER_FIGHTER,HAND_DRAWN_PIXEL_CEL_COVERAGE};
 export const FIGHTER_ANIMATION_COVERAGE=Object.freeze(Object.fromEntries(FIGHTERS.map(d=>[d.id,Object.freeze(Object.keys(CHARACTER_POSE_TRACKS[d.id]))])));
 const missingCharacterPoseProfiles=FIGHTERS.map(d=>d.id).filter(id=>!CHARACTER_POSE_TRACKS[id]);
 if(missingCharacterPoseProfiles.length)throw new Error('Missing character-specific pose profiles: '+missingCharacterPoseProfiles.join(', '));
@@ -2309,7 +2309,7 @@ export class FighterSpriteRenderer{
   const key=this.atlasKey(f),atlas=this.frameAtlasCache.get(key);
   const v=atlas?visual(f.id,f.variant||0,f.formId||'base'):this.renderBuffer(f,elapsed)?.v;
   if(!v)return;
-  if(!atlas)this.scheduleFrameAtlas(f);
+  if(!atlas&&!HAND_DRAWN_PIXEL_CEL_COVERAGE[f.id])this.scheduleFrameAtlas(f);
   const size=v.size*(f.stun>0 ? .98 : 1),w=70*size,h=88*size;
   ctx.save();ctx.imageSmoothingEnabled=false;
   ctx.globalAlpha=f.alive?1:Math.max(.12,(f.koTimer||0)/.9);
