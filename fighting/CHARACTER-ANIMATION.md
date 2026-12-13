@@ -212,3 +212,13 @@ The above are code-rendering and deterministic smoke checks, not screenshot-base
 - Extended the bitmap-art test to require **312 distinct special-move seals** (78 fighters × four directions) and **78 distinct Final Smash seals**, not merely the existence of 16×16 images.
 - The test also verifies that the live Final Smash world-effect event carries its fighter ID and effect family into the pixel renderer, connecting the tested mark to the actual simulation event.
 - These checks validate encoded pixel identity and rendering calls; they do not prove hand-drawn originality, visual quality, or one-to-one similarity with Crusade.
+
+
+### Complete fighter atlas editing and runtime integration — 2026-12-13
+
+- The animation lab can build a starter atlas for one selected fighter by baking all 71 animation states × 32 samples into a **1,792×5,112 PNG** (32 columns; rows follow `SPRITE_FRAME_STATES`). It can also export an individual 56×72 sample.
+- The cel editor accepts a complete atlas PNG, validates its exact dimensions, previews the selected state/frame, and can export the imported atlas back to PNG. It also accepts one-action strips in either 1,792×72 or 56×2,304 layouts.
+- Full atlases are stored as one PNG data URL per fighter rather than thousands of separately encoded files. During battle rendering, an explicitly saved individual cel takes priority, then the fighter's full atlas cell, then the existing starter pixel-sheet/key-pose artwork and procedural fallback.
+- The editor can export `HAND_DRAWN_CEL_ASSETS` as a JavaScript module. Replacing `src/render/hand-drawn-cel-assets.js` with that module commits the artwork into the game bundle, so it is not restricted to the browser's local storage.
+- The Chromium smoke test imports a 2,272-cell atlas, decodes it, draws a selected frame through the live renderer, exports the JS asset module, and checks the PNG work-sheet dimensions from the animation lab.
+- The generated work sheet is a **reference/template**, not a claim that all of its frames are hand-drawn. A frame becomes an independently authored cel only after it has been drawn and imported as actual pixel art. The current repository still does not contain 177,216 separately hand-painted frames for all 78 fighters.
