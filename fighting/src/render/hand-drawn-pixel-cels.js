@@ -630,10 +630,10 @@ const CEL_PALETTES={
 export const PIXEL_CEL_STATES=['idle','walk','jump','jab','smash','special-neutral','hurt','victory'];
 export const FIGHTER_CEL_IDS=Object.freeze(Object.keys(CEL_ROWS));
 function shiftRow(row,offset){
- const cells=row.split('');
- for(let x=0;x<14;x++){
-  const target=x+offset;
-  if(target>=0&&target<14&&cells[x]!=='.')cells[target]=cells[x];
+ if(!offset)return row;
+ const cells=Array(14).fill('.');
+ for(let x=0;x<14;x++)if(row[x]!=='.'){
+  const target=x+offset;if(target>=0&&target<14)cells[target]=row[x];
  }
  return cells.join('');
 }
@@ -644,13 +644,14 @@ function setPixel(rows,x,y,value){
 function frameGrid(id,state,frame){
  const rows=CEL_ROWS[id].map(row=>(row.length>14?row.slice(0,14):row).padEnd(14,'.'));
  const cycle=Math.floor((frame%32)/8),sub=frame%8;
+ const palette=CEL_PALETTES[id]||{},highlight=palette.W?'W':palette.Y?'Y':Object.keys(palette)[0]||'.',accent=palette.Y?'Y':highlight;
  const wave=[0,1,2,3,3,2,1,0][sub],micro=[0,0,1,1,0,-1,-1,0][sub];
  const recoil=[0,0,0,-1,-2,-1,0,1][sub];
  if(state==='idle'||state==='victory'){
   for(let y=0;y<7;y++)rows[y]=shiftRow(rows[y],(cycle===1?1:cycle===3?-1:0)+(sub===2||sub===3?1:0));
   if(state==='victory'){
    for(let y=7;y<11;y++)rows[y]=shiftRow(rows[y],Math.max(0,wave-1));
-   if(sub>2)setPixel(rows,11,8,'W');
+   if(sub>2)setPixel(rows,11,8,highlight);
   }
  }
  if(state==='walk'||state==='run'||state==='dash'){
@@ -665,32 +666,37 @@ function frameGrid(id,state,frame){
   const tuck=wave>1?1:0;
   rows[14]=shiftRow(rows[14],-1+tuck);rows[15]=shiftRow(rows[15],1-tuck);
   rows[16]=shiftRow(rows[16],-1-tuck);rows[17]=shiftRow(rows[17],1+tuck);
-  if(sub===3||sub===4){setPixel(rows,4,9,'W');setPixel(rows,9,9,'W');}
+  if(sub===3||sub===4){setPixel(rows,4,9,highlight);setPixel(rows,9,9,highlight);}
  }
  if(state==='jab'||state.startsWith('attack-')||state.startsWith('special-')){
   const reach=[0,1,2,3,4,4,2,1][sub];
   for(let y=7;y<12;y++)rows[y]=shiftRow(rows[y],(cycle===0?0:cycle===1?1:cycle===2?2:1)+Math.max(0,reach-2));
-  setPixel(rows,Math.min(13,8+reach),9,'W');
-  if(sub===4||sub===5){setPixel(rows,13,8,'W');setPixel(rows,13,10,'W');}
+  setPixel(rows,Math.min(13,8+reach),9,highlight);
+  if(sub===4||sub===5){setPixel(rows,13,8,highlight);setPixel(rows,13,10,highlight);}
  }
  if(state==='smash'||state.startsWith('smash')){
   const strike=[0,0,1,2,4,4,2,0][sub];
   for(let y=6;y<13;y++)rows[y]=shiftRow(rows[y],(cycle===0?-1:cycle===1?0:cycle===2?2:1)+strike-1);
   rows[3]=shiftRow(rows[3],cycle===2?1:0);
-  setPixel(rows,13,7+Math.min(4,strike),'Y');
-  if(strike>=3){setPixel(rows,12,6,'W');setPixel(rows,13,6,'W');}
+  setPixel(rows,13,7+Math.min(4,strike),accent);
+  if(strike>=3){setPixel(rows,12,6,highlight);setPixel(rows,13,6,highlight);}
  }
  if(state==='hurt'||state==='launch'||state==='ko'){
   const lean=(cycle%2?1:-1)*(1+Math.floor(wave/2));
   for(let y=4;y<15;y++)rows[y]=shiftRow(rows[y],lean+micro);
-  if(sub===3||sub===4){setPixel(rows,0,7,'W');setPixel(rows,13,11,'W');}
+  if(sub===3||sub===4){setPixel(rows,0,7,highlight);setPixel(rows,13,11,highlight);}
  }
  return rows;
 }
-export function drawAuthoredPixelCel(ctx,id,state,sampleIndex,x,y,w,h,facing=1){
- if(!CEL_ROWS[id])return false;
+export function authoredPixelCelFrame(id,state,sampleIndex){
+ if(!CEL_ROWS[id])return null;
  const frame=Math.max(0,Math.min(31,Math.round(sampleIndex))),pose=state==='special-side'||state==='special-up'||state==='special-down'?'special-neutral':state;
- const rows=frameGrid(id,pose,frame),palette=CEL_PALETTES[id],sx=(w||56)/56,sy=(h||72)/72;
+ return frameGrid(id,pose,frame);
+}
+export function drawAuthoredPixelCel(ctx,id,state,sampleIndex,x,y,w,h,facing=1){
+ const rows=authoredPixelCelFrame(id,state,sampleIndex);if(!rows)return false;
+ const frame=Math.max(0,Math.min(31,Math.round(sampleIndex))),pose=state==='special-side'||state==='special-up'||state==='special-down'?'special-neutral':state;
+ const palette=CEL_PALETTES[id],sx=(w||56)/56,sy=(h||72)/72;
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(x||0,y||0);ctx.scale(sx*(facing<0?-1:1),sy);
  for(let r=0;r<rows.length;r++)for(let c=0;c<14;c++){
   const key=rows[r][c],color=palette[key];if(!color)continue;
