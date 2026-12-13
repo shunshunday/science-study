@@ -1,0 +1,76 @@
+#include "base.h"
+#include "renderer.h"
+#include "battle.h"
+#include "ui.h"
+#include "app.h"
+#include <emscripten.h>
+#include <emscripten/html5.h>
+#include <emscripten/console.h>
+
+App app;
+static double previousTime=0.0;
+static bool audioStarted=false;
+
+static void webFrame(){
+ if(app.quit){emscripten_cancel_main_loop();return;}
+ const double now=glfwGetTime();
+ const float dt=float(std::min(.10,now-previousTime));
+ previousTime=now;
+
+ input.clear();
+ glfwPollEvents();
+ glfwGetFramebufferSize(window,&width,&height);
+ if(width<1||height<1||!app.focused)return;
+
+ aspect=float(width)/float(height);
+ input.sample();
+ app.handle();
+ app.update(dt);
+ app.frame();
+ glfwSwapBuffers(window);
+}
+
+// Web Audio is started only after a real user gesture, as required by browsers.
+extern "C" EMSCRIPTEN_KEEPALIVE void startAudio(){
+ if(audioStarted)return;
+ audio.init(false);
+ audioStarted=true;
+ app.opt.audioLevel();
+ audio.track(MENU,true);
+}
+
+int main(){
+ try{
+  width=1280;height=720;aspect=16.f/9.f;
+  logF.open("game.log");
+  glfwSetErrorCallback([](int code,const char* desc){
+   note(fmt("GLFW %d %s",code,desc?desc:""));
+  });
+  if(!glfwInit())fail("GLFW initialization failed");
+
+  glfwWindowHint(GLFW_CLIENT_API,GLFW_OPENGL_ES_API);
+  glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,3);
+  glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR,0);
+  glfwWindowHint(GLFW_RESIZABLE,GLFW_TRUE);
+  window=glfwCreateWindow(width,height,"PERIHELION / 近日点",nullptr,nullptr);
+  if(!window)fail("WebGL 2.0 could not be initialized");
+  glfwMakeContextCurrent(window);
+  glfwSwapInterval(1);
+
+  const auto context=emscripten_webgl_get_current_context();
+  if(context)emscripten_webgl_enable_extension(context,"EXT_color_buffer_float");
+
+  ui.init();
+  render.init(nullptr);
+
+  // Keep the original music and sound system dormant until a browser gesture.
+  audio.off=true;
+  app.config();
+  previousTime=glfwGetTime();
+  emscripten_set_main_loop(webFrame,0,1);
+ }catch(const std::exception& e){
+  emscripten_console_error(e.what());
+  return 1;
+ }
+ return 0;
+}
