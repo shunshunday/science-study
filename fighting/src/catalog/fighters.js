@@ -614,6 +614,14 @@ const seed = [
   "Undertale",
   "zoner",
   "#b88a62"
+ ],
+ [
+  "nega-shantae",
+  "ネガ・シャンティ",
+  "遠距離術",
+  "Shantae",
+  "zoner",
+  "#493455"
  ]
 ];
 const moveSets = {
@@ -1091,6 +1099,12 @@ const signatureMoves = {
   "ボーンラッシュ",
   "ショートカット",
   "重力操作"
+ ],
+ "nega-shantae": [
+  "ダークファイア",
+  "シャドウウィップ",
+  "ハーピーアセント",
+  "ダークシールド"
  ]
 };
 const stats = {
