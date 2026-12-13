@@ -13,6 +13,14 @@ import {finalSmashSpec} from '../src/catalog/fighter-movesets.js';
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const fighters = read('../src/catalog/fighters.js');
 const sprite = read('../src/render/fighter-sprite.js');
+const signatureStart=sprite.indexOf('function drawSignatureDetails');
+const signatureEnd=sprite.indexOf('function drawFormDetails',signatureStart);
+assert.ok(signatureStart>=0&&signatureEnd>signatureStart,'signature landmark renderer must be discoverable');
+const signatureSource=sprite.slice(signatureStart,signatureEnd);
+for(const id of FIGHTER_CEL_IDS){
+ assert.ok(signatureSource.includes("id==='"+id+"'"),id+' must have a unique signature pixel-art landmark in the live renderer');
+}
+
 const renderer = read('../src/render/renderer.js');
 const physics = read('../src/core/physics.js');
 const stages = read('../src/catalog/stages.js');
