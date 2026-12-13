@@ -20,6 +20,7 @@ const sound = read('../src/sound.js');
 const match = read('../src/core/match.js');
 const pixelEffects = read('../src/render/pixel-effects.js');
 const animationLab = read('../animation-lab.html');
+const celEditor = read('../cel-editor.html');
 
 assert.equal(FIGHTERS.length,78,'expected all 78 fighters for sprite frame baking');
 assert.ok(SPRITE_FRAMES_PER_STATE>=32,'each animation state needs at least 32 raster frames');
@@ -202,6 +203,9 @@ assert.ok(sprite.includes('SPRITE_ATLAS_BATCH_SIZE'), 'sprite atlas generation m
 assert.ok(sprite.includes('SPRITE_FRAME_WIDTH'), 'atlas must use compact nearest-neighbor pixel-art cells');
 assert.ok(sprite.includes('Math.round(pixels[i]/8)*8')&&sprite.includes('Math.round(pixels[i+1]/8)*8')&&sprite.includes('Math.round(pixels[i+2]/8)*8'),'atlas color quantization must preserve more shade steps');
 assert.ok(sprite.includes('getFrameAtlasStatus(f)')&&sprite.includes('drawFrameCell(ctx,f,state,sampleIndex'),'frame-by-frame cel review must access exact stored atlas samples');
+assert.ok(sprite.includes('drawAuthoredFrameIndex(ctx,f,state,sampleIndex')&&sprite.includes('fighting-handdrawn-cels-v1'),'saved hand-drawn cels must override atlas frames in battle rendering');
+assert.ok(celEditor.includes('56 × 72')&&celEditor.includes('fighting-handdrawn-cels-v1')&&celEditor.includes('canvas.toDataURL(\'image/png\')'),'hand-drawn cel editor must save independent 56x72 character/state/frame PNG cels');
+for(const control of ['frameRange','brush','eraser','undo','copyPrev','exportJson','importJson','save'])assert.ok(celEditor.includes("getElementById('"+control+"')"),'cel editor missing control '+control);
 for(const control of ['frameRange','framePrev','frameNext','frameReadout','saveFrame','drawFrameCell(c,actor,reviewState(),reviewFrame'])assert.ok(animationLab.includes(control),'animation lab missing exact frame-review control '+control);
 assert.ok(animationLab.includes('toDataURL(\'image/png\')'),'animation lab must export the selected frame as a PNG');
 assert.ok(sprite.includes('drawPixelMoveEffect(c,family,phase'), 'fighter attacks and specials must use bitmap pixel-art effects');
