@@ -1066,7 +1066,7 @@ function drawFaceIdentity(c,v,elapsed=0){
  if(id==='mario'||id==='luigi'||id==='dr-mario'){} // Their moustache and cap details are composed in separate passes.
 }
 function drawFaceExpression(c,v,state,phase){
- const id=v.id,attack=state==='jab'||state==='jab2'||state==='jab3'||state==='rapid'||state.includes('smash')||state.startsWith('strong')||state.startsWith('air')||state.startsWith('special-');
+ const id=v.id,attack=state.startsWith('attack-')||state==='jab'||state==='jab2'||state==='jab3'||state==='rapid'||state.includes('smash')||state.startsWith('strong')||state.startsWith('air')||state.startsWith('special-');
  const hurt=state==='hurt'||state==='launch'||state==='ko',victory=state==='victory';
  const ink='#292631',white='#fff7e7';
  if(hurt){
@@ -1276,7 +1276,7 @@ function drawSignatureDetails(c,v,state,phase){
   // Preserve the flat, one-plane silhouette: no volume shading or rounded anatomy.
   c.fillStyle='#111722';c.fillRect(25,39,22,28);c.fillRect(19,44,8,5);c.fillRect(45,44,8,5);
   c.fillStyle='#e8edf2';c.fillRect(29,26,3,3);c.fillRect(40,26,3,3);
-  if(state==='jab'||state.startsWith('smash')||state.startsWith('special-')){
+  if(state.startsWith('attack-')||state==='jab'||state.startsWith('smash')||state.startsWith('special-')){
    line(c,[[50,43],[61,30],[64,34]],'#202733',4);ellipse(c,64,29,5,5,'#202733',null);
   }else{
    line(c,[[50,48],[60,39]],'#202733',3);ellipse(c,61,37,4,4,'#202733',null);
@@ -1656,17 +1656,18 @@ function drawFormDetails(c,v,state,phase){
   for(let i=0;i<3;i++)poly(c,[[21+i*14,38],[24+i*14,30],[28+i*14,39]],'#a34a85',INK,1);
   // Nega's attacks briefly borrow her animal silhouettes, then return to her
   // base genie sprite on the next neutral frame.
-  const attackState=state==='jab'||state==='dash'||state==='smash'||state.startsWith('smash-')||state.startsWith('air')||state.startsWith('strong')||state.startsWith('special-');
+  const attackMove=state.startsWith('attack-')?state.slice(7):state;
+  const attackState=state.startsWith('attack-')||state==='jab'||state==='dash'||state==='smash'||state.startsWith('smash-')||state.startsWith('air')||state.startsWith('strong')||state.startsWith('special-');
   if(attackState){
-   if(state==='jab'||state==='dash'||state==='special-side'){
+   if(['jab','jab2','jab3','rapid','dash','ftilt'].includes(attackMove)||state==='special-side'){
     poly(c,[[23,15],[18,1],[30,9]],'#7f4b95',INK,1.2);
     poly(c,[[43,12],[57,-1],[51,17]],'#7f4b95',INK,1.2);
     poly(c,[[44,58],[57,60],[66,69],[61,73],[52,68]],'#a85dc0',INK,1.2);
-   }else if(state.startsWith('air')||state==='special-up'){
+   }else if(['nair','fair','bair','uair','dair'].includes(attackMove)||state==='special-up'){
     poly(c,[[22,41],[5,20],[11,51],[2,67],[25,59]],'#9e72b2',INK,1.2);
     poly(c,[[50,41],[67,20],[61,51],[70,67],[47,59]],'#714b91',INK,1.2);
     for(let k=0;k<3;k++){line(c,[[24+k*2,67],[18+k*4,82]],'#d8b0e8',2);line(c,[[48-k*2,67],[54-k*4,82]],'#d8b0e8',2);}
-   }else if(state==='special-down'||state.startsWith('smash')){
+   }else if(attackMove.includes('smash')||state==='special-down'){
     poly(c,[[24,16],[14,8],[24,6],[31,15]],'#47324f',INK,1.2);
     poly(c,[[48,16],[58,8],[48,6],[41,15]],'#47324f',INK,1.2);
     poly(c,[[46,27],[57,31],[55,48],[49,56],[46,47]],'#a58aa9',INK,1.2);
