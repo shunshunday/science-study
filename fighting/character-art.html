@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>キャラクター・ドット絵一覧 | FIGHTING</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151f33;--line:#2b3b59;--text:#edf3ff;--muted:#9eacc5;--cyan:#8ce7f1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#263d60 0,transparent 55%),var(--bg);color:var(--text);font-family:system-ui,"Yu Gothic",sans-serif}
+header{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:14px clamp(14px,4vw,48px);background:#0b1020ed;border-bottom:1px solid var(--line);backdrop-filter:blur(12px)}
+a{color:var(--cyan);text-decoration:none}a:hover{text-decoration:underline}.brand{font-weight:1000;letter-spacing:.12em;color:#fff}.brand small{display:block;font-size:9px;color:var(--muted);letter-spacing:.2em}
+main{width:min(1500px,96vw);margin:auto;padding:28px 0 70px}.intro{padding:12px 8px 22px}.eyebrow{color:var(--cyan);font-size:11px;font-weight:900;letter-spacing:.22em}h1{font-size:clamp(28px,5vw,48px);margin:8px 0}.intro p{color:var(--muted);max-width:850px;line-height:1.7}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:10px 8px 22px}.toolbar input{background:#101a2c;border:1px solid var(--line);color:white;border-radius:9px;padding:12px 14px;min-width:min(340px,100%);font:inherit}.count{color:var(--muted);font-size:12px}
+.roster{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.card{background:linear-gradient(145deg,#19263d,#111a2b);border:1px solid var(--line);border-radius:13px;padding:13px;min-width:0;box-shadow:0 10px 26px #0003}
+.card-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline;border-bottom:1px solid #ffffff17;padding-bottom:9px;margin-bottom:10px}.card h2{font-size:16px;margin:0}.id{font-size:10px;color:#8fa2bf}
+.poses{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.pose{margin:0;text-align:center;background:#0b1424;border:1px solid #263653;border-radius:8px;padding:5px 2px 4px;min-width:0}
+.pose canvas{display:block;width:100%;height:92px;image-rendering:pixelated;object-fit:contain}
+.pose figcaption{font-size:9px;color:#aebbd0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+footer{padding:30px 10px;text-align:center;color:#74849f;font-size:11px}
+@media(max-width:430px){.roster{grid-template-columns:1fr}.pose canvas{height:84px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="./">FIGHTING<small>ALL-STAR ARENA</small></a><a href="./">← タイトルへ戻る</a></header>
+<main><section class="intro"><div class="eyebrow">FIGHTER ART ARCHIVE</div><h1>全78キャラクター・ドット絵</h1><p>全ファイターを1体ずつ掲載。各カードに待機・歩行・ジャンプ・攻撃・スマッシュ・必殺技・被弾・勝利の8ポーズを並べています。名前で検索して個別に確認できます。</p></section>
+<div class="toolbar"><input id="search" type="search" placeholder="キャラクター名で検索…" autocomplete="off"><span class="count" id="count">78 / 78 キャラクター</span></div>
+<section class="roster" id="roster" aria-live="polite"></section>
+<footer>FIGHTING · CHARACTER PIXEL ART ARCHIVE</footer></main>
+<script type="module">
+import {FIGHTERS} from './src/catalog/fighters.js';
+import {drawAuthoredPixelCel,PIXEL_CEL_STATES} from './src/render/hand-drawn-pixel-cels.js';
+const labels=['待機','歩行','ジャンプ','攻撃','スマッシュ','必殺技','被弾','勝利'];
+const states=['idle','walk','jump','jab','smash','special-neutral','hurt','victory'];
+const root=document.querySelector('#roster'),search=document.querySelector('#search'),count=document.querySelector('#count');
+function makeCard(f){
+ const card=document.createElement('article');card.className='card';card.dataset.search=(f.name+' '+f.id+' '+f.world).toLowerCase();
+ const head=document.createElement('div');head.className='card-head';
+ const title=document.createElement('h2');title.textContent=f.name;
+ const id=document.createElement('span');id.className='id';id.textContent=f.id;
+ head.append(title,id);card.append(head);
+ const poses=document.createElement('div');poses.className='poses';
+ states.forEach((state,i)=>{
+  const figure=document.createElement('figure');figure.className='pose';
+  const canvas=document.createElement('canvas');canvas.width=112;canvas.height=144;canvas.setAttribute('aria-label',f.name+' '+labels[i]);
+  const ctx=canvas.getContext('2d');drawAuthoredPixelCel(ctx,f.id,state,12,28,0,56,72,1);
+  figure.append(canvas);const caption=document.createElement('figcaption');caption.textContent=labels[i];figure.append(caption);poses.append(figure);
+ });
+ card.append(poses);return card;
+}
+const cards=FIGHTERS.map(makeCard);cards.forEach(card=>root.append(card));
+function filter(){const q=search.value.trim().toLowerCase();let shown=0;for(const card of cards){const visible=card.dataset.search.includes(q);card.hidden=!visible;if(visible)shown++;}count.textContent=shown+' / '+FIGHTERS.length+' キャラクター';}
+search.addEventListener('input',filter);
+</script>
+</body></html>
