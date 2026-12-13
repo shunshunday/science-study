@@ -7,6 +7,7 @@ import {PIXEL_EFFECT_FAMILIES,PIXEL_EFFECT_PATTERN_COUNT,PIXEL_PROJECTILE_KINDS,
 import {VISUALS} from '../src/render/fighter-visuals.js';
 import {FIGHTER_CEL_IDS,PIXEL_CEL_STATES,HAND_DRAWN_PIXEL_CEL_COUNT,HAND_DRAWN_PIXEL_CELS_PER_FIGHTER,HAND_DRAWN_PIXEL_CEL_COVERAGE,drawAuthoredPixelCel} from '../src/render/hand-drawn-pixel-cels.js';
 import {HAND_DRAWN_SPRITE_SHEETS,drawHandDrawnSpriteSheetCel} from '../src/render/hand-drawn-sprite-sheets.js';
+import {HAND_DRAWN_CEL_ASSETS} from '../src/render/hand-drawn-cel-assets.js';
 import {finalSmashSpec} from '../src/catalog/fighter-movesets.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -37,6 +38,14 @@ assert.equal(HAND_DRAWN_PIXEL_CEL_COUNT,2496,'the full hand-authored pixel pass 
 assert.equal(PIXEL_CEL_STATES.length,8,'the pixel cel set must provide eight action families');
 assert.equal(typeof drawAuthoredPixelCel,'function','live battle renderer must expose the original pixel cel drawing function');
 assert.equal(typeof drawHandDrawnSpriteSheetCel,'function','battle renderer must load committed PNG sprite sheets');
+assert.equal(HAND_DRAWN_CEL_ASSETS.format,'fighting-handdrawn-cels-v1','bundled hand-drawn cel asset format must be versioned');
+assert.equal(HAND_DRAWN_CEL_ASSETS.width,56,'bundled cel width must match the live renderer');
+assert.equal(HAND_DRAWN_CEL_ASSETS.height,72,'bundled cel height must match the live renderer');
+assert.ok(HAND_DRAWN_CEL_ASSETS.cels&&typeof HAND_DRAWN_CEL_ASSETS.cels==='object','bundled cel registry must provide character overrides');
+assert.ok(sprite.includes("from './hand-drawn-cel-assets.js'")&&sprite.includes('HAND_DRAWN_CEL_ASSETS.cels'),'renderer must merge committed cel assets into its live cel store');
+assert.ok(celEditor.includes('id="importSheet"')&&celEditor.includes('image.width===56*32&&image.height===72'),'cel editor must import horizontal 32-frame sprite strips');
+assert.ok(celEditor.includes('image.width===56&&image.height===72*32'),'cel editor must import vertical 32-frame sprite strips');
+assert.ok(celEditor.includes('id="exportModule"')&&celEditor.includes('HAND_DRAWN_CEL_ASSETS'),'cel editor must export distributable JS asset modules');
 assert.deepEqual(HAND_DRAWN_SPRITE_SHEETS.mario,{url:new URL('../../assets/hand-drawn-cels/mario-32-frames.png',new URL('../src/render/hand-drawn-sprite-sheets.js',import.meta.url)).href,columns:4,rows:8,cellWidth:56,cellHeight:72,frames:32,states:8},'Mario must use a committed 32-cel 4x8 sprite sheet');
 assert.equal(marioSheetBytes.subarray(0,8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a])),true,'committed sprite sheet must be a real PNG file');
 assert.equal(marioSheetBytes.readUInt32BE(16),224,'sprite sheet must contain four 56-pixel columns');
@@ -279,6 +288,9 @@ for(const stage of STAGES){
  assert.ok(stage.hazardEvery>0&&[-1,1].includes(stage.hazardDirection),'stage hazard timing and direction must be deterministic: '+stage.name);
 }
 assert.ok(new Set(STAGES.map(stage=>stage.hazard)).size>=10,'stage roster must provide at least ten distinct gameplay hazard systems');
+assert.ok(STAGES.every(stage=>Number.isInteger(stage.visualSeed)),'each stage must carry a deterministic scenery seed');
+assert.equal(new Set(STAGES.map(stage=>stage.visualSeed)).size,STAGES.length,'all arena scenery seeds must be unique');
+assert.ok(renderer.includes('stage?.visualSeed'),'renderer must consume the stage-specific scenery seed');
 for(const safeStage of ['Battlefield','Final Destination','Training Room'])assert.equal(STAGES.find(stage=>stage.name===safeStage)?.hazard,'none',safeStage+' must remain a hazard-free competitive arena');
 assert.ok(match.includes("hazard==='gravity-well'"),'stage gameplay simulation missing hazard gravity-well');
 assert.ok(match.includes("hazard==='conveyor'"),'stage gameplay simulation missing hazard conveyor');
