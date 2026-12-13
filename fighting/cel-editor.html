@@ -58,7 +58,8 @@ h2{font-size:14px;margin:0 0 9px;color:#f1d58e}
   <h2>フレームデータ管理</h2>
   <div class="row"><button id="exportJson">編集データをJSON出力</button><button id="exportModule" class="primary">ゲーム同梱JSを書き出す</button><button id="importJson">JSONを読み込む</button><input id="file" type="file" accept="application/json" hidden>
    <button id="importSheet">横／縦32コマPNGを一括取込</button><input id="sheetFile" type="file" accept="image/png" hidden>
-   <button id="importAtlas" class="primary">全2,272コマPNGを一括取込</button><input id="atlasFile" type="file" accept="image/png" hidden></div>
+   <button id="importAtlas" class="primary">全2,272コマPNGを一括取込</button><input id="atlasFile" type="file" accept="image/png" hidden>
+   <button id="exportAtlas">全アトラスPNG出力</button></div>
   <p class="note">キャラクター・アニメーション・フレーム番号ごとに独立した画像を保存します。手描きしたコマは自動補間されず、指定したフレームでそのまま表示されます。未作成のコマは従来の描画を使います。</p>
   <p class="note">キャンバスは56×72ピクセルです。横32コマ（1792×72）または縦32コマ（56×2304）のPNGで1動作を一括登録できます。全動作は横32コマ×縦71段（1792×5112）のPNGを一度に読み込めます。</p>
   <p class="note">「ゲーム同梱JSを書き出す」で hand-drawn-cel-assets.js を生成し、fighting/src/render/hand-drawn-cel-assets.js としてリポジトリに置けば、他の端末・配布版にも反映されます。エディターのローカル保存はプレビュー用です。</p>
@@ -148,6 +149,12 @@ document.getElementById('exportModule').addEventListener('click',()=>{
 });
 document.getElementById('importSheet').addEventListener('click',()=>sheetFileInput.click());
 document.getElementById('importAtlas').addEventListener('click',()=>atlasFileInput.click());
+document.getElementById('exportAtlas').addEventListener('click',()=>{
+ const source=atlases[fighterSelect.value];
+ if(!source){say('このキャラクターの全フレームアトラスはまだ読み込まれていません。');return;}
+ const a=document.createElement('a');a.href=source;a.download=fighterSelect.value+'-2272-frames.png';a.click();
+ say(fighterSelect.value+' の全2,272コマアトラスをPNG出力しました。');
+});
 atlasFileInput.addEventListener('change',async()=>{
  const file=atlasFileInput.files?.[0];if(!file)return;
  let url='';
