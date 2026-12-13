@@ -113,6 +113,38 @@ try{
  });
  assert.equal(liveRosterRender.rendered,78*71,'Chromium must render every animation state for every fighter');
  assert.ok(liveRosterRender.visible>1000,'full-roster live animation rendering must produce visible character pixels');
+
+ const poseFrameDiversity=await page.evaluate(async()=>{
+  const [{FIGHTERS},{FighterSpriteRenderer,spriteFrameActor}]=await Promise.all([
+   import('./src/catalog/fighters.js'),import('./src/render/fighter-sprite.js')
+  ]);
+  const renderer=new FighterSpriteRenderer();
+  const states=['idle','walk','run','jump','fall','attack-jab','attack-jab2','attack-jab3','attack-ftilt','attack-fsmash','attack-usmash','attack-nair','attack-fair','attack-uair','special-neutral','special-side','special-up','special-down','taunt-side','victory'];
+  const samples=[0,8,16,24],fingerprint=canvas=>{
+   const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+   let hash=2166136261;
+   for(let i=0;i<pixels.length;i+=4){hash^=pixels[i];hash=Math.imul(hash,16777619);hash^=pixels[i+1];hash=Math.imul(hash,16777619);hash^=pixels[i+2];hash=Math.imul(hash,16777619);hash^=pixels[i+3];hash=Math.imul(hash,16777619);}
+   return hash>>>0;
+  };
+  let tested=0,changing=0,uniqueSamples=0;
+  for(const fighter of FIGHTERS){
+   for(const state of states){
+    const hashes=new Set();
+    for(const sample of samples){
+     const actor=spriteFrameActor({id:fighter.id,variant:0,formId:'base'},state,sample);
+     renderer.renderBuffer(actor,actor.animClock||0);
+     hashes.add(fingerprint(renderer.buffer));
+    }
+    tested++;uniqueSamples+=hashes.size;
+    if(hashes.size>=2)changing++;
+   }
+  }
+  return {fighters:FIGHTERS.length,states:states.length,tested,changing,uniqueSamples};
+ });
+ assert.equal(poseFrameDiversity.tested,78*20,'Chromium must sample every key animation family for every fighter');
+ assert.ok(poseFrameDiversity.changing>=78*18,'at least eighteen animation families per fighter must visibly change between keyframes');
+ assert.ok(poseFrameDiversity.uniqueSamples>=78*20*2,'rendered animation samples must not collapse into static poses');
+
  const liveMoveCoverage=await page.evaluate(async()=>{
   const [{FIGHTERS},{STAGES}]=await Promise.all([import('./src/catalog/fighters.js'),import('./src/catalog/stages.js')]);
   const {createMatch,updateMatch}=await import('./src/core/match.js');
