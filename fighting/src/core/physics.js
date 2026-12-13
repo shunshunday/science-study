@@ -32,7 +32,18 @@ function special(f,input){
  f.specialWindup=move.windup;f.specialActive=move.active;f.specialRecovery=move.recovery;
  f.specialDirection=direction;f.specialMoveName=move.name;
  f.specialCd=Math.max(direction==='up'?1.0:1.1,moveDuration*.9+.55);
- const setShot=(kind,damage,base,r,life,vx=f.facing*460,vy=0)=>({owner:f.slot,fighterId:f.id,direction,x:f.x+f.facing*35,y:f.y-24,vx,vy,life,r,damage,base,angle:.3,color:d.color,kind,fxKind:kind,effect:move.effect,startup:move.windup,active:move.active,moveName:move.name,hit:new Set()});
+ const setShot=(kind,damage,base,r,life,vx=f.facing*460,vy=0)=>({
+  owner:f.slot,fighterId:f.id,direction,x:f.x+f.facing*35,y:f.y-24,vx,vy,life,r,damage,base,angle:move.angle??.3,color:d.color,kind,fxKind:kind,
+  effect:move.effect,effectFamily:move.effect,startup:move.windup,active:move.active,moveName:move.name,
+  trajectory:move.trajectory,behavior:move.behavior,homing:move.trajectory==='homing',returning:move.trajectory==='returning',
+  returnAt:move.returnAt,returnSpeed:Math.max(560,move.pathSpeed||move.speed||460),
+  pathOriginX:f.x+f.facing*35,pathOriginY:f.y-24,pathAmplitude:move.pathAmplitude,pathFrequency:move.pathFrequency,pathPhase:move.pathPhase,
+  pathSpeed:move.pathSpeed,pathRadius:move.pathRadius,pathYRadius:(move.pathAmplitude||r*.82)*.72,duration:life,
+  gravity:move.trajectory==='lob'?980:move.trajectory==='arc'?780:0,gravityless:!['lob','arc'].includes(move.trajectory),
+  baseRadius:r,hitstopScale:move.hitstopScale,shakeScale:move.shakeScale,
+  ricochetsRemaining:move.behavior==='ricochet'?(move.ricochets||2):0,splitCount:move.splitCount||4,splitAt:.14,splitDone:false,
+  piercing:move.behavior==='pierce',pierceRemaining:move.behavior==='pierce'?2:0,hit:new Set()
+ });
  if(f.id==='sonic'){
   if(direction==='neutral'){const shot=setShot('seeker',10,7,14,.95,f.facing*520,-24);shot.moveName='ホーミングアタック';return shot;}
   if(direction==='side'){f.vx=f.facing*790;f.vy-=65;f.invul=Math.max(f.invul,.12);setMelee(f,'smash','side');f.attack.damage*=.82;return null;}
