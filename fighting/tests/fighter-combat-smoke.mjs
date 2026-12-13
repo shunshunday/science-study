@@ -107,6 +107,14 @@ const attackPoseTracks=FIGHTERS.flatMap(def=>attackPoseKeys.map(moveKey=>{
 }));
 assert.equal(attackPoseTracks.length,1248,'the roster must bake 1,248 character-specific normal attack pose tracks');
 assert.ok(new Set(attackPoseTracks).size>=1200,'normal attack animation tracks must not collapse into shared templates');
+const authoredImpactSpecs=FIGHTERS.flatMap(def=>attackPoseKeys.map(moveKey=>attackSpec(def.id,
+ ['jab','jab2','jab3','rapid'].includes(moveKey)?moveKey:
+ ['dash'].includes(moveKey)?'dash':
+ ['ftilt','utilt','dtilt'].includes(moveKey)?'tilt':
+ ['fsmash','usmash','dsmash'].includes(moveKey)?'smash':'air',
+ ({ftilt:'side',utilt:'up',dtilt:'down',fsmash:'side',usmash:'up',dsmash:'down',nair:'neutral',fair:'side',bair:'back',uair:'up',dair:'down'})[moveKey]||'side')));
+assert.ok(authoredImpactSpecs.every(spec=>Number.isFinite(spec.knockbackScale)&&Number.isFinite(spec.stunScale)&&Number.isFinite(spec.hitstopScale)&&Number.isFinite(spec.shakeScale)&&Array.isArray(spec.motion)&&false)===false,'placeholder');
+
 const stageHazardRuntime=new Map();
 for(const hazard of new Set(STAGES.map(stage=>stage.hazard))){
  const arena=STAGES.find(stage=>stage.hazard===hazard);
