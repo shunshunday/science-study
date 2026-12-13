@@ -278,7 +278,63 @@ const CEL_ROWS={
  '...PPPPPPPP....','..PPPPPPPPPP...','..PP..PP.......','..PP..PP.......',
  '..TT..TT.......','..TT..TT.......'
  ]
-};
+,
+ tails:[
+ '....OOOOOO....','...OOOOOOOO...','..OOOOKKOOOO..','..OOWWWWWWOO..',
+ '..OOWSSSSSWOO.','..OOOWKKWOOOO.','...OOOOOOOOO..','....OOOOOO....',
+ '...OOOOOOOO....','..OOOOYYYYOO...','..OOOOOOOOOO...','...OOOOOOOO....',
+ '...OOOOOOOO....','..OOOOOOOOOO...','..OO..OO.......','..OO..OO.......',
+ '..TT..TT.......','..TT..TT.......'
+ ],
+ knuckles:[
+ '....RRRRRR....','...RRRRRRRR...','..RRRRKKRRRR..','..SSSSSSSSSS..',
+ '..SKSSSSSKSS..','..SSSSSSSSSS..','...SSKKSSSS...','....RRRR......',
+ '...RRRRRRRR....','..RRRRWWRRRR...','..RRRRWWRRRR...','...RRRRRRRR....',
+ '...RRRRRRRR....','..RRRRRRRRRR...','..RR..RR.......','..RR..RR.......',
+ '..WW..WW.......','..WW..WW.......'
+ ],
+ 'mach-rider':[
+ '....KKKKKK....','...KKKKKKKK...','..KKKKKKKKKK..','..KKWWWWWWKK..',
+ '..KKWKKKKWKK..','...KKKKKKKK...','....KKKKKK....','...BBBBBBBB...',
+ '..BBBBBBBBBB..','..BBBBYYYYBB...','..BBBBBBBBBB...','...BBBBBBBB....',
+ '...BBBBBBBB....','..BBBBBBBBBB...','..BB....BB.....','..BB....BB.....',
+ '..TT....TT.....','..TT....TT.....'
+ ],
+ bomberman:[
+ '.....WWWW.....','....WWWWWW....','...WWWWWWWW...','..WWWWKKWWWW..',
+ '..WWWWKKWWWW..','..WWWWWWWWWW..','...WWWWWWWW...','....WWRRWW....',
+ '...WWWWWWWW....','..WWWWRRWWWW...','..WWWWRRWWWW...','...WWWWWWWW....',
+ '...WWWWWWWW....','..WWWWWWWWWW...','..WW..WW.......','..WW..WW.......',
+ '..TT..TT.......','..TT..TT.......'
+ ],
+ krystal:[
+ '....BBBBBB....','...BBBBBBBB...','..BBBBKKBBBB..','..BBSSSSSSBB..',
+ '..BBSKKKSSBB..','..BBSSSSSSBB..','...BBBBBBBB...','....BBBB......',
+ '...BBBBBBBB....','..BBBBYYYYBB...','..BBBBYYYYBB...','...BBBBBBBB....',
+ '...BBBBBBBB....','..BBBBBBBBBB...','..BB..BB.......','..BB..BB.......',
+ '..TT....TT.....','..TT....TT.....'
+ ],
+ saki:[
+ '....BBBBBB....','...BBBBBBBB...','..BBBBKKBBBB..','..BBWWWWWWBB..',
+ '..BBSSSSSSBB..','..BBSSKKSSBB..','...BBBBBBBB...','....RRRR......',
+ '...BBBBBBBB....','..BBBBYYYYBB...','..BBBBYYYYBB...','...BBBBBBBB....',
+ '...BBBBBBBB....','..BBBBBBBBBB...','..BB..BB.......','..BB..BB.......',
+ '..TT..TT.......','..TT..TT.......'
+ ],
+ gooey:[
+ '.....BBBB......','...BBBBBBBB....','..BBBBBBBBBB...','.BBBBBBBBBBBB..',
+ '.BBBBBKKBBBBBB..','.BBBBBBBBBBBB..','..BBBBBBBBBB...','...BBBBBBBB....',
+ '....BBBBBBBB....','...BBBBWWBBBB...','..BBBBWWWWBBBB..','..BBBBWWWWBBBB..',
+ '...BBBBWWBBBB....','....BBBBBBBB....','.....BB..BB.....','.....BB..BB.....',
+ '....BB....BB....','....BB....BB....'
+ ],
+ 'chun-li':[
+ '....BBBBBB....','...BBBBBBBB...','..BBBBKKBBBB..','..SSSSSSSSSS..',
+ '..SKSSSSSKSS..','..SSSSSSSSSS..','...SSKKSSSS...','....BBBB......',
+ '...BBBBBBBB....','..BBBBWWBBBB...','..BBBBWWBBBB...','...BBBBBBBB....',
+ '...BBBBBBBB....','..BBBBBBBBBB...','..BB..BB.......','..BB..BB.......',
+ '..TT..TT.......','..TT..TT.......'
+ ]};
 for(const [id,rows] of Object.entries(CEL_ROWS)){
  if(rows.length!==18||rows.some(row=>row.length<14||row.length>16||(row.length>14&&!row.endsWith('.'.repeat(row.length-14)))))throw new Error('Invalid 14x18 authored pixel cel: '+id);
 }
@@ -322,6 +378,14 @@ const CEL_PALETTES={
  toad:{R:'#d64c4d',W:'#fff3e5',S:'#f0c39b',K:'#293044',B:'#4b79a5',T:'#644836'},
  waluigi:{P:'#71469c',K:'#2a2035',S:'#edc09a',Y:'#eccb5b',T:'#634c3c'},
  'evil-ryu':{K:'#1a1d29',S:'#dfa985',R:'#c43f46',P:'#514052',T:'#4c3730'},
+ tails:{O:'#e39a48',K:'#392d2b',W:'#e8e4d8',S:'#f0c39b',Y:'#e2c45e',T:'#684b38'},
+ knuckles:{R:'#c94343',K:'#262b38',S:'#edb88e',W:'#f0eee4',T:'#614b3d'},
+ 'mach-rider':{K:'#1c283b',W:'#c2e2ea',B:'#356da7',Y:'#d8b550',T:'#554538'},
+ bomberman:{W:'#f1f0e9',K:'#1e2636',R:'#d94b4b',T:'#624838'},
+ krystal:{B:'#5479ac',K:'#27324a',S:'#b7c7d4',Y:'#e4cf67',T:'#5b463d'},
+ saki:{B:'#365f98',K:'#20283b',W:'#e8e9e8',S:'#dcae91',Y:'#d8b75a',R:'#c94b50',T:'#5d4637'},
+ gooey:{B:'#447ab2',K:'#1d2c43',W:'#f2f0df'},
+ 'chun-li':{B:'#3f71b2',K:'#26283a',S:'#f0c6a4',W:'#f5eee0',T:'#5c4738'},
  sonic:{B:'#226dbb',K:'#17253d',R:'#d84245',W:'#fff6e4',S:'#edc29a'}
 };
 export const PIXEL_CEL_STATES=['idle','walk','jump','jab','smash','special-neutral','hurt','victory'];
