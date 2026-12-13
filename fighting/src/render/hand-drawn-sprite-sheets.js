@@ -1,6 +1,6 @@
 import {PIXEL_CEL_STATES} from './hand-drawn-pixel-cels.js';
 
-const sheets={mario:{url:new URL('../assets/hand-drawn-cels/mario-32-frames.png',import.meta.url).href,columns:4,rows:8,cellWidth:56,cellHeight:72}};
+const sheets={mario:{url:new URL('../../assets/hand-drawn-cels/mario-32-frames.png',import.meta.url).href,columns:4,rows:8,cellWidth:56,cellHeight:72}};
 const images=new Map();
 function imageFor(id){
  const spec=sheets[id];if(!spec||typeof Image==='undefined')return null;
