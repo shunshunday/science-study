@@ -18,6 +18,14 @@ struct Mesh{
   if(items.empty())return;
   glBindBuffer(GL_ARRAY_BUFFER,inst);glBufferData(GL_ARRAY_BUFFER,items.size()*sizeof(Instance),items.data(),GL_STREAM_DRAW);
  }
+ void instanceOffset(size_t first){
+  glBindBuffer(GL_ARRAY_BUFFER,inst);
+  for(int j=0;j<5;j++){
+   glEnableVertexAttribArray(4+j);
+   glVertexAttribPointer(4+j,4,GL_FLOAT,GL_FALSE,sizeof(Instance),(void*)(first*sizeof(Instance)+size_t(j)*16));
+   glVertexAttribDivisor(4+j,1);
+  }
+ }
  void cast(const M& vp,float span){
   if(items.empty())return;
   int start=-1;bool boundVA=false;
@@ -32,9 +40,18 @@ struct Mesh{
    if(include){if(start<0)start=i;}
    else if(start>=0){
     if(!boundVA){glBindVertexArray(vao);boundVA=true;}
-    glDrawArraysInstancedBaseInstance(GL_TRIANGLES,0,count,i-start,start);start=-1;
+#if defined(__EMSCRIPTEN__)
+    instanceOffset(size_t(start));
+    glDrawArraysInstanced(GL_TRIANGLES,0,count,i-start);
+#else
+    glDrawArraysInstancedBaseInstance(GL_TRIANGLES,0,count,i-start,start);
+#endif
+    start=-1;
    }
   }
+#if defined(__EMSCRIPTEN__)
+  if(boundVA)instanceOffset(0);
+#endif
  }
  void draw(){if(items.empty())return;glBindVertexArray(vao);glDrawArraysInstanced(GL_TRIANGLES,0,count,(int)items.size());}
 };
