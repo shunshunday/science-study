@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {FIGHTERS} from '../src/catalog/fighters.js';
 import {STAGES} from '../src/catalog/stages.js';
-import {SPRITE_FRAMES_PER_STATE,SPRITE_FRAME_STATES,SPRITE_FRAMES_PER_FIGHTER,spriteFrameCountForFighter,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT,weaponTrailTypeForProp} from '../src/render/fighter-sprite.js';
+import {SPRITE_FRAMES_PER_STATE,SPRITE_FRAME_STATES,SPRITE_FRAMES_PER_FIGHTER,spriteFrameCountForFighter,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT,weaponTrailTypeForProp,poseTrackKeyFor,poseTrackForFighter,CHARACTER_POSE_TRACKS} from '../src/render/fighter-sprite.js';
 import {PIXEL_EFFECT_FAMILIES,PIXEL_EFFECT_PATTERN_COUNT,PIXEL_PROJECTILE_KINDS,PIXEL_PROJECTILE_SHAPES,PROJECTILE_BITMAPS,PIXEL_WEAPON_TRAIL_TYPES,drawPixelProjectile,drawPixelWorldEffect,drawPixelMoveEffect,drawPixelWeaponTrail,resolvePixelEffectFamily,pixelCharacterGlyphRows,drawPixelCharacterGlyph} from '../src/render/pixel-effects.js';
 import {VISUALS} from '../src/render/fighter-visuals.js';
 import {FIGHTER_CEL_IDS,PIXEL_CEL_STATES,HAND_DRAWN_PIXEL_CEL_COUNT,HAND_DRAWN_PIXEL_CELS_PER_FIGHTER,GENERATED_PIXEL_POSE_SAMPLE_COUNT,HAND_DRAWN_PIXEL_CEL_COVERAGE,drawAuthoredPixelCel} from '../src/render/hand-drawn-pixel-cels.js';
@@ -30,6 +30,26 @@ assert.equal(FIGHTERS.length,78,'expected all 78 fighters for sprite frame bakin
 assert.ok(SPRITE_FRAMES_PER_STATE>=32,'each animation state needs at least 32 raster frames');
 assert.equal(SPRITE_FRAME_STATES.length,71,'the sprite atlas must cover all 71 playable animation states, including sixteen exact attack clips');
 assert.equal(SPRITE_FRAMES_PER_FIGHTER,2272,'each fighter must have exactly 2,272 raster animation frames');
+
+const attackPoseTracks={jab:'jab',jab2:'jab',jab3:'jab',rapid:'jab',dash:'dash-attack',ftilt:'strong',utilt:'strong-up',dtilt:'strong-down',fsmash:'smash',usmash:'smash-up',dsmash:'smash-down',nair:'air',fair:'air',bair:'air',uair:'air-up',dair:'air-down'};
+for(const [move,track] of Object.entries(attackPoseTracks)){
+ assert.equal(poseTrackKeyFor('attack-'+move),track,'live '+move+' must use its authored animation track');
+}
+assert.equal(poseTrackKeyFor('doubleJump'),'jump','double jumps must reuse the authored jump keyframes');
+assert.equal(poseTrackKeyFor('roll'),'dodge','rolls must use the dodge animation track');
+assert.ok(poseTrackForFighter('mario','attack-fsmash').length>=4,'live smash states must resolve to multi-keyframe poses');
+assert.ok(poseTrackForFighter('mario','attack-dash').length>=4,'dash attacks must have a dedicated multi-keyframe pose track');
+assert.equal(Object.keys(CHARACTER_POSE_TRACKS).filter(id=>FIGHTER_CEL_IDS.includes(id)).length,78,'every roster member must have an individually authored pose profile');
+for(const id of FIGHTER_CEL_IDS){
+ assert.ok(CHARACTER_POSE_TRACKS[id]?.jab?.length>=3,id+' must have authored jab keyframes');
+ assert.ok(CHARACTER_POSE_TRACKS[id]?.smash?.length>=4,id+' must have authored smash keyframes');
+ for(const [move,track] of Object.entries(attackPoseTracks)){
+  const frames=poseTrackForFighter(id,'attack-'+move);
+  assert.ok(frames.length>=3,id+' '+move+' must resolve to a multi-keyframe animation');
+  assert.ok(frames.every(frame=>Array.isArray(frame)&&frame.length===9),id+' '+move+' keyframes must contain the full body rig channels');
+ }
+}
+
 assert.equal(SPRITE_FRAME_WIDTH,72,'atlas cells must preserve the native character drawing width without downsampling');
 assert.equal(SPRITE_FRAME_HEIGHT,92,'atlas cells must preserve the native character drawing height without downsampling');
 assert.deepEqual(FIGHTER_CEL_IDS,['mario','luigi','link','samus','yoshi','kirby','pikachu','sonic','donkey-kong','fox','bowser','peach','ness','captain-falcon','jigglypuff','marth','dr-mario','pichu','falco','ganondorf','mewtwo','mr-game-watch','meta-knight','wario','ice-climbers','snake','lucas','olimar','lucario','rob','toon-link','mega-man','ryu','ridley','banjo-kazooie','goku','ristar','toad','waluigi','evil-ryu','tails','knuckles','mach-rider','bomberman','krystal','saki','gooey','chun-li','shadow','geno','snivy','phoenix-wright','ashley','petey-piranha','tingle','crash','shantae','agumon','tetromino','sukapon','black-mage','heracross','goomba','patamon','little-mac','pac-man','duck-hunt','weegee','porky','rayman','klonoa','vegeta','dark-link','dante','balloon-fighter','scizor','sans','nega-shantae'],'the original pixel-art pass must cover all seventy-eight fighters');
