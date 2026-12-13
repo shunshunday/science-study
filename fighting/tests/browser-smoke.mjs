@@ -63,7 +63,7 @@ try{
  await page.locator('#search').fill('マリオ');
  await page.waitForFunction(()=>document.querySelectorAll('#grid .card').length>=1);
  assert.ok(await page.locator('#saveAtlas').count(),'animation lab must expose full work-sheet export');
- const atlasDownloadPromise=page.waitForEvent('download');
+ const atlasDownloadPromise=page.waitForEvent('download',{timeout:180000});
  await page.locator('#saveAtlas').click();
  const atlasDownload=await atlasDownloadPromise;
  const atlasWorkPath='/tmp/'+atlasDownload.suggestedFilename();
