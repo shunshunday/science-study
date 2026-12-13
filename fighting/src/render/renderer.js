@@ -53,6 +53,7 @@ function drawPixelBackdrop(c,stage,time){
  c.restore();
 }
 function stageSeed(stage){
+ if(Number.isFinite(stage?.visualSeed))return stage.visualSeed>>>0;
  const raw=String(stage?.id||'stage-01').split('-').pop();
  const n=parseInt(raw,10);
  return Number.isFinite(n)?n:1;
