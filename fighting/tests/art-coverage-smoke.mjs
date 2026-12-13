@@ -158,10 +158,11 @@ assert.ok(sprite.includes("from './hand-drawn-cel-assets.js'")&&sprite.includes(
 assert.ok(celEditor.includes('id="importSheet"')&&celEditor.includes('image.width===56*32&&image.height===72'),'cel editor must import horizontal 32-frame sprite strips');
 assert.ok(celEditor.includes('image.width===56&&image.height===72*32'),'cel editor must import vertical 32-frame sprite strips');
 assert.ok(celEditor.includes('id="exportModule"')&&celEditor.includes('HAND_DRAWN_CEL_ASSETS'),'cel editor must export distributable JS asset modules');
-assert.deepEqual(HAND_DRAWN_SPRITE_SHEETS.mario,{url:new URL('../../assets/hand-drawn-cels/mario-32-frames.png',new URL('../src/render/hand-drawn-sprite-sheets.js',import.meta.url)).href,columns:4,rows:8,cellWidth:56,cellHeight:72,frames:32,states:8},'Mario must use a committed 32-cel 4x8 sprite sheet');
-assert.equal(marioSheetBytes.subarray(0,8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a])),true,'committed sprite sheet must be a real PNG file');
-assert.equal(marioSheetBytes.readUInt32BE(16),224,'sprite sheet must contain four 56-pixel columns');
-assert.equal(marioSheetBytes.readUInt32BE(20),576,'sprite sheet must contain eight 72-pixel rows');
+assert.equal(Object.keys(HAND_DRAWN_SPRITE_SHEETS).length,78,'every fighter must have an individual 4x8 pixel-cel atlas');
+for(const id of FIGHTER_CEL_IDS){
+ assert.deepEqual(HAND_DRAWN_SPRITE_SHEETS[id],{columns:4,rows:8,cellWidth:72,cellHeight:92,frames:32,states:8},id+' must have a native-size 32-cel pixel atlas');
+}
+assert.ok(spriteSheets.includes('authoredPixelCelFrame')&&spriteSheets.includes('CEL_PALETTES'),'each fighter atlas must be built from its own pixel design and palette');
 
 assert.ok(spriteSheets.includes('function transparentEdgeMatte(source)'),'legacy Mario sprite sheet must remove its opaque edge matte');
 assert.ok(spriteSheets.includes('pixels[index*4]-18')&&spriteSheets.includes('pixels[index*4+1]-28')&&spriteSheets.includes('pixels[index*4+2]-44'),'Mario sheet matte key must target only its known background palette colour');
