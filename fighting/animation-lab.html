@@ -105,6 +105,7 @@ function renderCards(){
   const moves=document.createElement('div');moves.className='moves';
   const item={d,cv,actor:makeActor(d,i)};
   const updateForm=()=>{
+   atlasDownloadUrl=null;saveAtlas.textContent='全2,272コマの作業用シートを書き出す';
    const form=formsForFighter(d.id).find(x=>x.id===formPicker.value);
    note.textContent=form?.description||'標準のキャラクター形態';
    item.actor.formId=formPicker.value;
@@ -170,7 +171,7 @@ saveFrame.addEventListener('click',()=>{
  link.href=item.cv.toDataURL('image/png');link.click();
 });
 pose.addEventListener('change',()=>{cards.forEach(x=>{x.actor.animClock=0;});});
-variant.addEventListener('change',()=>{cards.forEach(x=>{x.actor.variant=Number(variant.value);if(x.updateForm)x.updateForm();});});
+variant.addEventListener('change',()=>{atlasDownloadUrl=null;saveAtlas.textContent='全2,272コマの作業用シートを書き出す';cards.forEach(x=>{x.actor.variant=Number(variant.value);if(x.updateForm)x.updateForm();});});
 search.addEventListener('input',()=>{atlasDownloadUrl=null;saveAtlas.textContent='全2,272コマの作業用シートを書き出す';renderCards();});
 renderCards();requestAnimationFrame(frame);
 </script>
