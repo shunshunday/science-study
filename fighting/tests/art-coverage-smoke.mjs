@@ -113,8 +113,22 @@ for(const [shape,rows] of Object.entries(PROJECTILE_BITMAPS)){
 assert.deepEqual(PIXEL_WEAPON_TRAIL_TYPES,['sword','staff','hammer','claw','fist','gun','whip','club','tail','wing','fan'],'weapon trails must cover eleven distinct equipment archetypes');
 assert.equal(typeof drawPixelMoveEffect,'function','animated pixel move-effect renderer missing');
 assert.equal(typeof drawPixelWeaponTrail,'function','weapon-specific pixel trail renderer missing');
+
+const spriteLiveAttackFace=sprite.includes("attack=state.startsWith('attack-')");
+assert.ok(spriteLiveAttackFace,'live attack-* states must trigger expressive fighter faces');
+assert.ok(sprite.includes("if(state.startsWith('attack-')||state==='jab'||state.startsWith('smash')"),'Mr. Game & Watch attack props must recognize live attack-* states');
+assert.ok(sprite.includes("const attackMove=state.startsWith('attack-')?state.slice(7):state;"),'Nega-Shantae form changes must classify live move keys');
+
 const pixelRecorder={ops:0,imageOps:0,depth:0,save(){this.depth++;},restore(){this.depth--;assert.ok(this.depth>=0,'pixel renderer must not pop caller context state');},translate(){},scale(){},fillRect(){this.ops++;},drawImage(){this.imageOps++;}};
 const authoredOpsStart=pixelRecorder.ops;
+
+const trailOpsStart=pixelRecorder.ops;
+drawPixelWeaponTrail(pixelRecorder,{phase:4,progress:.62,color:'#e7f4ff',light:'#fff',weapon:'sword',state:'attack-fsmash'});
+assert.ok(pixelRecorder.ops>trailOpsStart,'live attack-fsmash must render its sword trail');
+const rapidTrailOps=pixelRecorder.ops;
+drawPixelWeaponTrail(pixelRecorder,{phase:3,progress:.45,color:'#e7f4ff',light:'#fff',weapon:'fist',state:'attack-rapid'});
+assert.ok(pixelRecorder.ops>rapidTrailOps,'live attack-rapid must render its attack trail');
+
 for(const id of FIGHTER_CEL_IDS)for(const state of PIXEL_CEL_STATES)for(const sample of [0,8,16,24])assert.equal(drawAuthoredPixelCel(pixelRecorder,id,state,sample,0,0,56,72),true,id+' '+state+' must render every authored pixel pose');
 assert.ok(pixelRecorder.ops-authoredOpsStart>=GENERATED_PIXEL_POSE_SAMPLE_COUNT*12,'generated cel-review samples must render visible pixel clusters');
 const previousImage=globalThis.Image;
