@@ -13,8 +13,8 @@ label{font-size:12px;color:#bbcae1}select,input,button{background:#1c2b47;color:
 button{cursor:pointer}button:hover{background:#2b4267}button.primary{background:#735c2b;border-color:#cfae65}
 main{display:grid;grid-template-columns:minmax(340px,600px) minmax(260px,1fr);gap:18px;padding:18px;max-width:1180px;margin:auto}
 .panel{background:#101c31;border:1px solid #304463;border-radius:10px;padding:14px}
-.stage{width:448px;height:576px;max-width:100%;background-color:#192944;background-image:linear-gradient(45deg,#223653 25%,transparent 25%),linear-gradient(-45deg,#223653 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#223653 75%),linear-gradient(-45deg,transparent 75%,#223653 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0;overflow:hidden;touch-action:none;border:1px solid #61799f;border-radius:4px}
-#cel{width:448px;height:576px;display:block;image-rendering:pixelated;cursor:crosshair;touch-action:none}
+.stage{width:432px;height:552px;max-width:100%;background-color:#192944;background-image:linear-gradient(45deg,#223653 25%,transparent 25%),linear-gradient(-45deg,#223653 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#223653 75%),linear-gradient(-45deg,transparent 75%,#223653 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0;overflow:hidden;touch-action:none;border:1px solid #61799f;border-radius:4px}
+#cel{width:432px;height:552px;display:block;image-rendering:pixelated;cursor:crosshair;touch-action:none}
 .palette{display:grid;grid-template-columns:repeat(8,32px);gap:6px;margin:12px 0}
 .swatch{width:32px;height:32px;padding:0;border:2px solid #60789b;border-radius:5px}
 .swatch.active{outline:2px solid #f3d27d;outline-offset:2px}
@@ -28,7 +28,7 @@ main{display:grid;grid-template-columns:minmax(340px,600px) minmax(260px,1fr);ga
 #progressText{font-size:12px;color:#d9e8fb;font-variant-numeric:tabular-nums}
 .note{color:#a8b7ce;font-size:12px;line-height:1.55}
 h2{font-size:14px;margin:0 0 9px;color:#f1d58e}
-@media(max-width:850px){main{grid-template-columns:1fr;padding:10px}.stage,#cel{width:min(100%,448px);height:auto;aspect-ratio:56/72}header{position:static}}
+@media(max-width:850px){main{grid-template-columns:1fr;padding:10px}.stage,#cel{width:min(100%,448px);height:auto;aspect-ratio:72/92}header{position:static}}
 </style>
 </head>
 <body>
@@ -44,8 +44,8 @@ h2{font-size:14px;margin:0 0 9px;color:#f1d58e}
 </header>
 <main>
  <section class="panel">
-  <h2>ピクセルキャンバス（56 × 72）</h2>
-  <div class="stage"><canvas id="cel" width="56" height="72"></canvas></div>
+  <h2>ピクセルキャンバス（72 × 92）</h2>
+  <div class="stage"><canvas id="cel" width="72" height="92"></canvas></div>
   <div class="tools">
    <button id="brush" class="primary">ペン</button><button id="eraser">消しゴム</button>
    <button id="undo">元に戻す</button><button id="clear">全消去</button><button id="copyPrev">前コマを複製</button><button id="onionSkin" aria-pressed="true">前コマ透かし ON</button>
@@ -66,7 +66,7 @@ h2{font-size:14px;margin:0 0 9px;color:#f1d58e}
    <button id="importAtlas" class="primary">全2,272コマPNGを一括取込</button><input id="atlasFile" type="file" accept="image/png" hidden>
    <button id="exportAtlas">全アトラスPNG出力</button></div>
   <p class="note">キャラクター・アニメーション・フレーム番号ごとに独立した画像を保存します。手描きしたコマは自動補間されず、指定したフレームでそのまま表示されます。未作成のコマは従来の描画を使います。</p>
-  <p class="note">キャンバスは56×72ピクセルです。横32コマ（1792×72）または縦32コマ（56×2304）のPNGで1動作を一括登録できます。全動作は横32コマ×縦71段（1792×5112）のPNGを一度に読み込めます。</p>
+  <p class="note">キャンバスは72×92ピクセルです（ゲーム内キャラクター描画のネイティブ解像度）。横32コマ（2304×92）または縦32コマ（72×2944）のPNGで1動作を一括登録できます。全動作は横32コマ×縦71段（2304×6532）のPNGで一括登録できます。旧56×72シートも読み込み時に最近傍補間で変換できます。</p>
   <p class="note">「ゲーム同梱JSを書き出す」で hand-drawn-cel-assets.js を生成し、fighting/src/render/hand-drawn-cel-assets.js としてリポジトリに置けば、他の端末・配布版にも反映されます。エディターのローカル保存はプレビュー用です。</p>
   <p class="note">本家の画像を取り込まず、独自に描いたピクセル素材を保存するための編集画面です。</p>
  </aside>
@@ -74,6 +74,7 @@ h2{font-size:14px;margin:0 0 9px;color:#f1d58e}
 <script type="module">
 import {FIGHTERS} from './src/catalog/fighters.js';
 import {SPRITE_FRAME_STATES,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT} from './src/render/fighter-sprite.js';
+const CW=SPRITE_FRAME_WIDTH,CH=SPRITE_FRAME_HEIGHT;
 const STORE='fighting-handdrawn-cels-v1',REVISION='fighting-handdrawn-cels-revision';
 const colors=[
  ['インク','#182235'],['白','#fff5df'],['主色','#db504d'],['青','#3976b7'],
@@ -123,17 +124,17 @@ async function loadFrame(){
    if(previous){
     const ghost=await imageFor(previous);
     if(token!==frameLoadToken)return;
-    ctx.globalAlpha=.22;ctx.drawImage(ghost,0,0,56,72);ctx.globalAlpha=1;
+    ctx.globalAlpha=.22;ctx.drawImage(ghost,0,0,CW,CH);ctx.globalAlpha=1;
    }else if(atlasImage){
-    ctx.globalAlpha=.22;ctx.drawImage(atlasImage,(frame-1)*56,atlasState*72,56,72,0,0,56,72);ctx.globalAlpha=1;
+    ctx.globalAlpha=.22;ctx.drawImage(atlasImage,(frame-1)*CW,atlasState*CH,CW,CH,0,0,CW,CH);ctx.globalAlpha=1;
    }
   }
   if(source){
    const image=await imageFor(source);
    if(token!==frameLoadToken)return;
-   ctx.globalAlpha=1;ctx.drawImage(image,0,0,56,72);
+   ctx.globalAlpha=1;ctx.drawImage(image,0,0,CW,CH);
   }else if(atlasImage){
-   ctx.globalAlpha=1;ctx.drawImage(atlasImage,frame*56,atlasState*72,56,72,0,0,56,72);
+   ctx.globalAlpha=1;ctx.drawImage(atlasImage,frame*CW,atlasState*CH,CW,CH,0,0,CW,CH);
   }
  }catch(error){if(token===frameLoadToken)say('フレーム画像を読み込めません: '+error.message);}
  frameLabel.textContent=String(frame+1).padStart(2,'0')+' / 32';
@@ -151,8 +152,8 @@ function makePalette(){
  colorName.textContent=colors[selectedColor][0];
 }
 function paint(event){
- const rect=canvas.getBoundingClientRect(),x=Math.floor((event.clientX-rect.left)/rect.width*56),y=Math.floor((event.clientY-rect.top)/rect.height*72);
- if(x<0||x>=56||y<0||y>=72)return;
+ const rect=canvas.getBoundingClientRect(),x=Math.floor((event.clientX-rect.left)/rect.width*CW),y=Math.floor((event.clientY-rect.top)/rect.height*CH);
+ if(x<0||x>=CW||y<0||y>=CH)return;
  const size=Number(brushSize.value),half=Math.floor(size/2);
  const color=tool==='eraser'||selectedColor===15?null:colors[selectedColor][1];
  ctx.fillStyle=color||'rgba(0,0,0,0)';
@@ -172,7 +173,7 @@ document.getElementById('onionSkin').addEventListener('click',event=>{
  onionSkin=!onionSkin;event.currentTarget.textContent='前コマ透かし '+(onionSkin?'ON':'OFF');
  event.currentTarget.setAttribute('aria-pressed',String(onionSkin));loadFrame();
 });
-document.getElementById('copyPrev').addEventListener('click',()=>{const frame=Math.max(0,Number(frameRange.value)-1);const source=data[fighterSelect.value]?.[stateSelect.value]?.[frame];if(!source){say('ひとつ前のコマはまだ保存されていません。');return;}const image=new Image();image.onload=()=>{drawBlank();ctx.drawImage(image,0,0,56,72);};image.src=source;});
+document.getElementById('copyPrev').addEventListener('click',()=>{const frame=Math.max(0,Number(frameRange.value)-1);const source=data[fighterSelect.value]?.[stateSelect.value]?.[frame];if(!source){say('ひとつ前のコマはまだ保存されていません。');return;}const image=new Image();image.onload=()=>{drawBlank();ctx.drawImage(image,0,0,CW,CH);};image.src=source;});
 function saveFrame(){
  const id=fighterSelect.value,state=stateSelect.value,frame=frameRange.value;
  data[id]??={};data[id][state]??={};data[id][state][frame]=canvas.toDataURL('image/png');
@@ -181,12 +182,12 @@ function saveFrame(){
 }
 document.getElementById('save').addEventListener('click',saveFrame);
 document.getElementById('exportPng').addEventListener('click',()=>{const a=document.createElement('a');a.download=frameKey().replaceAll('/','-')+'.png';a.href=canvas.toDataURL('image/png');a.click();});
-document.getElementById('exportJson').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({format:'fighting-handdrawn-cels-v1',width:56,height:72,cels:data},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='fighting-handdrawn-cels.json';a.click();URL.revokeObjectURL(url);});
+document.getElementById('exportJson').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({format:'fighting-handdrawn-cels-v1',width:CW,height:CH,cels:data},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='fighting-handdrawn-cels.json';a.click();URL.revokeObjectURL(url);});
 document.getElementById('importJson').addEventListener('click',()=>fileInput.click());
 document.getElementById('exportModule').addEventListener('click',()=>{
  const body=JSON.stringify(data);
  const source='// Generated by fighting/cel-editor.html. Commit this file to bundle hand-drawn art.'+String.fromCharCode(10)+
-  'export const HAND_DRAWN_CEL_ASSETS=Object.freeze({format:"fighting-handdrawn-cels-v1",width:56,height:72,cels:'+body+',atlases:'+JSON.stringify(atlases)+'});'+String.fromCharCode(10);
+  'export const HAND_DRAWN_CEL_ASSETS=Object.freeze({format:"fighting-handdrawn-cels-v1",width:'+CW+',height:'+CH+',cels:'+body+',atlases:'+JSON.stringify(atlases)+'});'+String.fromCharCode(10);
  const blob=new Blob([source],{type:'text/javascript;charset=utf-8'}),url=URL.createObjectURL(blob);
  const a=document.createElement('a');a.href=url;a.download='hand-drawn-cel-assets.js';a.click();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -206,7 +207,7 @@ atlasFileInput.addEventListener('change',async()=>{
  try{
   const image=new Image();url=URL.createObjectURL(file);
   await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;image.src=url;});
-  const width=56*32,height=72*SPRITE_FRAME_STATES.length;
+  const width=CW*32,height=CH*SPRITE_FRAME_STATES.length;
   if(image.width!==width||image.height!==height)throw new Error('Full fighter atlas must be '+width+'×'+height+' pixels (32 columns × '+SPRITE_FRAME_STATES.length+' animation rows).');
   const dataUrl=await new Promise((resolve,reject)=>{
    const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);
@@ -224,15 +225,18 @@ sheetFileInput.addEventListener('change',async()=>{
  try{
   const image=new Image();url=URL.createObjectURL(file);
   await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=reject;image.src=url;});
-  const horizontal=image.width===56*32&&image.height===72;
-  const vertical=image.width===56&&image.height===72*32;
-  if(!horizontal&&!vertical)throw new Error('32 frames must be 1792×72 or 56×2304 pixels');
+  const legacyHorizontal=image.width===56*32&&image.height===72;
+  const legacyVertical=image.width===56&&image.height===72*32;
+  const horizontal=image.width===CW*32&&image.height===CH;
+  const vertical=image.width===CW&&image.height===CH*32;
+  if(!horizontal&&!vertical&&!legacyHorizontal&&!legacyVertical)throw new Error('32 frames must be 2304×92 or 72×2944 pixels (legacy 1792×72 / 56×2304 also accepted)');
+  const sourceW=(legacyHorizontal||legacyVertical)?56:CW,sourceH=(legacyHorizontal||legacyVertical)?72:CH;
   const id=fighterSelect.value,state=stateSelect.value;
   data[id]??={};data[id][state]??={};
   for(let frame=0;frame<32;frame++){
    drawBlank();
-   const sx=horizontal?frame*56:0,sy=vertical?frame*72:0;
-   ctx.drawImage(image,sx,sy,56,72,0,0,56,72);
+   const sx=(horizontal||legacyHorizontal)?frame*sourceW:0,sy=(vertical||legacyVertical)?frame*sourceH:0;
+   ctx.imageSmoothingEnabled=false;ctx.drawImage(image,sx,sy,sourceW,sourceH,0,0,CW,CH);
    data[id][state][String(frame)]=canvas.toDataURL('image/png');
   }
   saveAll();frameRange.value='0';await loadFrame();
@@ -240,7 +244,7 @@ sheetFileInput.addEventListener('change',async()=>{
  }catch(error){say('PNGを読み込めませんでした: '+error.message);}
  finally{if(url)URL.revokeObjectURL(url);sheetFileInput.value='';}
 });
-fileInput.addEventListener('change',async()=>{const file=fileInput.files?.[0];if(!file)return;try{const parsed=JSON.parse(await file.text());if(parsed.format!=='fighting-handdrawn-cels-v1'||parsed.width!==56||parsed.height!==72||!parsed.cels)throw new Error('format');data=parsed.cels;saveAll();loadFrame();say('手描きフレームJSONを読み込みました。');}catch{say('JSON形式が違うか、データが壊れています。');}fileInput.value='';});
+fileInput.addEventListener('change',async()=>{const file=fileInput.files?.[0];if(!file)return;try{const parsed=JSON.parse(await file.text());if(parsed.format!=='fighting-handdrawn-cels-v1'||(parsed.width!==CW||parsed.height!==CH)&&(parsed.width!==56||parsed.height!==72)||!parsed.cels)throw new Error('format');data=parsed.cels;saveAll();loadFrame();say('手描きフレームJSONを読み込みました。');}catch{say('JSON形式が違うか、データが壊れています。');}fileInput.value='';});
 function saveAll(){
  const revision=String(Date.now());
  try{localStorage.setItem(STORE,JSON.stringify(data));localStorage.setItem('fighting-handdrawn-atlases-v1',JSON.stringify(atlases));localStorage.setItem(REVISION,revision);}
