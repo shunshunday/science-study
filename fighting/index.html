@@ -133,9 +133,10 @@
 
     (async () => {
       try {
-        await loadScript("visual.js");
-        await loadScript("audio.js");
-        await loadScript("perihelion.js");
+        const gameBase = "/science-study/fighting/";
+        await loadScript(gameBase + "visual.js");
+        await loadScript(gameBase + "audio.js");
+        await loadScript(gameBase + "perihelion.js");
       } catch (error) {
         showError(error);
       }
