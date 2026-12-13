@@ -45,7 +45,7 @@ The relay uses host-run simulation and client input forwarding for casual matche
 - `src/render/fighter-visuals.js` contains individual silhouette, outfit, headgear, weapon, wing, tail, and species descriptors for the full roster.
 - `src/render/fighter-animation.js` maps simulation state to 71 atlas states, including sixteen distinct normal-attack clips, four special directions, walk/run/dash, get-up actions, launch, respawn, victory, and KO. The sprite layer has 1,248 character-specific normal-attack pose tracks and 312 move-aware special pose tracks.
 - `src/render/fighter-sprite.js` draws crisp low-resolution pixel-art sprites with articulated limbs, signature weapons, species-specific silhouettes, and per-character FX families. The same renderer is used in matches, portraits, and character select. The form catalog includes Solo Climbers, Marth playstyles, Classic Game & Watch, Auraless Lucario, Smash Mega Man/Little Mac, Shantae transformations, and Greymon.
-- `animation-lab.html` is a roster-wide preview page for inspecting poses and palette variants.
+- `animation-lab.html` is a roster-wide preview page for inspecting poses and palette variants, selecting a fighter, stepping through exact stored animation-atlas cels, and exporting the selected frame as PNG.
 - `src/core/match.js` and `src/catalog/stages.js` implement arena-specific hazards, including gravity wells, conveyors, vanishing/spring platforms, laser sweeps, shockwaves and meteor rain; the HUD identifies the active arena rule.
 - `src/sound.js` synthesizes fighter and weapon-family timbres with layered overtones and receives each attack/special move identity.
 
