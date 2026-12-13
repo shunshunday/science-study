@@ -216,7 +216,7 @@ assert.ok(sprite.includes('getFrameAtlasStatus(f)')&&sprite.includes('drawFrameC
 assert.ok(sprite.includes('drawAuthoredFrameIndex(ctx,f,state,sampleIndex')&&sprite.includes('fighting-handdrawn-cels-v1'),'saved hand-drawn cels must override atlas frames in battle rendering');
 assert.ok(sprite.includes('drawAuthoredPixelCel(ctx,f.id,authoredState,authoredFrame')&&sprite.includes('HAND_DRAWN_PIXEL_CEL_COVERAGE[f.id]'),'original authored sprite designs must render in battle and bypass atlas baking for covered fighters');
 assert.ok(celEditor.includes('56 × 72')&&celEditor.includes('fighting-handdrawn-cels-v1')&&celEditor.includes('canvas.toDataURL(\'image/png\')'),'hand-drawn cel editor must save independent 56x72 character/state/frame PNG cels');
-for(const control of ['frameRange','brush','eraser','undo','copyPrev','exportJson','importJson','save'])assert.ok(celEditor.includes("getElementById('"+control+"')"),'cel editor missing control '+control);
+for(const control of ['frame','brush','eraser','undo','copyPrev','exportJson','importJson','save'])assert.ok(celEditor.includes("getElementById('"+control+"')"),'cel editor missing control '+control);
 for(const control of ['frameRange','framePrev','frameNext','frameReadout','saveFrame','drawFrameCell(c,actor,reviewState(),reviewFrame'])assert.ok(animationLab.includes(control),'animation lab missing exact frame-review control '+control);
 assert.ok(animationLab.includes('toDataURL(\'image/png\')'),'animation lab must export the selected frame as a PNG');
 assert.ok(sprite.includes('drawPixelMoveEffect(c,family,phase'), 'fighter attacks and specials must use bitmap pixel-art effects');
