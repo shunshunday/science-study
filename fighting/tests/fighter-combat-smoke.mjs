@@ -13,6 +13,17 @@ import {soundTimbreFor} from '../src/sound.js';
 const read=(p)=>readFileSync(new URL(p,import.meta.url),'utf8');
 assert.equal(FIGHTERS.length,78,'the roster should remain 78 fighters');
 assert.equal(Object.keys(FIGHTER_MOVESETS).length,78,'every fighter must have a combat profile');
+const allSpecialSpecs=FIGHTERS.flatMap(def=>movesetFor(def.id).specials);
+assert.equal(allSpecialSpecs.length,312,'every fighter must have four special move signatures');
+assert.ok(allSpecialSpecs.every(move=>Number.isFinite(move.pathAmplitude)&&Number.isFinite(move.pathFrequency)&&Number.isFinite(move.pathPhase)&&Number.isFinite(move.pathSpeed)&&Number.isFinite(move.hitstopScale)&&Number.isFinite(move.shakeScale)),'every special must have authored path and impact tuning');
+assert.ok(new Set(allSpecialSpecs.map(move=>[move.pathAmplitude,move.pathFrequency,move.pathPhase,move.pathSpeed].join(':'))).size>=300,'special projectile motion envelopes must be individually tuned across the roster');
+const projectileHitMatch=createMatch({stageId:STAGES[0].id,players:[{slot:0,fighterId:'mario',kind:'human'},{slot:1,fighterId:'link',kind:'human'}],rules:{stocks:3,time:0,mode:'free-for-all',items:'off'}});
+const projectileVictim=projectileHitMatch.players[1];projectileVictim.invul=0;projectileVictim.dodge=0;
+projectileHitMatch.projectiles=[{kind:'signature-area',owner:0,fighterId:'mario',x:projectileVictim.x,y:projectileVictim.y-18,vx:0,vy:0,life:1,r:26,damage:12,base:10,angle:.4,age:0,gravityless:true,hitstopScale:1.2,shakeScale:1.1,effectFamily:'fire',moveName:'test-signature',hit:new Set()}];
+updateMatch(projectileHitMatch,{},1/60);
+assert.ok(projectileHitMatch.hitstop>.02,'special projectile hits must produce hitstop');
+assert.ok(projectileHitMatch.shake>2,'special projectile hits must produce camera shake');
+assert.ok(projectileHitMatch.effects.some(effect=>effect.type==='hit'&&effect.intensity>0&&effect.moveKey==='test-signature'),'special projectile hits must create move-specific impact effects');
 const fighterSoundProfiles=FIGHTERS.map(def=>soundTimbreFor(def.id+':jab'));
 const soundVariants=new Set(fighterSoundProfiles.map(profile=>[
  profile.kind,profile.pitch.toFixed(4),profile.layerRatio.toFixed(3),profile.layerLevel.toFixed(3),profile.phase
