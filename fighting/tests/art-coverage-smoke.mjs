@@ -5,6 +5,7 @@ import {STAGES} from '../src/catalog/stages.js';
 import {SPRITE_FRAMES_PER_STATE,SPRITE_FRAME_STATES,SPRITE_FRAMES_PER_FIGHTER,spriteFrameCountForFighter,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT,weaponTrailTypeForProp} from '../src/render/fighter-sprite.js';
 import {PIXEL_EFFECT_FAMILIES,PIXEL_EFFECT_PATTERN_COUNT,PIXEL_PROJECTILE_KINDS,PIXEL_PROJECTILE_SHAPES,PROJECTILE_BITMAPS,PIXEL_WEAPON_TRAIL_TYPES,drawPixelProjectile,drawPixelWorldEffect,drawPixelMoveEffect,drawPixelWeaponTrail,resolvePixelEffectFamily,pixelCharacterGlyphRows,drawPixelCharacterGlyph} from '../src/render/pixel-effects.js';
 import {VISUALS} from '../src/render/fighter-visuals.js';
+import {FIGHTER_CEL_IDS,PIXEL_CEL_STATES,HAND_DRAWN_PIXEL_CEL_COUNT,HAND_DRAWN_PIXEL_CELS_PER_FIGHTER,HAND_DRAWN_PIXEL_CEL_COVERAGE,drawAuthoredPixelCel} from '../src/render/hand-drawn-pixel-cels.js';
 import {finalSmashSpec} from '../src/catalog/fighter-movesets.js';
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
@@ -28,6 +29,12 @@ assert.equal(SPRITE_FRAME_STATES.length,71,'the sprite atlas must cover all 71 p
 assert.equal(SPRITE_FRAMES_PER_FIGHTER,2272,'each fighter must have exactly 2,272 raster animation frames');
 assert.equal(SPRITE_FRAME_WIDTH,56,'atlas cells must preserve more character pixel detail');
 assert.equal(SPRITE_FRAME_HEIGHT,72,'atlas cells must preserve more character pixel detail');
+assert.deepEqual(FIGHTER_CEL_IDS,['mario','luigi','link','samus','yoshi','kirby','pikachu','sonic'],'the first original pixel-art pass must cover eight distinct fighter designs');
+assert.equal(HAND_DRAWN_PIXEL_CELS_PER_FIGHTER,32,'each initial fighter design must contain 8 action families × 4 authored pose cels');
+assert.equal(HAND_DRAWN_PIXEL_CEL_COUNT,256,'the initial hand-authored pixel pass must contain 256 unique key cels');
+assert.equal(PIXEL_CEL_STATES.length,8,'the pixel cel set must provide eight action families');
+assert.equal(typeof drawAuthoredPixelCel,'function','live battle renderer must expose the original pixel cel drawing function');
+for(const id of FIGHTER_CEL_IDS)assert.equal(HAND_DRAWN_PIXEL_CEL_COVERAGE[id].length,8,id+' must cover all eight authored cel actions');
 assert.equal(PIXEL_EFFECT_FAMILIES.length,38,'effect atlas must include the full 38-family pixel vocabulary');
 assert.ok(PIXEL_EFFECT_PATTERN_COUNT>=450,'38 families must carry 12-row bitmap motifs, not a single generic mark');
 assert.equal(typeof drawPixelProjectile,'function','every named projectile needs a pixel-art renderer');
@@ -204,6 +211,7 @@ assert.ok(sprite.includes('SPRITE_FRAME_WIDTH'), 'atlas must use compact nearest
 assert.ok(sprite.includes('Math.round(pixels[i]/8)*8')&&sprite.includes('Math.round(pixels[i+1]/8)*8')&&sprite.includes('Math.round(pixels[i+2]/8)*8'),'atlas color quantization must preserve more shade steps');
 assert.ok(sprite.includes('getFrameAtlasStatus(f)')&&sprite.includes('drawFrameCell(ctx,f,state,sampleIndex'),'frame-by-frame cel review must access exact stored atlas samples');
 assert.ok(sprite.includes('drawAuthoredFrameIndex(ctx,f,state,sampleIndex')&&sprite.includes('fighting-handdrawn-cels-v1'),'saved hand-drawn cels must override atlas frames in battle rendering');
+assert.ok(sprite.includes('drawAuthoredPixelCel(ctx,f.id,authoredState,authoredFrame')&&sprite.includes('HAND_DRAWN_PIXEL_CEL_COVERAGE[f.id]'),'original authored sprite designs must render in battle and bypass atlas baking for covered fighters');
 assert.ok(celEditor.includes('56 × 72')&&celEditor.includes('fighting-handdrawn-cels-v1')&&celEditor.includes('canvas.toDataURL(\'image/png\')'),'hand-drawn cel editor must save independent 56x72 character/state/frame PNG cels');
 for(const control of ['frameRange','brush','eraser','undo','copyPrev','exportJson','importJson','save'])assert.ok(celEditor.includes("getElementById('"+control+"')"),'cel editor missing control '+control);
 for(const control of ['frameRange','framePrev','frameNext','frameReadout','saveFrame','drawFrameCell(c,actor,reviewState(),reviewFrame'])assert.ok(animationLab.includes(control),'animation lab missing exact frame-review control '+control);
