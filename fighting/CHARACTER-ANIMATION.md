@@ -112,7 +112,7 @@ This section supersedes the older variant and animation counts above where they 
 
 - The renderer now defines **71 playable animation states × 32 sampled raster frames = 2,272 frame images per fighter** (177,216 raster frames across the 78 base roster entries when each is baked once).
 - Each base fighter, costume, and selectable form is assigned a separate lazy-built atlas key. The atlas is baked in small animation-frame batches to avoid freezing the battle loop; up to six atlases are kept in memory for six-player matches.
-- Every 72×92 pose is alpha-thresholded and color-quantized, then stored in a 48×62 atlas cell; the live canvas nearest-neighbor scales the cell back to fighter display size. Once the atlas for that appearance is ready, live battle drawing samples the corresponding cell by animation state and normalized clip phase; before that it uses the normal live Canvas render.
+- Every 72×92 pose is alpha-thresholded and color-quantized, then stored in a 56×72 atlas cell; the live canvas nearest-neighbor scales the cell back to fighter display size. Once the atlas for that appearance is ready, live battle drawing samples the corresponding cell by animation state and normalized clip phase; before that it uses the normal live Canvas render.
 - The 2,272 count is the number of generated raster animation frames, **not 2,272 separately hand-pixeled drawings**. They are sampled from this project's original per-character drawing rules, rigs and pose tracks. The new atlas system does not turn the existing shared procedural body construction into 78 hand-authored sprite sheets, and it does not establish visual parity with Crusade.
 - CI now checks the 2,272-frame count for every roster entry, confirms the atlas is consumed by the live renderer, and verifies the pixel-grid pass is part of baking. This is structural/source coverage; an actual browser screenshot review is still required.
 
@@ -129,7 +129,7 @@ This section supersedes the older variant and animation counts above where they 
 - Replaced smooth circular/blurred special-move overlays and vector weapon arcs with bitmap effects built from discrete pixel cells. The effect renderer has 24+ named families, including fire, explosion, ice, electric, slash, psychic, wind, tech, nature, star, water, poison, dark, light, metal, ink, glitch and retro.
 - Every family has a hand-authored 12×12 bitmap silhouette with palette ramps, dark outline pixels, bright core pixels and animated pixel debris. Fighter ID, move state, direction, palette and pose phase alter placement, flip and burst timing.
 - Sword, staff, hammer and claw trails use stepped pixel clusters rather than anti-aliased Canvas arcs. Signature marks used by special projectiles and Final Smash are also bitmap stamps.
-- Animation density is 71 live states ×32 samples = **2,272 raster frames per fighter**. Each atlas is a 32-column sheet with 48×62 cells, nearest-neighbor expanded for crisp presentation. Six appearance atlases remain the memory cap and generation is batched.
+- Animation density is 71 live states ×32 samples = **2,272 raster frames per fighter**. Each atlas is a 32-column sheet with 56×72 cells, nearest-neighbor expanded for crisp presentation. Six appearance atlases remain the memory cap and generation is batched.
 - These are procedural pixel-art bitmap compositions generated from authored patterns and the existing fighter-specific pose renderer. They are not 1,760 separately hand-drawn full-body images and do not prove visual parity with Crusade. Full browser screenshot review is still required.
 
 
@@ -187,9 +187,15 @@ The above are code-rendering and deterministic smoke checks, not screenshot-base
 - This is procedural pixel-art identity detail, not a substitute for 78 individually hand-drawn attack-effect sheets or a screenshot-level visual comparison against Crusade.
 
 
+### Frame-by-frame inspection pipeline — 2026-12-13
+
+- The animation lab can select a fighter, scrub the 32 stored samples of the selected animation state, step one sample backward/forward, and export the currently displayed cel as PNG.
+- The renderer exposes the exact stored atlas cell through `drawFrameCell` and reports whether an appearance atlas is missing, building or ready. The smoke test checks that attack names resolve to their true `attack-*` atlas state.
+- This is an inspection/export workflow for individual generated cels. It does **not** mean the full roster's 177,216 cels have been independently hand-drawn. Replacing generated body poses with independently authored pixel drawings remains a separate art-production task and requires visual review of each fighter and action.
+
 ### Higher-detail raster atlas cells — 2026-12-11
 
-- Increased sampled animation atlas cells from 48×62 to **48×62 pixels**, preserving more of the original 72×92 character drawing before nearest-neighbor display scaling.
+- Increased sampled animation atlas cells from 48×62 to **56×72 pixels**, preserving more of the original 72×92 character drawing before nearest-neighbor display scaling. Color quantization now rounds in 8-step increments instead of 17-step increments, retaining finer highlights and shadows.
 - Expanded the atlas from 55 to 71 states and from 1,760 to 2,272 raster samples per base fighter and six-atlas cache ceiling; this raises worst-case six-atlas pixel storage by about 44%, so it remains a deliberate quality/memory trade-off rather than a free increase.
 - CI now asserts the larger frame dimensions. This remains generated raster animation, not 2,272 independent hand-drawn frames per fighter.
 
