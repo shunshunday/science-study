@@ -209,3 +209,11 @@ footer{display:flex;justify-content:space-between;padding:15px 0;border-top:1px 
  #screen-select .fighter-portrait{width:48px;height:43px}
  #screen-select .fighter-card strong{font-size:8px}
 }
+
+/* Performance and accessibility controls for the battle presentation. */
+#screen-options .range-setting{display:flex;flex-direction:column;gap:9px}
+#screen-options .range-setting output{color:var(--cyan);font-weight:900;font-size:12px}
+#screen-options input[type="range"]{width:100%;accent-color:#78ddeb;cursor:pointer}
+#screen-options input[type="checkbox"]{accent-color:#78ddeb}
+#arena{image-rendering:pixelated}
+@media(prefers-reduced-motion:reduce){.menu-card,.primary,.secondary{transition:none!important}}
