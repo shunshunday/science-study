@@ -505,7 +505,8 @@ export function drawPixelProjectile(ctx,p={},kind="impact"){
 }
 export function drawPixelWorldEffect(ctx,e={}){
  const life=Math.max(0,Math.min(1,(e.life||0)/(e.max||1))),age=1-life;
- const radius=14+age*52,family=familyOf(e.effectFamily||e.effect||(e.type==="final-smash"?"star":"impact"));
+ const intensity=Math.max(.7,Math.min(2.2,Number(e.intensity)||1));
+ const radius=(14+age*52)*intensity,family=familyOf(e.effectFamily||e.effect||(e.type==="final-smash"?"star":"impact"));
  const pal=paletteFor(family,e.color||"#fff",e.light||"#fff"),tick=Math.floor(age*24),seed=String(e.id||e.kind||family).split("").reduce((n,ch)=>n+ch.charCodeAt(0),0);
  ctx.save();ctx.translate(snap(e.x||0),snap(e.y||0));ctx.globalAlpha=Math.max(.18,life);
  if(e.type==="ko"){
