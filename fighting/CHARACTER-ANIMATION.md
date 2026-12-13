@@ -187,6 +187,13 @@ The above are code-rendering and deterministic smoke checks, not screenshot-base
 - This is procedural pixel-art identity detail, not a substitute for 78 individually hand-drawn attack-effect sheets or a screenshot-level visual comparison against Crusade.
 
 
+### Initial authored pixel-grid sprite pass — 2026-12-13
+
+- Added original 14×18 pixel-grid character designs for Mario, Luigi, Link, Samus, Yoshi, Kirby, Pikachu, Sonic, Donkey Kong, Fox, Bowser, Peach, Ness, Captain Falcon, Jigglypuff and Marth.
+- Each of these 16 characters has eight authored action families (idle, walk, jump, jab, smash, neutral special, hurt and victory) with four distinct hand-specified key poses per action: **512 authored key-pose cels total**.
+- The live renderer prefers the pixel-grid art for these covered actions, then user-saved individual PNG cels, then the generated atlas / procedural drawing for unsupported states. Covered fighters no longer spend time baking a generated atlas just to replace it.
+- The key-pose data is hand-authored original low-resolution pixel art. The four poses are sampled across the 32 animation phases; they are **not** 32 independently hand-painted frames for every action. The remaining 62 fighters still need their own sprite designs and a further frame-by-frame drawing pass.
+
 ### Frame-by-frame inspection pipeline — 2026-12-13
 
 - The animation lab can select a fighter, scrub the 32 stored samples of the selected animation state, step one sample backward/forward, and export the currently displayed cel as PNG.
