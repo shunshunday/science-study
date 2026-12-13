@@ -164,9 +164,8 @@ for(const id of FIGHTER_CEL_IDS){
 }
 assert.ok(spriteSheets.includes('authoredPixelCelFrame')&&spriteSheets.includes('CEL_PALETTES'),'each fighter atlas must be built from its own pixel design and palette');
 
-assert.ok(spriteSheets.includes('function transparentEdgeMatte(source)'),'legacy Mario sprite sheet must remove its opaque edge matte');
-assert.ok(spriteSheets.includes('pixels[index*4]-18')&&spriteSheets.includes('pixels[index*4+1]-28')&&spriteSheets.includes('pixels[index*4+2]-44'),'Mario sheet matte key must target only its known background palette colour');
-assert.ok(spriteSheets.includes('const visited=new Uint8Array(total),queue=new Int32Array(total)'),'matte removal must flood-fill only edge-connected pixels and preserve internal dark outlines');
+assert.ok(spriteSheets.includes('data:image/svg+xml;charset=utf-8,')&&spriteSheets.includes('authoredPixelCelFrame'),'fighter atlases must render their individual pixel-cel designs as crisp sprite images');
+assert.ok(spriteSheets.includes('CELL_W=72,CELL_H=92')&&spriteSheets.includes('imageSmoothingEnabled=false'),'fighter sprite images must use the native 72x92 pixel grid without smoothing');
 
 for(const id of FIGHTER_CEL_IDS)assert.equal(HAND_DRAWN_PIXEL_CEL_COVERAGE[id].length,8,id+' must cover all eight authored cel actions');
 assert.equal(PIXEL_EFFECT_FAMILIES.length,38,'effect atlas must include the full 38-family pixel vocabulary');
