@@ -13,6 +13,7 @@ main{padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(138
 .card{min-height:180px;border:1px solid #344664;background:linear-gradient(160deg,#1b2945,#10192c);border-radius:9px;padding:9px;text-align:center}
 canvas{display:block;width:90px;height:108px;margin:0 auto 5px;image-rendering:pixelated}.form-picker{width:100%;margin-top:6px;font-size:10px}.form-note{font-size:9px;color:#d6b9ef;min-height:24px;margin-top:4px}
 .name{font-size:12px;font-weight:800}.type{font-size:10px;color:#9fb0cd;margin-top:3px}
+.card.selected{border-color:#f0d27d;box-shadow:0 0 0 2px #f0d27d55,0 8px 22px #0008}.card{cursor:pointer}#frameRange{width:118px;vertical-align:middle;padding:0}#frameReadout{min-width:62px;font-variant-numeric:tabular-nums}
 .moves{font-size:9px;color:#cad7ea;line-height:1.45;margin-top:5px}
 footer{padding:16px;color:#8ea1c4;text-align:center;font-size:11px}
 </style>
@@ -25,6 +26,11 @@ footer{padding:16px;color:#8ea1c4;text-align:center;font-size:11px}
  <label>衣装 <select id="variant"><option value="0">通常</option><option value="1">2</option><option value="2">3</option><option value="3">4</option><option value="4">5</option><option value="5">6</option><option value="6">7</option><option value="7">8</option></select></label>
  <input id="search" placeholder="キャラクターを検索">
  <span id="count" class="muted"></span>
+ <button id="framePrev" type="button">◀ 1コマ戻る</button>
+ <label>フレーム <input id="frameRange" type="range" min="0" max="31" step="1" value="0"></label>
+ <button id="frameNext" type="button">1コマ進む ▶</button>
+ <span id="frameReadout" class="muted">1 / 32</span>
+ <button id="saveFrame" type="button">選択コマをPNG保存</button>
 </div></header>
 <main id="grid"></main><footer>全キャラクターのスプライト、衣装、専用形態、アニメーションを一覧で確認できます。</footer>
 <script type="module">
@@ -33,7 +39,8 @@ import {FighterSpriteRenderer} from './src/render/fighter-sprite.js';
 import {variantLabel} from './src/render/fighter-visuals.js';
 import {formsForFighter,formLabel} from './src/catalog/fighter-forms.js';
 const grid=document.getElementById('grid'),pose=document.getElementById('pose'),variant=document.getElementById('variant'),search=document.getElementById('search'),count=document.getElementById('count');
-const sprites=new FighterSpriteRenderer();let cards=[],last=0;
+const frameRange=document.getElementById('frameRange'),frameReadout=document.getElementById('frameReadout'),framePrev=document.getElementById('framePrev'),frameNext=document.getElementById('frameNext'),saveFrame=document.getElementById('saveFrame');
+const sprites=new FighterSpriteRenderer();let cards=[],last=0,selectedFighterId=FIGHTERS[0]?.id||null,reviewFrame=0;
 function makeActor(d,i){
  return {id:d.id,slot:i,variant:Number(variant.value),formId:'base',alive:true,koTimer:0,koClock:0,ledge:0,dodge:0,stun:0,hitClock:0,shield:0,specialTimer:0,specialClock:0,specialDirection:'neutral',attack:null,grounded:true,landTimer:0,landClock:0,spawnTimer:0,spawnClock:0,victory:false,jumps:0,vx:0,vy:0,animClock:0,facing:1,introTimer:0,introClock:0,tauntTimer:0,tauntClock:0,tauntIndex:0,finalSmashTimer:0,finalSmashClock:0,grabAttempt:0,grabbing:-1,grabbedBy:-1,grabbedTimer:0,pummelTimer:0,pummelClock:0,throwTimer:0,throwClock:0,turnTimer:0,turnClock:0,skidTimer:0,skidClock:0,dodge:0,dodgeClock:0,dodgeType:'spot',crouching:false,crawling:false,downed:false,downedTimer:0,downedClock:0,getupTimer:0,getupClock:0,getupType:'stand'};
 }
@@ -104,20 +111,37 @@ function renderCards(){
   };
   formPicker.value='base';formPicker.addEventListener('change',updateForm);updateForm();
   card.append(cv,name,type,formPicker,note,moves);grid.append(card);
+  card.addEventListener('click',()=>{selectedFighterId=d.id;cards.forEach(entry=>entry.card?.classList.toggle('selected',entry.d.id===selectedFighterId));});
+  item.card=card;if(d.id===selectedFighterId)card.classList.add('selected');
   item.updateForm=updateForm;cards.push(item);
  });
  const formCount=FIGHTERS.reduce((n,d)=>n+formsForFighter(d.id).length,0);
  count.textContent=cards.length+' fighters · '+formCount+' selectable forms';
 }
+function reviewState(){return pose.value==='special'?'special-neutral':pose.value;}
 function frame(now){
  const t=now/1000;
  for(const item of cards){
   setPose(item.actor,t);
   const c=item.cv.getContext('2d');c.clearRect(0,0,90,108);c.imageSmoothingEnabled=false;
-  sprites.draw(c,{...item.actor,x:45,y:65,w:42,h:66},t);
+  const actor={...item.actor,x:45,y:65,w:42,h:66};
+  if(item.d.id===selectedFighterId){
+   sprites.draw(c,actor,t);
+   if(!sprites.drawFrameCell(c,actor,reviewState(),reviewFrame,0,0,90,108))sprites.draw(c,actor,t);
+  }else sprites.draw(c,actor,t);
  }
+ frameReadout.textContent=(reviewFrame+1)+' / 32';
  requestAnimationFrame(frame);
 }
+function setReviewFrame(value){reviewFrame=Math.max(0,Math.min(31,Number(value)||0));frameRange.value=String(reviewFrame);}
+frameRange.addEventListener('input',()=>setReviewFrame(frameRange.value));
+framePrev.addEventListener('click',()=>setReviewFrame(reviewFrame-1));
+frameNext.addEventListener('click',()=>setReviewFrame(reviewFrame+1));
+saveFrame.addEventListener('click',()=>{
+ const item=cards.find(entry=>entry.d.id===selectedFighterId);if(!item)return;
+ const link=document.createElement('a');link.download=selectedFighterId+'-'+reviewState()+'-frame-'+String(reviewFrame+1).padStart(2,'0')+'.png';
+ link.href=item.cv.toDataURL('image/png');link.click();
+});
 pose.addEventListener('change',()=>{cards.forEach(x=>{x.actor.animClock=0;});});
 variant.addEventListener('change',()=>{cards.forEach(x=>{x.actor.variant=Number(variant.value);if(x.updateForm)x.updateForm();});});
 search.addEventListener('input',renderCards);
