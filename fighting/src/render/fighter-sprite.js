@@ -148,10 +148,10 @@ function limbBack(c,x,y,len,width,angle,color){
 function drawBack(c,v,state,pose,motion){
  if(v.id==='ice-climbers'&&(v.formId||'base')==='base'){
   // Nana is a second, pink-parka silhouette, offset left and behind Popo.
-  c.save();c.globalAlpha=.98;
+  c.save();c.translate(-4,-2);c.globalAlpha=.98;
   ellipse(c,13,22,10,10,'#e7c9d9',INK,1.4);
   poly(c,[[4,20],[5,9],[13,5],[22,9],[24,20],[18,16],[10,17]],'#f3edf0',INK,1.2);
-  rounded(c,4,29,20,25,5,'#bf82a7',INK,1.5);
+  rounded(c,4,29,20,25,5,'#cc6a9a',INK,1.5);
   rounded(c,3,30,22,6,3,'#f2e9e8',INK,1);
   poly(c,[[7,35],[14,40],[21,35],[20,50],[6,50]],'#d99cbd',INK,1);
   line(c,[[14,40],[14,52]],'#f3dce9',1.4);
