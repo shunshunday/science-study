@@ -20,12 +20,15 @@ static void webFrame(){
  input.clear();
  glfwPollEvents();
  glfwGetFramebufferSize(window,&width,&height);
- if(width<1||height<1||!app.focused)return;
+ if(width<1||height<1)return;
 
  aspect=float(width)/float(height);
- input.sample();
+ // Keep rendering active when the browser tab loses focus. Only sample
+ // gameplay input while focused; otherwise the original pause screen can
+ // still be drawn and the canvas will not appear permanently blank.
+ if(app.focused)input.sample();
  app.handle();
- app.update(dt);
+ if(app.focused)app.update(dt);
  app.frame();
  glfwSwapBuffers(window);
 }
