@@ -5,6 +5,7 @@ import {movesetFor,finalSmashSpec} from '../catalog/fighter-movesets.js';
 import {drawPixelMoveEffect,drawPixelWeaponTrail} from './pixel-effects.js';
 import {drawAuthoredPixelCel,HAND_DRAWN_PIXEL_CEL_COUNT,HAND_DRAWN_PIXEL_CELS_PER_FIGHTER,HAND_DRAWN_PIXEL_CEL_COVERAGE} from './hand-drawn-pixel-cels.js';
 import {drawHandDrawnSpriteSheetCel,HAND_DRAWN_SPRITE_SHEETS} from './hand-drawn-sprite-sheets.js';
+import {HAND_DRAWN_CEL_ASSETS} from './hand-drawn-cel-assets.js';
 
 const FINAL_SMASH_RENDER_DATA=Object.freeze(Object.fromEntries(FIGHTERS.map(def=>[def.id,finalSmashSpec(def.id)])));
 const W=72,H=92,PIXEL_SCALE=1,INK='#182235',WHITE='#f7f5e9';
@@ -2081,17 +2082,28 @@ export class FighterSpriteRenderer{
   requestAnimationFrame(step);
  }
  refreshAuthoredCelAssets(){
-  if(typeof localStorage==='undefined')return false;
+  let revision='bundled',local={};
   try{
-   const revision=localStorage.getItem('fighting-handdrawn-cels-revision')||'0';
-   if(revision!==this.authoredCelRevision){
-    const raw=localStorage.getItem('fighting-handdrawn-cels-v1')||'{}';
-    const parsed=JSON.parse(raw);
-    this.authoredCelAssets=parsed&&typeof parsed==='object'?parsed:{};
-    this.authoredCelRevision=revision;this.authoredCelImages.clear();
+   if(typeof localStorage!=='undefined'){
+    revision=localStorage.getItem('fighting-handdrawn-cels-revision')||'0';
+    const parsed=JSON.parse(localStorage.getItem('fighting-handdrawn-cels-v1')||'{}');
+    if(parsed&&typeof parsed==='object')local=parsed;
    }
-   return true;
-  }catch{return false;}
+  }catch{}
+  const stamp=revision+':'+Object.keys(HAND_DRAWN_CEL_ASSETS.cels||{}).length;
+  if(stamp!==this.authoredCelRevision){
+   const merged={...(HAND_DRAWN_CEL_ASSETS.cels||{})};
+   for(const [id,states] of Object.entries(local)){
+    merged[id]={...(merged[id]||{})};
+    for(const [state,frames] of Object.entries(states||{})){
+     merged[id][state]={...(merged[id][state]||{}),...(frames||{})};
+    }
+   }
+   this.authoredCelAssets=merged;
+   this.authoredCelRevision=stamp;
+   this.authoredCelImages.clear();
+  }
+  return true;
  }
  drawAuthoredFrameIndex(ctx,f,state,sampleIndex,x,y,w,h){
   this.refreshAuthoredCelAssets();
