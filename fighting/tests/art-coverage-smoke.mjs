@@ -37,8 +37,8 @@ assert.equal(HAND_DRAWN_PIXEL_CEL_COUNT,2496,'the full hand-authored pixel pass 
 assert.equal(PIXEL_CEL_STATES.length,8,'the pixel cel set must provide eight action families');
 assert.equal(typeof drawAuthoredPixelCel,'function','live battle renderer must expose the original pixel cel drawing function');
 assert.equal(typeof drawHandDrawnSpriteSheetCel,'function','battle renderer must load committed PNG sprite sheets');
-assert.deepEqual(HAND_DRAWN_SPRITE_SHEETS.mario,{url:new URL('../assets/hand-drawn-cels/mario-32-frames.png',import.meta.url).href,columns:4,rows:8,cellWidth:56,cellHeight:72,frames:32,states:8},'Mario must use a committed 32-cel 4x8 sprite sheet');
-assert.equal(marioSheetBytes.toString('ascii',0,8),'\x89PNG\r\n\x1a\n','committed sprite sheet must be a real PNG file');
+assert.deepEqual(HAND_DRAWN_SPRITE_SHEETS.mario,{url:new URL('../../assets/hand-drawn-cels/mario-32-frames.png',new URL('../src/render/hand-drawn-sprite-sheets.js',import.meta.url)).href,columns:4,rows:8,cellWidth:56,cellHeight:72,frames:32,states:8},'Mario must use a committed 32-cel 4x8 sprite sheet');
+assert.equal(marioSheetBytes.subarray(0,8).equals(Buffer.from([0x89,0x50,0x4e,0x47,0x0d,0x0a,0x1a,0x0a])),true,'committed sprite sheet must be a real PNG file');
 assert.equal(marioSheetBytes.readUInt32BE(16),224,'sprite sheet must contain four 56-pixel columns');
 assert.equal(marioSheetBytes.readUInt32BE(20),576,'sprite sheet must contain eight 72-pixel rows');
 for(const id of FIGHTER_CEL_IDS)assert.equal(HAND_DRAWN_PIXEL_CEL_COVERAGE[id].length,8,id+' must cover all eight authored cel actions');
@@ -62,6 +62,7 @@ for(const id of FIGHTER_CEL_IDS)for(const state of PIXEL_CEL_STATES)for(const sa
 assert.ok(pixelRecorder.ops-authoredOpsStart>=2496*12,'all authored pixel poses must render visible pixel clusters');
 const previousImage=globalThis.Image;
 globalThis.Image=class{constructor(){this.complete=true;this.naturalWidth=224;this.naturalHeight=576;}set src(value){this._src=value;}};
+drawHandDrawnSpriteSheetCel(pixelRecorder,'mario','idle',0,0,0,56,72);
 for(let frame=0;frame<32;frame++){drawHandDrawnSpriteSheetCel(pixelRecorder,'mario','idle',frame,0,0,56,72);}
 globalThis.Image=previousImage;
 assert.equal(pixelRecorder.imageOps,32,'every individually authored Mario PNG cel must be drawn by the sprite-sheet runtime');
