@@ -31,6 +31,18 @@ static void webFrame(){
   app.handle();
   if(app.focused)app.update(dt);
   app.frame();
+  // Read a pixel from the default framebuffer before swapping. This exposes
+  // silent WebGL errors and distinguishes a running loop from blank output.
+  static int diagnosticFrames=0;
+  if((++diagnosticFrames%60)==0){
+   GLubyte pixel[4]={0,0,0,0};
+   glReadPixels(width/2,height/2,1,1,GL_RGBA,GL_UNSIGNED_BYTE,pixel);
+   GLenum glError=glGetError();
+   EM_ASM({
+    const el=document.getElementById("render-debug");
+    if(el)el.textContent="描画ループ稼働中 / 中央ピクセル RGBA("+$0+","+ $1+","+ $2+","+ $3+") / WebGL error: 0x"+$4.toString(16);
+   },pixel[0],pixel[1],pixel[2],pixel[3],(int)glError);
+  }
   glfwSwapBuffers(window);
  }catch(const std::exception& e){
   note(string("Web frame failed: ")+e.what());
