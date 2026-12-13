@@ -27,6 +27,13 @@ export function createMatch(config){
   const f=createFighter(p.slot??i,def,p.kind||'cpu',p.level||5,team,config.rules.stocks||3);
   f.variant=p.variant||0;f.formId=p.formId||'base';return f;
  });
+ // Spread the complete roster across the stage. Slot modulo-three used to put
+ // player four directly on top of player one in four-player matches.
+ const spawnCount=players.length,spawnLeft=150,spawnRight=1130;
+ players.forEach((f,index)=>{
+  f.spawnIndex=index;f.spawnX=spawnCount===1?640:spawnLeft+(index+.5)*(spawnRight-spawnLeft)/spawnCount;
+  f.spawnY=300;f.x=f.spawnX;f.y=f.spawnY;f.facing=f.x<640?1:-1;
+ });
  const ai=new Map(players.filter(p=>p.kind==='cpu').map(p=>[p.slot,createCpu(p.level)]));
  const platforms=selected.layout.map((p,i)=>({...p,id:i,baseX:p.x,baseY:p.y,phase:i*.7,hidden:false,spring:false}));
  return {mode:config.mode||'versus',rules:{...config.rules},stage:selected,platforms,players,ai,projectiles:[],items:[],effects:[],targets:[],elapsed:0,remaining:config.rules.time||0,hazardClock:0,itemClock:8,waterY:null,score:0,finished:false,winner:null,shake:0,hitstop:0,round:0};
@@ -333,7 +340,7 @@ export function updateMatch(state,inputs,dt){
  }
 }
 export function resetTraining(state){
- for(const f of state.players){f.damage=0;f.stun=0;f.invul=.3;f.vx=0;f.vy=0;f.x=250+(f.slot%3)*390;f.y=350;f.alive=true;f.stocks=Math.max(1,f.stocks);f.attack=null;f.fsMeter=0;f.finalSmashTimer=0;f.tauntTimer=0;f.grabAttempt=0;f.grabbing=-1;f.grabbedBy=-1;f.grabbedTimer=0;f.grabCommand='';f.throwTimer=0;f.pummelTimer=0;}
+ for(const f of state.players){f.damage=0;f.stun=0;f.invul=.3;f.vx=0;f.vy=0;f.x=Number.isFinite(f.spawnX)?f.spawnX:250+(f.slot%3)*390;f.y=Number.isFinite(f.spawnY)?f.spawnY+50:350;f.alive=true;f.stocks=Math.max(1,f.stocks);f.attack=null;f.fsMeter=0;f.finalSmashTimer=0;f.tauntTimer=0;f.grabAttempt=0;f.grabbing=-1;f.grabbedBy=-1;f.grabbedTimer=0;f.grabCommand='';f.throwTimer=0;f.pummelTimer=0;}
  state.projectiles=[];state.items=[];state.finished=false;state.winner=null;
 }
 export function addTargets(state,count=10){
