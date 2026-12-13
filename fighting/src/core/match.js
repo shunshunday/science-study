@@ -5,6 +5,19 @@ import {movesetFor} from '../catalog/fighter-movesets.js';
 import {cpuInput,createCpu} from '../ai/cpu.js';
 import {rectsOverlap,clamp} from './math.js';
 
+export function hitImpactPresentation(attack,moveKey='',kind=''){
+ const force=Math.max(0,attack?.base||0),power=Math.max(0,attack?.damage||0);
+ const intensity=clamp(Math.sqrt(power*.42+force*.2),1,8.5);
+ const isSmash=kind==='smash'||String(moveKey||'').includes('smash');
+ return Object.freeze({
+  intensity,
+  shake:clamp(2+intensity*(isSmash?1.15:.72),2,12),
+  hitstop:clamp(.022+power*.0012+force*.0007+(isSmash?.018:0),.022,isSmash?.11:.085),
+  life:isSmash?.48:.32,
+  isSmash
+ });
+}
+
 export function createMatch(config){
  const selected=stage(config.stageId||STAGES[0].id);
  const players=config.players.map((p,i)=>{
@@ -87,12 +100,10 @@ function attackResolve(state){
     }
     if(hitFighter(t,hitAttack,f)){
      f.attack.hit.add(t.slot);f.attack.hitAt.set(t.slot,f.attack.age);t.lastHitBy=f.slot;
-     const force=Math.max(0,hitAttack.base||0),power=Math.max(0,hitAttack.damage||0);
-     const impact=clamp(Math.sqrt(power*.42+force*.2),1,8.5);
-     const isSmash=f.attack.kind==='smash'||String(f.attack.moveKey||'').includes('smash');
-     state.effects.push({type:'hit',x:t.x,y:t.y-12,color:fighter(f.id).color,fighterId:f.id,effectFamily:hitAttack.effectFamily||'impact',intensity:impact,moveKey:f.attack.moveKey||f.attack.kind,life:isSmash?.48:.32,max:isSmash?.48:.32});
-     state.shake=Math.max(state.shake,clamp(2+impact*(isSmash?1.15:.72),2,12));
-     state.hitstop=Math.max(state.hitstop,clamp(.022+power*.0012+force*.0007+(isSmash?.018:0),.022,isSmash?.11:.085));
+     const presentation=hitImpactPresentation(hitAttack,f.attack.moveKey||'',f.attack.kind);
+     state.effects.push({type:'hit',x:t.x,y:t.y-12,color:fighter(f.id).color,fighterId:f.id,effectFamily:hitAttack.effectFamily||'impact',intensity:presentation.intensity,moveKey:f.attack.moveKey||f.attack.kind,life:presentation.life,max:presentation.life});
+     state.shake=Math.max(state.shake,presentation.shake);
+     state.hitstop=Math.max(state.hitstop,presentation.hitstop);
     }}
   }
   for(const target of state.targets||[]){
