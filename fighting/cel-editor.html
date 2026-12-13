@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FIGHTING — Hand-drawn Cel Editor</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#091222;color:#edf4ff;font-family:system-ui,"Noto Sans JP",sans-serif}
+header{padding:14px 18px;background:#111e35;border-bottom:1px solid #3b5277;position:sticky;top:0;z-index:4}
+h1{margin:0 0 10px;font-size:20px;letter-spacing:.8px}
+.toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+label{font-size:12px;color:#bbcae1}select,input,button{background:#1c2b47;color:#f2f6ff;border:1px solid #4b6388;border-radius:6px;padding:7px 9px;font:inherit}
+button{cursor:pointer}button:hover{background:#2b4267}button.primary{background:#735c2b;border-color:#cfae65}
+main{display:grid;grid-template-columns:minmax(340px,600px) minmax(260px,1fr);gap:18px;padding:18px;max-width:1180px;margin:auto}
+.panel{background:#101c31;border:1px solid #304463;border-radius:10px;padding:14px}
+.stage{width:448px;height:576px;max-width:100%;background-color:#192944;background-image:linear-gradient(45deg,#223653 25%,transparent 25%),linear-gradient(-45deg,#223653 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#223653 75%),linear-gradient(-45deg,transparent 75%,#223653 75%);background-size:16px 16px;background-position:0 0,0 8px,8px -8px,-8px 0;overflow:hidden;touch-action:none;border:1px solid #61799f;border-radius:4px}
+#cel{width:448px;height:576px;display:block;image-rendering:pixelated;cursor:crosshair;touch-action:none}
+.palette{display:grid;grid-template-columns:repeat(8,32px);gap:6px;margin:12px 0}
+.swatch{width:32px;height:32px;padding:0;border:2px solid #60789b;border-radius:5px}
+.swatch.active{outline:2px solid #f3d27d;outline-offset:2px}
+.tools{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.row input[type=range]{flex:1;min-width:140px}
+#status{min-height:42px;color:#a9bddc;font-size:12px;line-height:1.5}
+.note{color:#a8b7ce;font-size:12px;line-height:1.55}
+h2{font-size:14px;margin:0 0 9px;color:#f1d58e}
+@media(max-width:850px){main{grid-template-columns:1fr;padding:10px}.stage,#cel{width:min(100%,448px);height:auto;aspect-ratio:56/72}header{position:static}}
+</style>
+</head>
+<body>
+<header>
+ <h1>HAND-DRAWN CEL WORKSHOP</h1>
+ <div class="toolbar">
+  <label>キャラクター <select id="fighter"></select></label>
+  <label>アニメーション <select id="state"></select></label>
+  <label>フレーム <input id="frame" type="range" min="0" max="31" value="0"></label>
+  <strong id="frameLabel">01 / 32</strong>
+  <button id="prev">◀</button><button id="next">▶</button>
+ </div>
+</header>
+<main>
+ <section class="panel">
+  <h2>ピクセルキャンバス（56 × 72）</h2>
+  <div class="stage"><canvas id="cel" width="56" height="72"></canvas></div>
+  <div class="tools">
+   <button id="brush" class="primary">ペン</button><button id="eraser">消しゴム</button>
+   <button id="undo">元に戻す</button><button id="clear">全消去</button><button id="copyPrev">前コマを複製</button>
+  </div>
+  <div class="row"><label>色:</label><span id="colorName">インク</span><label>ブラシサイズ <select id="brushSize"><option>1</option><option>2</option><option>3</option><option>4</option></select></label></div>
+  <div id="palette" class="palette"></div>
+  <div class="row">
+   <button id="save" class="primary">このコマをゲームに保存</button>
+   <button id="exportPng">PNG出力</button>
+  </div>
+  <div id="status" aria-live="polite">フレームを編集し、「このコマをゲームに保存」を押すと同じブラウザのFIGHTING本編に反映されます。</div>
+ </section>
+ <aside class="panel">
+  <h2>フレームデータ管理</h2>
+  <div class="row"><button id="exportJson">編集データをJSON出力</button><button id="importJson">JSONを読み込む</button><input id="file" type="file" accept="application/json" hidden></div>
+  <p class="note">キャラクター・アニメーション・フレーム番号ごとに独立した画像を保存します。手描きしたコマは自動補間されず、指定したフレームでそのまま表示されます。未作成のコマは従来の描画を使います。</p>
+  <p class="note">キャンバスは56×72ピクセルです。ブラウザ内の保存領域には上限があります。大きな作業はこまめにJSONを書き出してください。JSONはバックアップにも使用できます。</p>
+  <p class="note">本家の画像を取り込まず、独自に描いたピクセル素材を保存するための編集画面です。</p>
+ </aside>
+</main>
+<script type="module">
+import {FIGHTERS} from './src/catalog/fighters.js';
+import {SPRITE_FRAME_STATES,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT} from './src/render/fighter-sprite.js';
+const STORE='fighting-handdrawn-cels-v1',REVISION='fighting-handdrawn-cels-revision';
+const colors=[
+ ['インク','#182235'],['白','#fff5df'],['主色','#db504d'],['青','#3976b7'],
+ ['緑','#4c9a65'],['黄','#f0cd61'],['肌','#edc5a3'],['影','#59637a'],
+ ['水色','#83d8e9'],['紫','#9670bf'],['橙','#e58b43'],['茶','#76503d'],
+ ['金','#d9b75e'],['桃','#e89db9'],['赤','#bb3846'],['透明',null]
+];
+const fighterSelect=document.getElementById('fighter'),stateSelect=document.getElementById('state'),frameRange=document.getElementById('frame');
+const canvas=document.getElementById('cel'),ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=false;
+const palette=document.getElementById('palette'),status=document.getElementById('status'),fileInput=document.getElementById('file');
+const colorName=document.getElementById('colorName'),frameLabel=document.getElementById('frameLabel'),brushSize=document.getElementById('brushSize');
+const actorMap={};
+let data=loadStore(),tool='brush',selectedColor=0,undoStack=[],drawing=false;
+for(const fighter of FIGHTERS){const option=document.createElement('option');option.value=fighter.id;option.textContent=fighter.name;fighterSelect.append(option);}
+for(const state of SPRITE_FRAME_STATES){const option=document.createElement('option');option.value=state;option.textContent=state;stateSelect.append(option);}
+function loadStore(){try{return JSON.parse(localStorage.getItem(STORE)||'{}');}catch{return {};}}
+function frameKey(){return [fighterSelect.value,stateSelect.value,frameRange.value].join('/');}
+function celData(){return data[fighterSelect.value]?.[stateSelect.value]?.[frameRange.value]||null;}
+function say(message){status.textContent=message;}
+function drawBlank(){ctx.clearRect(0,0,SPRITE_FRAME_WIDTH,SPRITE_FRAME_HEIGHT);}
+function loadFrame(){
+ drawBlank();undoStack=[];
+ const source=celData();
+ if(source){const image=new Image();image.onload=()=>{drawBlank();ctx.drawImage(image,0,0,56,72);};image.src=source;}
+ frameLabel.textContent=String(Number(frameRange.value)+1).padStart(2,'0')+' / 32';
+ const saved=Object.keys(data[fighterSelect.value]?.[stateSelect.value]||{}).length;
+ say((source?'保存済みの手描きコマを表示中':'未作成のコマ（元の描画を使用）')+' · この状態の保存済みコマ: '+saved);
+}
+function makePalette(){
+ palette.innerHTML='';
+ colors.forEach(([name,color],index)=>{
+  const button=document.createElement('button');button.type='button';button.className='swatch'+(index===selectedColor?' active':'');
+  button.title=name;button.style.background=color||'linear-gradient(135deg,#fff 0 46%,#777 46% 54%,#fff 54%)';
+  button.addEventListener('click',()=>{selectedColor=index;colorName.textContent=name;makePalette();});
+  palette.append(button);
+ });
+ colorName.textContent=colors[selectedColor][0];
+}
+function paint(event){
+ const rect=canvas.getBoundingClientRect(),x=Math.floor((event.clientX-rect.left)/rect.width*56),y=Math.floor((event.clientY-rect.top)/rect.height*72);
+ if(x<0||x>=56||y<0||y>=72)return;
+ const size=Number(brushSize.value),half=Math.floor(size/2);
+ const color=tool==='eraser'||selectedColor===15?null:colors[selectedColor][1];
+ ctx.fillStyle=color||'rgba(0,0,0,0)';
+ if(color)ctx.fillRect(Math.max(0,x-half),Math.max(0,y-half),size,size);
+ else ctx.clearRect(Math.max(0,x-half),Math.max(0,y-half),size,size);
+}
+canvas.addEventListener('pointerdown',event=>{drawing=true;canvas.setPointerCapture(event.pointerId);undoStack.push(canvas.toDataURL('image/png'));if(undoStack.length>40)undoStack.shift();paint(event);});
+canvas.addEventListener('pointermove',event=>{if(drawing)paint(event);});
+canvas.addEventListener('pointerup',()=>{drawing=false;});
+canvas.addEventListener('pointercancel',()=>{drawing=false;});
+canvas.addEventListener('contextmenu',event=>event.preventDefault());
+document.getElementById('brush').addEventListener('click',()=>{tool='brush';say('ペンモード');});
+document.getElementById('eraser').addEventListener('click',()=>{tool='eraser';say('消しゴムモード');});
+document.getElementById('undo').addEventListener('click',()=>{const source=undoStack.pop();if(!source)return;const image=new Image();image.onload=()=>{drawBlank();ctx.drawImage(image,0,0);};image.src=source;});
+document.getElementById('clear').addEventListener('click',()=>{undoStack.push(canvas.toDataURL('image/png'));drawBlank();});
+document.getElementById('copyPrev').addEventListener('click',()=>{const frame=Math.max(0,Number(frameRange.value)-1);const source=data[fighterSelect.value]?.[stateSelect.value]?.[frame];if(!source){say('ひとつ前のコマはまだ保存されていません。');return;}const image=new Image();image.onload=()=>{drawBlank();ctx.drawImage(image,0,0,56,72);};image.src=source;});
+function saveFrame(){
+ const id=fighterSelect.value,state=stateSelect.value,frame=frameRange.value;
+ data[id]??={};data[id][state]??={};data[id][state][frame]=canvas.toDataURL('image/png');
+ try{localStorage.setItem(STORE,JSON.stringify(data));localStorage.setItem(REVISION,String(Date.now()));say(id+' / '+state+' / '+(Number(frame)+1)+'コマを保存しました。本編・アニメーションラボの同じ原点で読み込みます。');}
+ catch(error){say('保存できません。ブラウザ保存容量が上限に達した可能性があります。JSONを書き出してから古いコマを整理してください。');}
+}
+document.getElementById('save').addEventListener('click',saveFrame);
+document.getElementById('exportPng').addEventListener('click',()=>{const a=document.createElement('a');a.download=frameKey().replaceAll('/','-')+'.png';a.href=canvas.toDataURL('image/png');a.click();});
+document.getElementById('exportJson').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({format:'fighting-handdrawn-cels-v1',width:56,height:72,cels:data},null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='fighting-handdrawn-cels.json';a.click();URL.revokeObjectURL(url);});
+document.getElementById('importJson').addEventListener('click',()=>fileInput.click());
+fileInput.addEventListener('change',async()=>{const file=fileInput.files?.[0];if(!file)return;try{const parsed=JSON.parse(await file.text());if(parsed.format!=='fighting-handdrawn-cels-v1'||parsed.width!==56||parsed.height!==72||!parsed.cels)throw new Error('format');data=parsed.cels;saveAll();loadFrame();say('手描きフレームJSONを読み込みました。');}catch{say('JSON形式が違うか、データが壊れています。');}fileInput.value='';});
+function saveAll(){localStorage.setItem(STORE,JSON.stringify(data));localStorage.setItem(REVISION,String(Date.now()));}
+function step(delta){frameRange.value=String(Math.max(0,Math.min(31,Number(frameRange.value)+delta)));loadFrame();}
+document.getElementById('prev').addEventListener('click',()=>step(-1));
+document.getElementById('next').addEventListener('click',()=>step(1));
+frameRange.addEventListener('input',loadFrame);fighterSelect.addEventListener('change',loadFrame);stateSelect.addEventListener('change',loadFrame);
+makePalette();loadFrame();
+</script>
+</body>
+</html>
