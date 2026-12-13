@@ -29,9 +29,9 @@ assert.equal(SPRITE_FRAME_STATES.length,71,'the sprite atlas must cover all 71 p
 assert.equal(SPRITE_FRAMES_PER_FIGHTER,2272,'each fighter must have exactly 2,272 raster animation frames');
 assert.equal(SPRITE_FRAME_WIDTH,56,'atlas cells must preserve more character pixel detail');
 assert.equal(SPRITE_FRAME_HEIGHT,72,'atlas cells must preserve more character pixel detail');
-assert.deepEqual(FIGHTER_CEL_IDS,['mario','luigi','link','samus','yoshi','kirby','pikachu','sonic','donkey-kong','fox','bowser','peach','ness','captain-falcon','jigglypuff','marth','dr-mario','pichu','falco','ganondorf','mewtwo','mr-game-watch','meta-knight','wario'],'the original pixel-art pass must cover twenty-four distinct fighter designs');
+assert.deepEqual(FIGHTER_CEL_IDS,['mario','luigi','link','samus','yoshi','kirby','pikachu','sonic','donkey-kong','fox','bowser','peach','ness','captain-falcon','jigglypuff','marth','dr-mario','pichu','falco','ganondorf','mewtwo','mr-game-watch','meta-knight','wario','ice-climbers','snake','lucas','olimar','lucario','rob','toon-link','mega-man'],'the original pixel-art pass must cover thirty-two distinct fighter designs');
 assert.equal(HAND_DRAWN_PIXEL_CELS_PER_FIGHTER,32,'each initial fighter design must contain 8 action families × 4 authored pose cels');
-assert.equal(HAND_DRAWN_PIXEL_CEL_COUNT,768,'the initial hand-authored pixel pass must contain 768 unique key cels');
+assert.equal(HAND_DRAWN_PIXEL_CEL_COUNT,1024,'the initial hand-authored pixel pass must contain 1,024 unique key cels');
 assert.equal(PIXEL_CEL_STATES.length,8,'the pixel cel set must provide eight action families');
 assert.equal(typeof drawAuthoredPixelCel,'function','live battle renderer must expose the original pixel cel drawing function');
 for(const id of FIGHTER_CEL_IDS)assert.equal(HAND_DRAWN_PIXEL_CEL_COVERAGE[id].length,8,id+' must cover all eight authored cel actions');
@@ -52,7 +52,7 @@ assert.equal(typeof drawPixelWeaponTrail,'function','weapon-specific pixel trail
 const pixelRecorder={ops:0,depth:0,save(){this.depth++;},restore(){this.depth--;assert.ok(this.depth>=0,'pixel renderer must not pop caller context state');},translate(){},scale(){},fillRect(){this.ops++;}};
 const authoredOpsStart=pixelRecorder.ops;
 for(const id of FIGHTER_CEL_IDS)for(const state of PIXEL_CEL_STATES)for(const sample of [0,8,16,24])assert.equal(drawAuthoredPixelCel(pixelRecorder,id,state,sample,0,0,56,72),true,id+' '+state+' must render every authored pixel pose');
-assert.ok(pixelRecorder.ops-authoredOpsStart>=768*12,'all authored pixel poses must render visible pixel clusters');
+assert.ok(pixelRecorder.ops-authoredOpsStart>=1024*12,'all authored pixel poses must render visible pixel clusters');
 for(const family of PIXEL_EFFECT_FAMILIES){
  drawPixelMoveEffect(pixelRecorder,family,2.75,'#cdeeff','#ffffff','mario','special-side');
  drawPixelWorldEffect(pixelRecorder,{x:0,y:0,life:.55,max:1,effectFamily:family,id:'pixel-test'});
