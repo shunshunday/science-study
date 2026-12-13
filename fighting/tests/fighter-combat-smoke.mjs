@@ -113,7 +113,12 @@ const authoredImpactSpecs=FIGHTERS.flatMap(def=>attackPoseKeys.map(moveKey=>atta
  ['ftilt','utilt','dtilt'].includes(moveKey)?'tilt':
  ['fsmash','usmash','dsmash'].includes(moveKey)?'smash':'air',
  ({ftilt:'side',utilt:'up',dtilt:'down',fsmash:'side',usmash:'up',dsmash:'down',nair:'neutral',fair:'side',bair:'back',uair:'up',dair:'down'})[moveKey]||'side')));
-assert.ok(authoredImpactSpecs.every(spec=>Number.isFinite(spec.knockbackScale)&&Number.isFinite(spec.stunScale)&&Number.isFinite(spec.hitstopScale)&&Number.isFinite(spec.shakeScale)&&Array.isArray(spec.motion)&&false)===false,'placeholder');
+assert.ok(authoredImpactSpecs.every(spec=>Number.isFinite(spec.knockbackScale)&&Number.isFinite(spec.stunScale)&&Number.isFinite(spec.hitstopScale)&&Number.isFinite(spec.shakeScale)&&spec.motion&&Number.isFinite(spec.motion.anticipation)&&Number.isFinite(spec.motion.strike)&&Number.isFinite(spec.motion.followThrough)&&Number.isFinite(spec.motion.recoil)&&Number.isFinite(spec.motion.trailLength)),'every normal move must carry a complete character-specific impact/motion profile');
+assert.ok(new Set(authoredImpactSpecs.map(spec=>spec.launchStyle)).size>=7,'normal moves must use distinct launch response styles');
+assert.ok(new Set(authoredImpactSpecs.map(spec=>spec.knockbackScale.toFixed(3))).size>=12,'normal move knockback tuning must vary across the full roster');
+const authoredImpactReadouts=authoredImpactSpecs.map(spec=>hitImpactPresentation({...spec,damage:spec.damage,base:spec.base},'','tilt'));
+assert.ok(new Set(authoredImpactReadouts.map(result=>result.hitstop.toFixed(4))).size>=10,'hitstop must respond to each move signature');
+assert.ok(new Set(authoredImpactReadouts.map(result=>result.shake.toFixed(3))).size>=10,'camera shake must respond to each move signature');
 
 const stageHazardRuntime=new Map();
 for(const hazard of new Set(STAGES.map(stage=>stage.hazard))){
