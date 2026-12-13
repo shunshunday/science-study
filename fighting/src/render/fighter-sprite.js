@@ -2337,6 +2337,7 @@ const SPECIAL_DIRECTIONS=['neutral','side','up','down'];
 function specializeAttackTrack(track,spec,moveKey,fighterId){
  const frames=track&&track.length?track:[[0,0,0,0,0,0,0,1,0],[0,0,0,0,0,0,0,1,0],[0,0,0,0,0,0,0,1,0]];
  const signature=(fighterId+':'+moveKey+':'+(spec.label||'attack')).split('').reduce((n,ch)=>Math.imul(n^ch.charCodeAt(0),16777619)>>>0,2166136261);
+ const prop=visual(fighterId)?.prop||'',weaponStyle=weaponTrailTypeForProp(prop)||'fist';
  const damage=Math.max(.7,Math.min(1.5,(spec.damage||7)/9));
  const reach=Math.max(-.2,Math.min(.65,((spec.reach||48)-45)/70));
  const high=spec.angle>.82,low=spec.angle<-.35,aerial=['nair','fair','bair','uair','dair'].includes(moveKey);
@@ -2360,6 +2361,16 @@ function specializeAttackTrack(track,spec,moveKey,fighterId){
   if(launch==='lift'){frame[2]-=.12*strike;frame[3]-=.08*strike;}
   if(launch==='sweep'){frame[1]-=.08*strike;frame[3]+=.1*strike;}
   if(launch==='burst'||launch==='pop'){frame[7]-=.035*strike;}
+  // Give the same move family a different body silhouette according to the fighter's actual equipment.
+  if(weaponStyle==='sword'){frame[1]-=.055*strike;frame[3]+=.14*strike;frame[6]-=.18*strike;}
+  else if(weaponStyle==='gun'){frame[1]-=.025*anticipation;frame[3]+=.24*strike;frame[6]+=.2*strike;}
+  else if(weaponStyle==='staff'||weaponStyle==='fan'){frame[2]-=.13*anticipation;frame[3]-=.2*strike;frame[6]-=.24*strike;frame[8]+=.08*strike;}
+  else if(weaponStyle==='hammer'||weaponStyle==='club'){frame[1]+=.08*anticipation;frame[3]-=.18*strike;frame[6]+=.12*strike;frame[7]-=.025*strike;}
+  else if(weaponStyle==='claw'){frame[2]-=.12*strike;frame[3]-=.16*strike;frame[4]+=.04*strike;}
+  else if(weaponStyle==='tail'){frame[1]+=.04*strike;frame[3]+=.08*strike;frame[8]+=.12*strike;}
+  else if(weaponStyle==='wing'){frame[2]+=.06*strike;frame[3]-=.12*strike;frame[8]+=.28*anticipation;}
+  else if(weaponStyle==='whip'){frame[1]-=.06*strike;frame[3]+=.2*strike;frame[6]+=.16*strike;}
+  else{frame[1]-=.025*strike;frame[3]+=.08*strike;}
   return frame;
  });
 }
