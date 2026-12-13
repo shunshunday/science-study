@@ -1,5 +1,6 @@
-// Original low-resolution character pixel designs. Each 14x18 glyph is authored
-// as a fixed pixel grid; live pose phases produce the 32 reviewable cel samples.
+// Original low-resolution character design studies. The 14x18 base glyph for each
+// fighter is authored pixel data; the 32 frame samples per action are generated
+// previews, not 2,496 individually hand-drawn animation cels.
 const CEL_ROWS={
  mario:[
  '....RRRRRR....','...RRRRRRRR...','..RRRRKKRRRR..','..SSSSSSSSSS..',
@@ -705,5 +706,6 @@ export function drawAuthoredPixelCel(ctx,id,state,sampleIndex,x,y,w,h,facing=1){
  ctx.restore();return true;
 }
 export const HAND_DRAWN_PIXEL_CEL_COVERAGE=Object.freeze(Object.fromEntries(FIGHTER_CEL_IDS.map(id=>[id,Object.freeze([...PIXEL_CEL_STATES]) ])));
-export const HAND_DRAWN_PIXEL_CELS_PER_FIGHTER=PIXEL_CEL_STATES.length*4;
-export const HAND_DRAWN_PIXEL_CEL_COUNT=FIGHTER_CEL_IDS.length*HAND_DRAWN_PIXEL_CELS_PER_FIGHTER;
+export const HAND_DRAWN_PIXEL_CELS_PER_FIGHTER=1;
+export const HAND_DRAWN_PIXEL_CEL_COUNT=FIGHTER_CEL_IDS.length;
+export const GENERATED_PIXEL_POSE_SAMPLE_COUNT=FIGHTER_CEL_IDS.length*PIXEL_CEL_STATES.length*4;
