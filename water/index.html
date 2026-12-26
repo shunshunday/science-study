@@ -83,7 +83,7 @@ const walls=[
  [300,358,300,462]
 ];
 const path=[{x:165,y:185},{x:165,y:410},{x:420,y:410},{x:420,y:635},{x:235,y:635},{x:235,y:795},{x:505,y:795}];
-const heater={x:420,y:410,r:48},cooler={x:420,y:635,r:42},goal={x:505,y:795,r:34};
+const heater={x:420,y:410,r:48},cooler={x:420,y:360,r:38},goal={x:505,y:795,r:34};
 function resize(){
  dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.floor(innerWidth*dpr);canvas.height=Math.floor(innerHeight*dpr);
  scale=Math.min(canvas.width/W,canvas.height/H)/dpr;ox=(innerWidth-W*scale)/2;oy=(innerHeight-H*scale)/2;
@@ -130,7 +130,7 @@ function segmentDistance(p,a,b){
 }
 function step(dt){
  const n=particles.length;if(!n)return;
- const cell=27,grid=new Map(),dens=new Float32Array(n),press=new Float32Array(n),near=[];
+ const cell=32,grid=new Map(),dens=new Float32Array(n),press=new Float32Array(n),near=[];
  for(let i=0;i<n;i++){const p=particles[i],key=Math.floor(p.x/cell)+","+Math.floor(p.y/cell);if(!grid.has(key))grid.set(key,[]);grid.get(key).push(i)}
  const neigh=(i)=>{const p=particles[i],cx=Math.floor(p.x/cell),cy=Math.floor(p.y/cell),out=[];for(let yy=-1;yy<=1;yy++)for(let xx=-1;xx<=1;xx++){const list=grid.get((cx+xx)+","+(cy+yy));if(list)for(const j of list)if(j!==i)out.push(j)}return out};
  for(let i=0;i<n;i++){
@@ -171,7 +171,7 @@ function step(dt){
  }
  particles=particles.filter(p=>!p.remove);
  for(const b of bubbles){b.life-=dt;b.y-=dt*16;b.r+=dt*1.2}bubbles=bubbles.filter(b=>b.life>0);
- for(const s of steam){s.life-=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.vx*=.99;s.vy*=.99;if(s.y>cooler.y-26&&temperature<90&&Math.random()<dt*.9&&particles.length<waterStart){particles.push({x:s.x,y:s.y,vx:s.vx*.3,vy:0,temp:temperature,r:5.8,freeze:0});s.life=0}}
+ for(const s of steam){s.life-=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.vx*=.99;s.vy*=.99;if(Math.hypot(s.x-cooler.x,s.y-cooler.y)<cooler.r+18&&temperature<90&&Math.random()<dt*.9&&particles.length<waterStart){particles.push({x:s.x,y:s.y,vx:s.vx*.3,vy:0,temp:temperature,r:5.8,freeze:0});s.life=0}}
  steam=steam.filter(s=>s.life>0);
  const inGoal=particles.reduce((a,p)=>a+(Math.hypot(p.x-goal.x,p.y-goal.y)<goal.r?1:0),0);
  document.getElementById("volume").textContent=Math.round(100*particles.length/Math.max(1,waterStart))+"%";
