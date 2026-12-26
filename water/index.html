@@ -70,6 +70,7 @@ button:active{transform:translateY(1px);background:rgba(116,222,238,.3)}
 (function(){
 "use strict";
 const canvas=document.getElementById("game"),ctx=canvas.getContext("2d",{alpha:false});
+const fluidCanvas=document.createElement("canvas");fluidCanvas.width=300;fluidCanvas.height=490;const fluidCtx=fluidCanvas.getContext("2d",{willReadFrequently:true});let fluidFrame=0;
 const W=600,H=980,PI=Math.PI;
 let dpr=1,scale=1,ox=0,oy=0,now=0,last=0,acc=0,gravity={x:0,y:1},gateOpen=false,won=false;
 let particles=[],steam=[],bubbles=[],sparks=[],temperature=20,waterStart=0,evapClock=0,freezeClock=0;
@@ -235,18 +236,22 @@ function drawStage(){
  const pulse=.5+.5*Math.sin(now*3);ctx.save();ctx.strokeStyle="rgba(131,242,232,"+(.48+pulse*.4)+")";ctx.lineWidth=3;ctx.shadowColor="#70f3e6";ctx.shadowBlur=15;ctx.beginPath();ctx.arc(goal.x,goal.y,26+pulse*5,0,PI*2);ctx.stroke();ctx.restore();
 }
 function drawFluid(){
- // Soft merged liquid silhouette
- ctx.save();ctx.globalCompositeOperation="source-over";
- for(const p of particles){const r=p.r+1.6;const grd=ctx.createRadialGradient(p.x-r*.32,p.y-r*.42,1,p.x,p.y,r*1.8);
-  if(p.temp<=0){grd.addColorStop(0,"rgba(255,255,255,.98)");grd.addColorStop(.32,"rgba(182,239,255,.88)");grd.addColorStop(1,"rgba(85,177,209,.38)")}
-  else{grd.addColorStop(0,"rgba(255,255,255,.98)");grd.addColorStop(.20,"rgba(210,250,255,.95)");grd.addColorStop(.58,"rgba(93,207,231,.75)");grd.addColorStop(1,"rgba(32,126,164,.35)")}
-  ctx.fillStyle=grd;ctx.beginPath();ctx.arc(p.x,p.y,r,0,PI*2);ctx.fill();
+ if((fluidFrame++&1)===0){
+  fluidCtx.clearRect(0,0,300,490);fluidCtx.save();fluidCtx.filter="blur(2.8px)";fluidCtx.fillStyle="#fff";
+  for(const p of particles){fluidCtx.beginPath();fluidCtx.arc(p.x*.5,p.y*.5,7.4,0,PI*2);fluidCtx.fill()}
+  fluidCtx.restore();
+  const frame=fluidCtx.getImageData(0,0,300,490),data=frame.data;
+  for(let i=0;i<data.length;i+=4){const alpha=data[i+3];if(alpha>62){data[i]=104;data[i+1]=210;data[i+2]=229;data[i+3]=Math.min(238,Math.round((alpha-62)*2.7))}else data[i+3]=0}
+  fluidCtx.putImageData(frame,0,0);fluidCtx.save();fluidCtx.globalCompositeOperation="source-in";
+  const liquid=fluidCtx.createLinearGradient(10,20,265,470);
+  if(temperature<=0){liquid.addColorStop(0,"#f3ffff");liquid.addColorStop(.48,"#a8e8f7");liquid.addColorStop(1,"#4e9db9")}
+  else{liquid.addColorStop(0,"#f2ffff");liquid.addColorStop(.25,"#b5f4fa");liquid.addColorStop(.62,"#68cfe3");liquid.addColorStop(1,"#277f9f")}
+  fluidCtx.fillStyle=liquid;fluidCtx.fillRect(0,0,300,490);fluidCtx.restore();
  }
- // Bright surface glints
- for(let i=0;i<particles.length;i+=3){const p=particles[i];ctx.fillStyle="rgba(255,255,255,.42)";ctx.beginPath();ctx.ellipse(p.x-2,p.y-3,2.2,1.2,-.55,0,PI*2);ctx.fill()}
- // Freeze crystal edge
- if(temperature<=0){ctx.strokeStyle="rgba(220,251,255,.65)";ctx.lineWidth=1.4;for(let i=0;i<particles.length;i+=8){const p=particles[i];ctx.beginPath();ctx.moveTo(p.x-4,p.y);ctx.lineTo(p.x+4,p.y);ctx.moveTo(p.x,p.y-4);ctx.lineTo(p.x,p.y+4);ctx.stroke()}}
- ctx.restore();
+ ctx.save();ctx.globalAlpha=.96;ctx.drawImage(fluidCanvas,0,0,600,980);ctx.restore();
+ // Moving specular highlights make the surface read as liquid rather than a flat fill.
+ for(let i=0;i<particles.length;i+=4){const p=particles[i],r=p.r;const g=ctx.createRadialGradient(p.x-r*.45,p.y-r*.55,1,p.x,p.y,r*1.9);g.addColorStop(0,"rgba(255,255,255,.72)");g.addColorStop(.35,"rgba(228,255,255,.20)");g.addColorStop(1,"rgba(228,255,255,0)");ctx.fillStyle=g;ctx.beginPath();ctx.arc(p.x,p.y,r*1.9,0,PI*2);ctx.fill()}
+ if(temperature<=0){ctx.strokeStyle="rgba(226,253,255,.62)";ctx.lineWidth=1.2;for(let i=0;i<particles.length;i+=9){const p=particles[i];ctx.beginPath();ctx.moveTo(p.x-4,p.y);ctx.lineTo(p.x+4,p.y);ctx.moveTo(p.x,p.y-4);ctx.lineTo(p.x,p.y+4);ctx.stroke()}}
 }
 function drawParticles(){
  for(const b of bubbles){ctx.save();ctx.strokeStyle="rgba(231,255,255,.8)";ctx.lineWidth=1.4;ctx.fillStyle="rgba(194,244,250,.12)";ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,PI*2);ctx.fill();ctx.stroke();ctx.restore()}
