@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#071d27">
+<title>WATER — Fluid Puzzle</title>
+<style>
+:root{color-scheme:dark;--ink:#e7fbff;--muted:#8eafb6;--glass:rgba(174,238,243,.12);--line:rgba(194,247,250,.42);--cyan:#8beeff;--deep:#061922}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#071b25;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;touch-action:none}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+.vignette{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 42%,transparent 30%,rgba(0,8,15,.28) 100%);z-index:1}
+.hud{position:fixed;z-index:3;left:12px;right:12px;top:max(10px,env(safe-area-inset-top));display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none}
+.brand,.readout{background:rgba(5,24,33,.72);border:1px solid rgba(190,245,250,.19);box-shadow:0 8px 30px #00101855;backdrop-filter:blur(16px);border-radius:15px;padding:9px 12px}
+.brand{font-family:Georgia,serif;font-weight:700;letter-spacing:.18em;font-size:15px}
+.brand small{display:block;font:9px/1.4 ui-sans-serif,system-ui;letter-spacing:.22em;color:#8fb5bd;margin-top:2px}
+.readouts{display:flex;gap:6px}
+.readout{min-width:76px;text-align:center;padding:8px 10px}
+.readout b{display:block;font-size:16px;font-variant-numeric:tabular-nums}
+.readout span{display:block;color:#91b5bc;font-size:9px;letter-spacing:.12em;margin-top:1px}
+.panel{position:fixed;z-index:4;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end;pointer-events:none}
+.controlbox,.actionbox{pointer-events:auto;background:rgba(5,24,33,.78);border:1px solid rgba(190,245,250,.18);border-radius:18px;padding:9px;box-shadow:0 8px 32px #00101866;backdrop-filter:blur(18px)}
+.control-title{font-size:9px;color:#91b5bc;letter-spacing:.15em;margin:0 0 7px 3px}
+.dpad{display:grid;grid-template-columns:repeat(3,38px);grid-template-rows:repeat(2,35px);gap:4px}
+button{appearance:none;border:1px solid rgba(189,240,245,.27);color:#e4fbff;background:linear-gradient(180deg,rgba(156,226,235,.18),rgba(62,119,132,.12));border-radius:11px;font:600 12px ui-sans-serif,system-ui;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(1px);background:rgba(116,222,238,.3)}
+.dpad button{font-size:15px}
+#north{grid-column:2;grid-row:1}#west{grid-column:1;grid-row:2}#south{grid-column:2;grid-row:2}#east{grid-column:3;grid-row:2}
+.toolrow{display:flex;flex-direction:column;gap:6px;min-width:130px}
+.toolrow button{min-height:36px;padding:0 12px;text-align:left}
+.toolrow .primary{border-color:rgba(117,229,246,.58);background:linear-gradient(120deg,rgba(31,153,177,.45),rgba(75,211,224,.18))}
+.toolrow .hot{color:#ffd4a6}
+.toolrow .cold{color:#a9eaff}
+.help{position:fixed;z-index:2;left:50%;transform:translateX(-50%);top:78px;width:min(92%,370px);text-align:center;color:#bad5d9;font-size:10px;letter-spacing:.04em;text-shadow:0 1px 8px #00131a;pointer-events:none}
+.toast{position:fixed;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);padding:15px 22px;border:1px solid rgba(181,244,250,.45);border-radius:16px;background:rgba(5,25,34,.88);box-shadow:0 0 50px #67e8ff33;backdrop-filter:blur(20px);font-weight:700;letter-spacing:.1em;text-align:center;opacity:0;pointer-events:none;transition:opacity .35s}
+.toast.show{opacity:1}
+@media(min-width:700px){.hud{left:24px;right:24px;top:20px}.panel{left:24px;right:24px;bottom:22px}.dpad{grid-template-columns:44px 44px 44px;grid-template-rows:40px 40px}.toolrow{min-width:165px}.toolrow button{min-height:40px}.help{top:90px;font-size:12px}}
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="水の物理パズルステージ"></canvas><div class="vignette"></div>
+<div class="hud">
+ <div class="brand">WATER<small>FLUID PHYSICS PUZZLE</small></div>
+ <div class="readouts">
+  <div class="readout"><b id="volume">100%</b><span>WATER</span></div>
+  <div class="readout"><b id="temp">20°C</b><span>TEMPERATURE</span></div>
+ </div>
+</div>
+<div class="help" id="help">水をドラッグして押す · 矢印で重力の向きを変える</div>
+<div class="panel">
+ <div class="controlbox">
+  <div class="control-title">GRAVITY / 重力方向</div>
+  <div class="dpad">
+   <button id="north" aria-label="上向きの重力">↑</button><button id="west" aria-label="左向きの重力">←</button><button id="south" aria-label="下向きの重力">↓</button><button id="east" aria-label="右向きの重力">→</button>
+  </div>
+ </div>
+ <div class="actionbox">
+  <div class="control-title">EXPERIMENT / 実験</div>
+  <div class="toolrow">
+   <button id="gate" class="primary">▣　バルブ：閉</button>
+   <button id="heat" class="hot">＋　加熱　20°C</button>
+   <button id="cool" class="cold">－　冷却</button>
+   <button id="reset">↻　やり直す</button>
+  </div>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+"use strict";
+const canvas=document.getElementById("game"),ctx=canvas.getContext("2d",{alpha:false});
+const W=600,H=980,PI=Math.PI;
+let dpr=1,scale=1,ox=0,oy=0,now=0,last=0,acc=0,gravity={x:0,y:1},gateOpen=false,won=false;
+let particles=[],steam=[],bubbles=[],sparks=[],temperature=20,waterStart=0,evapClock=0,freezeClock=0;
+const walls=[
+ [108,226,108,405],[222,226,222,350],
+ [220,352,420,352],[160,468,360,468],
+ [362,410,362,635],[478,410,478,635],
+ [235,578,420,578],[235,692,365,692],
+ [178,635,178,795],[292,635,292,795],
+ [235,738,500,738],[235,852,500,852],
+ [300,358,300,462]
+];
+const path=[{x:165,y:185},{x:165,y:410},{x:420,y:410},{x:420,y:635},{x:235,y:635},{x:235,y:795},{x:505,y:795}];
+const heater={x:420,y:410,r:48},cooler={x:420,y:635,r:42},goal={x:505,y:795,r:34};
+function resize(){
+ dpr=Math.min(2,window.devicePixelRatio||1);canvas.width=Math.floor(innerWidth*dpr);canvas.height=Math.floor(innerHeight*dpr);
+ scale=Math.min(canvas.width/W,canvas.height/H)/dpr;ox=(innerWidth-W*scale)/2;oy=(innerHeight-H*scale)/2;
+}
+addEventListener("resize",resize,{passive:true});resize();
+function point(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left-ox)/scale,y:(e.clientY-r.top-oy)/scale}}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function seed(){
+ particles=[];steam=[];bubbles=[];sparks=[];won=false;temperature=20;evapClock=0;freezeClock=0;waterStart=0;
+ const spacing=13.1;
+ for(let y=-7;y<=7;y++)for(let x=-7;x<=7;x++){
+  if(x*x+y*y<52 && Math.random()>.08){
+   particles.push({x:165+x*spacing+rnd(-1.2,1.2),y:185+y*spacing+rnd(-1.2,1.2),vx:rnd(-2,2),vy:rnd(-2,2),temp:20,freeze:0,r:6.1});
+  }
+ }
+ waterStart=particles.length;
+ gateOpen=false;gravity={x:0,y:1};document.getElementById("gate").textContent="▣　バルブ：閉";document.getElementById("temp").textContent="20°C";document.getElementById("volume").textContent="100%";
+ showToast("水をゴールまで導こう",1500);
+}
+function showToast(s,d=1900){const t=document.getElementById("toast");t.textContent=s;t.classList.add("show");clearTimeout(showToast.timer);showToast.timer=setTimeout(()=>t.classList.remove("show"),d)}
+function setGravity(x,y){gravity={x,y};}
+document.getElementById("north").onclick=()=>setGravity(0,-1);
+document.getElementById("south").onclick=()=>setGravity(0,1);
+document.getElementById("west").onclick=()=>setGravity(-1,0);
+document.getElementById("east").onclick=()=>setGravity(1,0);
+document.getElementById("gate").onclick=()=>{gateOpen=!gateOpen;document.getElementById("gate").textContent=gateOpen?"▣　バルブ：開":"▣　バルブ：閉";showToast(gateOpen?"バルブを開いた":"バルブを閉じた",900)};
+document.getElementById("heat").onclick=()=>{temperature=Math.min(120,temperature+20);updateTemp();};
+document.getElementById("cool").onclick=()=>{temperature=Math.max(-20,temperature-20);updateTemp();};
+document.getElementById("reset").onclick=seed;
+function updateTemp(){document.getElementById("temp").textContent=Math.round(temperature)+"°C";document.getElementById("heat").textContent="＋　加熱　"+Math.round(temperature)+"°C";}
+
+let pointer=null,prevPointer=null,pointerActive=false;
+canvas.addEventListener("pointerdown",e=>{if(won)return;canvas.setPointerCapture(e.pointerId);pointer=point(e);prevPointer=pointer;pointerActive=true});
+canvas.addEventListener("pointermove",e=>{if(!pointerActive)return;const p=point(e);const dx=p.x-pointer.x,dy=p.y-pointer.y;
+ for(const a of particles){const d=Math.hypot(a.x-p.x,a.y-p.y);if(d<72){const f=(1-d/72)*.46;a.vx+=dx*f;a.vy+=dy*f}}
+ prevPointer=pointer;pointer=p;
+});
+function endPointer(){pointerActive=false;pointer=null}
+canvas.addEventListener("pointerup",endPointer);canvas.addEventListener("pointercancel",endPointer);
+function addSteam(x,y,n=1){for(let i=0;i<n;i++)steam.push({x:x+rnd(-8,8),y:y+rnd(-5,5),vx:rnd(-10,10),vy:rnd(-28,-10),life:rnd(1.2,2.5),max:2.5,r:rnd(3,7)})}
+function segmentDistance(p,a,b){
+ const vx=b[2]-b[0],vy=b[3]-b[1],wx=p.x-b[0],wy=p.y-b[1],t=Math.max(0,Math.min(1,(wx*vx+wy*vy)/(vx*vx+vy*vy||1)));
+ const x=b[0]+t*vx,y=b[1]+t*vy,dx=p.x-x,dy=p.y-y,d=Math.hypot(dx,dy)||.001;return{d,dx:dx/d,dy:dy/d};
+}
+function step(dt){
+ const n=particles.length;if(!n)return;
+ const cell=27,grid=new Map(),dens=new Float32Array(n),press=new Float32Array(n),near=[];
+ for(let i=0;i<n;i++){const p=particles[i],key=Math.floor(p.x/cell)+","+Math.floor(p.y/cell);if(!grid.has(key))grid.set(key,[]);grid.get(key).push(i)}
+ const neigh=(i)=>{const p=particles[i],cx=Math.floor(p.x/cell),cy=Math.floor(p.y/cell),out=[];for(let yy=-1;yy<=1;yy++)for(let xx=-1;xx<=1;xx++){const list=grid.get((cx+xx)+","+(cy+yy));if(list)for(const j of list)if(j!==i)out.push(j)}return out};
+ for(let i=0;i<n;i++){
+  const p=particles[i],ns=neigh(i);near[i]=ns;let d=1;
+  for(const j of ns){const q=particles[j],r=Math.hypot(q.x-p.x,q.y-p.y);if(r<31)d+=Math.pow(1-r/31,2)}
+  dens[i]=d;press[i]=Math.max(0,d-3.2)*8;
+ }
+ for(let i=0;i<n;i++){
+  const p=particles[i];let ax=gravity.x*155,ay=gravity.y*155,visx=0,visy=0,cohx=0,cohy=0;
+  const hot=Math.hypot(p.x-heater.x,p.y-heater.y)<heater.r;
+  const cold=Math.hypot(p.x-cooler.x,p.y-cooler.y)<cooler.r;
+  const localTarget=hot?Math.max(temperature,temperature+42):cold?Math.min(temperature,temperature-42):temperature;
+  p.temp+=(localTarget-p.temp)*Math.min(1,dt*(hot||cold?1.9:.23));
+  if(p.temp<=0){p.freeze+=dt;if(p.freeze>.75){p.vx*=.90;p.vy*=.90}}else p.freeze=Math.max(0,p.freeze-dt*2);
+  const frozen=p.temp<=0&&p.freeze>.75;
+  for(const j of near[i]){
+   const q=particles[j],dx=p.x-q.x,dy=p.y-q.y,r=Math.hypot(dx,dy)||.01;if(r>34)continue;
+   const ux=dx/r,uy=dy/r,k=Math.max(0,1-r/31);
+   const pressure=(press[i]+press[j])*k*.018;
+   ax+=ux*pressure;ay+=uy*pressure;
+   if(r<12.2){const overlap=(12.2-r)*.48;ax+=ux*overlap*20;ay+=uy*overlap*20}
+   visx+=(q.vx-p.vx)*k;visy+=(q.vy-p.vy)*k;
+   if(r>13&&r<30){cohx-=ux*k*.55;cohy-=uy*k*.55}
+  }
+  ax+=visx*.12+cohx;ay+=visy*.12+cohy;
+  if(pointerActive&&pointer){const d=Math.hypot(p.x-pointer.x,p.y-pointer.y);if(d<72){const k=1-d/72;ax+=k*gravity.x*90;ay+=k*gravity.y*90}}
+  if(frozen){p.vx*=.91;p.vy*=.91}else{p.vx+=ax*dt;p.vy+=ay*dt}
+  p.vx*=.994;p.vy*=.994;p.x+=p.vx*dt;p.y+=p.vy*dt;
+  for(let w=0;w<walls.length;w++){
+   if(w===walls.length-1&&gateOpen)continue;
+   const s=segmentDistance(p,walls[w]);const limit=p.r+5.6;
+   if(s.d<limit){const push=limit-s.d;p.x+=s.dx*push;p.y+=s.dy*push;const vn=p.vx*s.dx+p.vy*s.dy;if(vn<0){p.vx-=1.62*vn*s.dx;p.vy-=1.62*vn*s.dy;p.vx*=.985;p.vy*=.985}}
+  }
+  if(p.x<58){p.x=58;p.vx=Math.abs(p.vx)*.3}if(p.x>542){p.x=542;p.vx=-Math.abs(p.vx)*.3}
+  if(p.y<70){p.y=70;p.vy=Math.abs(p.vy)*.3}if(p.y>920){p.y=920;p.vy=-Math.abs(p.vy)*.3}
+  if(p.temp>100&&hot){evapClock+=dt;if(Math.random()<dt*.8){addSteam(p.x,p.y,1);p.life=(p.life||0)+1;if(p.life>4){p.remove=true}}}
+  if(p.temp>55&&hot&&Math.random()<dt*2.4){bubbles.push({x:p.x+rnd(-9,9),y:p.y+rnd(-9,9),r:rnd(2,4),life:rnd(.35,.8)})}
+ }
+ particles=particles.filter(p=>!p.remove);
+ for(const b of bubbles){b.life-=dt;b.y-=dt*16;b.r+=dt*1.2}bubbles=bubbles.filter(b=>b.life>0);
+ for(const s of steam){s.life-=dt;s.x+=s.vx*dt;s.y+=s.vy*dt;s.vx*=.99;s.vy*=.99;if(s.y>cooler.y-26&&temperature<90&&Math.random()<dt*.9&&particles.length<waterStart){particles.push({x:s.x,y:s.y,vx:s.vx*.3,vy:0,temp:temperature,r:5.8,freeze:0});s.life=0}}
+ steam=steam.filter(s=>s.life>0);
+ const inGoal=particles.reduce((a,p)=>a+(Math.hypot(p.x-goal.x,p.y-goal.y)<goal.r?1:0),0);
+ document.getElementById("volume").textContent=Math.round(100*particles.length/Math.max(1,waterStart))+"%";
+ if(inGoal>Math.max(22,waterStart*.34)&&!won){won=true;showToast("GOAL　水を届けた！",5000)}
+}
+function rr(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r)}
+function drawBackground(){
+ const g=ctx.createLinearGradient(0,0,600,980);g.addColorStop(0,"#102f39");g.addColorStop(.55,"#0b2732");g.addColorStop(1,"#061923");ctx.fillStyle=g;ctx.fillRect(0,0,600,980);
+ ctx.save();ctx.globalAlpha=.11;ctx.strokeStyle="#b5e7e8";ctx.lineWidth=1;
+ for(let x=20;x<600;x+=40){ctx.beginPath();ctx.moveTo(x,55);ctx.lineTo(x,930);ctx.stroke()}
+ for(let y=70;y<950;y+=40){ctx.beginPath();ctx.moveTo(15,y);ctx.lineTo(585,y);ctx.stroke()}ctx.restore();
+ const rg=ctx.createRadialGradient(420,500,30,300,480,520);rg.addColorStop(0,"#4d8b8b22");rg.addColorStop(1,"#00121b00");ctx.fillStyle=rg;ctx.fillRect(0,0,600,980);
+}
+function drawChannel(){
+ ctx.save();ctx.lineCap="round";ctx.lineJoin="round";
+ ctx.shadowColor="#8eefff66";ctx.shadowBlur=24;ctx.strokeStyle="rgba(188,245,248,.38)";ctx.lineWidth=143;ctx.beginPath();ctx.moveTo(path[0].x,path[0].y);for(let i=1;i<path.length;i++)ctx.lineTo(path[i].x,path[i].y);ctx.stroke();
+ ctx.shadowBlur=10;ctx.strokeStyle="rgba(178,230,234,.28)";ctx.lineWidth=132;ctx.stroke();
+ ctx.shadowBlur=0;ctx.strokeStyle="rgba(170,227,232,.22)";ctx.lineWidth=123;ctx.stroke();
+ ctx.strokeStyle="#071f2a";ctx.lineWidth=112;ctx.stroke();
+ ctx.strokeStyle="rgba(208,252,255,.13)";ctx.lineWidth=2;ctx.stroke();
+ ctx.restore();
+ // Basin lip and route markers
+ ctx.save();ctx.strokeStyle="rgba(224,252,255,.23)";ctx.lineWidth=2;
+ ctx.beginPath();ctx.arc(165,185,83,0,PI*2);ctx.stroke();
+ ctx.beginPath();ctx.arc(goal.x,goal.y,48,0,PI*2);ctx.stroke();ctx.restore();
+}
+function drawWallDetails(){
+ ctx.save();ctx.lineCap="round";
+ for(const w of walls){if(w===walls[walls.length-1]&&gateOpen)continue;
+  ctx.strokeStyle="rgba(4,18,25,.8)";ctx.lineWidth=14;ctx.beginPath();ctx.moveTo(w[0],w[1]);ctx.lineTo(w[2],w[3]);ctx.stroke();
+  const lg=ctx.createLinearGradient(w[0],w[1],w[2],w[3]);lg.addColorStop(0,"rgba(218,252,255,.72)");lg.addColorStop(.45,"rgba(127,201,211,.36)");lg.addColorStop(1,"rgba(229,255,255,.68)");
+  ctx.strokeStyle=lg;ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(w[0],w[1]);ctx.lineTo(w[2],w[3]);ctx.stroke();
+  ctx.strokeStyle="rgba(236,255,255,.42)";ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(w[0]-1,w[1]-2);ctx.lineTo(w[2]-1,w[3]-2);ctx.stroke();
+ }
+ ctx.restore();
+}
+function drawZone(z,color,label,sub){
+ ctx.save();const g=ctx.createRadialGradient(z.x,z.y,3,z.x,z.y,z.r);g.addColorStop(0,color+"55");g.addColorStop(1,color+"00");ctx.fillStyle=g;ctx.beginPath();ctx.arc(z.x,z.y,z.r,0,PI*2);ctx.fill();
+ ctx.strokeStyle=color+"88";ctx.lineWidth=1.5;ctx.setLineDash([4,5]);ctx.beginPath();ctx.arc(z.x,z.y,z.r*.78,0,PI*2);ctx.stroke();ctx.setLineDash([]);
+ ctx.fillStyle=color;ctx.font="600 10px ui-sans-serif,system-ui";ctx.textAlign="center";ctx.fillText(label,z.x,z.y-z.r-13);
+ ctx.fillStyle="#b5cfd1";ctx.font="9px ui-sans-serif,system-ui";ctx.fillText(sub,z.x,z.y-z.r+1);ctx.restore();
+}
+function drawGear(x,y,r,teeth,rot){
+ ctx.save();ctx.translate(x,y);ctx.rotate(rot);ctx.fillStyle="#a9c9c8";ctx.strokeStyle="#e1f7f2aa";ctx.lineWidth=2;ctx.beginPath();
+ for(let i=0;i<teeth*4;i++){const a=i*PI*2/(teeth*4),rrr=i%4<2?r:r*.79;const px=Math.cos(a)*rrr,py=Math.sin(a)*rrr;if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py)}ctx.closePath();ctx.fill();ctx.stroke();
+ const g=ctx.createRadialGradient(-r*.25,-r*.3,2,0,0,r*.6);g.addColorStop(0,"#d5e7d9");g.addColorStop(.45,"#789b98");g.addColorStop(1,"#345b5d");ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r*.52,0,PI*2);ctx.fill();ctx.fillStyle="#203f46";ctx.beginPath();ctx.arc(0,0,r*.14,0,PI*2);ctx.fill();ctx.restore();
+}
+function drawStage(){
+ drawBackground();drawChannel();drawWallDetails();
+ drawZone(heater,"#ffb66e","HEAT","加熱ゾーン");drawZone(cooler,"#8beaff","COOL","冷却ゾーン");
+ // Decorative gear and valve
+ drawGear(300,520,25,10,now*.35);drawGear(345,520,14,8,-now*.5);
+ ctx.save();ctx.translate(300,520);ctx.strokeStyle="#d0e8df";ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,34,0,PI*2);ctx.stroke();ctx.restore();
+ // Gate
+ ctx.save();ctx.translate(300,410);ctx.strokeStyle=gateOpen?"#82f0da":"#ffcf8e";ctx.lineWidth=7;ctx.lineCap="round";
+ if(gateOpen){ctx.beginPath();ctx.moveTo(-38,-43);ctx.lineTo(-38,43);ctx.moveTo(38,-43);ctx.lineTo(38,43);ctx.stroke()}
+ else{ctx.beginPath();ctx.moveTo(0,-47);ctx.lineTo(0,47);ctx.stroke();ctx.fillStyle="#f4c17e";ctx.beginPath();ctx.arc(0,0,7,0,PI*2);ctx.fill()}ctx.restore();
+ ctx.save();ctx.fillStyle="#b6d4d6";ctx.font="600 10px ui-sans-serif,system-ui";ctx.textAlign="center";
+ ctx.fillText("START",165,88);ctx.fillText("VALVE",300,330);ctx.fillText("GEAR",325,565);ctx.fillText("GOAL",505,720);ctx.restore();
+ // Goal ring
+ const pulse=.5+.5*Math.sin(now*3);ctx.save();ctx.strokeStyle="rgba(131,242,232,"+(.48+pulse*.4)+")";ctx.lineWidth=3;ctx.shadowColor="#70f3e6";ctx.shadowBlur=15;ctx.beginPath();ctx.arc(goal.x,goal.y,26+pulse*5,0,PI*2);ctx.stroke();ctx.restore();
+}
+function drawFluid(){
+ // Soft merged liquid silhouette
+ ctx.save();ctx.globalCompositeOperation="source-over";
+ for(const p of particles){const r=p.r+1.6;const grd=ctx.createRadialGradient(p.x-r*.32,p.y-r*.42,1,p.x,p.y,r*1.8);
+  if(p.temp<=0){grd.addColorStop(0,"rgba(255,255,255,.98)");grd.addColorStop(.32,"rgba(182,239,255,.88)");grd.addColorStop(1,"rgba(85,177,209,.38)")}
+  else{grd.addColorStop(0,"rgba(255,255,255,.98)");grd.addColorStop(.20,"rgba(210,250,255,.95)");grd.addColorStop(.58,"rgba(93,207,231,.75)");grd.addColorStop(1,"rgba(32,126,164,.35)")}
+  ctx.fillStyle=grd;ctx.beginPath();ctx.arc(p.x,p.y,r,0,PI*2);ctx.fill();
+ }
+ // Bright surface glints
+ for(let i=0;i<particles.length;i+=3){const p=particles[i];ctx.fillStyle="rgba(255,255,255,.42)";ctx.beginPath();ctx.ellipse(p.x-2,p.y-3,2.2,1.2,-.55,0,PI*2);ctx.fill()}
+ // Freeze crystal edge
+ if(temperature<=0){ctx.strokeStyle="rgba(220,251,255,.65)";ctx.lineWidth=1.4;for(let i=0;i<particles.length;i+=8){const p=particles[i];ctx.beginPath();ctx.moveTo(p.x-4,p.y);ctx.lineTo(p.x+4,p.y);ctx.moveTo(p.x,p.y-4);ctx.lineTo(p.x,p.y+4);ctx.stroke()}}
+ ctx.restore();
+}
+function drawParticles(){
+ for(const b of bubbles){ctx.save();ctx.strokeStyle="rgba(231,255,255,.8)";ctx.lineWidth=1.4;ctx.fillStyle="rgba(194,244,250,.12)";ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,PI*2);ctx.fill();ctx.stroke();ctx.restore()}
+ for(const s of steam){ctx.save();ctx.globalAlpha=Math.max(0,s.life/s.max)*.48;const g=ctx.createRadialGradient(s.x-2,s.y-2,1,s.x,s.y,s.r*2);g.addColorStop(0,"#ffffffcc");g.addColorStop(1,"#d9faff00");ctx.fillStyle=g;ctx.beginPath();ctx.arc(s.x,s.y,s.r*2,0,PI*2);ctx.fill();ctx.restore()}
+ if(pointerActive&&pointer){ctx.save();ctx.strokeStyle="rgba(174,244,255,.65)";ctx.setLineDash([3,5]);ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(pointer.x,pointer.y,72,0,PI*2);ctx.stroke();ctx.restore()}
+}
+function draw(){
+ const cw=canvas.width/dpr,ch=canvas.height/dpr;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle="#061923";ctx.fillRect(0,0,cw,ch);
+ ctx.setTransform(dpr*scale,0,0,dpr*scale,dpr*ox,dpr*oy);
+ drawStage();drawFluid();drawParticles();
+ if(won){ctx.save();ctx.fillStyle="rgba(3,18,25,.22)";ctx.fillRect(0,0,W,H);ctx.restore()}
+}
+function frame(t){
+ now=t/1000;if(!last)last=t;let dt=Math.min(.033,(t-last)/1000);last=t;acc+=dt;let count=0;while(acc>=1/60&&count<3){step(1/60);acc-=1/60;count++}draw();requestAnimationFrame(frame);
+}
+seed();updateTemp();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
